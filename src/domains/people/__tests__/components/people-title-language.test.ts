@@ -111,13 +111,9 @@ describe('People schemas title language variants', () => {
 })
 
 describe('People components title language attributes', () => {
-  it('emits data-title-en and data-title-ja on WorkCard title', () => {
-    expect(workCard).toMatch(
-      /<p[\s\S]*?data-title-en=\{work\.titleEnglish \|\| undefined\}/
-    )
-    expect(workCard).toMatch(
-      /<p[\s\S]*?data-title-ja=\{work\.titleJapanese \|\| undefined\}/
-    )
+  it('passes the title variants of WorkCard to the shared tile', () => {
+    expect(workCard).toContain('titleEnglish={work.titleEnglish}')
+    expect(workCard).toContain('titleJapanese={work.titleJapanese}')
   })
 
   it('emits data-title-en and data-title-ja on a dedicated title span in RoleCard', () => {
@@ -129,12 +125,8 @@ describe('People components title language attributes', () => {
     )
   })
 
-  it('emits data-title-en and data-title-ja on CreditRow title', () => {
-    expect(creditRow).toMatch(
-      /<span[\s\S]*?data-title-en=\{credit\.titleEnglish \|\| undefined\}/
-    )
-    expect(creditRow).toMatch(
-      /<span[\s\S]*?data-title-ja=\{credit\.titleJapanese \|\| undefined\}/
-    )
+  it('passes the title variants of CreditRow to the shared row', () => {
+    expect(creditRow).toContain('titleEnglish={credit.titleEnglish}')
+    expect(creditRow).toContain('titleJapanese={credit.titleJapanese}')
   })
 })

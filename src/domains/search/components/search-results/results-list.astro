@@ -1,0 +1,50 @@
+---
+/**
+ * ResultsList — the list view of one page of hits.
+ *
+ * @module domains/search/components/search-results/results-list
+ * @remarks
+ * Characters, artists and staff, and songs have their own rows; anime and
+ * manga use {@link SearchListRow}.
+ */
+import { picturePriority } from '@components/picture/priority'
+import { SearchCharacterRow } from '@search/components/search-character-card'
+import { SearchListRow } from '@search/components/search-list-row'
+import { SearchPersonRow } from '@search/components/search-person-card'
+import { SearchSongCard } from '@search/components/search-song-card'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import type { CharacterSearchCard } from '@search/services/catalog-search'
+import { LIST_VIEW_CLASSES } from './constants'
+import type { SearchRowLayout } from './types'
+
+interface Props {
+  /** Accessible name of the list. */
+  heading: string
+  rows: SearchResultRow[]
+  characters: CharacterSearchCard[]
+  layout: SearchRowLayout
+  /** Rows loaded eagerly. */
+  eagerRows: number
+}
+
+const { heading, rows, characters, layout, eagerRows } = Astro.props as Props
+const isSongs = layout === 'songs'
+const ListCard = isSongs ? SearchSongCard : SearchListRow
+---
+
+<ul aria-label={heading} class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}>
+  {characters.map((card) => (
+    <li class="flex min-w-0 flex-col">
+      <SearchCharacterRow character={card} />
+    </li>
+  ))}
+  {rows.map((row, index) => (
+    <li class="flex min-w-0 flex-col">
+      {layout === 'people' ? (
+        <SearchPersonRow row={row} />
+      ) : (
+        <ListCard row={row} priority={picturePriority(index, eagerRows)} />
+      )}
+    </li>
+  ))}
+</ul>

@@ -52,10 +52,11 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Character cards and dub languages
 
 - **WHEN** a character card renders
-- **THEN** it shows the character as a poster (role and name over the image)
-  with the voice actor's round portrait, name and language pinned to its
-  lower-right corner, Japanese by default
-- **AND** a missing voice actor reads "Unknown" over a silhouette placeholder
+- **THEN** its art holds the character and the voice actor split by a neutral
+  diagonal, Japanese by default, with the character's name, the role and the
+  voice actor's name (`+N` for the other dubs) below it
+- **AND** the list view shows the voice actor's photo at the right
+- **AND** a missing voice actor reads "Unknown" over the pixel star
 - **WHEN** the Characters tab renders a cast voiced in more than one language
 - **THEN** it offers one chip per dub language (Japanese first, then by
   characters voiced, each with its count); choosing one swaps every card to

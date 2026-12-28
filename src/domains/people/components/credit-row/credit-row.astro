@@ -1,64 +1,63 @@
 ---
 /**
- * CreditRow — a work a person is credited on: poster with its score corner,
- * title, positions and year.
+ * CreditRow — a work a person is credited on, on the shared `CardRow`.
  *
  * @module domains/people/components/credit-row
  * @remarks
- * One link to the work. The positions are the ones the person held on it
- * (the source joins them in one `role` text, so they are split and listed
- * once each). Year and score are left out when unknown.
+ * One link to the work. The meta line lists the positions the person held
+ * (split from the source's joined `role` text, once each) and the year. The
+ * score sits at the right end; a credit without one ends in an arrow.
  *
  * @example
  * ```astro
  * <CreditRow credit={credit} />
  * ```
  */
+import { CardRow } from '@components/card-row'
+import { Icon } from '@components/icon'
+import { IconStarFilled } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
-import { ScoreCorner } from '@components/score-corner'
+import { PixelEmblem } from '@components/pixel-emblem'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { PersonCredit } from '@people/types'
 import { getWorkHref } from '@people/components/work-card'
-import { splitPositions } from './helpers'
+import { getCreditLines } from './helpers'
 
 interface Props {
   credit: PersonCredit
 }
 
 const { credit } = Astro.props as Props
-const positions = splitPositions(credit.positions)
+const score = credit.score ? credit.score.toFixed(2) : undefined
 ---
 
-<li class="border-border min-w-0 border-b">
-  <a
+<li class="border-border min-w-0 border-b py-1">
+  <CardRow
+    title={credit.title}
+    titleEnglish={credit.titleEnglish}
+    titleJapanese={credit.titleJapanese}
     href={getWorkHref(credit)}
-    class="group focus-visible:outline-focus flex min-w-0 items-center gap-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2"
+    meta={getCreditLines(credit).all}
+    thumb={credit.medium === 'manga' ? 'book' : 'portrait'}
+    arrow={!score}
   >
-    <span class:list={['rounded-editorial relative shrink-0', credit.medium === 'manga' && 'manga-spine']}>
-      <Picture
-        imageUrl={credit.imageUrl}
-        smallImageUrl={toLqipUrl(credit.imageUrl)}
-        sizes="56px"
-        widths={MEDIA_THUMB_WIDTHS}
-        imageStyles="border-border h-20 w-14 rounded-editorial border"
-        width={56}
-        height={80}
-        alt=""
-      />
-      {credit.score ? <ScoreCorner score={credit.score.toFixed(2)} size="sm" /> : null}
-    </span>
-    <span class="flex min-w-0 flex-1 flex-col gap-1">
-      <span
-        data-title-en={credit.titleEnglish || undefined}
-        data-title-ja={credit.titleJapanese || undefined}
-        class="font-heading text-on-surface group-hover:text-editorial-ink line-clamp-2 text-sm font-bold transition-colors duration-200 md:text-base"
-      >
-        {credit.title}
-      </span>
-      {positions.length > 0 && (
-        <span class="text-on-surface-muted line-clamp-2 text-sm">{positions.join(', ')}</span>
-      )}
-    </span>
-    {credit.year ? <span class="font-label text-on-surface-muted shrink-0 text-xs tabular-nums">{credit.year}</span> : null}
-  </a>
+    <Fragment slot="thumb">
+      {
+        credit.imageUrl ? (
+          <Picture imageUrl={credit.imageUrl} smallImageUrl={toLqipUrl(credit.imageUrl)} sizes="40px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" width={40} height={56} alt="" />
+        ) : (
+          <PixelEmblem name="star" class="size-6 grayscale" />
+        )
+      }
+    </Fragment>
+    {
+      score && (
+        <span slot="end" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs tabular-nums">
+          <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
+          <span class="sr-only">Score </span>
+          {score}
+        </span>
+      )
+    }
+  </CardRow>
 </li>

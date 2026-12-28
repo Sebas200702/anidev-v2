@@ -4,7 +4,7 @@
  *
  * @module shared/components/media-row
  * @remarks
- * A `CardRow` with a picture or its placeholder: the badge leads the meta
+ * A `CardRow` with a picture or the pixel star: the badge leads the meta
  * line (`Main · Nana`). The default slot holds an action beside the link (the
  * add-to-queue button); without one the row ends in an arrow. The title is
  * never cut.
@@ -16,14 +16,13 @@
  * ```
  */
 import { CardRow } from '@components/card-row'
-import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
+import { PixelEmblem } from '@components/pixel-emblem'
 import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 import type { MediaRowProps } from './types'
 
-const { title, titleEnglish, titleJapanese, href, imageUrl, placeholder = 'character-portrait', badge, meta, spine } =
+const { title, titleEnglish, titleJapanese, href, imageUrl, badge, meta, spine } =
   Astro.props as MediaRowProps
-const initials = placeholder === 'staff-photo' ? title : undefined
 const line = [badge, meta].filter(Boolean).join(' · ')
 ---
 
@@ -38,10 +37,10 @@ const line = [badge, meta].filter(Boolean).join(' · ')
 >
   <Fragment slot="thumb">
     {
-      imageUrl || initials ? (
-        <Picture imageUrl={imageUrl ?? ''} initials={initials} sizes="40px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" fit="portrait-crop" width={40} height={56} alt="" />
+      imageUrl ? (
+        <Picture imageUrl={imageUrl} sizes="40px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" fit="portrait-crop" width={40} height={56} alt="" />
       ) : (
-        <MediaPlaceholder kind={placeholder} tier="small" />
+        <PixelEmblem name="star" class="size-6 grayscale" />
       )
     }
   </Fragment>

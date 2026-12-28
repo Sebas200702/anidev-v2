@@ -5,4 +5,4 @@
  */
 
 export { default as CreditRow } from './credit-row.astro'
-export { splitPositions } from './helpers'
+export { getCreditLines, splitPositions } from './helpers'

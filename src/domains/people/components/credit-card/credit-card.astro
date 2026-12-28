@@ -1,7 +1,7 @@
 ---
 /**
- * CreditCard — the grid view of a credit: poster with its score corner, title,
- * positions and year.
+ * CreditCard — the grid view of a credit, on the shared `CardTile` (a manga is
+ * drawn as a book): title, first position and year, then the other positions.
  *
  * @module domains/people/components/credit-card
  * @see {@link module:domains/people/components/credit-row} for the list view
@@ -10,9 +10,10 @@
  * <CreditCard credit={credit} />
  * ```
  */
+import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { ScoreCorner } from '@components/score-corner'
-import { splitPositions } from '@people/components/credit-row/helpers'
+import { getCreditLines } from '@people/components/credit-row/helpers'
 import { getWorkHref } from '@people/components/work-card'
 import type { PersonCredit } from '@people/types'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
@@ -25,34 +26,27 @@ interface Props {
 }
 
 const { credit, kind, class: className } = Astro.props as Props
-const meta = [credit.year, kind].filter(Boolean).join(' · ')
-const positions = splitPositions(credit.positions)
+const { head, rest } = getCreditLines(credit)
+const meta = [head, kind].filter(Boolean).join(' · ')
 ---
 
 <li class:list={['min-w-0', className]}>
-  <a
+  <CardTile
+    title={credit.title}
+    titleEnglish={credit.titleEnglish}
+    titleJapanese={credit.titleJapanese}
     href={getWorkHref(credit)}
-    class="group focus-visible:outline-focus flex min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+    meta={meta}
+    volume={credit.medium === 'manga'}
   >
-    <span
-      class:list={[
-        'border-border group-hover:border-focus group-hover:shadow-hard relative block aspect-2/3 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300',
-        credit.medium === 'manga' && 'manga-spine',
-      ]}
-    >
-      <Picture imageUrl={credit.imageUrl} smallImageUrl={toLqipUrl(credit.imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" width={240} height={360} alt="" />
-      {credit.score ? <ScoreCorner score={credit.score.toFixed(2)} size="sm" /> : null}
-    </span>
-    <span class="flex min-w-0 flex-col gap-1">
-      <span
-        data-title-en={credit.titleEnglish || undefined}
-        data-title-ja={credit.titleJapanese || undefined}
-        class="font-heading text-on-surface group-hover:text-editorial-ink line-clamp-2 text-sm font-bold transition-colors duration-200"
-      >
-        {credit.title}
-      </span>
-      {positions.length > 0 && <span class="text-on-surface-muted line-clamp-2 text-xs">{positions.join(', ')}</span>}
-      {meta && <span class="plate-label">{meta}</span>}
-    </span>
-  </a>
+    {
+      credit.imageUrl ? (
+        <Picture imageUrl={credit.imageUrl} smallImageUrl={toLqipUrl(credit.imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" width={240} height={360} alt="" />
+      ) : (
+        <CardNoImage />
+      )
+    }
+    {credit.score ? <ScoreCorner score={credit.score.toFixed(2)} shape="chip" /> : null}
+    {rest && <p slot="under" class="card-meta">{rest}</p>}
+  </CardTile>
 </li>

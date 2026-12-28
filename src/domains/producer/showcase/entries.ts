@@ -8,6 +8,7 @@
  */
 import { animeCardFixture } from '@anime/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
+import { LogoArt } from '@producer/components/logo-art'
 import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
 import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
@@ -25,6 +26,24 @@ const SEGMENTS = [
 
 /** Publication status bar, About section and the paged works list. */
 export const producerShowcaseEntries: readonly ShowcaseEntry[] = [
+  {
+    slug: 'logo-art',
+    title: 'LogoArt',
+    owner: 'producer',
+    summary: 'A company logo filling its box, or the initials without one.',
+    component: LogoArt,
+    fixture: {
+      name: 'Toei Animation',
+      imageUrl: '/placeholder.webp',
+      sizes: '160px',
+    },
+    controls: [
+      { name: 'name', label: 'Name', kind: 'text' },
+      { name: 'imageUrl', label: 'Logo URL', kind: 'text' },
+    ],
+    presets: [{ label: 'no logo', values: { imageUrl: '' } }],
+    stageClass: 'bg-surface-raised relative mx-auto size-40',
+  },
   {
     slug: 'status-stack',
     title: 'StatusStack',

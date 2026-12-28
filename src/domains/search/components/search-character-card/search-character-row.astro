@@ -1,0 +1,28 @@
+---
+/**
+ * SearchCharacterRow — a character hit as a row: the character alone, with
+ * the role and the main anime.
+ *
+ * @module domains/search/components/search-character-card/search-character-row
+ */
+import { MediaRow } from '@components/media-row'
+import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
+import { formatPersonName } from '@utils/person-name'
+import type { CharacterSearchCard } from '@search/services/catalog-search'
+import { getCharacterAppearance, getCharacterCardHref } from './helpers'
+
+interface Props {
+  character: CharacterSearchCard
+}
+
+const { character } = Astro.props as Props
+const { name, imageUrl, role, anime, animeCount } = character
+---
+
+<MediaRow
+  title={formatPersonName(name)}
+  href={getCharacterCardHref(character)}
+  imageUrl={imageUrl}
+  badge={role ?? UNKNOWN_CHARACTER_ROLE}
+  meta={getCharacterAppearance(anime, animeCount)}
+/>

@@ -4,4 +4,5 @@
  * @module domains/search/components/search-character-card
  */
 export { default as SearchCharacterCard } from './search-character-card.astro'
-export { getCharacterCardHref, getCharacterVoice } from './helpers'
+export { default as SearchCharacterRow } from './search-character-row.astro'
+export { getCharacterAppearance, getCharacterCardHref } from './helpers'

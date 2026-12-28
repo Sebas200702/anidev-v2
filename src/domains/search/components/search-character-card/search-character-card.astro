@@ -1,13 +1,13 @@
 ---
 /**
- * SearchCharacterCard — a character hit as a portrait card.
+ * SearchCharacterCard — a character hit as a vertical card.
  *
  * @module domains/search/components/search-character-card
  * @remarks
  * Pure presentational component (the container supplies the enriched
- * {@link CharacterSearchCard}): the shared {@link PortraitCard} with the cast
- * role, the name and the Japanese voice actor, linking to the character's
- * page ({@link getCharacterCardHref}).
+ * {@link CharacterSearchCard}): the shared {@link PortraitCard} with the
+ * character alone, the cast role and the main anime, linking to the
+ * character's page ({@link getCharacterCardHref}).
  *
  * @example
  * ```astro
@@ -18,26 +18,22 @@ import { PortraitCard } from '@components/portrait-card'
 import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
 import { formatPersonName } from '@utils/person-name'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
-import { getCharacterCardHref, getCharacterVoice } from './helpers'
+import { getCharacterAppearance, getCharacterCardHref } from './helpers'
 
 interface Props {
   character: CharacterSearchCard
 }
 
 const { character } = Astro.props as Props
-const { name, imageUrl, role, anime, voiceActors } = character
-const voice = getCharacterVoice(voiceActors)
+const { name, imageUrl, role, anime, animeCount } = character
 const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
 ---
 
 <PortraitCard
-  nameSize="sm"
   name={formatPersonName(name)}
   href={getCharacterCardHref(character)}
   label={label}
   imageUrl={imageUrl}
-  badge={role ?? UNKNOWN_CHARACTER_ROLE}
-  footerLabel={voice?.language}
-  footerText={voice?.name}
-  cornerImageUrl={voice?.imageUrl}
+  meta={role ?? UNKNOWN_CHARACTER_ROLE}
+  detail={getCharacterAppearance(anime, animeCount)}
 />

@@ -4,7 +4,8 @@
  *
  * @module domains/anime/components/anime-staff-list
  * @remarks
- * Person rows (portrait, name, credited positions). Overview passes `limit`
+ * Person rows (shared `MediaRow`: portrait, name, credited positions and an
+ * arrow). Overview passes `limit`
  * + `viewAllHref` (summary linking to the Staff tab); the tab omits `limit`
  * and lists everyone, three columns from `xl`, with a Grid/List switch
  * ({@link StaffGrid}) that opens on the list.
@@ -19,8 +20,9 @@ import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { getPhoneHideClass, summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
-import { PersonAvatar } from '@anime/components/person-avatar'
+import { MediaRow } from '@components/media-row'
 import StaffGrid from './staff-grid.astro'
+import { getPositionLines } from './helpers'
 import type { AnimeStaff } from '@anime/types'
 
 interface Props {
@@ -49,7 +51,7 @@ const isFull = limit === undefined
   <ul
     data-view="list"
     class:list={[
-      'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2',
+      'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-2 md:grid-cols-2',
       isFull && 'xl:grid-cols-3',
       getPhoneHideClass(phoneLimit),
     ]}
@@ -57,18 +59,12 @@ const isFull = limit === undefined
     {
       shown.map(({ person, positions }) => (
         <li class="min-w-0">
-          <a
+          <MediaRow
+            title={formatPersonName(person.name)}
             href={buildPersonHref(person)}
-            class="focus-visible:outline-focus flex min-w-0 items-center gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
-          >
-            <PersonAvatar imageUrl={person.imageUrl} name={person.name} />
-            <div class="flex min-w-0 flex-col gap-1">
-              <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
-                {formatPersonName(person.name)}
-              </p>
-              <p class="text-on-surface-muted text-sm">{positions.join(', ')}</p>
-            </div>
-          </a>
+            imageUrl={person.imageUrl}
+            meta={getPositionLines(positions).join(' · ')}
+          />
         </li>
       ))
     }

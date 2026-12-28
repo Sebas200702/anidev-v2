@@ -1,12 +1,11 @@
 ---
 /**
- * AnimeStudios — well-known studios by their logo.
+ * AnimeStudios — well-known studios by their logo, on the shared `CardTile`.
  *
  * @module domains/anime/components/anime-landing/anime-studios
  */
-import { Icon } from '@components/icon'
-import Picture from '@components/picture/picture.astro'
-import { IconBuilding } from '@components/icon/icons'
+import { CardTile } from '@components/card-tile'
+import { LogoArt } from '@producer/components/logo-art'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
 import { buildNamedEntityHref } from '@utils/entity-route'
@@ -21,17 +20,10 @@ const { studios, allHref } = Astro.props as Props
       <SectionHeading headingId="anime-studios" title="Studios" kanji="制作" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All studios" />
       <ul class="grid grid-cols-5 gap-x-2 gap-y-4 lg:grid-cols-10">
         {studios.map((studio) => (
-          <li class="min-w-0">
-            <a href={buildNamedEntityHref('studio', studio.malId, studio.name)} class="hover:text-focus flex flex-col items-center gap-1.5 text-center">
-              <span class="border-border bg-surface-raised rounded-editorial grid aspect-square w-full max-w-20 place-items-center overflow-hidden border p-1.5">
-                {studio.logoUrl ? (
-                  <Picture imageUrl={studio.logoUrl} smallImageUrl={studio.logoUrl} alt="" imageStyles="size-full" fit="object-contain" width={80} height={80} />
-                ) : (
-                  <Icon icon={IconBuilding} aria-hidden="true" class="text-on-surface-subtle size-7" />
-                )}
-              </span>
-              <small class="font-label text-on-surface-muted md:text-10 max-w-full text-9 leading-normal wrap-anywhere uppercase md:tracking-[0.06em]">{studio.name}</small>
-            </a>
+          <li class="flex min-w-0">
+            <CardTile title={studio.name} href={buildNamedEntityHref('studio', studio.malId, studio.name)} shape="square" class="[&_.card-title]:text-11! md:[&_.card-title]:text-xs!">
+              <LogoArt name={studio.name} imageUrl={studio.logoUrl} sizes="(min-width: 1024px) 10vw, 20vw" />
+            </CardTile>
           </li>
         ))}
       </ul>
