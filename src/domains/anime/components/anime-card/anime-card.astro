@@ -26,8 +26,7 @@
  * @see {@link AnimeCard}
  * @see {@link mapAnimeCard}
  */
-import { CardTile } from '@components/card-tile'
-import { MediaPlaceholder } from '@components/media-placeholder'
+import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { ScoreCorner } from '@components/score-corner'
 import { StatusChip } from '@components/status-chip'
@@ -74,7 +73,7 @@ const rankLabel = getAnimeCardRankLabel(anime.rank)
         widths={POSTER_WIDTHS}
       />
     ) : (
-      <MediaPlaceholder kind="anime-poster" />
+      <CardNoImage />
     )
   }
   <span data-card-part="status" class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]">

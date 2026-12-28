@@ -45,7 +45,7 @@ export const discoverPage: SettingsPage = {
           icon: IconListDetails,
           control: list(
             option('score', 'Score', IconStar),
-            option('meta', 'Format and episodes', IconListDetails),
+            option('meta', 'Format and season', IconListDetails),
             option('status', 'Status', IconCircleDot),
             option('rank', 'Rank badge', IconTrophy)
           ),

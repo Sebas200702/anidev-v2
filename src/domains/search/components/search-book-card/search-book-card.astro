@@ -10,8 +10,7 @@
  * row has no destination). A manga with an id gets the add-to-queue button on
  * the cover's bottom-left corner, which asks which chapters to queue.
  */
-import { MediaPlaceholder } from '@components/media-placeholder'
-import { CardTile } from '@components/card-tile'
+import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import { ScoreCorner } from '@components/score-corner'
@@ -43,7 +42,7 @@ const queueRequest = getRowQueueRequest(row)
         <Picture imageUrl={toLargeMediaUrl(row.imageUrl)} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover" sizes={sizes} widths={mediaWidthsUpTo(480)} />
       </span>
     ) : (
-      <MediaPlaceholder kind="manga-cover" />
+      <CardNoImage />
     )
   }
   {

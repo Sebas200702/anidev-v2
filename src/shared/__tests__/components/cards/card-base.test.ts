@@ -45,6 +45,17 @@ describe('catalog cards on the base', () => {
     expect(bookCard).toContain('volume')
   })
 
+  it('says "No image" on a tile without one, as the board draws it', () => {
+    const noImage = read('shared/components/card-tile/card-no-image.astro')
+
+    expect(noImage).toContain('<PixelEmblem name="tv"')
+    expect(noImage).toContain('No image')
+    for (const card of [animeCard, bookCard]) {
+      expect(card).toContain('<CardNoImage />')
+      expect(card).not.toContain('MediaPlaceholder')
+    }
+  })
+
   it('draws the list views as neutral rows', () => {
     for (const row of [listRow, mediaRow]) {
       expect(row).toContain('<CardRow')

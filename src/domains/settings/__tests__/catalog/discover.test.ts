@@ -26,6 +26,17 @@ it('keeps the card and search rows in the site group', () => {
   ])
 })
 
+it('names the meta part of a card by what it shows', () => {
+  const show = find('cards-and-search')
+    ?.blocks.flatMap((block) => block.settings)
+    .find((row) => row.path === 'site.cards.show')
+  const options = show?.control.kind === 'list' ? show.control.options : []
+
+  expect(options.find(({ value }) => value === 'meta')?.label).toBe(
+    'Format and season'
+  )
+})
+
 it('has the title language on the Language page and nowhere else', () => {
   expect(paths('language')).toContain('site.language.titles')
   expect(paths('text-and-motion')).not.toContain('site.language.titles')
