@@ -10,7 +10,8 @@
  * (same delegated arrows and progress line) and `script.ts` brings the current
  * title into view. The `lead` slot sits between the header and the path,
  * `tail` under it. `card` draws
- * another component under each node instead (a song's song cards).
+ * another component under each node instead (a song's song cards). `volume`
+ * draws book covers with their spine.
  * Renders nothing for fewer than two entries.
  *
  * @example
@@ -35,6 +36,7 @@ const {
   notePlacement = 'tools',
   nowLabel = 'Now viewing',
   shape = 'poster',
+  volume,
   size = 'md',
   appearance,
   viewAllHref,
@@ -89,6 +91,7 @@ const control = ['button-secondary button-icon', !appearance && 'button-icon-sm'
             isPast={entry.position < current}
             nowLabel={nowLabel}
             shape={shape}
+            volume={volume}
             card={card && { component: card.component, props: card.props(entry) }}
           />
         ))}

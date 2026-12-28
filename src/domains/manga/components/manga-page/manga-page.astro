@@ -86,9 +86,7 @@ const hasRelated = relatedAnime.length + relatedWorks.length > 0
   {
     isOverview && (
       <MangaOverviewLead
-        synopsis={full.synopsis}
-        publication={page.publication}
-        readingOrder={page.readingOrder}
+        page={page}
         readingOrderHref={buildEntityHref(target, 'reading-order')}
       />
     )

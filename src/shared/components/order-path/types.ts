@@ -49,6 +49,8 @@ export interface OrderPathProps {
   /** Tag of the current title. */
   nowLabel?: string
   shape?: OrderPathShape
+  /** Draws the covers as volumes with a lettered spine (printed works). */
+  volume?: boolean
   /** `lg` under a player. */
   size?: 'md' | 'lg'
   /** `player` draws the episode player board: 46px arrows, plain note. */

@@ -15,13 +15,14 @@ vi.mock('@anime/components/anime-info-aside/helpers', () => ({
 
 import {
   getReadingOrderLink,
-  toTimelineEntry,
+  toOrderListEntry,
 } from '@manga/components/manga-reading-order/helpers'
 import type { MangaPage } from '@manga/services/manga-page'
 import {
   MANGA_OVERVIEW_LIMITS,
   MANGA_PAGE_TABS,
 } from '@manga/utils/manga-page/constants'
+import { isBareOverview } from '@manga/utils/manga-page/overview'
 import { getMangaTabs } from '@manga/utils/manga-page/util'
 
 const read = (path: string) =>
@@ -74,21 +75,59 @@ describe('reading order tab', () => {
 })
 
 describe('full reading order', () => {
-  it('feeds the shared timeline with the manga facts as its meta line', () => {
-    expect(toTimelineEntry(step(2))).toMatchObject({
-      position: 2,
+  it('feeds the shared order list with the facts of each title', () => {
+    expect(toOrderListEntry(step(2))).toEqual({
       href: '/manga/2/part',
-      type: 'Manga · 2004 · 24 vol',
-      premiered: null,
-      episodes: null,
-      smallImageUrl: '/media/manga/1/cover',
+      title: 'Part 2',
+      titleEnglish: null,
+      imageUrl: '/media/manga/1/cover',
+      year: '2004',
+      type: 'Manga',
+      count: '24 vol',
       isCurrent: true,
     })
-    const list = read(
-      'components/manga-reading-order/manga-reading-order.astro'
+    expect(toOrderListEntry({ ...step(1), meta: 'Light novel' })).toMatchObject(
+      { type: 'Light novel', year: undefined, count: undefined }
     )
-    expect(list).toContain('anime-timeline/timeline-rail.astro')
-    expect(list).toContain('anime-timeline/timeline-main-entry.astro')
+    expect(
+      read('components/manga-reading-order/manga-reading-order.astro')
+    ).toContain('<OrderList')
+  })
+})
+
+describe('order row', () => {
+  const shared = (file: string) =>
+    readFileSync(
+      join(process.cwd(), 'src/shared/components/order-path', file),
+      'utf8'
+    )
+
+  it('tags the viewed title under its facts', () => {
+    const row = shared('order-step.astro')
+    expect(row.indexOf('{entry.meta}')).toBeLessThan(row.indexOf('{nowLabel}'))
+  })
+
+  it('draws the volume spine for manga covers only', () => {
+    expect(shared('order-step.astro')).toContain('card-spine')
+    expect(read('components/manga-page/manga-overview-lead.astro')).toMatch(
+      /<OrderPath\s+volume/
+    )
+    expect(
+      read('components/manga-reader-order/manga-reader-order.astro')
+    ).toMatch(/<OrderPath\s+volume/)
+  })
+})
+
+describe('bare Overview', () => {
+  it('knows when a manga has nothing to show', () => {
+    const bare = { ...page([]), full: { synopsis: '' } } as MangaPage
+    expect(isBareOverview(bare)).toBe(true)
+    expect(isBareOverview({ ...bare, readingOrder: [step(1), step(2)] })).toBe(
+      false
+    )
+    expect(
+      isBareOverview({ ...bare, full: { ...bare.full, synopsis: 'Guts.' } })
+    ).toBe(false)
   })
 })
 
