@@ -102,7 +102,11 @@ export const readLocale = (
   context: Pick<APIContext, 'url' | 'locals'>,
   next: MiddlewareNext
 ) => {
-  const { locale, path } = splitLocalePath(context.url.pathname)
+  const found = splitLocalePath(context.url.pathname)
+  const { path } = found
+  // `Astro.rewrite` runs the middleware again on the unprefixed path (404).
+  const isRewrite = path === context.url.pathname
+  const locale = (isRewrite && context.locals.locale) || found.locale
   context.locals.locale = locale
   const proceed = () =>
     runWithUiTexts(locale, () =>

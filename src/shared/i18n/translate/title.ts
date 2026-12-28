@@ -40,13 +40,19 @@ const TABS: Record<string, string> = {
 }
 
 const BRAND = ' - AniDev'
+const HOME: Record<string, string> = {
+  'AniDev - Discover Anime, Manga & Anime Music':
+    'AniDev - Descubre anime, manga y música de anime',
+}
 const byLength = Object.keys(TABS).sort((a, b) => b.length - a.length)
 
 export const localizeTitle = (
   locale: Locale | undefined,
   title: string
 ): string => {
-  if (locale !== 'es-419' || !title.endsWith(BRAND)) return title
+  if (locale !== 'es-419') return title
+  if (HOME[title]) return HOME[title]
+  if (!title.endsWith(BRAND)) return title
   const head = title.slice(0, -BRAND.length)
   const dash = head.lastIndexOf(' - ')
   const kind = dash < 0 ? undefined : KINDS[head.slice(dash + 3)]
