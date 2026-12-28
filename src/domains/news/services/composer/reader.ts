@@ -1,127 +1,109 @@
 /**
- * Reads the pages of a story with a model at most once per text: answers are
- * kept, partial ones too, and a failure is tried again only after a wait.
+ * The one request that reads the pages of a story and writes its article. A
+ * failure waits before it is tried again; nothing of the answer is kept.
  *
  * @module domains/news/services/composer/reader
  */
-import { createHash } from 'node:crypto'
-import {
-  type QuotedClaim,
-  readMainClaim,
-  readNewsSources,
-} from '@ai/agents/news-reader'
-import type { CatalogEntry, SourcePage } from '@ai/tools'
-import { type PageReading, pageReading } from '@news/cache/page-reading'
-import {
-  factsOfReading,
-  placed,
-  quoted,
-  type ReadFacts,
-} from '@news/utils/source-claims'
+import { authorNewsArticle, type PageArticle } from '@ai/agents/news-author'
+import type { SourcePage } from '@ai/tools'
+import { pageReading } from '@news/cache/page-reading'
+import { factsOfReading, type ReadFacts } from '@news/utils/source-claims'
 import type { StoryInput } from '@news/utils/story-input'
+import { notePageRequest } from './pace'
+import { afterFailure, hashOfPages, isSpent, knownOf } from './tries'
 
-const HOUR_MS = 3_600_000
-/** After the first failure and the second; the third one is the last. */
-const WAITS_MS = [HOUR_MS, 6 * HOUR_MS]
-const MAX_FAILURES = WAITS_MS.length + 1
-
-export interface PagesRead {
-  found: (ReadFacts & { provider: string }) | null
-  /** A model failed and will be asked again later. */
-  isWaiting: boolean
+export interface Answer {
+  /** `null`: it verified no news. */
+  found: ReadFacts | null
+  article: PageArticle
+  provider: string
+  model: string
+  spent?: { requests: number; tokens: number }
+  /** The catalog lines the author was given. */
+  lines?: { text: string }[]
 }
 
-const hashOf = (pages: readonly SourcePage[]) =>
-  createHash('sha256').update(JSON.stringify(pages)).digest('hex')
+export interface PagesRead {
+  answer: Answer | null
+  /** A model failed and will be asked again later. */
+  isWaiting: boolean
+  /** These facts were asked about already: no model writes them again. */
+  isAsked?: boolean
+  /** Its answered drafts were all too short: nobody is asked again. */
+  isSpent?: boolean
+}
 
-const isWaitingFor = ({ until }: PageReading) => until > Date.now()
+export interface Asked {
+  urls: string[]
+  pages: readonly SourcePage[]
+  catalog: readonly { text: string }[]
+  labelled: StoryInput
+  /** Called right before a first request; a retry needs no leave. */
+  mayAsk: () => Promise<boolean>
+  /** The rule of this kind of news. */
+  rule?: string
+  /** Catalog lines that cost a request: asked only when the pages are. */
+  more?: () => Promise<{ text: string }[]>
+}
 
 /** Asked before any page is opened: a story that waits costs nothing. */
 export const mustWait = async (urls: string[]): Promise<boolean> => {
   const known = await pageReading.get(urls)
-  return known !== null && isWaitingFor(known)
+  return known !== null && known.until > Date.now()
 }
 
-const failed = (known: PageReading): PageReading => ({
-  ...known,
-  failures: known.failures + 1,
-  until: Date.now() + (WAITS_MS[known.failures] ?? 0),
-})
-
-/** Asks what is still missing, one question at a time. */
-const ask = async (
-  known: PageReading,
-  pages: readonly SourcePage[],
-  entry: CatalogEntry | null
-): Promise<PageReading> => {
-  const keep = (claims: QuotedClaim[]) =>
-    claims.flatMap((claim) => placed(claim, pages) ?? [])
-  if (known.claims === null) {
-    const reading = await readNewsSources(pages, entry)
-    if (!reading) return failed(known)
-    const main = reading.main && placed(reading.main, pages)
-    return {
-      ...known,
-      provider: reading.provider,
-      claims: keep(reading.claims),
-      hasMain: !!main,
-    }
+export const readPages = async ({
+  urls,
+  pages,
+  catalog,
+  labelled,
+  mayAsk,
+  rule,
+  more,
+}: Asked): Promise<PagesRead> => {
+  const hash = hashOfPages(pages)
+  const known = knownOf(hash, await pageReading.get(urls))
+  const none = { answer: null, isWaiting: false }
+  if (isSpent(known)) return { ...none, isSpent: true }
+  if (known.until > Date.now()) return { ...none, isWaiting: true }
+  const { tried = [], unread, short, unanswered } = known
+  const isFirst =
+    !known.failures &&
+    !known.quotaSince &&
+    !tried.length &&
+    !(unread || short || unanswered)
+  if (isFirst && !(await mayAsk())) {
+    return { ...none, isAsked: true }
   }
-  const again = await readMainClaim(pages)
-  if (!again) return failed(known)
-  return {
-    ...known,
-    provider: again.provider,
-    again: again.claim && placed(again.claim, pages),
+  notePageRequest()
+  const added = (await more?.()) ?? []
+  const lines = [...catalog, ...added]
+  const result = await authorNewsArticle(pages, lines, {
+    rule,
+    ...(tried.length && { exclude: tried }),
+  })
+  if (!result.ok) {
+    const next = afterFailure(known, result.error?.reason)
+    await pageReading.set(urls, next)
+    return { ...none, isWaiting: next.until > 0 }
   }
-}
-
-const factsOf = (
-  { claims, hasMain, again, provider }: PageReading,
-  pages: readonly SourcePage[],
-  labelled: StoryInput
-) => {
-  if (!claims) return null
-  const all = claims.map((claim) => quoted(claim, pages))
-  const read = (main: QuotedClaim | null, list: QuotedClaim[]) => {
-    const found = factsOfReading({ main, claims: list }, pages, labelled)
-    return found && { ...found, provider }
+  // Failures stay: a draft too short to keep adds to them.
+  await pageReading.set(urls, {
+    hash,
+    failures: known.failures,
+    until: 0,
+    ...(tried.length && { tried }),
+    ...(unread && { unread }),
+    ...(short && { short }),
+  })
+  const { article, ...reading } = result.output
+  const found = factsOfReading(reading, pages, labelled)
+  const { provider, model } = result
+  const { requests, usage } = result
+  const spent = {
+    requests,
+    tokens: (usage?.inputTokens ?? 0) + (usage?.outputTokens ?? 0),
   }
-  const first = read(hasMain ? all[0] : null, all)
-  if (first?.isMainRead || !again) return first
-  const main = quoted(again, pages)
-  const second = read(main, [main, ...all])
-  return second?.isMainRead ? second : first
-}
-
-export const readPages = async (
-  urls: string[],
-  pages: readonly SourcePage[],
-  entry: CatalogEntry | null,
-  labelled: StoryInput
-): Promise<PagesRead> => {
-  const hash = hashOf(pages)
-  const stored = await pageReading.get(urls)
-  let known: PageReading =
-    stored?.hash === hash
-      ? stored
-      : {
-          hash,
-          provider: '',
-          claims: null,
-          hasMain: false,
-          failures: 0,
-          until: 0,
-        }
-  let found = factsOf(known, pages, labelled)
-  const isComplete = () => !!found?.isMainRead || known.again !== undefined
-  while (!isComplete() && known.failures < MAX_FAILURES) {
-    if (isWaitingFor(known)) return { found, isWaiting: true }
-    const { failures } = known
-    known = await ask(known, pages, entry)
-    await pageReading.set(urls, known)
-    if (known.failures > failures) break
-    found = factsOf(known, pages, labelled)
-  }
-  return { found, isWaiting: !isComplete() && isWaitingFor(known) }
+  const answer = { found, article, provider, model, spent, lines }
+  return { answer, isWaiting: false }
 }

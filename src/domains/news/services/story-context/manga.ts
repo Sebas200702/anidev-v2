@@ -20,6 +20,7 @@ export const mangaContext = async (id: number): Promise<CatalogContext> => {
   }))
   return {
     name: full.title,
+    synopsis: full.synopsis,
     format: known(full.type),
     studios: [],
     source: null,

@@ -24,12 +24,15 @@ const doubtOf = ({ main }: StoryInput): Doubt =>
 export const storePlaceholder = async (
   story: StoryRecord,
   built: StoryInput,
-  unclearEntry?: string
+  unclearEntry?: string,
+  /** Why it is never published: nobody has to look at it. */
+  discarded?: { reason: string; notes?: Doubt[] }
 ): Promise<ComposeResult> => {
   const { article } = story
   const draft = built.main.isFound ? briefDraft(built) : placeholderDraft(built)
   const decide = (): Doubt[] => [
-    doubtOf(built),
+    { ...doubtOf(built), ...(discarded && { detail: discarded.reason }) },
+    ...(discarded?.notes ?? []),
     ...deceasedDoubts(built.deceased),
     ...(unclearEntry
       ? [{ code: 'no-entry' as const, detail: unclearEntry }]
@@ -40,6 +43,7 @@ export const storePlaceholder = async (
     isAutomatic: true,
     shown: story.shown,
     mark: markOf(story),
+    ...(discarded && { isFinal: () => true }),
   }
   const saved = article
     ? await newsDraftRepository.replaceDraft(
@@ -56,6 +60,7 @@ export const storePlaceholder = async (
     status: 'stored',
     needsFacts: true,
     isPublished: false,
+    ...(saved.isDiscarded && { isDiscarded: true as const }),
     storyId: story.id,
     articleId: saved.id,
     slug: saved.slug,

@@ -4,9 +4,11 @@
  *
  * @module domains/news/services/news-pages/service
  */
+import { newsArticleRepository } from '@news/repositories/news-article'
 import { newsService } from '@news/services/news'
+import { newsSectionService } from '@news/services/news-sections'
 import { newsSubjectService } from '@news/services/news-subjects'
-import type { NewsCard } from '@news/types'
+import type { NewsArticle, NewsCard, NewsEntity } from '@news/types'
 import { groupByDay } from '@news/utils/news-dates'
 import type { NewsTabId } from '@news/utils/news-tabs'
 import { logger } from '@utils/logger-util'
@@ -23,6 +25,25 @@ const withSubjects = (cards: NewsCard[]): Promise<NewsStory[]> =>
       subject: await newsSubjectService.get(card.mainEntity),
     }))
   )
+
+/** Read only for a body that asks; without the sources, no lists. */
+const readSections = async (
+  main: NewsEntity | null,
+  { id, type, body }: NewsArticle
+) => {
+  const isWorks = main?.type === 'staff' && type === 'obituary'
+  if (!main || !(isWorks || body.some((b) => b.type === 'catalog'))) return {}
+  try {
+    const signals = await newsArticleRepository.findSignalFacts(id)
+    return await newsSectionService.get(main, body, {
+      signals,
+      isObituary: type === 'obituary',
+    })
+  } catch (error) {
+    logger.warn({ err: error }, 'News sections not read')
+    return {}
+  }
+}
 
 export const newsPageService = {
   async getLanding(tab: NewsTabId, page: number) {
@@ -52,7 +73,8 @@ export const newsPageService = {
     const article = await newsService.getArticle(id)
     if (!article) return null
     const main = article.entities[0] ?? null
-    const [subject, artwork, same, latest] = await Promise.all([
+    const [sections, subject, artwork, same, latest] = await Promise.all([
+      readSections(main, article),
       newsSubjectService.getCard(main),
       newsSubjectService.artwork(main, article.body),
       main ? newsService.listForEntity(main.type, main.id, RELATED + 1) : [],
@@ -65,6 +87,7 @@ export const newsPageService = {
     )
     return {
       article,
+      sections,
       subject,
       artwork,
       related: await withSubjects([...related.values()].slice(0, RELATED)),

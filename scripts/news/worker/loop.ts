@@ -33,10 +33,13 @@ const round = async ({ compose, withLock, log, limit }: WorkerDeps) => {
       log('news-worker round=skipped reason=locked')
       return true
     }
-    const { results, stopped } = locked.value
-    const stored = results.filter((r) => r.status === 'stored').length
+    const { results, rechecks, stopped } = locked.value
+    const stored = results.filter((r) => r.status === 'stored')
+    const published =
+      stored.filter((r) => r.isPublished).length + (rechecks?.published ?? 0)
     log(
-      `news-worker round=done stored=${stored} seen=${results.length}` +
+      `news-worker round=done stored=${stored.length} seen=${results.length}` +
+        ` rechecked=${rechecks?.checked ?? 0} published=${published}` +
         (stopped ? ` stopped=${stopped}` : '')
     )
     return true

@@ -7,6 +7,7 @@
 import { animeFullService } from '@anime/services/anime-full'
 import { mangaDetailsService } from '@manga/services/manga-detail'
 import { newsArtworkService } from '@news/services/news-artwork'
+import { studioNames } from '@news/services/studio-names'
 import type { NewsBlock, NewsEntity } from '@news/types'
 import { DomainError } from '@shared/errors/app-error'
 import { SUBJECT_LOADERS } from './loaders'
@@ -40,10 +41,10 @@ const known = (value: string | number | null) =>
 const facts = async ({ type, id }: NewsSubject) => {
   if (type === 'anime') {
     const { value } = await animeFullService.getAnimeFullByMalId(id)
-    const studios = value.producers.filter((p) => p.role === 'studio')
+    const studios = await studioNames(value.producers)
     return {
       meta: [known(value.type), known(value.year)].filter(Boolean).join(' · '),
-      company: studios.map((p) => p.name).join(', '),
+      company: studios.join(', '),
     }
   }
   if (type === 'manga') {

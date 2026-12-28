@@ -1,64 +1,64 @@
 /**
- * Adds the artwork to a draft, reads it again and builds what decides, inside
- * the storing transaction, whether it publishes itself.
+ * Judges a draft with its second reader, adds its artwork and catalog lists,
+ * and builds what decides, inside the storing transaction, whether it
+ * publishes itself. A draft for a person keeps every sentence, marked.
  *
  * @module domains/news/services/composer/gate
  */
 import { env } from '@config/env'
-import {
-  type Evidence,
-  newsDraftRepository,
-  type StoryRecord,
+import type {
+  Evidence,
+  GateOptions,
+  StoryRecord,
 } from '@news/repositories/news-draft'
-import { litArtwork } from '@news/services/lit-artwork'
-import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
-import { newsDoubts, type Reading } from '@news/utils/news-doubts'
-import { isSureLink, isUsableLink } from '@news/utils/news-links'
-import { sentencesOf } from '@news/utils/news-doubts/sentences'
+import { illustrate } from '@news/utils/illustrate'
+import { newsDoubts } from '@news/utils/news-doubts'
+import { isSureLink } from '@news/utils/news-links'
 import { pickArtwork } from '@news/utils/pick-artwork'
-import { unsupported } from '@news/utils/source-claims'
+import { pruneStory } from '@news/utils/prune-draft'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
-import { logger } from '@utils/logger-util'
+import { cutNote } from './cut-note'
+import { artworkOf, chosenNote, contextOf } from './extras'
 import { markOf } from './mark'
-import { readAgain, textsOf } from './reading'
+import type { Judged } from './read-alone'
+import { secondLook } from './second-look'
+import { sensitiveOf } from './sensitive'
 import type { ReadStory } from './sources'
+import { hasNoEntry } from './sure-links'
 
-const mainOf = (story: StoryRecord) =>
-  story.links.find((link) => link.isMain && isUsableLink(link))
-
-/** An entry we chose is told to the editor, who confirms or changes it. */
-const chosenNote = (story: StoryRecord, name: string | null) => {
-  const main = mainOf(story)
-  return main && !isSureLink(main)
-    ? `Chosen among the candidates, to be confirmed: ${name ?? main.id} (${main.type})`
-    : undefined
-}
-
-const artworkOf = async (story: StoryRecord) => {
-  const main = mainOf(story)
-  try {
-    const images = main ? await newsArtworkService.options(main) : []
-    return { blocks: pickArtwork(await litArtwork(images)), hasFailed: false }
-  } catch (error) {
-    logger.warn({ err: error, storyId: story.id }, 'News artwork not read')
-    return { blocks: [], hasFailed: true }
-  }
-}
+/** What the stored row has to still be for the draft to replace it. */
+const seenOf = (story: StoryRecord) => ({
+  shown: story.shown,
+  mark: markOf(story),
+})
 
 export const prepare = async (
   story: StoryRecord,
-  { built, sources, isSuspicious }: ReadStory,
+  read: ReadStory,
   written: NewsDraft,
-  /** `false` for a rewrite an editor asked for: it never publishes. */
   canPublish: boolean,
   unclearEntry?: string
 ) => {
+  const { built, sources, isSuspicious } = read
   const art = await artworkOf(story)
-  const draft = { ...written, body: [...written.body, ...art.blocks] }
+  const context = await contextOf(story)
+  const paragraphs = sources?.pages.flatMap((page) => page.paragraphs) ?? null
+  const pruned = pruneStory(written, built, paragraphs)
   const isAutoOn = env.NEWS_AUTO_PUBLISH === 'true'
-  const known = {
-    draft,
+  const isUnattended = canPublish && isAutoOn
+  const sensitive = isUnattended ? sensitiveOf(read, written) : null
+  // Added at the end, so doubts keep their blocks.
+  const illustrated = (draft: NewsDraft): NewsDraft => {
+    const count = draft.body.filter((b) => b.type === 'paragraph').length
+    const added = [
+      ...illustrate(draft.body, built, context),
+      ...pickArtwork(art.images, count),
+    ]
+    return { ...draft, body: [...draft.body, ...added] }
+  }
+  const known = (draft: NewsDraft) => ({
+    draft: illustrated(draft),
     type: story.type,
     events: built.events,
     language: NEWS_LANGUAGE,
@@ -67,42 +67,49 @@ export const prepare = async (
     isSuspicious,
     deceased: built.deceased,
     unclearEntry: unclearEntry ?? chosenNote(story, built.subject),
-    unsupported: sources
-      ? unsupported(sentencesOf(textsOf(written)), built)
-      : [],
-  }
-  // Read again under the lock: this one only spares a useless reading.
-  const usedToday =
-    canPublish && isAutoOn ? await newsDraftRepository.publishedToday() : 0
-  // The free checks first: a second model reads only what could publish.
-  const free = newsDoubts({
-    ...known,
-    reading: { status: 'skipped' },
-    hasSureMain: story.links.some((link) => link.isMain && isSureLink(link)),
-    isAdult: false,
-    isStillShown: true,
-    isAutoOn,
-    publishedToday: usedToday,
+    isUnattended,
+    sensitive,
+    hasNoEntry: !unclearEntry && hasNoEntry(story),
   })
-  const isDue = canPublish && free.length === 1 && free[0].code === 'no-reading'
-  const reading: Reading =
-    isDue && sources
-      ? await readAgain(sources, built.input.catalog, draft)
-      : { status: 'skipped' }
-  const decide = (seen: Evidence) =>
-    newsDoubts({
+  // Grave news ends it: no reader is asked.
+  const { draft, ...judged }: Judged = sensitive
+    ? { draft: written, reading: { status: 'skipped' }, unsupported: [] }
+    : await secondLook({
+        read,
+        draft: written,
+        pruned,
+        isAutomatic: isUnattended,
+      })
+  const final = { ...known(draft), ...judged }
+  const { reading } = judged
+  const isWhole = reading.status === 'read' && reading.isWhole === true
+  const decide = (seen: Evidence) => {
+    const doubts = newsDoubts({
       ...seen,
-      ...known,
-      reading,
+      ...final,
       // Holds of the automatic path say nothing about a rewrite.
       isAutoOn: !canPublish || isAutoOn,
       publishedToday: canPublish ? seen.publishedToday : 0,
     })
-  const options = {
+    // What held it while it was read may be gone when it is stored.
+    if (isUnattended && !isWhole && !doubts.length) {
+      doubts.push({ code: 'no-reading' })
+    }
+    // A note for whoever reviews it: by itself it holds nothing.
+    return doubts.length ? [...doubts, ...cutNote(sources?.ledger)] : doubts
+  }
+  /** As far as is known before it is stored. */
+  const foreseen = () =>
+    decide({
+      hasSureMain: story.links.some((link) => link.isMain && isSureLink(link)),
+      isAdult: false,
+      isStillShown: true,
+      publishedToday: 0,
+    })
+  const options: GateOptions = {
     canPublish,
     isAutomatic: canPublish,
-    shown: story.shown,
-    mark: markOf(story),
+    ...seenOf(story),
   }
-  return { draft, decide, options }
+  return { draft: final.draft, decide, foreseen, options }
 }

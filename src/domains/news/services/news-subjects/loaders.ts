@@ -13,10 +13,10 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import { musicService } from '@music/services/music'
 import type { NewsEntityType } from '@news/types'
 import { characterService } from '@people/services/character'
-import { personService } from '@people/services/person'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { producerDetailsService } from '@producer/services/producer-details'
 import { buildCatalogHref, buildNamedEntityHref } from '@utils/entity-route'
+import { shownPerson } from './person'
 import type { NewsSubject } from './types'
 
 type Loaded = Omit<NewsSubject, 'type' | 'id'>
@@ -90,11 +90,11 @@ export const SUBJECT_LOADERS: Record<
     }
   },
   staff: async (id) => {
-    const { value } = await personService.getProfile(id)
+    const value = await shownPerson(id)
     return {
       name: value.name,
       href: buildPersonHref({ malId: id, name: value.name }),
-      coverUrl: cover('staff', id, 'image'),
+      coverUrl: cover('staff', id),
       artUrl: null,
     }
   },

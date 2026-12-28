@@ -22,7 +22,7 @@ export const saveArticle = (
     if (article.status === 'discarded') return refuse('status')
     const choice = await entryChoice(article.storyId, content.entry)
     if (!choice) return refuse('entry')
-    if (!(await ownsArtwork(content))) return refuse('artwork')
+    if (!(await ownsArtwork(content, article.storyId))) return refuse('artwork')
 
     const values = draftOf(article, content)
     const isPublic = article.status === 'published'

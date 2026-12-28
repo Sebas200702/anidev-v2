@@ -12,7 +12,7 @@ import { newsSubjectService } from '@news/services/news-subjects'
 import { ownDrawing } from '@news/utils/news-drawing'
 import { selectedLink } from '@news/utils/news-links'
 import { shortReason } from '@news/utils/review-doubts'
-import { ageLabel } from '@news/utils/review-view'
+import { ageLabel, factRows } from '@news/utils/review-view'
 import type { ReviewRow } from './types'
 
 export const loadRow = async (
@@ -29,11 +29,18 @@ export const loadRow = async (
     newsSubjectService.get(main),
     newsSubjectService.artwork(main, body),
   ])
-  const doubts = published ? [] : newsDoubtsSchema.parse(article.doubts)
+  const doubts = published
+    ? []
+    : newsDoubtsSchema
+        .parse(article.doubts)
+        .filter((doubt) => !chosen || doubt.code !== 'no-entry')
+  const signals = published
+    ? []
+    : await newsReviewRepository.readSignals(article.storyId)
   // "Not enough facts" tells nothing: this private queue shows the headline.
-  const [source] = doubts.some((doubt) => doubt.code === 'no-facts')
-    ? await newsReviewRepository.readSignals(article.storyId)
-    : []
+  const source = doubts.some((doubt) => doubt.code === 'no-facts')
+    ? signals[0]
+    : undefined
   const by = published?.approvedVia === 'system' ? 'Automatic' : 'By a person'
   return {
     id,
@@ -42,7 +49,14 @@ export const loadRow = async (
     // The poster first: a banner cropped to a square is a blur.
     thumb: subject?.coverUrl ?? artwork.hero,
     scene: ownDrawing(article.type)?.scene ?? 'expect',
-    reason: published ? by : shortReason(doubts, article.type),
+    reason: published
+      ? by
+      : shortReason(doubts, article.type, {
+          sources: new Set(signals.map(({ sourceName }) => sourceName)).size,
+          hasEntries: links.length > 0,
+          title: article.title,
+          facts: factRows(signals),
+        }),
     age: ageLabel(published?.publishedAt ?? article.createdAt),
   }
 }

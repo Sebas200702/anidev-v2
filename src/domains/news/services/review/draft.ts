@@ -28,7 +28,7 @@ const holds = (
 
 const isFilled = (code: string, { entry, opening }: NewsContent) =>
   (code === 'no-entry' && entry !== null) ||
-  (code === 'no-artwork' && opening !== null)
+  (code === 'no-artwork' && opening !== null && entry !== null)
 
 /** Changed text is a person's; the model name stays for the queue. */
 export const draftOf = (article: ReviewArticle, content: NewsContent) => {
