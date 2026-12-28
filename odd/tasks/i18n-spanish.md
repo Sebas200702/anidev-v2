@@ -52,3 +52,13 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - **L9** (2026-12-28): local database restored from the production backup of the day and migrated; the previous one is kept as `anidev_pre_prod_20261228`. This supersedes the 503 noted in L7.
 - **L10** (2026-12-28): still English: work titles, names, synopses and news (out of scope); TMDB attribution (required wording); "Song by Artist" composed on the server for party messages; titles stored in queue items (`Episode N`, `Ch. N`); image search and party API error messages; verification email; OG images. System playlist names are not drawn by any interface yet.
 - **L11** (2026-12-28): not verified: E2E suite, signed-in screens, party rooms, player and reader overlays in a browser, narrow (phone) widths.
+
+- Manual check on `/es` (2026-12-28): signed-in preferences and onboarding,
+  episode player, manga chapter list and reader, AniParty lobby, create dialog
+  and room, and phone width (home, anime, anime page, episode, search,
+  calendar, manga page). Fixed: the "Discover" settings group and the chapter
+  count. The E2E run predates the last translation fixes.
+- Still in English, closed or near-closed catalogs: country names on studio and
+  artist profiles (`formatCountry` uses `en`); artist genres, instruments and
+  occupations; staff occupations; most staff credit roles. Queue-stored labels
+  (`Ch. N`) also stay in English.
