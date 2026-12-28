@@ -61,6 +61,7 @@ export const createEpisodeEngine = (
     heights: [],
     isLoading: false,
     createTrack: deps.createTrack,
+    fetchImpl: deps.fetchImpl,
   }
   let recover: (() => Promise<void>) | undefined
   ctx.failover = createEngineFailover(

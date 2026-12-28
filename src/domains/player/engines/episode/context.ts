@@ -74,6 +74,8 @@ export interface EpisodeContext {
   alignToRoom?: () => void
   /** Builds track elements (injected in tests). */
   createTrack?: (tag: 'track') => HTMLTrackElement
+  /** Reads subtitle files (injected in tests). */
+  fetchImpl?: typeof fetch
 }
 
 /** Every playable source of the loaded playback. */

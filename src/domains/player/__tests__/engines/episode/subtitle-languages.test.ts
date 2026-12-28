@@ -73,3 +73,34 @@ describe('toPlayerSubtitles bound to the source', () => {
     ).toEqual(['/kiwi-en', '/os-es'])
   })
 })
+
+describe('toPlayerSubtitles choice order', () => {
+  const tracksOf = (...providers: string[]) =>
+    providers.map((provider, id) => ({
+      id,
+      provider,
+      language: 'en',
+      url: `/${provider}`,
+    }))
+  const pick = (playing: string, ...providers: string[]) =>
+    toPlayerSubtitles(tracksOf(...providers), 'en', playing)[0]?.src
+
+  it('takes the own track over one of the same file', () => {
+    expect(pick('aniyan', 'sun', 'nineanime', 'aniyan')).toBe('/aniyan')
+  })
+
+  it('takes a track of the same file over another provider', () => {
+    expect(pick('aniyan', 'opensubtitles', 'sun', 'justanime')).toBe(
+      '/justanime'
+    )
+  })
+
+  it('shares no file with a playing source outside the group', () => {
+    expect(pick('sun', 'bee', 'nineanime')).toBe('/bee')
+  })
+
+  it('leaves opensubtitles last', () => {
+    expect(pick('sun', 'opensubtitles', 'bee')).toBe('/bee')
+    expect(pick('sun', 'opensubtitles')).toBe('/opensubtitles')
+  })
+})

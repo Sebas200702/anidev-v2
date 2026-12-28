@@ -76,6 +76,7 @@ const guardTracks = (video: HTMLVideoElement, label: string | null): void => {
  * @param video - The engine's element
  * @param tracks - Soft subtitle tracks of the chosen option
  * @param active - Label of the track to show, `null` for none
+ * @returns The elements built, in the order of `tracks`
  */
 export const syncSubtitleTracks = (
   video: HTMLVideoElement,
@@ -83,10 +84,10 @@ export const syncSubtitleTracks = (
   active: string | null,
   create: (tag: 'track') => HTMLTrackElement = (tag) =>
     document.createElement(tag)
-): void => {
+): HTMLTrackElement[] => {
   for (const old of video.querySelectorAll?.('track[data-episode]') ?? [])
     old.remove()
-  for (const track of tracks) {
+  const elements = tracks.map((track) => {
     const element = create('track')
     element.kind = 'subtitles'
     element.src = track.src
@@ -94,9 +95,11 @@ export const syncSubtitleTracks = (
     element.label = track.label
     element.dataset.episode = ''
     video.append(element)
-  }
+    return element
+  })
   enforceSingleSubtitleTrack(video.textTracks, active)
   guardTracks(video, active)
+  return elements
 }
 
 /** Changes the speed of the element alone, not the person's preference. */

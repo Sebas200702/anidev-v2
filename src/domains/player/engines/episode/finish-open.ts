@@ -6,7 +6,7 @@
 import { applyQuality } from './after-load'
 import type { EpisodeContext } from './context'
 import { publishSelection, subtitlesOf } from './selection'
-import { syncSubtitleTracks } from './video'
+import { showSubtitles } from './subtitle-sync'
 
 /** Label of the subtitle track to show. */
 export const activeSubtitleLabel = (ctx: EpisodeContext): string | null =>
@@ -29,12 +29,7 @@ export const finishOpen = async (
     applyQuality(ctx, undefined, false)
   }
   publishSelection(ctx)
-  syncSubtitleTracks(
-    ctx.video,
-    subtitlesOf(ctx),
-    activeSubtitleLabel(ctx),
-    ctx.createTrack
-  )
+  showSubtitles(ctx, subtitlesOf(ctx), activeSubtitleLabel(ctx))
   ctx.watchCues?.()
   ctx.refreshPreview?.()
 }

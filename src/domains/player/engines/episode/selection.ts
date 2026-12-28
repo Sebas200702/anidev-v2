@@ -19,6 +19,7 @@ import {
 } from './languages'
 import { cutOf, fitsRoom, isOptionOn, optionForRoom } from './room-version'
 import { patchSession } from './session'
+import { usableTracks } from './subtitle-verdicts'
 import type { EpisodePlaybackSource, EpisodeSubtitle } from './types'
 
 /** Candidate sources of the chosen option, in fallback order. */
@@ -57,7 +58,7 @@ export const chooseOption = (ctx: EpisodeContext): void => {
 export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] => {
   if (ctx.option?.kind !== 'sub' || !ctx.data) return []
   const language = ctx.isSubtitleOff ? undefined : ctx.option.language
-  return toPlayerSubtitles(ctx.data.subtitles, language, ctx.playing?.provider)
+  return toPlayerSubtitles(usableTracks(ctx), language, ctx.playing?.provider)
 }
 
 /** Writes languages, servers and subtitles into the session. */

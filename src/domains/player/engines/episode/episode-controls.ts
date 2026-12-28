@@ -20,7 +20,7 @@ import {
 import { isSameOption, languageKey } from './languages'
 import { fitsRoom } from './room-version'
 import { createSourceSwitch, pickLanguage, rememberLanguage } from './switch'
-import { syncSubtitleTracks } from './video'
+import { showSubtitles } from './subtitle-sync'
 
 /** Controls plus the shared "reopen the current position" step. */
 export interface EpisodeControlsBundle {
@@ -116,7 +116,7 @@ export const createEpisodeControls = (
           subtitleLanguage: label === null ? null : language,
           isSubtitleOff: language === null,
         })
-        syncSubtitleTracks(video, tracks, label, ctx.createTrack)
+        showSubtitles(ctx, tracks, label)
         ctx.watchCues?.()
       },
       setRate(rate) {
