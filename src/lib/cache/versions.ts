@@ -85,7 +85,7 @@ export const CACHE_VERSIONS = {
   sceneCrowdPending: 1,
   sceneCrowdIpq: 1,
   mediaAsset: 2,
-  sitemap: 2,
+  sitemap: 3,
   newsArticle: 3,
   newsList: 3,
   welcome: 1,

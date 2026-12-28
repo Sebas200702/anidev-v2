@@ -32,7 +32,7 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   searchAll: { version: 8, fingerprint: 'fe59ea964b35' },
   newsArticle: { version: 3, fingerprint: '2b5c4ee33d15' },
   newsList: { version: 3, fingerprint: 'b77cee3a8017' },
-  sitemap: { version: 2, fingerprint: '6b475a19e051' },
+  sitemap: { version: 3, fingerprint: '6b475a19e051' },
   characterProfile: { version: 5, fingerprint: 'a76cab993be8' },
   personProfile: { version: 6, fingerprint: 'e09423efb5fc' },
   peopleMedia: { version: 4, fingerprint: '173a64434870' },

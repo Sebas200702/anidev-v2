@@ -63,4 +63,56 @@ describe('resolveSongPage', () => {
     })
     expect(load).not.toHaveBeenCalled()
   })
+
+  it('redirects a v1 path to the canonical URL in one hop', async () => {
+    const load = vi.fn(async () => ({ title: 'Bibitto Love' }))
+    expect(await resolveSongPage({ id: 'Bibitto-Love_11397', load })).toEqual({
+      kind: 'redirect',
+      location: '/music/11397/bibitto-love',
+    })
+    expect(load).toHaveBeenCalledWith(11397)
+  })
+
+  it('redirects a v1 path to the bare id when the title has no slug', async () => {
+    const result = await resolveSongPage({
+      id: 'Old-Title_9',
+      load: async () => ({ title: '   ' }),
+    })
+    expect(result).toEqual({ kind: 'redirect', location: '/music/9' })
+  })
+
+  it('keeps unknown v1 ids not-found and infra failures degraded', async () => {
+    expect(
+      await resolveSongPage({ id: 'Title_9', load: async () => null })
+    ).toEqual({ kind: 'not-found' })
+    const down = async () => {
+      throw infra()
+    }
+    expect(await resolveSongPage({ id: 'Title_9', load: down })).toEqual({
+      kind: 'degraded',
+    })
+  })
+
+  it('ignores malformed v1 paths and ones with a slug segment', async () => {
+    const load = vi.fn(async () => ({ title: 'Gurenge' }))
+    for (const id of ['_9', 'Title_', 'Title_007', 'Title-9', 'abc']) {
+      expect(await resolveSongPage({ id, load })).toEqual({ kind: 'not-found' })
+    }
+    expect(
+      await resolveSongPage({ id: 'Title_9', slug: 'gurenge', load })
+    ).toEqual({ kind: 'not-found' })
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  it('keeps canonical, bare and stale-slug requests as before', async () => {
+    const load = async () => ({ title: 'Gurenge' })
+    const canonical = { kind: 'redirect', location: '/music/5002/gurenge' }
+    expect(await resolveSongPage({ id: '5002', load })).toEqual(canonical)
+    expect(await resolveSongPage({ id: '5002', slug: 'x_1', load })).toEqual(
+      canonical
+    )
+    expect(
+      await resolveSongPage({ id: '9', load: async () => ({ title: '   ' }) })
+    ).toMatchObject({ kind: 'ok', href: '/music/9' })
+  })
 })
