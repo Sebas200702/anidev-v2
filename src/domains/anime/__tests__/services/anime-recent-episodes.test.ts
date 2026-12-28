@@ -35,6 +35,7 @@ beforeEach(() => {
     { animeId: 1, number: 13, id: 101, title: 'The last one' },
     { animeId: 2, number: 4, id: 204, title: 'Episode 4' },
     { animeId: 3, number: 7, id: 307, title: 'Later today' },
+    { animeId: 4, number: 2, id: 402, title: 'Two days old' },
   ])
 })
 

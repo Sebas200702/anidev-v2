@@ -25,7 +25,7 @@ export const showRecentEpisodes = (now: number): void => {
     if (row.hidden) continue
     shown++
     const meta = row.querySelector('[data-card-part="meta"]')
-    const text = `Episode ${row.dataset.episode} · ${agoLabel(at, now)}`
+    const text = `Ep ${row.dataset.episode} · ${agoLabel(at, now)}`
     if (meta) meta.textContent = text
   }
   root.hidden = shown === 0

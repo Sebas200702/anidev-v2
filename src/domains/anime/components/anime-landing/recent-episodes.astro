@@ -32,9 +32,9 @@ const count = episodes.filter((episode) => hasAired(episode.at)).length
             <CardTile
               title={episode.title}
               href={`/anime/${episode.malId}/episode/${episode.number}`}
-              meta={`Episode ${episode.number} · ${formatClock(zonedParts(episode.at, JST_ZONE).minutes)} JST`}
+              meta={`Ep ${episode.number} · ${formatClock(zonedParts(episode.at, JST_ZONE).minutes)} JST`}
               shape="wide"
-              class="max-w-none!"
+              class="max-w-none! **:data-[card-part=meta]:whitespace-normal"
             >
               <MediaPlaceholder kind="anime-poster" />
               <Picture imageUrl={episode.imageUrl} alt="" placeholder={false} imageStyles="absolute inset-0 size-full object-cover" sizes="(min-width: 1280px) 20rem, (min-width: 640px) 45vw, 42vw" widths={[320, 640]} />

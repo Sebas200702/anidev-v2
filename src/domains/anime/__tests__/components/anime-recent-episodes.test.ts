@@ -33,7 +33,7 @@ describe('showRecentEpisodes', () => {
 
     const rows = [...document.querySelectorAll('li')]
     expect(rows.map((row) => row.hidden)).toEqual([true, false, true])
-    expect(rows[1].textContent?.trim()).toBe('Episode 8 · 7 h ago')
+    expect(rows[1].textContent?.trim()).toBe('Ep 8 · 7 h ago')
     expect(document.querySelector('[data-recent-count]')?.textContent).toBe(
       '1 in 24 h'
     )
