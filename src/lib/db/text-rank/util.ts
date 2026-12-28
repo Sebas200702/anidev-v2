@@ -60,14 +60,18 @@ export const textMatchTierSql = (text: SQL, query: string): SQL => {
   // Hot path: the prefix test runs first on the raw text (accent-tolerant
   // `~*`, no folding); whole words and an equal word key both imply it, so
   // most rows (plain "contains" hits) stop there.
+  // Folding costs ~60 us a text, so the rows that need the word key fold it
+  // once: `OFFSET 0` stops the planner from inlining it at each use.
   return sql`(CASE
     WHEN ${text} IS NULL OR NOT (${allPrefix})
       THEN ${CONTAINS_MATCH_TIER}
-    WHEN ${wordKey} = ${key} OR (${allWhole}
-      AND cardinality(string_to_array(${wordKey}, ' ')) = ${words.length})
-      THEN 0
-    WHEN ${allWhole} THEN 1
-    ELSE 2 END)`
+    ELSE (SELECT CASE
+      WHEN folded.key = ${key} OR (${allWhole}
+        AND cardinality(string_to_array(folded.key, ' ')) = ${words.length})
+        THEN 0
+      WHEN ${allWhole} THEN 1
+      ELSE 2 END
+      FROM (SELECT ${wordKey} AS key OFFSET 0) folded) END)`
 }
 
 /**

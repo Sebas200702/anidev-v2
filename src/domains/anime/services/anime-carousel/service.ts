@@ -14,6 +14,7 @@ import type {
   CarouselPool,
 } from '@anime/types'
 import { rotateCarouselItem } from '@anime/utils/rotate-artwork'
+import { singleFlight } from '@lib/cache/single-flight'
 import type { MediaAsset } from '@media/types'
 import { type RandomSource, sampleInOrder } from '@utils/random'
 import {
@@ -105,8 +106,10 @@ export const animeCarouselService = {
    */
   async getCarousel(random: RandomSource = Math.random): Promise<Carousel> {
     const criteria = pickCarouselCriteria(random)
-    const pool = await animeCarouselCache.wrap(criteria, () =>
-      buildPool(criteria)
+    // Concurrent misses of one theme share one build.
+    const flight = `anime:carousel:${JSON.stringify(criteria)}`
+    const pool = await singleFlight(flight, () =>
+      animeCarouselCache.wrap(criteria, () => buildPool(criteria))
     )
     return {
       theme: toCarouselTheme(pool.criteria),
