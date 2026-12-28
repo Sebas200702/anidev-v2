@@ -8,6 +8,7 @@ import type { InfoGroup } from '@components/info-card/types'
 import { pruneGroups, toWords } from '@components/info-card/helpers'
 import type { ArtistDetail } from '@music/types'
 import { buildLinksGroup } from '@people/components/entity-links'
+import { localizeFactWords } from '@people/utils/fact-values'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 import { formatNumber, joinParts } from './format'
@@ -83,7 +84,12 @@ export const buildArtistInfoGroups = (
     },
     {
       title: 'Genres',
-      blocks: [{ kind: 'words', words: toWords(artist.facts.genre) }],
+      blocks: [
+        {
+          kind: 'words',
+          words: toWords(localizeFactWords(locale, artist.facts.genre)),
+        },
+      ],
     },
     buildLinksGroup([...artist.websites, ...artist.links], locale),
   ])

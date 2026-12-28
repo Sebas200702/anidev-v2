@@ -4,6 +4,7 @@
  * @module domains/people/components/character-details/info-groups
  * @remarks Role, favorites and the work counts are left to the hero.
  */
+import { localizeFactWords } from '@people/utils/fact-values'
 import { pruneGroups, toWords } from '@components/info-card/helpers'
 import type { InfoGroup, InfoItem } from '@components/info-card/types'
 import { buildLinksGroup } from '@people/components/entity-links'
@@ -67,7 +68,7 @@ export const buildCharacterInfoGroups = (
   languages: { name: string; href: string }[] = [],
   locale?: Locale
 ): InfoGroup[] => {
-  const { facts } = getCharacterProfile(profile)
+  const { facts } = getCharacterProfile(profile, locale)
   const rows = getCharacterInfoRows(
     profile,
     facts,
@@ -98,7 +99,11 @@ export const buildCharacterInfoGroups = (
       blocks: LISTS.map(([label, kind]) => ({
         kind: 'words' as const,
         label,
-        words: toWords(profile.facts[kind] ?? value(label).split(', ')),
+        words: toWords(
+          (kind === 'occupation'
+            ? localizeFactWords(locale, profile.facts[kind])
+            : profile.facts[kind]) ?? value(label).split(', ')
+        ),
       })),
     },
     { title: 'Dubbed in', blocks: [{ kind: 'words', words: languages }] },

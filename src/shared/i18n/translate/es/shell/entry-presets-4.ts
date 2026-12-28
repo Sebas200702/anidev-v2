@@ -18,7 +18,7 @@ export const ENTRY_PRESETS_4_ES: Record<string, string> = {
   guest: 'invitado',
   'one search': 'una búsqueda',
   unverified: 'sin verificar',
-  'social only': 'solo redes',
+  'social only': 'solo cuenta vinculada',
   anonymous: 'anónimo',
   'signed in, not in list': 'con sesión, fuera de la lista',
   'signed in, in list': 'con sesión, en la lista',

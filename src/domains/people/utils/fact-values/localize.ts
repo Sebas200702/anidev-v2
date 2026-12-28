@@ -6,6 +6,11 @@
  */
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import FACTS_ALL_ES from './facts.es.json'
+
+const ALL_WORDS: Partial<Record<Locale, Record<string, string>>> = {
+  'es-419': FACTS_ALL_ES,
+}
 
 /** Never pass names: only kinds that hold common words. */
 export const localizeFactWords = (
@@ -13,5 +18,9 @@ export const localizeFactWords = (
   values: string[] | undefined
 ): string[] | undefined => {
   const t = translator(locale)
-  return values?.map((value) => t(value))
+  const all = ALL_WORDS[locale ?? 'en']
+  return values?.map((value) => {
+    const own = t(value)
+    return own === value ? (all?.[value.toLowerCase()] ?? value) : own
+  })
 }

@@ -6,7 +6,7 @@ export const MUSIC_LANDING_ES: Record<string, string> = {
     'El fragmento no cargó. Inténtalo de nuevo.',
   Correct: 'Correcto',
   'Correct.': 'Correcto.',
-  'Not quite.': 'Casi.',
+  'Not quite.': 'No exactamente.',
   'Your pick': 'Tu elección',
   'Press play, then pick the anime it opens.':
     'Dale a reproducir y elige el anime al que abre.',

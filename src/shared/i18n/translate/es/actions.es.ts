@@ -48,7 +48,7 @@ export const ACTIONS_ES: Record<string, string> = {
   'Remove {title} from the list?': '¿Quitar {title} de la lista?',
   'Your place is kept. The title comes back when you watch more of it.':
     'Se guarda por dónde vas. El título vuelve cuando veas más.',
-  'Keep it': 'Dejarlo',
+  'Keep it': 'Conservar',
   'Could not remove {title}': 'No se pudo quitar {title}',
   'Could not restore {title}': 'No se pudo restaurar {title}',
   '{title} removed from the list': '{title} quitado de la lista',

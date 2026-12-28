@@ -31,7 +31,8 @@ export const RULES_ES: Record<string, string> = {
   Block: 'Bloquear',
   'Always on for the host': 'Siempre activo para el anfitrión',
   'Just watch': 'Solo mirar',
-  'Only you and your DJs touch anything.': 'Solo tú y tus DJ tocan algo.',
+  'Only you and your DJs touch anything.':
+    'Solo tú y tus DJ pueden tocar los controles.',
   'Anything goes, once you say yes.': 'Todo vale, si tú dices que sí.',
   'Bring something': 'Trae algo',
   'Everyone adds. They ask to pause or skip.':

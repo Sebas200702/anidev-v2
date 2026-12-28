@@ -8,6 +8,7 @@
  * resizable from its corner (see `useMiniResize`); from `md` down the bottom
  * bar replaces it.
  */
+import { shownSubtitle } from '@player/utils/shown-subtitle'
 import { clientText } from '@shared/i18n/translate/client'
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { closePlayer, dispatch } from '@player/commands'
@@ -79,7 +80,7 @@ export function MiniPlayer() {
       <MiniMangaView
         cardRef={cardRef}
         title={item.title}
-        subtitle={item.subtitle}
+        subtitle={shownSubtitle(item)}
         artworkUrl={item.artworkUrl}
         pageCounter={formatPageCounter(position, duration)}
         progress={duration > 0 ? Math.min((position + 1) / duration, 1) : 0}
@@ -108,7 +109,7 @@ export function MiniPlayer() {
       locked={locked}
       cardRef={cardRef}
       title={item.title}
-      subtitle={item.subtitle}
+      subtitle={shownSubtitle(item)}
       lyricLine={lyricLine}
       artworkUrl={item.artworkUrl}
       width={width}

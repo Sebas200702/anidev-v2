@@ -51,6 +51,7 @@ export const NEWS_CLIENT: string[] = [
   'No model answered: plain template written',
   'Saved',
   'Published',
+  'Published::one',
   'Unpublished',
   'Discarded',
   'Rewritten',

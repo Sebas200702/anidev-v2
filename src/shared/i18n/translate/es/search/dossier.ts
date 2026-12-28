@@ -5,7 +5,7 @@
  */
 export const SEARCH_DOSSIER_ES: Record<string, string> = {
   Founded: 'Fundado',
-  Flagship: 'Insignia',
+  Flagship: 'Obra insignia',
   'In top 300': 'En el top 300',
   'Series in top 300': 'Series en el top 300',
   'Top-300 credits': 'Créditos en el top 300',

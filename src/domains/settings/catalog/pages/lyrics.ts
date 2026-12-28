@@ -98,7 +98,7 @@ const LOOK: Setting[] = [
     control: segments(
       option(400, 'Normal'),
       option(600, 'Bold'),
-      option(800, 'Heavy')
+      option(800, 'Heavy::weight')
     ),
     fallback: STYLE.weight,
   },

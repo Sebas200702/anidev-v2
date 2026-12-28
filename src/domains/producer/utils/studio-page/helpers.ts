@@ -4,6 +4,7 @@
  * @module domains/producer/utils/studio-page/helpers
  * @remarks Unknown values (`0`, blanks, `Unknown`) are left out, never printed.
  */
+import { localizeCountry } from '@shared/i18n/format'
 import type {
   EntityHeroProps,
   EntityInfoRow,
@@ -109,7 +110,7 @@ export const buildStudioInfoRows = (
     label: 'Established',
     value: localizeDateText(locale, established ?? ''),
   },
-  { label: 'Country', value: translator(locale)(country ?? '') },
+  { label: 'Country', value: localizeCountry(locale, country ?? '') },
   { label: 'Headquarters', value: headquarters ?? '' },
   { label: 'Founders', value: listValue(facts.founder, undefined, locale) },
   { label: 'Parent', value: listValue(facts.parent, undefined, locale) },

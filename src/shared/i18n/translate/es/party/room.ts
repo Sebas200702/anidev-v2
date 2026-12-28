@@ -41,7 +41,7 @@ export const ROOM_ES: Record<string, string> = {
     'La reproducción, la cola y los roles están en tus manos.',
   'Got it': 'Entendido',
   '{names} can do this here. Volume, subtitles and quality are always yours.':
-    '{names} puede hacer esto aquí. El volumen, los subtítulos y la calidad siempre son tuyos.',
+    'Quién puede hacer esto aquí: {names}. El volumen, los subtítulos y la calidad siempre son tuyos.',
   'You asked to {what}': 'Pediste {what}',
   'Whoever runs the room can say yes to this once.':
     'Quien dirige la sala puede aceptarlo por esta vez.',
@@ -73,7 +73,7 @@ export const ROOM_ES: Record<string, string> = {
     'Empieza para todos a la vez, en cuanto cargue.',
   'The room is playing': 'La sala está reproduciendo',
   'You stopped on this device. Come back to where everyone is.':
-    'Te detuviste en este dispositivo. Vuelve a donde están todos.',
+    'Detuviste la reproducción en este dispositivo. Vuelve a donde están todos.',
   'Play with the room': 'Reproducir con la sala',
   'This room just closed.': 'Esta sala se acaba de cerrar.',
   'Sign in to go in.': 'Inicia sesión para entrar.',

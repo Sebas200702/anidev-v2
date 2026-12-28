@@ -67,3 +67,28 @@ export const localizeUnknown = (
   locale: Locale | undefined,
   value: string
 ): string => (FALLBACKS.has(value) ? translator(locale)(value) : value)
+
+let regionCodes: Map<string, string> | undefined
+
+const codesByName = (): Map<string, string> => {
+  const english = new Intl.DisplayNames(['en'], { type: 'region' })
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+  return new Map(
+    letters.flatMap((a) =>
+      letters.map((b) => [english.of(a + b) ?? a + b, a + b] as const)
+    )
+  )
+}
+
+/** A country drawn by its English name; anything else as given. */
+export const localizeCountry = (
+  locale: Locale | undefined,
+  name: string
+): string => {
+  if (!locale || locale === 'en') return name
+  regionCodes ??= codesByName()
+  const code = regionCodes.get(name)
+  return code
+    ? (new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? name)
+    : name
+}

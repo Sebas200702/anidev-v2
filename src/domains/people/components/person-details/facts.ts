@@ -4,6 +4,7 @@
  * @module domains/people/components/person-details/facts
  * @remarks Every value that is unknown (`0`, blank) is left out.
  */
+import { localizeFactWords } from '@people/utils/fact-values'
 import type { EntityBar, EntityInfoRow } from '@components/entity-page'
 import type { PersonProfile, PersonStats } from '@people/types'
 import { type AboutFact, parseAbout } from '@people/utils/about-facts'
@@ -85,7 +86,11 @@ export const getPersonInfoRows = (
       label: 'Hobbies',
       value: stated.has('hobbies')
         ? ''
-        : listValue(profile.facts.hobby, undefined, locale),
+        : listValue(
+            localizeFactWords(locale, profile.facts.hobby),
+            undefined,
+            locale
+          ),
     },
     {
       label: 'Also known as',

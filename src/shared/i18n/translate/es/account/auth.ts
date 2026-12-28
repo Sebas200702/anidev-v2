@@ -49,7 +49,7 @@ export const AUTH_ES: Record<string, string> = {
   'The sign-in was not completed. Try again or use your email.':
     'No se completó el inicio de sesión. Vuelve a intentarlo o usa tu correo.',
   '{count} characters minimum': 'Mínimo {count} caracteres',
-  '{count} more to go': 'Faltan {count}',
+  '{count} more to go': 'Te faltan: {count}',
   'Checking how strong it is': 'Comprobando qué tan segura es',
   'Hard to guess': 'Difícil de adivinar',
   'Easy to guess': 'Fácil de adivinar',

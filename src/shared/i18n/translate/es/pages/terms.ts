@@ -18,7 +18,7 @@ export const TERMS_ES: Record<string, string> = {
     'No lo dañes, no lo sobrecargues ni extraigas sus datos más allá de la [API](/docs) documentada y sus límites de solicitudes.',
   'Accounts are personal': 'Las cuentas son personales',
   'An account is optional. Keep your password safe and your content respectful; you can ask to delete it any time.':
-    'La cuenta es opcional. Protege tu contraseña y mantén tu contenido respetuoso; puedes pedir que se elimine en cualquier momento.',
+    'La cuenta es opcional. Protege tu contraseña y mantén tu contenido respetuoso; puedes pedir que se elimine tu cuenta en cualquier momento.',
   'Content is third-party': 'El contenido es de terceros',
   'AniDev does not host video. Episodes and catalog data belong to their providers and owners.':
     'AniDev no aloja video. Los episodios y los datos del catálogo pertenecen a sus proveedores y propietarios.',

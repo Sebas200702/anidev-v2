@@ -22,7 +22,7 @@ export const LYRICS_WEIGHT_LABEL: Record<`${LyricsWeight}`, string> = {
   '500': 'Med',
   '600': 'Semi',
   '700': 'Bold',
-  '800': 'Black',
+  '800': 'Black::weight',
 }
 
 /** Swatch fill (design-token utility) and accessible name per colour. */

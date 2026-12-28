@@ -23,7 +23,7 @@ interface Props {
 const { name, label, mode, hasHour = false, class: className } = Astro.props
 const MODES = [
   { value: 'dark', label: 'Dark', icon: IconMoon },
-  { value: 'light', label: 'Light', icon: IconSun },
+  { value: 'light', label: 'Light::theme', icon: IconSun },
   { value: 'system', label: 'System', icon: IconDeviceDesktop },
   ...(hasHour ? [{ value: 'hour', label: 'By hour', icon: IconClock }] : []),
 ]

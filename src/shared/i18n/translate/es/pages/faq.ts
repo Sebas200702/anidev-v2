@@ -32,7 +32,7 @@ export const FAQ_ES: Record<string, string> = {
   'Playback and sources': 'Reproducción y fuentes',
   'Why does an episode not play?': '¿Por qué no se reproduce un episodio?',
   'AniDev does not host video. Episodes come from third-party providers, and a provider can be slow, change its files or go offline. The player tries the other available sources when one fails and remembers failing sources for everyone. If an episode still does not play, try again later or [report it](/contact).':
-    'AniDev no aloja video. Los episodios vienen de proveedores externos, y un proveedor puede estar lento, cambiar sus archivos o quedar fuera de línea. El reproductor prueba las otras fuentes disponibles cuando una falla y recuerda las fuentes que fallan para todos. Si un episodio sigue sin reproducirse, inténtalo más tarde o [repórtalo](/contact).',
+    'AniDev no aloja video. Los episodios vienen de proveedores externos, y un proveedor puede estar lento, cambiar sus archivos o quedar fuera de línea. El reproductor prueba las otras fuentes disponibles cuando una falla y recuerda para todos las fuentes que fallan. Si un episodio sigue sin reproducirse, inténtalo más tarde o [repórtalo](/contact).',
   'Are subtitles and dubs available?': '¿Hay subtítulos y doblaje?',
   'When a source offers them. Each source is marked as subbed or dubbed, and the available subtitle and audio languages depend on the provider, so they vary from one anime and episode to the next.':
     'Cuando una fuente los ofrece. Cada fuente está marcada como subtitulada o doblada, y los idiomas de subtítulos y audio disponibles dependen del proveedor, así que varían de un anime y episodio a otro.',

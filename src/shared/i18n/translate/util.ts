@@ -9,7 +9,7 @@
  */
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import type { Locale } from '@shared/i18n/locales'
-import { format } from '@shared/i18n/messages'
+import { format, stripSense } from '@shared/i18n/messages'
 import { CLIENT_TEXTS, spanishTexts } from './es'
 
 export type Values = Record<string, string | number>
@@ -17,7 +17,10 @@ export type Values = Record<string, string | number>
 export const translator =
   (locale: Locale | undefined) =>
   (english: string, values: Values = {}): string =>
-    format((locale === 'es-419' && spanishTexts[english]) || english, values)
+    format(
+      (locale === 'es-419' && spanishTexts[english]) || stripSense(english),
+      values
+    )
 
 /** The entries browser scripts need, for the page to embed. */
 export const clientDictionary = (

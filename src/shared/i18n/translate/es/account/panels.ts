@@ -27,6 +27,11 @@ export const PANELS_ES: Record<string, string> = {
   'Choices and where you stopped watching or reading. Off: this device keeps its own.':
     'Tus elecciones y dónde dejaste de ver o leer. Apagado: este dispositivo guarda lo suyo.',
   'The same on all my devices': 'Igual en todos mis dispositivos',
+  'Copy::action': 'Copiar',
+  'Light::theme': 'Claro',
+  'Light::lamp': 'Luz',
+  'Heavy::weight': 'Extragruesa',
+  'Published::list': 'Publicadas',
   Copy: 'Copia',
   'A file to keep or to use in another browser.':
     'Un archivo para guardar o usar en otro navegador.',

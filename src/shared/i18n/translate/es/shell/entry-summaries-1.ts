@@ -49,7 +49,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'Creator cards with initials avatar and GitHub link.':
     'Tarjetas de creadores con avatar de iniciales y enlace a GitHub.',
   'Closing call to action: repository, issues and browse links.':
-    'Llamado final a la acción: repositorio, reportes y enlaces para explorar.',
+    'Llamado final a la acción: repositorio, issues y enlaces para explorar.',
   'Decorative still of the player over a title poster.':
     'Imagen decorativa del reproductor sobre el póster de un título.',
   'Decorative still of an AniParty room.':
@@ -65,7 +65,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'Section header of /docs: accent bar, title and faded word.':
     'Encabezado de sección de /docs: barra de acento, título y palabra atenuada.',
   'Base URL, envelope, errors, rate limits and caching.':
-    'URL base, formato de respuesta, errores, límites de uso y caché.',
+    'URL base, estructura de la respuesta, errores, límites de solicitudes y caché.',
   'Sidebar of endpoints by domain; a details menu on phones.':
     'Barra lateral de endpoints por área; un menú desplegable en teléfonos.',
   'One endpoint: parameters, code samples, example response and the Try-it island.':

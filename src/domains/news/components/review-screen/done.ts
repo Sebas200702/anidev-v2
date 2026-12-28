@@ -11,7 +11,7 @@ import type { Action } from './actions'
 
 const TITLES: Record<Action, string> = {
   save: 'Saved',
-  publish: 'Published',
+  publish: 'Published::one',
   unpublish: 'Unpublished',
   discard: 'Discarded',
   rewrite: 'Rewritten',

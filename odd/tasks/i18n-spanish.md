@@ -62,3 +62,9 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
   artist profiles (`formatCountry` uses `en`); artist genres, instruments and
   occupations; staff occupations; most staff credit roles. Queue-stored labels
   (`Ch. N`) also stay in English.
+- Every value of the closed catalogs is now translated: staff credit roles,
+  artist, staff and character facts (`roles-all.es.json`, `facts.es.json`,
+  server only) and country names. A second pass checked meaning in context.
+  Words with two senses carry a `::sense` marker. Translations are machine
+  written and reviewed, not checked by a person; likes, dislikes and hobbies
+  come from wiki free text and are the weakest.

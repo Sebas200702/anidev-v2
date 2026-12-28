@@ -8,7 +8,7 @@
  * renders match. Call it while rendering or handling an event, never at
  * module top level (the server evaluates a module once for every language).
  */
-import { format } from '@shared/i18n/messages'
+import { format, stripSense } from '@shared/i18n/messages'
 
 type Texts = Record<string, string>
 
@@ -31,4 +31,4 @@ const pageTexts = (): Texts => {
 export const clientText = (
   english: string,
   values: Record<string, string | number> = {}
-): string => format(pageTexts()[english] ?? english, values)
+): string => format(pageTexts()[english] ?? stripSense(english), values)

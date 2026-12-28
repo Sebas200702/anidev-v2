@@ -33,6 +33,10 @@ export const defineMessages = <T extends Messages>(
   )
 }
 
+/** `Light::theme` tells two meanings apart; English shows `Light`. */
+export const stripSense = (english: string): string =>
+  english.replace(/::[a-z]+$/, '')
+
 /** Fills `{name}` placeholders; an unknown one stays visible. */
 export const format = (
   message: string,

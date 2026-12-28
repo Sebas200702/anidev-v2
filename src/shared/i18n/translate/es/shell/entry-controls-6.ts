@@ -1,7 +1,7 @@
 /** Showcase control labels. */
 export const ENTRY_CONTROLS_6_ES: Record<string, string> = {
   'Status slugs (JSON)': 'Slugs de estado (JSON)',
-  'Min score': 'Puntuación mínimo',
+  'Min score': 'Puntuación mínima',
   Heading: 'Encabezado',
   Centered: 'Centrado',
   'Row layout': 'Diseño en fila',

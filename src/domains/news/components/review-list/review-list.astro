@@ -14,7 +14,7 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 const { tab, counts, rows, thin, selected } = (Astro.props as Props).page
-const TABS = [['waiting', 'Waiting', '/news/review'], ['published', 'Published', '/news/review?tab=published']] as const
+const TABS = [['waiting', 'Waiting', '/news/review'], ['published', 'Published::list', '/news/review?tab=published']] as const
 ---
 
 <div class="flex h-full min-w-0 flex-col gap-3 p-4 md:pb-0">

@@ -10,6 +10,7 @@ import { factLimit, localizeFactWords } from '@people/utils/fact-values'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { localizeDateText } from '@people/utils/partial-date'
+import { localizeCountry } from '@shared/i18n/format'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
@@ -52,7 +53,7 @@ export const buildProfileRows = (
     { label: 'Born', value: date(birthday) },
     { label: 'Died', value: date(deathDate) },
     { label: 'Formed', value: date(formed) },
-    { label: 'Country', value: t(country ?? '') },
+    { label: 'Country', value: localizeCountry(locale, country ?? '') },
     { label: 'Years active', value: date(activeYears) },
     ...FACT_ROWS.map(([label, kind]) => ({
       label,
