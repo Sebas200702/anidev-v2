@@ -131,4 +131,14 @@ describe('preview failures', () => {
     element.emit('loadedmetadata')
     expect(element.currentTime).toBe(18)
   })
+
+  it('moves back to the window when the file is shorter than the card says', async () => {
+    const { slot } = setup()
+    slot.prime(7, { audioUrl: '/media/music/7/audio', duration: 239 })
+    const element = elements[0]
+    element.duration = 91
+    element.emit('loadedmetadata')
+    // 30% of the real 91 s, not of the 239 s of the full song.
+    expect(element.currentTime).toBe(27)
+  })
 })
