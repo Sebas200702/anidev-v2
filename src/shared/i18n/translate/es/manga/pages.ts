@@ -56,7 +56,7 @@ export const PAGES: Record<string, string> = {
   'Readable manga': 'Manga para leer',
   'Top rated': 'Mejor puntuados',
   'Top rated manga': 'Manga mejor puntuado',
-  '1st': '1.º',
+  '1st': 'Primero',
   'More info: {title}': 'Más información: {title}',
   'There is nothing more about this manga yet.':
     'Todavía no hay nada más sobre este manga.',
