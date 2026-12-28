@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { RoomStage } from '@party/components/RoomStage/RoomStage'
 import { partySessionStore } from '@party/session/store'
+import { navigateTo } from '@player/components/MediaShell/browser'
 import { mount } from '@player/__tests__/helpers/mount'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -53,6 +54,14 @@ describe('RoomStage', () => {
     expect(joinParty).toHaveBeenCalledTimes(2)
     expect(textOf(host)).not.toContain('You could not get in')
     expect(host.querySelector('[data-feed]')).not.toBeNull()
+  })
+
+  it('goes back to their room when they would rather stay in it', async () => {
+    joinParty.mockResolvedValueOnce({ isOk: false, stayedIn: 'OLDROOM1' })
+    setRoom()
+    render(<RoomStage code="ABCDEFGH" />)
+    await flush()
+    expect(navigateTo).toHaveBeenCalledWith('/party/OLDROOM1')
   })
 
   it('forgets why the last room ended when it goes away', async () => {

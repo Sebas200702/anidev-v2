@@ -224,7 +224,19 @@ or a listener preset SHALL ask only when custom permissions would be lost.
 #### Scenario: A guest leaves
 
 - **WHEN** a member who is not the host leaves
-- **THEN** they leave without a question and may join again
+- **THEN** they are asked to confirm, and once they do they may join again
+- **AND WHEN** they cancel
+- **THEN** they stay in the room
+
+#### Scenario: Going to another room
+
+- **WHEN** a member of a room enters or creates another one
+- **THEN** they get the same question as when leaving, before anything is
+  created or joined
+- **AND WHEN** they cancel
+- **THEN** they stay, and no new room is left behind
+- **AND WHEN** the new room refuses them
+- **THEN** they keep the one they had
 
 ### Requirement: Idle closing
 

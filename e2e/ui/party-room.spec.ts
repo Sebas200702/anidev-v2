@@ -209,6 +209,8 @@ test.describe('AniParty room', () => {
       .filter({ visible: true })
       .first()
       .click()
+    const ask = guest.getByRole('dialog', { name: 'Leave the room?' })
+    await ask.getByRole('button', { name: 'Leave', exact: true }).click()
     await expect(host.getByRole('tab', { name: /People 1/ })).toBeVisible()
     await expect(guest.locator('[data-engine-surface]:visible')).toHaveCount(0)
   })
@@ -234,6 +236,50 @@ test.describe('AniParty room', () => {
     await expect(
       guest.getByText('This room is closed. Open another one')
     ).toBeVisible()
+  })
+
+  test('going to another room asks before leaving this one', async ({
+    browser,
+  }) => {
+    const host = await newPerson(browser)
+    const other = await openRoom(host, 'Over there')
+    const guest = await newPerson(browser)
+    const own = await openRoom(guest, 'Over here')
+    const ask = guest.getByRole('dialog', { name: 'Leave the room?' })
+
+    // Opening a room: staying leaves no new one behind.
+    const created: string[] = []
+    guest.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().endsWith('/party-rooms'))
+        created.push(request.url())
+    })
+    await guest.locator('a[href="/party"]').first().click()
+    await guest
+      .getByRole('button', { name: 'Open a room' })
+      .filter({ visible: true })
+      .first()
+      .click()
+    await guest.getByLabel('Room name').fill('Another one')
+    await guest.getByRole('button', { name: 'Open the room' }).click()
+    await ask.getByRole('button', { name: 'Stay' }).click()
+    expect(created).toEqual([])
+    await guest.keyboard.press('Escape')
+
+    // Entering one: staying goes back to theirs.
+    await guest.getByLabel('Got a code?').fill(other.split('/').at(-1) ?? '')
+    await guest.getByRole('button', { name: 'Join', exact: true }).click()
+    await guest.getByRole('button', { name: /Go in/ }).click()
+    await ask.getByRole('button', { name: 'Stay' }).click()
+    await expect(guest).toHaveURL(new RegExp(`${own}$`))
+    await waitInside(guest)
+
+    await guest.locator('a[href="/party"]').first().click()
+    await guest.getByLabel('Got a code?').fill(other.split('/').at(-1) ?? '')
+    await guest.getByRole('button', { name: 'Join', exact: true }).click()
+    await ask.getByRole('button', { name: /^Leave/ }).click()
+    await expect(guest).toHaveURL(new RegExp(`${other}$`))
+    await waitInside(guest)
+    await expect(host.getByRole('tab', { name: /People 2/ })).toBeVisible()
   })
 
   test('a guest is asked to sign in instead of going in', async ({
