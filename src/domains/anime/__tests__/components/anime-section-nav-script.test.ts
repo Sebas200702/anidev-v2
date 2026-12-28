@@ -19,8 +19,7 @@ const reveal = vi.hoisted(() => vi.fn())
 vi.mock('@components/entity-page/tab-scroll', () => ({
   revealActiveTab: reveal,
 }))
-const reduced = { matches: false }
-const [smooth, auto] = [{ behavior: 'smooth' }, { behavior: 'auto' }]
+const instant = { behavior: 'instant' }
 let dispose: () => void
 let navTop = 0
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -43,12 +42,13 @@ const respond = (html: string, ok = true) =>
 beforeEach(async () => {
   vi.resetModules()
   vi.stubGlobal('fetch', fetchMock)
-  vi.stubGlobal('matchMedia', () => reduced)
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.spyOn(window.location, 'assign').mockImplementation(assign)
   HTMLElement.prototype.animate = vi.fn() as never
   HTMLElement.prototype.scrollIntoView = scrollIntoView
   navTop = 0
-  reduced.matches = false
+  sessionStorage.clear()
+  history.replaceState(null, '', '/anime/1/bebop')
   document.body.innerHTML = `
     <nav data-anime-tabs data-mal-id="1" data-slug="bebop"><ul data-tab-bar>
       <a data-anime-tab="overview" href="/anime/1/bebop" aria-current="page">O</a>
@@ -101,15 +101,33 @@ describe('initAnimeTabs', () => {
     await flush()
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(panel().querySelector('h2')?.textContent).toBe('Overview')
-    expect(scrollIntoView.mock.lastCall?.[0]).toMatchObject(smooth)
+    expect(scrollIntoView.mock.lastCall?.[0]).toMatchObject(instant)
+  })
+
+  it('returns to where a tab was left when picked from the bar', async () => {
+    const app = document.createElement('div')
+    app.id = 'app'
+    document.body.append(app)
+    const { enterScrollEntry } = await import('@utils/scroll-restore')
+    enterScrollEntry()
+    respond('<p>Cast</p>')
+    app.scrollTop = 120
+    click(link('characters'))
+    await flush()
+    app.scrollTop = 700
+    click(link('overview'))
+    await flush()
+    expect(app.scrollTop).toBe(120)
+    click(link('characters'))
+    await flush()
+    expect(app.scrollTop).toBe(700)
   })
 
   it('only refocuses on the current tab', () => {
     navTop = -5
-    reduced.matches = true
     click(link('overview'))
     expect(fetchMock).not.toHaveBeenCalled()
-    expect(scrollIntoView.mock.lastCall?.[0]).toMatchObject(auto)
+    expect(scrollIntoView.mock.lastCall?.[0]).toMatchObject(instant)
   })
 
   it('falls back to navigation when the partial fails', async () => {

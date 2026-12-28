@@ -23,10 +23,12 @@ const bind = (form: HTMLFormElement) => {
     const input = event.target as HTMLInputElement
     pulled = input
     announce(`${titleOf(input)} is out. Pull another, or put it back.`)
-    input.closest('label')?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-    })
+    const spine = input.closest('label')
+    const reveal = () =>
+      spine?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    reveal()
+    // Again once the spine has finished widening into its cover.
+    spine?.addEventListener('transitionend', reveal, { once: true })
   })
   form.addEventListener('reset', () => {
     if (!pulled) return

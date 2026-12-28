@@ -77,6 +77,7 @@ const bind = (form: HTMLFormElement, random: () => number) => {
     if (status) status.textContent = ''
     if (isDealing) return
     isDealing = true
+    form.dataset.dealt = ''
     if (await dealFromServer(form)) {
       // The pressed button left with its card.
       form.querySelector('input')?.focus()
