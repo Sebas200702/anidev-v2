@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dealCards, initAnimeCta } from '@anime/components/anime-cta/deal'
 
 const card = (index: number) => `
@@ -18,6 +18,16 @@ const ids = () => shown().map((node) => node.querySelector('input')?.id)
 beforeEach(() => {
   document.body.innerHTML = `<form data-anime-cta><ul>${[0, 1, 2, 3, 4, 5, 6].map(card).join('')}</ul><button type="reset">Deal again</button></form>`
 })
+
+const click = () => document.querySelector('button')?.click()
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(new Response(null, { status: 503 }))
+  )
+})
+afterEach(() => vi.unstubAllGlobals())
 
 describe('dealCards', () => {
   const form = () => document.querySelector('form') as HTMLFormElement
@@ -48,22 +58,40 @@ describe('dealCards', () => {
     expect(document.querySelector('input:checked')).toBeNull()
   })
 
-  it('deals three other cards on "Deal again"', () => {
+  it('swaps in the hand the server draws on "Deal again"', async () => {
+    const dealt = [7, 8, 9].map((id) =>
+      card(0).replaceAll('c0', `tonight-${id}`)
+    )
+    const fetch = vi.fn().mockResolvedValue(new Response(dealt.join('')))
+    vi.stubGlobal('fetch', fetch)
+    initAnimeCta(() => 0)
+
+    click()
+
+    await vi.waitFor(() =>
+      expect(ids()).toEqual(['tonight-7', 'tonight-8', 'tonight-9'])
+    )
+    expect(fetch).toHaveBeenCalledWith('/partials/pick/anime?exclude=c0,c1,c2')
+  })
+
+  it('deals three other cards of the pool when the server fails', async () => {
     initAnimeCta(() => 0)
     const before = ids()
 
-    form().querySelector('button')?.click()
+    click()
 
+    await vi.waitFor(() =>
+      expect(ids().some((id) => before.includes(id))).toBe(false)
+    )
     expect(shown()).toHaveLength(3)
-    expect(ids().some((id) => before.includes(id))).toBe(false)
   })
 
-  it('binds a form once', () => {
+  it('binds a form once', async () => {
     initAnimeCta(() => 0)
     initAnimeCta(() => 0)
 
-    form().querySelector('button')?.click()
+    click()
 
-    expect(ids()).toEqual(['c3', 'c4', 'c5'])
+    await vi.waitFor(() => expect(ids()).toEqual(['c3', 'c4', 'c5']))
   })
 })
