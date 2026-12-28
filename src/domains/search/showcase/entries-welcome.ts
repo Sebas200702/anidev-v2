@@ -22,7 +22,7 @@ export const searchWelcomeShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'WelcomeSections',
     owner: 'search',
     summary:
-      'The product landing (/welcome): the opening carousel and its sections; a section without data is left out.',
+      'The product landing (/welcome): the opening carousel and its sections, with manga shown by its covers; a section without data is left out.',
     component: WelcomeSections,
     fixture: { page: welcomePageFixture },
     load: loadWelcome,

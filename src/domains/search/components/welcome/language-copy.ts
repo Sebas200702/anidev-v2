@@ -20,8 +20,3 @@ export const LANGUAGES = [
   { name: 'Deutsch', lang: 'de' },
   { name: 'Italiano', lang: 'it' },
 ]
-
-export const BUBBLES = [
-  { text: 'Bis morgen!', lang: 'de' },
-  { text: 'A domani!', lang: 'it' },
-]

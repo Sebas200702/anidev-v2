@@ -13,5 +13,9 @@
   swipe change it; without JavaScript the first work is shown.
 - Calendar times are served in Japan time, labelled "JST"; the browser rewrites
   them in the visitor's zone, with the weekday when their date differs.
-- The reader spread, subtitles, speech bubbles, AniParty screens and ticket, and
-  the home screens are illustrations drawn over catalog art.
+- Manga appears only as covers from the cached pool, never as pages; the
+  landing calls no chapter, page or scraper service. Read draws a collage of
+  covers that link to their manga. No cover repeats between it and Languages,
+  and the covers change with the shuffle of each rebuild.
+- Subtitles, AniParty screens and ticket, and the home screens are illustrations
+  drawn over catalog art.

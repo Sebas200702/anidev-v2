@@ -3,18 +3,18 @@
  * WelcomeLanguages — the languages the catalog can be followed in.
  *
  * @module domains/search/components/welcome/languages
- * @remarks Subtitles and speech bubbles are illustrations over catalog art.
+ * @remarks Subtitles are an illustration over catalog art.
  */
 import type { WelcomeWork } from '@search/types'
 import WelcomeArt from './art.astro'
-import { BUBBLES, LANGUAGES, SUBTITLES } from './language-copy'
+import { LANGUAGES, SUBTITLES } from './language-copy'
 
 interface Props {
   work: WelcomeWork
-  volumes: WelcomeWork['manga'][]
+  covers: WelcomeWork['manga'][]
 }
 
-const { work, volumes } = Astro.props as Props
+const { work, covers } = Astro.props as Props
 ---
 
 <section aria-labelledby="welcome-languages-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
@@ -37,13 +37,12 @@ const { work, volumes } = Astro.props as Props
     <ul aria-label="Languages" class="font-heading flex flex-wrap content-start gap-x-4 text-base font-bold lg:grid lg:grid-cols-2 lg:gap-x-10 lg:text-2xl">
       {LANGUAGES.map(({ name, lang }) => <li lang={lang} class="border-border border-b py-2">{name}</li>)}
     </ul>
-    <div aria-hidden="true" class="flex justify-center gap-4 lg:gap-12">
-      {volumes.map((volume, index) => (
-        <span class="relative block w-1/2 max-w-56">
-          <WelcomeArt src={volume.coverUrl} alt="" width={320} height={480} sizes="(min-width: 64rem) 14rem, 45vw" fit="object-cover grayscale" class="aspect-[23/29] border-4 border-neutral-100" />
-          <b lang={BUBBLES[index].lang} class="absolute top-0 right-0 rounded-full bg-neutral-100 px-4 py-2 text-sm text-neutral-950">{BUBBLES[index].text}</b>
-        </span>
-      ))}
-    </div>
+    {covers.length > 0 && (
+      <div aria-hidden="true" class="flex justify-center gap-4 lg:gap-12">
+        {covers.map((manga) => (
+          <WelcomeArt src={manga.coverUrl} alt="" width={320} height={480} sizes="(min-width: 64rem) 14rem, 45vw" fit="object-contain" class="aspect-[2/3] w-1/2 max-w-56 even:rotate-3 odd:-rotate-3" />
+        ))}
+      </div>
+    )}
   </div>
 </section>

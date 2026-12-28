@@ -46,6 +46,7 @@ vi.mock('@news/services/news-pages', () => ({
   newsPageService: { getLatest: m.news },
 }))
 
+import { toCast } from '@search/components/welcome/cast'
 import { welcomeService } from '@search/services/welcome'
 
 const ids = Array.from({ length: 12 }, (_, index) => index + 1)
@@ -115,6 +116,20 @@ describe('welcomeService.getPage', () => {
     expect(first.works.map((work) => work.anime.malId)).not.toEqual(
       second.works.map((work) => work.anime.malId)
     )
+  })
+
+  it('draws other manga covers on another rebuild, none twice', async () => {
+    const covers = async (seed: number) => {
+      const { works } = await welcomeService.getPage(request, seeded(seed))
+      const cast = toCast(works)
+      return [...(cast?.readCovers ?? []), ...(cast?.languageCovers ?? [])].map(
+        ({ coverUrl }) => coverUrl
+      )
+    }
+    const first = await covers(1)
+    expect(first.length).toBeGreaterThan(5)
+    expect(new Set(first).size).toBe(first.length)
+    expect(await covers(99)).not.toEqual(first)
   })
 
   it('leaves a failed part empty and keeps the rest', async () => {

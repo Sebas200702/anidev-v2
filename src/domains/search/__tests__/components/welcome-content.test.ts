@@ -34,10 +34,17 @@ describe('toCast', () => {
     expect(toCast([])).toBeNull()
   })
 
-  it('wraps around a short pool without repeating a volume', () => {
+  it('gives every cover once from a short pool', () => {
     const cast = toCast(welcomePoolFixture.works)
-    expect(cast?.volumes).toHaveLength(4)
-    expect(new Set(cast?.volumes.map(({ title }) => title)).size).toBe(4)
+    const titles = cast?.readCovers.map(({ title }) => title)
+    expect(new Set(titles).size).toBe(4)
+    expect(cast?.languageCovers).toEqual([])
+  })
+
+  it('never repeats a manga two anime share', () => {
+    const [first, second] = welcomePoolFixture.works
+    const cast = toCast([first, { ...second, manga: first.manga }])
+    expect(cast?.readCovers).toEqual([first.manga])
   })
 })
 

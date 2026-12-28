@@ -36,9 +36,9 @@ const cast = toCast(works)
 <div class="flex flex-col gap-20 overflow-x-clip lg:gap-32">
   <WelcomeOpening works={works} />
   {cast && <WelcomeCatalog work={cast.catalog} cover={cast.cover.manga} song={songs[1]} />}
-  {cast && <WelcomeRead work={cast.read} volumes={cast.volumes} />}
+  {cast && <WelcomeRead work={cast.read} covers={cast.readCovers} />}
   {songs.length > 0 && <WelcomeListen songs={songs} />}
-  {cast && <WelcomeLanguages work={cast.languages} volumes={cast.volumes.slice(0, 2)} />}
+  {cast && <WelcomeLanguages work={cast.languages} covers={cast.languageCovers} />}
   {cast && <WelcomeParty work={cast.party} />}
   {week.length > 0 && <WelcomeCalendar week={week} />}
   {news.length > 0 && <WelcomeNews stories={news} />}
