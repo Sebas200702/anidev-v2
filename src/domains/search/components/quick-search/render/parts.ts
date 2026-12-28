@@ -6,6 +6,7 @@
  * Every Tailwind class is written out in full here so the scanner emits it.
  * SVG markup is constant (never API text).
  */
+import { qsCatalog } from '@search/components/quick-search/text'
 import { qsText } from '@search/components/quick-search/text'
 import { format } from '@shared/i18n/messages'
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page/constants'
@@ -71,7 +72,10 @@ export const makeStatusChip = (raw?: string) => {
     parts.mark === 'cross' ? STATUS_CROSS_GLYPH : ''
   )
   mark.setAttribute('aria-hidden', 'true')
-  chip.append(mark, make('span', STATUS_CHIP_CLASSES.label, parts.label))
+  chip.append(
+    mark,
+    make('span', STATUS_CHIP_CLASSES.label, qsCatalog(parts.label))
+  )
   return chip
 }
 

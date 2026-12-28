@@ -7,7 +7,7 @@
  * adaptation, songs, appearances, roles or notable works. Each empty part is
  * skipped, so whatever is left moves up.
  */
-import { qsText } from '@search/components/quick-search/text'
+import { qsCatalog, qsText } from '@search/components/quick-search/text'
 import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import { buildCatalogHref } from '@utils/entity-route'
@@ -74,13 +74,13 @@ const makeAdaptation = (work: PreviewWork) => {
 const blocksByType: { [Type in QuickSearchType]: Block<Type> } = {
   anime: ({ synopsis, genres }) => [
     synopsis && makeClamp(synopsis),
-    genres.length > 0 && makeChips(genres),
+    genres.length > 0 && makeChips(genres.map(qsCatalog)),
   ],
   manga: ({ adaptation, synopsis, genres }) => [
     adaptation && makeSection(qsText().adaptedAs),
     adaptation && makeAdaptation(adaptation),
     !adaptation && synopsis && makeClamp(synopsis),
-    genres.length > 0 && makeChips(genres),
+    genres.length > 0 && makeChips(genres.map(qsCatalog)),
   ],
   music: ({ streams, artist, moreByArtist }) => [
     streams.length > 0 && makeSection(qsText().listenOn),
