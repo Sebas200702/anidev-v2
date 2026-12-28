@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PIXEL_EMBLEMS } from '@components/pixel-emblem/constants'
+import { emblemPaths } from '@components/pixel-emblem/emblem-paths'
 import { SCENE_FILES } from '@components/pixel-scene/scene-files'
 
 const root = 'src/shared/components'
@@ -15,6 +16,24 @@ describe('pixel art', () => {
     const symbols = [...sprite.matchAll(/<symbol id="emb-([\w-]+)"/g)]
 
     expect(symbols.map((match) => match[1])).toEqual([...PIXEL_EMBLEMS])
+  })
+
+  it('inlines the paths of an emblem, with no sprite on every page', () => {
+    const emblem = readFileSync(
+      `${root}/pixel-emblem/pixel-emblem.astro`,
+      'utf8'
+    )
+    const layout = readFileSync('src/layouts/base-layout.astro', 'utf8')
+
+    expect(emblem).toContain('set:html={emblemPaths(name)}')
+    expect(emblem).not.toContain('<use')
+    expect(layout).not.toContain('PixelEmblemSprite')
+    for (const name of PIXEL_EMBLEMS) {
+      const paths = emblemPaths(name)
+      expect(paths.startsWith('<path '), name).toBe(true)
+      expect(paths).not.toContain('<symbol')
+      expect(sprite).toContain(`id="emb-${name}"`)
+    }
   })
 
   it('takes every colour from a token, never a literal', () => {

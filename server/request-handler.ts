@@ -10,6 +10,7 @@
 import { join } from 'node:path'
 import type { createApp } from 'astro/app/entrypoint'
 import type { Server } from 'bun'
+import { compressStreamText } from './compress-stream'
 import { type SocketData, upgradeFromTicket } from './websocket'
 
 type AstroApp = ReturnType<typeof createApp>
@@ -85,7 +86,8 @@ export const createRequestHandler = ({
       // A route that accepted a WebSocket answers with a ticket; the socket
       // is upgraded here, where Bun owns it. Returning nothing completes it.
       const upgraded = upgradeFromTicket(request, response, server)
-      return upgraded === true ? undefined : upgraded
+      if (upgraded === true) return undefined
+      return await compressStreamText(request, upgraded)
     } catch (error) {
       console.error(`[server] Could not render ${request.url}`, error)
       return new Response('Internal Server Error', { status: 500 })
