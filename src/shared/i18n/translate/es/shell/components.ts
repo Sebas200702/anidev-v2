@@ -2,7 +2,7 @@
 export const COMPONENTS_ES: Record<string, string> = {
   'Remove from the list': 'Quitar de la lista',
   'chapter {number}': 'el capítulo {number}',
-  'Add {title} to queue': 'Agregar {title} a la cola',
+  'Add {title} to queue': 'Añadir {title} a la cola',
   'Scroll to top': 'Volver arriba',
   View: 'Vista',
   'Image viewer': 'Visor de imágenes',

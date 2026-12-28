@@ -38,7 +38,7 @@ export const ENTRY_PRESETS_2_ES: Record<string, string> = {
   'long title': 'título largo',
   success: 'éxito',
   removed: 'quitado',
-  added: 'agregado',
+  added: 'añadido',
   info: 'información',
   working: 'en curso',
   danger: 'peligro',

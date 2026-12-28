@@ -4,6 +4,7 @@
  *
  * @module shared/components/order-path/order-step
  */
+import { localizeValue } from '@shared/i18n/format'
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { OrderPathEntry, OrderPathShape, OrderStepCard } from './types'
@@ -94,7 +95,7 @@ const Card = card?.component
       {entry.title}
     </span>
     <span class="font-label text-on-surface-muted text-11 tracking-[0.08em] uppercase">
-      {entry.meta}
+      {entry.meta && localizeValue(Astro.locals.locale, entry.meta)}
     </span>
     {entry.isCurrent && (
       <span class="font-label text-editorial-ink text-11 font-bold tracking-[0.14em] uppercase">

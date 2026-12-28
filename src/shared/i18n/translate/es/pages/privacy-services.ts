@@ -17,7 +17,7 @@ export const PRIVACY_SERVICES_ES: Record<string, string> = {
   'Player preferences, your queue and playback positions on this device.':
     'Preferencias del reproductor, tu cola y las posiciones de reproducción en este dispositivo.',
   'Cloudflare, which serves the site, may measure aggregate traffic with its Web Analytics; it does not use cookies for that.':
-    'Cloudflare, que sirve el sitio, puede medir el tráfico agregado con su Web Analytics; no usa cookies para eso.',
+    'Cloudflare, que sirve el sitio, puede medir el tráfico añadido con su Web Analytics; no usa cookies para eso.',
   'Image search': 'Búsqueda por imagen',
   'Searching by image': 'Buscar con una imagen',
   'When you search by image, we may send that image to third-party AI services that identify the anime. Some of them may use it to improve their models.':

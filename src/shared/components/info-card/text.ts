@@ -8,6 +8,7 @@ import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { localizeValue } from '@shared/i18n/format'
 import type { Locale } from '@shared/i18n/locales'
 import { labelOf } from '@shared/i18n/messages'
+import { translator } from '@shared/i18n/translate'
 import { fieldMessages } from './messages'
 
 const VALUE_FIELDS = new Set(
@@ -22,7 +23,10 @@ export const infoText = (locale: Locale | undefined) => {
   const catalog = catalogDictionary(locale)
   return {
     t,
-    label: (label: string) => labelOf(t, label),
+    label: (label: string) => {
+      const own = labelOf(t, label)
+      return own === label ? translator(locale)(label) : own
+    },
     value: (field: string, value: string) =>
       VALUE_FIELDS.has(field) ? localizeValue(locale, value) : value,
     word: (field: string | undefined, word: string) =>

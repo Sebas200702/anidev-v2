@@ -72,7 +72,7 @@ const runningSlots =
 const onAir = getAnimeSeason(new Date(now))
 
 const upcoming = data ? upcomingSlots(data.episodes, now) : []
-const metadata = getLandingMetadata('/calendar', config.baseUrl)
+const metadata = getLandingMetadata('/calendar', config.baseUrl, Astro.locals.locale)
 // Each season is its own page; filters and pages are not.
 const canonical =
   view === 'season'

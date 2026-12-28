@@ -51,7 +51,7 @@ try {
 const t = translator(Astro.locals.locale)
 ---
 
-<Base {...getLandingMetadata('/anime', config.baseUrl)} imageUrl={config.baseImage}>
+<Base {...getLandingMetadata('/anime', config.baseUrl, Astro.locals.locale)} imageUrl={config.baseImage}>
   {data?.hero.feature && (
     <ImagePreload slot="head" url={data.hero.feature.bannerUrl} sizes={HERO_BANNER_SIZES} widths={HERO_BANNER_WIDTHS} />
   )}

@@ -39,5 +39,8 @@ export const fieldsSpanish = {
   Story: 'Guion',
   Art: 'Dibujo',
   'Story & Art': 'Guion y dibujo',
+  Height: 'Altura',
+  Weight: 'Peso',
+  Role: 'Papel',
   'Show all {count}': 'Ver los {count}',
 }

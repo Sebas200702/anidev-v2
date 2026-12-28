@@ -19,7 +19,7 @@ export const ENTRY_SUMMARIES_3_ES: Record<string, string> = {
   'Season tabs over a shelf of cards.':
     'Pestañas de temporada sobre un estante de tarjetas.',
   'Best rated, the first one featured.':
-    'Los mejor calificados, con el primero destacado.',
+    'Los mejor puntuados, con el primero destacado.',
   'Genre art with counts and format buttons.':
     'Imágenes por género con cantidades y botones de formato.',
   'Studio logos.': 'Logotipos de estudios.',
@@ -41,7 +41,7 @@ export const ENTRY_SUMMARIES_3_ES: Record<string, string> = {
   'Full detail page: hero, tab bar, active tab panel (Overview summary or one full section) and sticky aside; failed sources hide their tab.':
     'Página de detalle completa: encabezado, barra de pestañas, panel activo (resumen o una sección completa) y columna lateral fija; las fuentes que fallan ocultan su pestaña.',
   'Banner, overlapping poster, title block and score box.':
-    'Banner, póster superpuesto, bloque de título y recuadro de puntaje.',
+    'Banner, póster superpuesto, bloque de título y recuadro de puntuación.',
   'Information list and genre chips; unknown rows are omitted.':
     'Lista de información y etiquetas de género; las filas desconocidas se omiten.',
   'Bento grid: featured 2×2, posters tall, banners wide; image tiles open the viewer; chips filter videos/images.':

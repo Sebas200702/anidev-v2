@@ -39,7 +39,7 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Studio or magazine card: square logo, kind and title count.':
     'Tarjeta de estudio o revista: logotipo cuadrado, tipo y cantidad de títulos.',
   'Manga hit on a book cover: status, score, facts.':
-    'Resultado de manga sobre una portada de libro: estado, puntaje y datos.',
+    'Resultado de manga sobre una portada de libro: estado, puntuación y datos.',
   'Song row: play on the cover, one meta line, queue and ⋮ store menu; waveform while playing.':
     'Fila de canción: reproducir sobre la portada, una línea de datos, cola y menú ⋮ de tiendas; forma de onda al reproducir.',
   'Song tile: record behind the cover, play, queue and ⋮ store menu; title and artist below.':
@@ -80,5 +80,5 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Status select + optimistic PUT/DELETE; anonymous viewers get a sign-in link.':
     'Selector de estado con PUT/DELETE optimista; quien no inició sesión ve un enlace para entrar.',
   'Answers of the first onboarding step. The page adds the live preview and the image pickers.':
-    'Respuestas del primer paso de la bienvenida. La página agrega la vista previa en vivo y los selectores de imagen.',
+    'Respuestas del primer paso de la bienvenida. La página añade la vista previa en vivo y los selectores de imagen.',
 }

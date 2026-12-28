@@ -44,6 +44,9 @@ export const fieldMessages = defineMessages(
     Story: 'Story',
     Art: 'Art',
     'Story & Art': 'Story & Art',
+    Height: 'Height',
+    Weight: 'Weight',
+    Role: 'Role',
     'Show all {count}': 'Show all {count}',
   },
   { 'es-419': fieldsSpanish }

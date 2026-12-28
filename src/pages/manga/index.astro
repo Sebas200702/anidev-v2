@@ -49,7 +49,7 @@ try {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
 }
-const metadata = getLandingMetadata('/manga', config.baseUrl)
+const metadata = getLandingMetadata('/manga', config.baseUrl, Astro.locals.locale)
 ---
 
 <Base

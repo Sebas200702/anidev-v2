@@ -18,14 +18,14 @@ export const FAQ_ES: Record<string, string> = {
   'Contact us': 'Contáctanos',
   'Using AniDev': 'Cómo usar AniDev',
   'No. You can browse the catalog and watch without one, and the player keeps your position in your own browser. An account adds lists, playlists, AniParty rooms and progress that follows you across devices. You can sign up with email and password or with Google.':
-    'No. Puedes explorar el catálogo y ver sin una, y el reproductor guarda tu posición en tu propio navegador. Una cuenta agrega listas, playlists, salas de AniParty y un progreso que te sigue entre dispositivos. Puedes registrarte con correo y contraseña o con Google.',
+    'No. Puedes explorar el catálogo y ver sin una, y el reproductor guarda tu posición en tu propio navegador. Una cuenta añade listas, playlists, salas de AniParty y un progreso que te sigue entre dispositivos. Puedes registrarte con correo y contraseña o con Google.',
   'Does it cost anything?': '¿Cuesta algo?',
   'No. AniDev is free and shows no ads. It is an open source project: the code is public on [GitHub](https://github.com/Sebas200702/anidev-v2).':
     'No. AniDev es gratis y no muestra anuncios. Es un proyecto de código abierto: el código es público en [GitHub](https://github.com/Sebas200702/anidev-v2).',
   'Can I move my list from MyAnimeList or AniList?':
     '¿Puedo traer mi lista de MyAnimeList o AniList?',
   'Yes, if you have an account. The list import reads a **public** MyAnimeList or AniList list by username and adds the matching anime to your list (up to the 5000 most recently updated entries). Re-importing is safe: it updates entries instead of duplicating them, and your favorites are never touched. A private list cannot be imported.':
-    'Sí, si tienes una cuenta. La importación lee una lista **pública** de MyAnimeList o AniList por nombre de usuario y agrega a tu lista los anime que coincidan (hasta las 5000 entradas actualizadas más recientemente). Volver a importar es seguro: actualiza las entradas en lugar de duplicarlas y nunca toca tus favoritos. Una lista privada no se puede importar.',
+    'Sí, si tienes una cuenta. La importación lee una lista **pública** de MyAnimeList o AniList por nombre de usuario y añade a tu lista los anime que coincidan (hasta las 5000 entradas actualizadas más recientemente). Volver a importar es seguro: actualiza las entradas en lugar de duplicarlas y nunca toca tus favoritos. Una lista privada no se puede importar.',
   'What is AniParty?': '¿Qué es AniParty?',
   'AniParty rooms let signed-in users watch together: playback and the queue stay synchronized for everyone in the room. See [About](/about) for a look. A room can be public, invite-only (by code) or protected by a password.':
     'Las salas de AniParty permiten que usuarios con sesión iniciada vean juntos: la reproducción y la cola se mantienen sincronizadas para todos en la sala. Mira [Acerca de](/about) para conocerlas. Una sala puede ser pública, solo por invitación (con código) o estar protegida con contraseña.',

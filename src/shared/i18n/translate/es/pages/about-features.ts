@@ -24,7 +24,7 @@ export const ABOUT_FEATURES_ES: Record<string, string> = {
     'Cambia de idioma cuando una serie tiene más de uno',
   'Every opening and ending': 'Cada opening y ending',
   'Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available.':
-    'Reproduce openings y endings con una vista previa de 30 segundos, agrégalos a la cola y crea playlists. Letras sincronizadas donde estén disponibles.',
+    'Reproduce openings y endings con una vista previa de 30 segundos, añádelos a la cola y crea playlists. Letras sincronizadas donde estén disponibles.',
   'Openings and endings of every anime': 'Openings y endings de cada anime',
   'Playlists and a queue that follows you': 'Playlists y una cola que te sigue',
   'Watch together, in sync': 'Vean juntos, en sincronía',
@@ -33,7 +33,7 @@ export const ABOUT_FEATURES_ES: Record<string, string> = {
   'One play button for the whole room':
     'Un solo botón de play para toda la sala',
   'A shared queue anyone can add to':
-    'Una cola compartida a la que cualquiera puede agregar',
+    'Una cola compartida a la que cualquiera puede añadir',
   Lists: 'Listas',
   'Keep your lists, bring your history': 'Guarda tus listas, trae tu historial',
   'Track what you watch and read with a free account, or import a public MyAnimeList or AniList list.':

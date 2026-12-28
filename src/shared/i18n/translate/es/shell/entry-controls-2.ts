@@ -6,7 +6,7 @@ export const ENTRY_CONTROLS_2_ES: Record<string, string> = {
   'Dialog label': 'Nombre del diálogo',
   Images: 'Imágenes',
   'Image URL': 'URL de la imagen',
-  'Append a broken image': 'Agregar una imagen rota',
+  'Append a broken image': 'Añadir una imagen rota',
   'Blur-up URL': 'URL de desenfoque',
   'Alt text': 'Texto alternativo',
   'Aspect ratio': 'Proporción',

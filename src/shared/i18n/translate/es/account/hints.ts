@@ -46,7 +46,7 @@ export const PASSWORD_HINTS_ES: Record<string, string> = {
     'Evita palabras y caracteres repetidos.',
   'Use longer keyboard patterns and change typing direction multiple times.':
     'Usa patrones de teclado más largos y cambia de dirección varias veces.',
-  'Add more words that are less common.': 'Agrega más palabras poco comunes.',
+  'Add more words that are less common.': 'Añade más palabras poco comunes.',
   'Use multiple words, but avoid common phrases.':
     'Usa varias palabras, pero evita frases comunes.',
   'You can create strong passwords without using symbols, numbers, or uppercase letters.':

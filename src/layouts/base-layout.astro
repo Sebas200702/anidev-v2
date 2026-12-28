@@ -27,7 +27,7 @@ import { ScrollTop } from '@components/scroll-top'
 import { localeInfo } from '@shared/i18n/locales'
 import { MessagesData } from '@components/messages-data'
 import { catalogDictionary } from '@shared/i18n/catalog'
-import { clientDictionary } from '@shared/i18n/translate'
+import { clientDictionary, localizeTitle } from '@shared/i18n/translate'
 import { MediaShell } from '@player/components/MediaShell'
 import { SettingsBoot } from '@settings/components/settings-boot'
 import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
@@ -38,7 +38,8 @@ interface Props extends DocumentHeadProps {
   /** schema.org graph, emitted as one `application/ld+json` script. */
   jsonLd?: JsonLdGraph
 }
-const { isBare = false, jsonLd, ...head } = Astro.props
+const { isBare = false, jsonLd, ...props } = Astro.props
+const head = { ...props, title: localizeTitle(Astro.locals.locale, props.title) }
 const language = localeInfo(Astro.locals.locale)
 ---
 

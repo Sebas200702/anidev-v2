@@ -54,5 +54,6 @@ export const UI_2_ES: Record<string, string> = {
   'Utility actions around code.': 'Acciones de utilidad junto a código.',
   'Links in a section header.': 'Enlaces en un encabezado de sección.',
   'Landing calls to action.': 'Llamados a la acción de la portada.',
-  'Add new': 'Agregar',
+  'Add new': 'Añadir',
+  'Reset to default': 'Restablecer',
 }

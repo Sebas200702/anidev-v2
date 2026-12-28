@@ -17,7 +17,7 @@ export const UI_3_ES: Record<string, string> = {
     'Personajes, staff y actores de voz: un rectángulo con los datos debajo.',
   'Horizontal card.': 'Tarjeta horizontal.',
   'A neutral row: plain small art, a score, action or arrow at the end.':
-    'Una fila neutra: imagen pequeña simple y puntaje, acción o flecha al final.',
+    'Una fila neutra: imagen pequeña simple y puntuación, acción o flecha al final.',
   'Current row.': 'Fila actual.',
   'An accent line at the left; episode, chapter, related and review rows share it.':
     'Una línea de acento a la izquierda; la comparten las filas de episodios, capítulos, relacionados y revisión.',

@@ -1,9 +1,9 @@
 /** Showcase, design system and listing page titles. */
 export const UI_1_ES: Record<string, string> = {
   'Anime: airing today, this season and top rated - AniDev':
-    'Anime: en emisión hoy, de la temporada y los mejor calificados - AniDev',
+    'Anime: en emisión hoy, de la temporada y los mejor puntuados - AniDev',
   'Anime on air today in Japan time, the titles of the season, the best rated of all time and the catalog by genre, format, studio and decade.':
-    'Anime en emisión hoy en hora de Japón, los títulos de la temporada, los mejor calificados de la historia y el catálogo por género, formato, estudio y década.',
+    'Anime en emisión hoy en hora de Japón, los títulos de la temporada, los mejor puntuados de la historia y el catálogo por género, formato, estudio y década.',
   'Anime music: openings and endings - AniDev':
     'Música de anime: openings y endings - AniDev',
   'Listen to anime openings and endings: the most popular themes, this season, artists, themes by anime and by year.':

@@ -35,7 +35,7 @@ try {
 }
 ---
 
-<Base {...getLandingMetadata('/music', config.baseUrl)} imageUrl={config.baseImage}>
+<Base {...getLandingMetadata('/music', config.baseUrl, Astro.locals.locale)} imageUrl={config.baseImage}>
   {data?.hero.song?.coverUrl && (
     <ImagePreload slot="head" url={data.hero.song.coverUrl} sizes={HERO_SLEEVE_SIZES} widths={HERO_SLEEVE_WIDTHS} />
   )}

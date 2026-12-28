@@ -13,13 +13,13 @@ export const ENTRY_SUMMARIES_2_ES: Record<string, string> = {
   'Icon-only share: native share sheet, else copies the link and says so.':
     'Compartir solo con icono: hoja nativa para compartir; si no, copia el enlace y lo avisa.',
   'Add to queue for a song, anime, manga, episode or chapter. Songs, episodes and chapters are added at once; anime and manga open the player picker. Looks: hero (beside Watch / Read now), overlay (poster corner, shown on hover with a mouse) and row (icon).':
-    'Agregar a la cola una canción, anime, manga, episodio o capítulo. Las canciones, episodios y capítulos se agregan al instante; anime y manga abren el selector del reproductor. Variantes: hero (junto a Ver / Leer ahora), overlay (esquina del póster, visible al pasar el mouse) y row (icono).',
+    'Añadir a la cola una canción, anime, manga, episodio o capítulo. Las canciones, episodios y capítulos se añaden al instante; anime y manga abren el selector del reproductor. Variantes: hero (junto a Ver / Leer ahora), overlay (esquina del póster, visible al pasar el mouse) y row (icono).',
   '"Add to" button of the anime hero: a native details menu with Queue (opens the episode picker) and the List control the page slots in. Closes on an outside press, Escape or the queue pick.':
-    'Botón «Agregar a» del encabezado de anime: un menú nativo con la cola (abre el selector de episodios) y el control de lista que inserta la página. Se cierra al presionar afuera, con Escape o al elegir la cola.',
+    'Botón «Añadir a» del encabezado de anime: un menú nativo con la cola (abre el selector de episodios) y el control de lista que inserta la página. Se cierra al presionar afuera, con Escape o al elegir la cola.',
   'Normalised anime/manga status: dot, hollow ring (hiatus) or cross (discontinued) plus a label.':
     'Estado normalizado de anime/manga: punto, anillo hueco (en pausa) o cruz (descontinuado) más una etiqueta.',
   'Score of a cover: stepped corner or square chip.':
-    'Puntaje de una portada: esquina escalonada o etiqueta cuadrada.',
+    'Puntuación de una portada: esquina escalonada o etiqueta cuadrada.',
   'A character, artist or staff member as a portrait card.':
     'Un personaje, artista o miembro del staff como tarjeta de retrato.',
   'The list view of a portrait or poster card.':

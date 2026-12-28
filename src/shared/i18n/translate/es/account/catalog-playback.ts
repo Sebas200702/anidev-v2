@@ -8,7 +8,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   'Until I close AniDev': 'Hasta que cierre AniDev',
   'On this device': 'En este dispositivo',
   'On all my devices': 'En todos mis dispositivos',
-  Adding: 'Al agregar',
+  Adding: 'Al añadir',
   'What I add goes': 'Lo que agrego va',
   Last: 'Al final',
   'Playing something else': 'Al reproducir otra cosa',
