@@ -1,0 +1,48 @@
+---
+/**
+ * MangaReadingOrder — the full reading order of a manga, its own tab.
+ *
+ * @module domains/manga/components/manga-reading-order
+ * @remarks
+ * The timeline of the anime Watch order tab (same rail and title card), fed
+ * with the manga chain in publication order; the viewed work is marked "Now
+ * viewing". Fetches nothing; renders nothing for fewer than two titles.
+ *
+ * @example
+ * ```astro
+ * <MangaReadingOrder entries={page.readingOrder} />
+ * ```
+ */
+import TimelineMainEntry from '@anime/components/anime-timeline/timeline-main-entry.astro'
+import TimelineRail from '@anime/components/anime-timeline/timeline-rail.astro'
+import { SectionHeading } from '@components/section-heading'
+import type { ReadingOrderEntry } from '@manga/mappers/reading-order'
+import { toTimelineEntry } from './helpers'
+
+interface Props {
+  entries: ReadingOrderEntry[]
+}
+
+const { entries } = Astro.props as Props
+const current = entries.find(({ isCurrent }) => isCurrent)?.position ?? 0
+---
+
+{
+  entries.length >= 2 && (
+    <section id="reading-order" aria-labelledby="reading-order-heading" class="flex scroll-mt-36 flex-col gap-5">
+      <SectionHeading headingId="reading-order-heading" title="Reading order" kanji="読む順">
+        <p slot="meta" class="plate-label">{entries.length} titles, in publication order</p>
+      </SectionHeading>
+      <ol class="flex flex-col">
+        {entries.map(toTimelineEntry).map((entry) => (
+          <li class="group/tl grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 md:grid-cols-[3.5rem_minmax(0,1fr)] md:gap-x-5">
+            <TimelineRail entry={entry} total={entries.length} isPast={entry.position < current} />
+            <div class="min-w-0 pb-7">
+              <TimelineMainEntry entry={entry} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

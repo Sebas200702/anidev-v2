@@ -10,6 +10,7 @@ export const MANGA_PAGE_SECTION = 'manga'
 /** Tabs of the manga page, in nav order; `overview` is the bare URL. */
 export const MANGA_PAGE_TABS = [
   'overview',
+  'reading-order',
   'chapters',
   'media',
   'characters',
@@ -20,6 +21,7 @@ export const MANGA_PAGE_TABS = [
 /** Visible nav label per tab. */
 export const MANGA_PAGE_TAB_LABELS = {
   overview: 'Overview',
+  'reading-order': 'Reading order',
   chapters: 'Chapters',
   media: 'Media',
   characters: 'Characters',
@@ -29,7 +31,7 @@ export const MANGA_PAGE_TAB_LABELS = {
 
 /** Items each section shows on the Overview summary. */
 export const MANGA_OVERVIEW_LIMITS = {
-  characters: 8,
+  characters: 6,
   staff: 6,
   related: 6,
 } as const

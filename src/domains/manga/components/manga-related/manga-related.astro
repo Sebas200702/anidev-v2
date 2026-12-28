@@ -6,7 +6,7 @@
  * @remarks
  * Anime (the adaptations) come first as {@link AnimeCard}s, then the related
  * printed works as {@link SearchBookCard}s, each with its relation label
- * filed above (two-row subgrid, so wrapped labels keep every cover level).
+ * as a last line under the card.
  * The page route resolves the data; titles missing from the catalog, under
  * the parental floor or whose relation points at the wrong entity never reach
  * this component. Overview passes `limit` + `viewAllHref`; the Related tab
@@ -45,6 +45,8 @@ const { shown, total, hasMore } = summarizeItems(
   limit
 )
 const isFull = limit === undefined
+/** The Overview row: six across from the width beside the information card. */
+const SUMMARY_GRID = 'grid-cols-2 @lg:grid-cols-4 @3xl:grid-cols-6'
 ---
 
 <DetailSection
@@ -57,12 +59,17 @@ const isFull = limit === undefined
   defaultView="grid"
 >
   <div data-view="grid" class="@container">
-    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
+    <ul
+      class:list={[
+        'grid gap-x-4 gap-y-8',
+        isFull ? getDetailCardGrid('poster', true) : SUMMARY_GRID,
+      ]}
+    >
       {
         shown.map(({ key, label, anime: card, row }) => (
-          <li class="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2 [&>article]:max-w-none">
-            <span class="plate-label text-editorial-ink self-end">{label}</span>
+          <li class="flex min-w-0 flex-col gap-1 [&>article]:max-w-none">
             {card ? <AnimeCard anime={card} /> : <SearchBookCard row={row!} />}
+            <span class="card-meta">{label}</span>
           </li>
         ))
       }

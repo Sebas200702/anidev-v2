@@ -25,6 +25,7 @@ import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { EntityPage } from '@components/entity-page'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
+import { MangaReadingOrder } from '@manga/components/manga-reading-order'
 import { MangaRelated } from '@manga/components/manga-related'
 import {
   buildMangaKicker,
@@ -88,9 +89,11 @@ const hasRelated = relatedAnime.length + relatedWorks.length > 0
         synopsis={full.synopsis}
         publication={page.publication}
         readingOrder={page.readingOrder}
+        readingOrderHref={buildEntityHref(target, 'reading-order')}
       />
     )
   }
+  {tab === 'reading-order' && <MangaReadingOrder entries={page.readingOrder} />}
   {
     tab === 'chapters' && (
       <MangaChapterList

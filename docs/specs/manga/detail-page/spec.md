@@ -1,0 +1,14 @@
+# Manga detail page
+
+`/manga/:malId/:slug[/:tab]`. Tabs, in order: Overview, Reading order,
+Chapters, Media, Characters, Staff, Related. A tab without data is not listed
+and its URL redirects to Overview (Chapters is always listed).
+
+- **Overview:** synopsis, anime adaptation, reading order row, one row of cast
+  (6), staff, related. A section without data draws nothing.
+- **Reading order:** needs two titles. The Overview row links to the tab as
+  "Full reading order · N". The tab draws the chain in publication order on the
+  anime Watch order timeline; the viewed work reads "Now viewing".
+- **Related:** the relation is the last line under each card.
+- The information card stays on every tab.
+- No closing CTA and no band: the page ends in its last section.
