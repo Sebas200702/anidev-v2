@@ -5,5 +5,4 @@
  */
 
 export { default as SectionHeading } from './section-heading.astro'
-export { getSectionEmblem } from './util'
 export type { SectionHeadingProps } from './types'

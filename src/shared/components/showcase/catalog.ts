@@ -34,12 +34,11 @@ export const catalogGroups = (
       entry,
       extra: !narrowed && drawn && !(entry.slug in SHOWCASE_PREVIEWS),
     }))
-    const { kanji, emblem } = ownerOf(group.id)
+    const { kanji } = ownerOf(group.id)
     return {
       id: group.id,
       label: group.label,
       kanji,
-      emblem,
       total: items.length,
       cards,
       hasMore: cards.some((card) => card.extra),

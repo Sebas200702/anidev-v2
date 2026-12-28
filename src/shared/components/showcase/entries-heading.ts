@@ -14,7 +14,7 @@ export const headingShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'SectionHeading',
     owner: 'shared',
     summary:
-      'Pixel emblem, uppercase title, Japanese word and the stepped title line, with an optional View all link.',
+      'Uppercase title with its small Japanese word and the stepped title line, with an optional View all link.',
     component: SectionHeading,
     fixture: {
       headingId: 'showcase-heading',

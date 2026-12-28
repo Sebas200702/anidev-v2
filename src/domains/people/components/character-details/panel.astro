@@ -39,7 +39,7 @@ const appearancesPath = buildCharacterHref(profile, 'appearances')
 
 {
   isOverview && prose !== '' && (
-    <EntitySection id="profile" title="Profile" kanji="プロフィール" emblem="star">
+    <EntitySection id="profile" title="Profile" kanji="プロフィール">
       <AboutText id="about" text={prose} links={links} />
     </EntitySection>
   )
@@ -50,7 +50,6 @@ const appearancesPath = buildCharacterHref(profile, 'appearances')
       id="appearances"
       title="Appearances"
       kanji="出演"
-      emblem={isOverview ? undefined : 'star'}
       view={isOverview ? undefined : 'grid'}
       viewAllHref={isOverview && total > PEOPLE_OVERVIEW_LIMITS.appearances ? appearancesPath : undefined}
       viewAllLabel={`View all ${total}`}

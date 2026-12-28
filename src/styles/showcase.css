@@ -45,11 +45,6 @@
   }
 }
 
-/* Room for the emblem a section heading hangs in its margin. */
-.sc-scaled > div:has(.section-heading) {
-  padding-inline-start: 2.5rem;
-}
-
 /* A slide is as tall as the home hero; its card shows a band of it. */
 .sc-scaled[data-slug="carousel-item"] article {
   height: 420px;

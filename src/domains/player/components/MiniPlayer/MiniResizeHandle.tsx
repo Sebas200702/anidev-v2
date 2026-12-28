@@ -29,7 +29,7 @@ export function MiniResizeHandle(props: Readonly<MiniResizeHandleProps>) {
           d="M14 6L6 14M14 11l-3 3"
           stroke="currentColor"
           strokeWidth="2"
-          strokeLinecap="round"
+          strokeLinecap="square"
           fill="none"
         />
       </svg>

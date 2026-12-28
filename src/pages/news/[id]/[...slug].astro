@@ -87,7 +87,7 @@ const moreTitle = view?.related.some(
               </div>
               {isLatestAside && view.related.length > 0 && (
                 <section aria-labelledby="news-related" class="flex flex-col gap-3">
-                  <SectionHeading headingId="news-related" title="Latest news" kanji="速報" emblem="magazine" />
+                  <SectionHeading headingId="news-related" title="Latest news" kanji="速報" />
                   <ul class="grid gap-3 md:max-lg:grid-cols-2">
                     {view.related.map((story) => (
                       <li class="flex min-w-0"><NewsCard story={story} isCompact /></li>
@@ -99,7 +99,7 @@ const moreTitle = view?.related.some(
           </div>
           {!isLatestAside && view.related.length > 0 && (
             <section aria-labelledby="news-related" class="flex flex-col gap-4">
-              <SectionHeading headingId="news-related" title={moreTitle} kanji="関連" emblem="link" />
+              <SectionHeading headingId="news-related" title={moreTitle} kanji="関連" />
               <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5">
                 {view.related.map((story) => (
                   <li class="flex min-w-0"><NewsCard story={story} /></li>

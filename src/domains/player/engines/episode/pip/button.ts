@@ -44,8 +44,8 @@ export const pipButton = (
     fill: 'none',
     stroke: 'currentColor',
     'stroke-width': '1.75',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
+    'stroke-linecap': 'square',
+    'stroke-linejoin': 'miter',
     'aria-hidden': 'true',
   }))
     svg.setAttribute(name, value)

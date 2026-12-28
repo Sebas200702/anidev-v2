@@ -5,11 +5,10 @@
  *
  * @module shared/components/section-heading
  * @remarks
- * A pixel emblem, the mono title and the section's Japanese word, over one
- * title line that starts as a stepped accent block. From 1100px the emblem
- * and the word (vertical) move to the left margin, with a hairline down to
- * the end of the section; inside an `aside` everything stays on the row. The
- * line also shows a slider's progress through `--p` (0 to 1) on the section.
+ * The mono title and the section's Japanese word on one line, at every
+ * width, over one title line that starts as a stepped accent block. Nothing
+ * hangs in the margin. The line also shows a slider's progress through `--p`
+ * (0 to 1) on the section.
  * `count` is a tally beside the title, `tools` a switch at the right end, the
  * `meta` slot holds filters and the `controls` slot desktop-only slider
  * arrows. On phones these are row items that wrap under the title when they
@@ -24,12 +23,10 @@
  */
 import { Icon } from '@components/icon'
 import { IconCalendar } from '@components/icon/icons'
-import { PixelEmblem } from '@components/pixel-emblem'
 import { SectionViewAll } from '@components/section-view-all'
 import type { SectionHeadingProps as Props } from './types'
-import { getSectionEmblem } from './util'
 
-const { headingId, title, kanji, emblem, emblemPhone, note, count, tally, size = 'md', variant, viewAllHref, viewAllLabel, viewAllVariant } =
+const { headingId, title, kanji, note, count, tally, size = 'md', variant, viewAllHref, viewAllLabel, viewAllVariant } =
   Astro.props as Props
 // Rendered first: a forwarded slot exists even when it prints nothing.
 const meta = Astro.slots.has('meta') ? (await Astro.slots.render('meta')).trim() : ''
@@ -41,18 +38,12 @@ const isViewAllFirst = viewAllVariant === 'text'
 ---
 
 <div class:list={['section-heading', size === 'lg' && 'section-lg', variant && `section-${variant}`, 'flex flex-wrap items-end justify-between gap-3 pt-4 pb-3 md:gap-y-1']}>
-  <div class="section-lead flex min-w-0 items-center gap-4" style={`--n:${kanji?.length ?? 0}`}>
+  <div class="section-lead flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
     <h2
       id={headingId}
       class="section-title font-heading text-on-surface text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
     >
-      <PixelEmblem name={emblem ?? getSectionEmblem(kanji)} class:list={['section-emblem size-4', emblemPhone && 'max-md:hidden']} />
-      {emblemPhone && <PixelEmblem name={emblemPhone} class="section-emblem size-4 md:hidden" />}
-      <span class="section-text min-w-0">
-        {title}
-        {tally && <small class="font-label text-on-surface-muted ml-1 text-xs font-bold tracking-[0.08em]">{tally}</small>}
-      </span>
-      {kanji && <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>}
+      <span class="section-text min-w-0">{title}{tally && <small class="font-label text-on-surface-muted ml-1 text-xs font-bold tracking-[0.08em]">{tally}</small>}</span>{kanji && <Fragment>&nbsp;<span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span></Fragment>}
     </h2>
     {count && <p class="section-note section-tally plate-label">{count}</p>}
     {
@@ -80,4 +71,3 @@ const isViewAllFirst = viewAllVariant === 'text'
     )
   }
 </div>
-{kanji && <i aria-hidden="true" class="section-spine" style={`--n:${kanji.length}`} />}

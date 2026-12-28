@@ -3,7 +3,6 @@
  *
  * @module domains/player/components/parent-entity-card/types
  */
-import type { PixelEmblemName } from '@components/pixel-emblem'
 import type { MetaItem } from '@player/components/meta-list'
 import type { MediaPlaceholderKind } from '@utils/media-placeholder'
 
@@ -17,7 +16,6 @@ export interface EntityCopy {
   placeholder: MediaPlaceholderKind
   /** Japanese word of the section header. */
   kanji: string
-  emblem: PixelEmblemName
 }
 
 /** A small linked artwork (another song of the artist, …). */

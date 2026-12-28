@@ -32,11 +32,11 @@ export const ARTWORK_FRAMES: Record<ArtworkAspect, ArtworkFrame> = {
   },
 }
 
-/** Heading of the block per kind: title, Japanese word and pixel emblem. */
+/** Heading of the block per kind: title and Japanese word. */
 export const ITEM_HEADINGS = {
-  episode: { title: 'This episode', kanji: '今回', emblem: 'tv' },
-  song: { title: 'This song', kanji: '今回', emblem: 'bookmark' },
-  chapter: { title: 'This chapter', kanji: '今回', emblem: 'bookmark' },
+  episode: { title: 'This episode', kanji: '今回' },
+  song: { title: 'This song', kanji: '今回' },
+  chapter: { title: 'This chapter', kanji: '今回' },
 } as const
 
 /** Grid of the previous / next cards under the item, per aspect. */

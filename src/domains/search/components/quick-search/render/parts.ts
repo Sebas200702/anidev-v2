@@ -24,7 +24,7 @@ import { ICON_PATHS, ROW_THUMB_CLASSES, STORE_ICONS } from './constants'
 export type IconStyle = 'outline' | 'filled'
 
 const svg = (path: string, className: string, style: IconStyle) =>
-  `<svg aria-hidden="true" viewBox="0 0 24 24" class="${className}" fill="${style === 'filled' ? 'currentColor' : 'none'}" stroke="${style === 'filled' ? 'none' : 'currentColor'}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+  `<svg aria-hidden="true" viewBox="0 0 24 24" class="${className}" fill="${style === 'filled' ? 'currentColor' : 'none'}" stroke="${style === 'filled' ? 'none' : 'currentColor'}" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path d="${path}"/></svg>`
 
 export const makeIcon = (
   path: string,

@@ -35,7 +35,6 @@ const { groups } = Astro.props as Props
           headingId={`group-${group.id}-heading`}
           title={group.label}
           kanji={group.kanji}
-          emblem={group.emblem}
         >
           <span slot="tools" class="plate-label">
             {group.total} {group.total === 1 ? 'component' : 'components'}

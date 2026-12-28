@@ -11,11 +11,11 @@ export interface SectionHeadingProps {
   /** Id of the `<h2>`, referenced by the section's `aria-labelledby`. */
   headingId: string
   title: string
-  /** Japanese word of the section: under the emblem, or under the title. */
+  /** Japanese word of the section, small beside the title. */
   kanji?: string
-  /** Emblem; by default the one of the Japanese word. */
+  /** @deprecated Ignored: headings draw no emblem. Kept for callers not yet edited. */
   emblem?: PixelEmblemName
-  /** Emblem below 768px, where the phone board draws another one. */
+  /** @deprecated Ignored, like `emblem`. */
   emblemPhone?: PixelEmblemName
   /** Short note beside the title (an era, `2013–2019`). */
   note?: string

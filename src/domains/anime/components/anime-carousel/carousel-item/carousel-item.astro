@@ -25,7 +25,6 @@ import { CAROUSEL_BANNER_SIZES } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 import CarouselItemActions from './carousel-item-actions.astro'
 import CarouselItemHeader from './carousel-item-header.astro'
-import { getThemeKanji } from './theme-kicker'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
 const fade = 'pointer-events-none absolute inset-0 z-10'
@@ -68,11 +67,6 @@ const fade = 'pointer-events-none absolute inset-0 z-10'
       </p>
 
       <CarouselItemActions item={item} />
-
-      <i
-        aria-hidden="true"
-        class="hero-spine"
-        style={`--n:${getThemeKanji(theme).length}`}></i>
     </div>
   </article>
 </section>

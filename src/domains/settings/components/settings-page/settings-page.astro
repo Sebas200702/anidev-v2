@@ -5,7 +5,7 @@
  *
  * @module domains/settings/components/settings-page
  * @remarks
- * The title carries the page's pixel emblem and Japanese word, over the
+ * The title carries the page's Japanese word beside it, over the
  * stepped section line; see {@link SETTINGS_HEADINGS}.
  * Each change is stored at once, so there is no save button. Without `page`
  * it is the index, which only phones show on its own. The `panel` slot takes
@@ -18,7 +18,6 @@ import { SettingsNav } from '@settings/components/settings-nav'
 import { SettingsPreview } from '@settings/components/settings-preview'
 import { IconArrowLeft, IconLock, IconUserPlus } from '@components/icon/icons'
 import { Icon } from '@components/icon'
-import { PixelEmblem } from '@components/pixel-emblem'
 import { PixelScene } from '@components/pixel-scene'
 import { SETTINGS_HEADINGS } from './headings'
 interface Props {
@@ -74,9 +73,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
         <p class="text-on-surface-muted text-15 font-semibold">{category}</p>
         <div class="section-heading mt-1 mb-4 pt-1 pb-2">
           <h1 class="section-title font-heading text-32 leading-tight font-bold tracking-tight">
-            {heading && <PixelEmblem name={heading.emblem} class="section-emblem size-4" />}
-            <span class="section-text min-w-0">{page.title}</span>
-            {kanji && <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>}
+            <span class="section-text min-w-0">{page.title}</span>{kanji && <Fragment>&nbsp;<span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span></Fragment>}
           </h1>
         </div>
         <p class:list={['text-on-surface-muted mt-1.5', !isBare && 'mb-6']}>
@@ -113,7 +110,6 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
         </>
       )
     }
-    {kanji && <i aria-hidden="true" class="section-spine" style={`top: calc(104px + ${kanji.length} * 20.5px)`} />}
   </div>
 </div>
 

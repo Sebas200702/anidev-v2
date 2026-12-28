@@ -33,7 +33,6 @@ const hasMore = total > rows.length
   id="songs"
   title="Songs"
   kanji="楽曲"
-  emblem="star"
   view={tabHref ? undefined : 'list'}
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
   viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
