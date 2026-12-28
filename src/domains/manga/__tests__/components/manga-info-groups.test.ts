@@ -77,3 +77,28 @@ describe('buildMangaInfoGroups', () => {
     ])
   })
 })
+
+describe('magazine art', () => {
+  const magazineCard = (name: string) =>
+    buildMangaInfoGroups({
+      ...page,
+      full: {
+        ...page.full,
+        publishers: [{ producerId: 83, name, role: 'serialization' }],
+      },
+    })
+      .flatMap(({ blocks }) => blocks)
+      .flatMap((block) => (block.kind === 'cards' ? block.cards : []))
+      .find(({ title }) => title === name)
+
+  it('draws the logo of a magazine that has one', () => {
+    expect(magazineCard('Shounen Jump (Weekly)')).toMatchObject({
+      imageUrl: '/magazines/shounen-jump-weekly.svg',
+      isLogo: true,
+    })
+  })
+
+  it('leaves the initials to a magazine without one', () => {
+    expect(magazineCard('Nowhere Monthly')).not.toHaveProperty('imageUrl')
+  })
+})

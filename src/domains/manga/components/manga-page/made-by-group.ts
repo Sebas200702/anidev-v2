@@ -6,6 +6,7 @@
 import type { InfoBlock, InfoGroup } from '@components/info-card/types'
 import { SERIALIZATION_ROLE } from '@manga/utils/manga-page'
 import type { MangaPage } from '@manga/services/manga-page'
+import { getMagazineLogo } from '@producer/utils/magazine-logo'
 import { buildPersonHref } from '@people/utils/people-href'
 import { buildNamedEntityHref } from '@utils/entity-route'
 import { formatPersonName } from '@utils/person-name'
@@ -27,6 +28,12 @@ const authorBlocks = ({ full }: MangaPage): InfoBlock[] => {
   }))
 }
 
+/** The magazine's own logo; without one the card draws its initials. */
+const magazineArt = (name: string) => {
+  const logo = getMagazineLogo(name)
+  return logo ? { imageUrl: logo.src, isLogo: true } : {}
+}
+
 const magazineBlock = ({ full, publication }: MangaPage): InfoBlock => {
   const publisher = publication?.publishers.find(
     ({ type }) => type === 'Original'
@@ -38,8 +45,11 @@ const magazineBlock = ({ full, publication }: MangaPage): InfoBlock => {
       title: name,
       meta,
       href: buildNamedEntityHref('magazine', producerId, name),
+      ...magazineArt(name),
     }))
-  const named = full.serialization ? [{ title: full.serialization, meta }] : []
+  const named = full.serialization
+    ? [{ title: full.serialization, meta, ...magazineArt(full.serialization) }]
+    : []
   return { kind: 'cards', cards: linked.length ? linked : named }
 }
 
