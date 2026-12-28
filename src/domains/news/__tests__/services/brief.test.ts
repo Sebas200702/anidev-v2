@@ -23,8 +23,13 @@ vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@news/repositories/news-draft/repository', () => ({
   newsDraftRepository: repo,
 }))
+vi.mock('@news/cache/page-reading/cache', () => import('./page-reading-fake'))
 vi.mock('@news/cache/compose-lock/cache', () => ({
-  composeLock: { take: async () => 'token', release: vi.fn() },
+  composeLock: {
+    isFirstAsk: async () => true,
+    take: async () => 'token',
+    release: vi.fn(),
+  },
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
 vi.mock('@news/services/source-pages', () => ({

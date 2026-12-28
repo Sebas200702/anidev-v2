@@ -29,6 +29,8 @@ export const deceasedIn = ({ signals }: StoryRecord) =>
 export const hasNewFacts = async (story: StoryRecord): Promise<boolean> => {
   const { article } = story
   if (article?.status !== 'draft' || !article.mark) return false
+  // Left outdated under today's mark by a run that could not write it.
+  if (article.isStale && isUntouched(article)) return true
   if (article.mark.detail === story.facts) return false
   const mark = markOf(story)
   if (mark.kind !== article.mark.kind && isUntouched(article)) return true

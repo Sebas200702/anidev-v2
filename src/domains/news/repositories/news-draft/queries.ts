@@ -73,7 +73,8 @@ const FACTS_CHANGED = '[{"code":"facts-changed"}]'
 
 /**
  * Stories with a signal and no article in any language; those left without
- * facts that got a signal since; and drafts whose facts changed. First the ones
+ * facts that got a signal since; and drafts whose facts changed, those a run left
+ * outdated included. First the ones
  * with most to tell, a full article or several outlets, each group newest first.
  * A story without an event and without a draft waits for its facts, unseen.
  */
@@ -94,6 +95,9 @@ export const findPendingIds = async (
             AND a.created_at = a.updated_at AND a.doubts @> ${NO_FACTS}::jsonb
             AND EXISTS (SELECT 1 FROM news_signal n WHERE n.story_id = s.id
               AND n.created_at > a.updated_at))
+          OR (a.approved_at IS NULL AND a.composed_by <> 'person'
+            AND a.created_at = a.updated_at
+            AND a.doubts @> ${FACTS_CHANGED}::jsonb)
           OR EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
             WHERE d->>'code' = 'read-from'
               AND d->>'detail' <> ${factsSql(sql`s.id`)}))))

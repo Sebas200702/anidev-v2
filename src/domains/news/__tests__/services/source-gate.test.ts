@@ -1,3 +1,4 @@
+import './gate-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { composeStory } from '@news/services/composer'
 import {
@@ -14,29 +15,6 @@ import {
   supported,
   write,
 } from './gate-fakes'
-
-vi.mock('@config/env', () => import('./gate-fakes'))
-vi.mock('@news/repositories/news-draft/repository', async () => ({
-  newsDraftRepository: (await import('./gate-fakes')).repo,
-}))
-vi.mock('@news/cache/compose-lock/cache', () => ({
-  composeLock: { take: async () => 't', release: async () => {} },
-}))
-vi.mock('@ai/agents/news-writer/agent', async () => ({
-  writeNewsArticle: (await import('./gate-fakes')).write,
-}))
-vi.mock('@news/services/composer/material', () => import('./gate-fakes'))
-vi.mock('@news/services/news-artwork/service', async () => ({
-  newsArtworkService: { options: (await import('./gate-fakes')).images },
-}))
-vi.mock('@news/services/source-pages', () => import('./gate-fakes'))
-vi.mock('@ai/agents/news-reader', () => import('./gate-fakes'))
-vi.mock('@ai/agents/news-checker', async () => ({
-  checkNewsArticle: (await import('./gate-fakes')).reading,
-}))
-vi.mock('@news/services/public-change/service', async () => ({
-  newsPublicChange: (await import('./gate-fakes')).changed,
-}))
 
 beforeEach(reset)
 const codes = () => state.decided.map(({ code }) => code)
@@ -122,6 +100,7 @@ describe('the gate of a story read on its pages', () => {
   })
 
   it('holds a main claim that its quote does not give', async () => {
+    readMainClaim.mockResolvedValue({ claim: null, provider: 'groq' })
     const wrong = { ...claim, value: '2027-02-20' }
     const more = `${page.paragraphs[1]} Its studio is Madhouse.`
     const paragraphs = [page.paragraphs[0], more]
@@ -164,6 +143,7 @@ describe('the gate of a story read on its pages', () => {
   })
 
   it('holds a main claim that is not the headline', async () => {
+    readMainClaim.mockResolvedValue({ claim: null, provider: 'groq' })
     const paragraphs = ['Frieren Shows Its Cast', page.paragraphs[1]]
     readSourcePages.mockResolvedValue({ pages: [{ ...page, paragraphs }] })
     await composeStory(7)

@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import './gate-mocks'
+import { beforeEach, describe, expect, it, type vi } from 'vitest'
 import { composeStory, recomposeStory } from '@news/services/composer'
 import {
   answer,
@@ -18,29 +19,6 @@ import {
   sure,
   write,
 } from './gate-fakes'
-
-vi.mock('@config/env', () => import('./gate-fakes'))
-vi.mock('@news/repositories/news-draft/repository', async () => ({
-  newsDraftRepository: (await import('./gate-fakes')).repo,
-}))
-vi.mock('@news/cache/compose-lock/cache', () => ({
-  composeLock: { take: async () => 't', release: async () => {} },
-}))
-vi.mock('@ai/agents/news-writer/agent', async () => ({
-  writeNewsArticle: (await import('./gate-fakes')).write,
-}))
-vi.mock('@news/services/composer/material', () => import('./gate-fakes'))
-vi.mock('@news/services/news-artwork/service', async () => ({
-  newsArtworkService: { options: (await import('./gate-fakes')).images },
-}))
-vi.mock('@news/services/source-pages', () => import('./gate-fakes'))
-vi.mock('@ai/agents/news-reader', () => import('./gate-fakes'))
-vi.mock('@ai/agents/news-checker', async () => ({
-  checkNewsArticle: (await import('./gate-fakes')).reading,
-}))
-vi.mock('@news/services/public-change/service', async () => ({
-  newsPublicChange: (await import('./gate-fakes')).changed,
-}))
 
 beforeEach(reset)
 
@@ -102,7 +80,11 @@ describe('the gate of a new draft', () => {
       env.NEWS_AUTO_PUBLISH = value
       await composeStory(7)
 
-      expect(state.decided).toEqual([{ code: 'auto-off' }])
+      // No page is read for proof nobody asks for.
+      expect(state.decided.map(({ code }) => code)).toEqual([
+        'unconfirmed',
+        'auto-off',
+      ])
       expect(changed).not.toHaveBeenCalled()
     }
   )

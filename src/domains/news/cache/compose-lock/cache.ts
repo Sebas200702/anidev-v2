@@ -8,8 +8,11 @@
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 
-/** Above the writer's 45 s budget. */
-const TTL_MS = 120_000
+/** Above a story's budget: its readings, their waits and the writer. */
+const TTL_MS = 360_000
+
+/** Longer than a story stays pending for the same facts. */
+const ASKED_TTL_S = 30 * 86_400
 
 const RELEASE = `if redis.call('GET', KEYS[1]) == ARGV[1] then
   return redis.call('DEL', KEYS[1])
@@ -28,6 +31,23 @@ export const composeLock = {
     } catch (error) {
       logger.warn({ err: error, storyId }, 'News compose lock unavailable')
       return token
+    }
+  },
+
+  /**
+   * Whether no automatic run asked a model for this story yet, with these facts
+   * and this way of writing. Asking is what it notes: a run that breaks after
+   * the answer does not pay for another one.
+   *
+   * @param facts - The fingerprint of the facts, writing version included
+   */
+  async isFirstAsk(storyId: number, facts: string): Promise<boolean> {
+    try {
+      const key = `news:asked:${storyId}:${facts}`
+      return (await redis.set(key, '1', 'EX', ASKED_TTL_S, 'NX')) === 'OK'
+    } catch (error) {
+      logger.warn({ err: error, storyId }, 'News compose memory unavailable')
+      return true
     }
   },
 

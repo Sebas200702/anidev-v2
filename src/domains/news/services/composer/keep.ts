@@ -13,6 +13,9 @@ import { deceasedIn, isOutdated } from './changed'
 import type { ReadStory } from './sources'
 import type { Written } from './write'
 
+const isWrong = (story: StoryRecord) =>
+  isOutdated(story) || deceasedIn(story).length > 0
+
 /**
  * A brief takes the place of a draft unless it only lost the article's page:
  * a text told from other facts, or naming somebody who died, goes anyway.
@@ -26,13 +29,13 @@ export const mayShorten = (
   if (!article) return true
   if (mode !== 'compose' || !built.main.isFound) return false
   const isOurs = article.composedBy === 'template' || sources !== null
-  const isWrong = isOutdated(story) || deceasedIn(story).length > 0
-  return isOurs || isWrong || !hasArticlePage(signals)
+  return isOurs || isWrong(story) || !hasArticlePage(signals)
 }
 
 /**
  * No model answered: the model's text of before is better than the plain one,
- * unless it may say what is false.
+ * unless it tells other facts than today's or what is false. An outdated draft
+ * kept here would stay so: nothing asks for it again.
  */
 export const isKept = (
   story: StoryRecord,
@@ -42,5 +45,5 @@ export const isKept = (
 ): boolean => {
   if (!previous || previous.composedBy === 'template') return false
   if (draft?.composedBy === 'model' || isMisdated) return false
-  return mode !== 'compose' || deceasedIn(story).length === 0
+  return mode !== 'compose' || !isWrong(story)
 }
