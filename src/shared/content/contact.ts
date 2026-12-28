@@ -37,7 +37,7 @@ export const CONTACT_SECTIONS: readonly ContentSection[] = [
     id: 'reach-us',
     icon: IconSend,
     title: 'Reach us',
-    emblem: 'link',
+    isSectionHeading: true,
     kanji: '連絡',
     blocks: [
       {
@@ -77,7 +77,7 @@ export const CONTACT_SECTIONS: readonly ContentSection[] = [
     id: 'community',
     icon: IconUsers,
     title: 'Community',
-    emblem: 'person',
+    isSectionHeading: true,
     kanji: '仲間',
     blocks: [{ type: 'cards', items: communityCards }],
   },
@@ -85,7 +85,7 @@ export const CONTACT_SECTIONS: readonly ContentSection[] = [
     id: 'before-you-write',
     icon: IconChecklist,
     title: 'Before you write',
-    emblem: 'list',
+    isSectionHeading: true,
     kanji: '準備',
     blocks: [
       {
@@ -107,7 +107,7 @@ export const CONTACT_SECTIONS: readonly ContentSection[] = [
     id: 'what-to-expect',
     icon: IconClockHour4,
     title: 'What to expect',
-    emblem: 'clock',
+    isSectionHeading: true,
     kanji: '応答',
     blocks: [
       {
