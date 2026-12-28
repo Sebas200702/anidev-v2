@@ -38,16 +38,21 @@ const chooseLink = async (
     return
   }
   await tx.update(newsStoryEntity).set({ isMain: false }).where(ofStory)
+  // The story may not link it yet: an editor found it in the catalog.
+  const chosen = { isMain: true, confidence: 1 }
+  const { storyId: story, entityType, entityId } = newsStoryEntity
   await tx
-    .update(newsStoryEntity)
-    .set({ isMain: true, confidence: 1 })
-    .where(
-      and(
-        ofStory,
-        eq(newsStoryEntity.entityType, entry.type),
-        eq(newsStoryEntity.entityId, entry.id)
-      )
-    )
+    .insert(newsStoryEntity)
+    .values({
+      storyId,
+      entityType: entry.type,
+      entityId: entry.id,
+      ...chosen,
+    })
+    .onConflictDoUpdate({
+      target: [story, entityType, entityId],
+      set: chosen,
+    })
 }
 
 /**

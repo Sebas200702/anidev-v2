@@ -12,7 +12,7 @@ import {
 } from '@news/repositories/news-article'
 import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { eq, sql } from 'drizzle-orm'
-import type { Decide, GateOptions } from './types'
+import type { Decide, GateOptions, SavedDraft } from './types'
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
@@ -47,19 +47,24 @@ const readEvidence = async (tx: Tx, storyId: number, shown: string) => {
   }
 }
 
-/** @returns Whether the article is now public. */
+/** @returns Whether the article is now public, or given up. */
 export const settle = async (
   tx: Tx,
   { articleId, storyId }: { articleId: number; storyId: number },
   decide: Decide,
-  { canPublish, shown, mark }: GateOptions
-): Promise<boolean> => {
+  { canPublish, shown, mark, isFinal, notes = [] }: GateOptions
+): Promise<Pick<SavedDraft, 'isPublished' | 'isDiscarded'>> => {
   const doubts = decide(await readEvidence(tx, storyId, shown))
   const isPublished = canPublish && doubts.length === 0
+  const isDiscarded = !isPublished && isFinal?.(doubts) === true
   await tx
     .update(newsArticle)
     .set({
-      doubts: mark ? [...doubts, { code: 'read-from', ...mark }] : doubts,
+      // With the sources and links it was written from, for a later judgment.
+      doubts: mark
+        ? [...doubts, ...notes, { code: 'read-from', ...mark, shown }]
+        : [...doubts, ...notes],
+      ...(isDiscarded && { status: 'discarded' as const }),
       ...(isPublished && {
         status: 'published' as const,
         publishedAt: sql`coalesce(${newsArticle.publishedAt}, now())`,
@@ -69,5 +74,5 @@ export const settle = async (
       }),
     })
     .where(eq(newsArticle.id, articleId))
-  return isPublished
+  return { isPublished, ...(isDiscarded && { isDiscarded }) }
 }

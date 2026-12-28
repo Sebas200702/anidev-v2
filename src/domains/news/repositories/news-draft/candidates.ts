@@ -82,16 +82,19 @@ export const findKinship = async (refs: CandidateRef[]): Promise<Kinship[]> => {
  * Makes the entry the story's main one, below what the gate and the public
  * page take for sure: it helps the editor, who confirms it.
  *
+ * @param isSure - A person found by their whole name and a second fact
  * @returns `false` when a sure main link or a person's article is there now
  */
 export const linkMain = (
   storyId: number,
-  { type, id }: CandidateRef
+  { type, id }: CandidateRef | { type: 'staff'; id: number },
+  isSure = false
 ): Promise<boolean> =>
   db.transaction(async (tx) => {
     await lockStory(tx, storyId)
     const sure = sql.raw(`${LINK_MIN_CONFIDENCE}::real`)
-    const derived = sql.raw(`${DERIVED_CONFIDENCE}::real`)
+    const given = isSure ? LINK_MIN_CONFIDENCE : DERIVED_CONFIDENCE
+    const derived = sql.raw(`${given}::real`)
     const taken = await tx.execute(sql`SELECT 1 FROM news_story_entity
         WHERE story_id = ${storyId} AND is_main AND confidence >= ${sure}
       UNION ALL SELECT 1 FROM news_article WHERE story_id = ${storyId}

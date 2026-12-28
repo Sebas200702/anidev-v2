@@ -51,8 +51,8 @@ export const insertArticle = (
       .returning({ id: newsArticle.id, slug: newsArticle.slug })
     if (!saved) return null
     const ids = { articleId: saved.id, storyId }
-    const isPublished = await settle(tx, ids, decide, options)
-    return { ...saved, isPublished }
+    const settled = await settle(tx, ids, decide, options)
+    return { ...saved, ...settled }
   })
 
 /** An editor's own choices survive a rewrite. */
@@ -128,6 +128,6 @@ export const updateMachineDraft = (
       .returning({ id: newsArticle.id, slug: newsArticle.slug })
     if (!saved) return null
     const ids = { articleId: saved.id, storyId }
-    const isPublished = await settle(tx, ids, decide, options)
-    return { ...saved, isPublished }
+    const settled = await settle(tx, ids, decide, options)
+    return { ...saved, ...settled }
   })
