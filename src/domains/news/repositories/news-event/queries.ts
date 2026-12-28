@@ -19,17 +19,24 @@ export const findHistory = (articleId: number) =>
     FROM news_article_event WHERE article_id = ${articleId}
     ORDER BY at DESC, id DESC LIMIT ${HISTORY}`)
 
-/** The pages of the last reading of the article, with their hashes. */
+/**
+ * The pages as first read for the text the article has: a later check of it
+ * does not move what a change is measured against.
+ */
 export const findReadPages = async (
   articleId: number
 ): Promise<Evidence['pages']> =>
   (
-    await rows<{ pages: Evidence['pages'] }>(sql`SELECT
-        details->'evidence'->'pages' AS pages
-      FROM news_article_event
-      WHERE article_id = ${articleId} AND details ? 'evidence'
-      ORDER BY at DESC, id DESC LIMIT 1`)
-  )[0]?.pages ?? []
+    await rows<{ page: Evidence['pages'][number] }>(sql`SELECT
+        DISTINCT ON (p.page->>'url') p.page
+      FROM news_article_event e, jsonb_array_elements(
+        e.details->'evidence'->'pages') AS p(page)
+      WHERE e.article_id = ${articleId} AND e.id > coalesce((
+        SELECT max(w.id) FROM news_article_event w
+        WHERE w.article_id = ${articleId}
+          AND w.kind IN ('written', 'rewritten')), 0)
+      ORDER BY p.page->>'url', e.id`)
+  ).map(({ page }) => page)
 
 /**
  * The last decision of a person on each article the system would have

@@ -48,21 +48,26 @@ export const markEdited = (
   next: Texts,
   { doubts, checkFlags }: { doubts: Doubt[]; checkFlags: NewsCheckFlag[] }
 ) => {
-  const before = new Set(piecesIn(stored))
+  const old = piecesIn(stored)
+  const before = new Set(old)
   const after = [...new Set(piecesIn(next))]
   const changed = after.filter((piece) => !before.has(piece))
   const kept = after.filter((piece) => before.has(piece))
   const isReplaced = changed.length > 0 || after.length < before.size
   if (!isReplaced) return { doubts, checkFlags }
+  // Words the article never had, as a conflict of its sources, say nothing
+  // of an edit: only words that were there can be replaced.
+  const isGone = (words: string, left: string[]) =>
+    holdsIn(old, words) && !holdsIn(left, words)
   const stays = doubts.filter(({ code, quote }) => {
     if (code === 'checked') return changed.length === 0
-    return !quote || holdsIn(kept, quote)
+    return !quote || !isGone(quote, kept)
   })
   const flags = checkFlags.filter(({ kind, text, block }) => {
     if (block === null || kind === 'source-conflict') return true
     const own = piecesOf(textAt(next, block))
     const untouched = own.filter((piece) => before.has(piece))
-    return text ? holdsIn(untouched, text) : untouched.length === own.length
+    return text ? !isGone(text, untouched) : untouched.length === own.length
   })
   const unchecked = changed.map((quote) => ({
     code: 'unsupported' as const,

@@ -462,7 +462,8 @@ draft and `no-entry` holds it until an editor confirms.
 - Saving marks every new or changed sentence, headline and summary as not
   checked (`unsupported`, kind `unchecked`): it is underlined, shown as a detail
   and never blocks. The alerts about the replaced words are dropped; untouched
-  sentences keep their verdict.
+  sentences keep their verdict, and so does what is said of words the article
+  never had (a disagreement of the sources, a missing fact).
 - "Check changes" asks the two readers about the marked text only (all of it for
   a draft with `no-reading`), spending `rl:news-ai:<editor>`. It writes the
   alerts and nothing else: not the text, not the version. It is off while there
@@ -475,14 +476,17 @@ draft and `no-entry` holds it until an editor confirms.
   publish is refused (`409 confirm-alerts`) until the request carries the digest
   of that version and its alerts; the page shows them and asks once. Nothing is
   forbidden by this. A change of the alerts asks again.
-- The source pages of the last reading are read again (about 5 s in all). A
-  changed or gone page is part of the same question. A page that does not answer
+- The source pages are read again (about 5 s in all) and compared, page by page,
+  with the first reading since the text was last written or rewritten, so a
+  later check does not hide a change. A changed or gone page is part of the same
+  question. A page that does not answer
   never blocks and is recorded as not checked.
 
 ## History
 
 `news_article_event` is append only: no code updates or deletes a row, and each
-event is written in the transaction of the change it records. It keeps who
+event is written in the transaction of the change it records (a note that the
+facts changed is a system `read` without evidence). It keeps who
 (`system`, or a person; the account id is cleared when the account is deleted),
 when, the kind (`written`, `rewritten`, `read`, `edited`, `published`,
 `unpublished`, `discarded`, `restored`), the text when it changed, the doubts

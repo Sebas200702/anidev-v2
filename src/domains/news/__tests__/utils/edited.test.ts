@@ -60,4 +60,18 @@ describe('markEdited', () => {
     const same = markEdited(stored, stored, { doubts, checkFlags: flags })
     expect(same).toEqual({ doubts, checkFlags: flags })
   })
+
+  it.each(['source-conflict', 'fact-id', 'no-fact'])(
+    'keeps what %s says of words the article never had',
+    (kind) => {
+      const quote = 'Sources disagree on the date: May or June.'
+      const head = { ...stored, title: 'Frieren is back' }
+      const result = markEdited(stored, head, {
+        doubts: [{ code: 'flag', kind, quote }],
+        checkFlags: [{ kind: kind as 'no-fact', text: quote, block: 0 }],
+      })
+      expect(result.doubts).toContainEqual({ code: 'flag', kind, quote })
+      expect(result.checkFlags).toHaveLength(1)
+    }
+  )
 })
