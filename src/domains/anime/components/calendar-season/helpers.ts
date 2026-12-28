@@ -41,3 +41,15 @@ export const premiereDate = (
     ? { big: month, top: year, bottom: 'Day TBA' }
     : { big: airedFrom.slice(8, 10), top: month, bottom: year }
 }
+
+/** Splits years, in the order given, into one group per decade. */
+export const groupByDecade = (years: number[]) => {
+  const groups: { decade: number; years: number[] }[] = []
+  for (const year of years) {
+    const decade = year - (year % 10)
+    const last = groups.at(-1)
+    if (last?.decade === decade) last.years.push(year)
+    else groups.push({ decade, years: [year] })
+  }
+  return groups
+}
