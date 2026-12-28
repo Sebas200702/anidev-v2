@@ -119,3 +119,20 @@ it('drops the style again when the choices go back to the default', () => {
   apply({})
   expect(css()).toBeUndefined()
 })
+
+it.each([null, 'x', 3])('treats a stored group of %j as empty', (bad) => {
+  apply({
+    spoilers: bad,
+    hidden: bad,
+    home: { sections: shown({ banner: false }) },
+  })
+  expect(document.documentElement.hasAttribute('data-spoilers')).toBe(false)
+  expect(document.documentElement.hasAttribute('data-hide-format')).toBe(false)
+  expect(css()).toBe('[data-home-section="banner"]{display:none}')
+})
+
+it('ignores a null home group', () => {
+  apply({ spoilers: { cast: true }, home: null })
+  expect(document.documentElement.dataset.spoilers).toBe('cast')
+  expect(css()).toBeUndefined()
+})

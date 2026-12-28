@@ -21,6 +21,7 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
     const TOKEN = /^[A-Za-z0-9-]+$/
     const EPISODE_PARTS = ['thumb', 'title', 'synopsis']
     const tokens = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && TOKEN.test(item)) : [])
+    const group = (value) => (value && typeof value === 'object' ? value : {})
     const setData = (name, value) => {
       if (value) root.dataset[name] = value
       else delete root.dataset[name]
@@ -54,12 +55,14 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
       }
       style.textContent = css
     }
-    window.applyDiscoverMarks = ({ spoilers = {}, hidden = {}, home = {} }) => {
+    window.applyDiscoverMarks = (site) => {
+      const spoilers = group(site.spoilers)
+      const hidden = group(site.hidden)
       const covered = tokens(spoilers.episodes).filter((part) => EPISODE_PARTS.includes(part))
       if (spoilers.cast === true) covered.push('cast')
       setData('spoilers', covered.join(' '))
       setData('hideFormat', tokens(hidden.formats).join(' '))
-      applyHome(home.sections)
+      applyHome(group(site.home).sections)
     }
   })()
 </script>

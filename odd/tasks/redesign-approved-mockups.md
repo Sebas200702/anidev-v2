@@ -58,7 +58,7 @@ Applies to every task: files up to 150 lines, no `../` imports, components fetch
 - [ ] T19 (S7, S17) Full pass: e2e, phone and desktop captures against the boards, showcase, docs/specs. Running.
 - [ ] T20 (S18) Measure queries, indexes and server caches on real volume, against the merge base. Delegated, read-only. Running.
 - [ ] T21 (S18) Measure pages: Lighthouse, HTML, DOM, images, client JS, response headers and compression, against the merge base. Delegated, read-only. Running.
-- [ ] T22 (S18) Fix what is over budget (indexes, cache, compression, images, JS), one commit per cause. After T20 and T21.
+- [ ] T22 (S18) Fix what is over budget, one commit per cause. Delegated in five units launched together: A party, manga landing, welcome queries and indexes; B search landing, staff voices and home shelves; C characters tab (27.4 MB of HTML) and large cached values; D images, preload, CSS and client JS; E compression, static headers and emblem sprite. Evidence: `anidev-redesign-handoff/perf-2026-12-27/` (`db-handoff.md`, `pages-handoff.md`, `qa-handoff.md`). Running.
 - [ ] T23 (S18) Measure again the same way, keep or revert, and write the ledger and the production SQL. After T22.
 
 ## Log
