@@ -30,7 +30,7 @@ const { state, counts = {}, disabled = [] } = Astro.props as Props
 
 ---
 
-<nav aria-label="Catalog" class="border-b border-neutral-800">
+<nav aria-label="Catalog" data-scroll-tabs class="border-b border-neutral-800">
   <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-13 tracking-[0.04em] [scrollbar-width:none]">
     {
       SEARCH_PAGE_TYPES.map((type) => {

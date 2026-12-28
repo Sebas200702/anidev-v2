@@ -41,7 +41,7 @@ const items = tabs.map((tab) => ({
 
 {
   tabs.length > 1 && (
-    <nav aria-label={label} class="border-border border-b">
+    <nav aria-label={label} data-scroll-tabs class="border-border border-b">
       <ul data-tab-bar class="-mb-px flex gap-1 overflow-x-auto">
         {items.map(({ id, label: tabLabel, href, count, Icon }) => (
           <li class="shrink-0">

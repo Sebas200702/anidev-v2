@@ -61,5 +61,5 @@ export const readScroll = (
   key: string
 ): number | null => {
   const top = read(storage)[key]
-  return typeof top === 'number' && top > 0 ? top : null
+  return typeof top === 'number' && top >= 0 ? top : null
 }
