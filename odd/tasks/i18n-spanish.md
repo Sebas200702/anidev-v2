@@ -57,7 +57,7 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
   episode player, manga chapter list and reader, AniParty lobby, create dialog
   and room, and phone width (home, anime, anime page, episode, search,
   calendar, manga page). Fixed: the "Discover" settings group and the chapter
-  count. The E2E run predates the last translation fixes.
+  count. E2E repeated after the last translation commit: all non-live specs pass; four AniParty specs failed in the parallel run and passed one at a time.
 - Still in English, closed or near-closed catalogs: country names on studio and
   artist profiles (`formatCountry` uses `en`); artist genres, instruments and
   occupations; staff occupations; most staff credit roles. Queue-stored labels
