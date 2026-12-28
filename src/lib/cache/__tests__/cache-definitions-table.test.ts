@@ -46,7 +46,7 @@ const ROWS: Row[] = (
       'animeCarouselCache',
       '@anime/cache/anime-carousel/cache',
       [{ genreId: 7, years: { from: 2000, to: 2010 } }],
-      'anime:carousel:pool:v5:g7:y2000-2010',
+      'anime:carousel:pool:v6:g7:y2000-2010',
       86400,
     ],
     [
@@ -74,14 +74,14 @@ const ROWS: Row[] = (
       'animeFeatureCache',
       '@anime/cache/anime-feature/cache',
       ['trending', { genreId: 7 }],
-      'anime:carousel:feature:v6:trending:g7:yany-now',
+      'anime:carousel:feature:v7:trending:g7:yany-now',
       86400,
     ],
     [
       'animeFullCache',
       '@anime/cache/anime-full/cache',
       [5],
-      'anime:full:v7:5',
+      'anime:full:v8:5',
       3600,
     ],
     [
@@ -109,7 +109,7 @@ const ROWS: Row[] = (
       'animeMediaCache',
       '@anime/cache/anime-media/cache',
       [5],
-      'anime:media:v3:5',
+      'anime:media:v4:5',
       3600,
     ],
     [
@@ -221,7 +221,7 @@ const ROWS: Row[] = (
       'animeDetailsCache',
       '@anime/cache/anime/cache',
       [5],
-      'anime:details:v3:5',
+      'anime:details:v4:5',
       3600,
     ],
     [
@@ -439,7 +439,7 @@ const ROWS: Row[] = (
       'profileGalleryCache',
       '@user/cache/profile-gallery/cache',
       [],
-      'user:gallery:v2',
+      'user:gallery:v3',
       86400,
     ],
     [

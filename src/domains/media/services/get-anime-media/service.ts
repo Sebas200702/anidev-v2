@@ -5,6 +5,10 @@
  */
 import { animeMediaRepository } from '@media/repositories/anime-media'
 import type { MediaAsset } from '@media/types/media-types'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
+
+/** Blocked artwork reaches no page, payload or gallery. */
+const isShown = ({ src }: MediaAsset) => !isUnsafeArtworkUrl(src)
 
 /**
  * Loads every media asset linked to an anime.
@@ -19,7 +23,7 @@ import type { MediaAsset } from '@media/types/media-types'
  * ```
  */
 export const getAnimeMedia = async (animeId: number): Promise<MediaAsset[]> =>
-  animeMediaRepository.getMediaByAnimeId(animeId)
+  (await animeMediaRepository.getMediaByAnimeId(animeId)).filter(isShown)
 
 /**
  * Loads media assets for several anime in one query, grouped by anime id.
@@ -44,7 +48,7 @@ export const getAnimeMediaByIds = async (
     ? await animeMediaRepository.getMediaByAnimeIds(animeIds, mediaTypes)
     : await animeMediaRepository.getMediaByAnimeIds(animeIds)
   const grouped: Record<number, MediaAsset[]> = {}
-  for (const { animeId, ...asset } of rows) {
+  for (const { animeId, ...asset } of rows.filter(isShown)) {
     const list = grouped[animeId]
     if (list) {
       list.push(asset)

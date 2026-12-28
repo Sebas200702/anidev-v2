@@ -16,6 +16,7 @@ import {
   type SemanticMediaPath,
 } from '@media/types/media-types'
 import { toPictureTag } from '@media/utils/picture-tag'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
 import { getEntityRevision, getOwnEntityRevision } from '@utils/entity-revision'
 import { logger } from '@utils/logger-util'
 import type { AssetSignature, Entry } from './types'
@@ -62,12 +63,16 @@ export const rememberAssetSignature = async (
 ): Promise<AssetSignature> => {
   const { entityType, entityId } = params
   const own = getOwnEntityRevision(entityType, entityId)
-  const pictures = rows.map(({ src, size }) => [src, size])
+  const shown = rows.filter(({ src }) => !isUnsafeArtworkUrl(src))
+  const isBlocked =
+    rows.length > 0 && shown.length === 0 ? { isBlocked: true as const } : {}
+  const pictures = shown.map(({ src, size }) => [src, size])
   const hash = digest(JSON.stringify(own ? [own, pictures] : pictures))
-  const tags = rows.map(({ src }) => toPictureTag(src))
-  const entry = { hash, tags, revision, at: Date.now() }
+  const tags = shown.map(({ src }) => toPictureTag(src))
+  const signature = { hash, tags, revision, ...isBlocked }
+  const entry = { ...signature, at: Date.now() }
   await cacheSet<Entry>(entryKey(params), entry, {
     ttlSeconds: rows.length ? CacheTtl.VeryLong : EMPTY_TTL_SECONDS,
   })?.catch(ignore)
-  return { hash, tags, revision }
+  return signature
 }

@@ -8,11 +8,11 @@ import type { FingerprintEntry } from './shape-fingerprint'
 /** `{ version, fingerprint }` per payload; see `cache-versions.test.ts`. */
 export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   animeCharacters: { version: 4, fingerprint: '9cd4ad8a5efc' },
-  animeDetails: { version: 3, fingerprint: 'b27780ddd614' },
+  animeDetails: { version: 4, fingerprint: 'b27780ddd614' },
   animeEpisodes: { version: 3, fingerprint: '9ffe6d384dbb' },
   animeEpisode: { version: 3, fingerprint: '361f185d0d31' },
-  animeFeature: { version: 6, fingerprint: 'ccd0e3317260' },
-  animeFull: { version: 7, fingerprint: 'fdc226164ba3' },
+  animeFeature: { version: 7, fingerprint: 'ccd0e3317260' },
+  animeFull: { version: 8, fingerprint: 'fdc226164ba3' },
   animeLanding: { version: 4, fingerprint: '75e9a6e466e5' },
   animeCalendar: { version: 3, fingerprint: '9ed2e461bd76' },
   mangaCalendar: { version: 3, fingerprint: '8cea3c1a8dca' },

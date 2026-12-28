@@ -41,7 +41,7 @@ describe('cache compression', () => {
     await write('anime:characters:v4:1', [{ id: 1 }])
     expect(stored()).toBe('[{"id":1}]')
     store.clear()
-    await write('anime:full:v7:21', big)
+    await write('anime:full:v8:21', big)
     expect(stored()).toBe(JSON.stringify(big))
   })
 

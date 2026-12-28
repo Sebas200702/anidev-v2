@@ -13,6 +13,7 @@ import {
 import { safeRating } from '@anime/repositories/anime-title-match'
 import type { CarouselCriteria } from '@anime/types'
 import { db } from '@db/client'
+import { UNSAFE_ARTWORK_SRC_PATTERN } from '@media/utils/unsafe-artwork'
 import { and, eq, gt, gte, inArray, lte, type SQL, sql } from 'drizzle-orm'
 
 /**
@@ -30,6 +31,7 @@ const hasRequiredMedia = (mediaTypes: readonly string[]): SQL[] =>
         SELECT 1 FROM ${animeMedia}
         WHERE ${animeMedia.animeId} = ${anime.malId}
         AND ${animeMedia.mediaType} = ${mediaType}
+        AND ${animeMedia.src} !~ ${UNSAFE_ARTWORK_SRC_PATTERN}
       )`
   )
 

@@ -11,15 +11,13 @@ import {
 import { getAssetSignature, toAssetETag } from '@media/services/asset-signature'
 import { mediaService } from '@media/services/media'
 import type { SemanticMediaPath } from '@media/types/media-types'
-import {
-  normalizeOptimizeOptions,
-  type ImageSource,
-} from '@media/utils/image/optimize-util'
+import { normalizeOptimizeOptions } from '@media/utils/image/optimize-util'
 import { isPickedSlot } from '@media/utils/picture-tag'
 import { isStaleMediaRevision } from '@utils/media-revision'
 import { isReadAt, readCurrentRevision } from './revision'
 import {
   isMatch,
+  notFound,
   type OptimizedQuery,
   redirectUntagged,
   refuse,
@@ -27,19 +25,21 @@ import {
 import { cacheControlFor } from './util'
 
 /**
- * Signature of the slot, or `undefined` when the tag the URL names cannot be
- * answered there: a picked slot has no one picture a tag could name, and a
- * removed picture is in no row.
+ * Signature of the slot, or the answer that ends the request here: a slot
+ * holding only blocked artwork is not found (before the ETag and the disk
+ * cache, which may still hold a copy), and a tag the URL names that cannot be
+ * answered is redirected, since a picked slot has no one picture a tag could
+ * name and a removed picture is in no row.
  */
 const readSlotHash = async (
   request: Request,
   parsed: SemanticMediaPath,
   pin: string | undefined,
   onRead: () => Promise<void>
-): Promise<{ hash: string; revision: number } | undefined> => {
+): Promise<Response | { hash: string; revision: number }> => {
   const isNamed = pin !== undefined
   if (isNamed && isPickedSlot(parsed.mediaType, parsed.mediaId)) {
-    return undefined
+    return redirectUntagged(request.url)
   }
   const signature = await getAssetSignature(parsed, {
     tag: pin,
@@ -47,7 +47,10 @@ const readSlotHash = async (
     isForced: isNamed && request.headers.has('if-none-match'),
     onRead,
   })
-  return !isNamed || signature.tags.includes(pin) ? signature : undefined
+  if (signature.isBlocked) return notFound()
+  return !isNamed || signature.tags.includes(pin)
+    ? signature
+    : redirectUntagged(request.url)
 }
 
 /**
@@ -77,7 +80,7 @@ export const serveOptimizedMedia = async (
   const current =
     short || pin ? undefined : await readCurrentRevision(parsed, e, charge)
   const signature = await readSlotHash(request, parsed, pin, charge)
-  if (signature === undefined) return redirectUntagged(request.url)
+  if (signature instanceof Response) return signature
   const asset = isNamed ? undefined : signature.hash
   const isCurrent = isReadAt(signature, current)
   const options = { width, quality, source, surface, asset, pin }

@@ -10,6 +10,8 @@ export type AssetSignature = {
   tags: string[]
   /** Entity revision known before the rows were read; `0` without one. */
   revision: number
+  /** Every stored picture of the slot is blocked: nothing may be served. */
+  isBlocked?: true
 }
 
 export type Entry = AssetSignature & { at: number }

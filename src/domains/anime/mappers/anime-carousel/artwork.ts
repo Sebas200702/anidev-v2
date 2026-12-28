@@ -6,6 +6,7 @@
 import { ARTWORK_POOL_LIMIT, type ArtworkMinSize } from '@anime/constants'
 import { detectMediaSource } from '@media/mappers/media-assets'
 import type { MediaAsset } from '@media/types'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
 
 /** A rotation candidate and its 1-based slot in the media route. */
 export interface ArtworkCandidate {
@@ -63,7 +64,9 @@ export const listArtworkCandidates = (
 ): ArtworkCandidate[] =>
   types
     .flatMap((type) => {
-      const ofType = media.filter((asset) => asset.mediaType === type)
+      const ofType = media.filter(
+        (asset) => asset.mediaType === type && !isUnsafeArtworkUrl(asset.src)
+      )
       const bigEnough = ofType.filter((asset) => !isTooSmall(asset, min))
       return (type === 'background' ? preferClean(bigEnough) : bigEnough).map(
         (asset) => ({

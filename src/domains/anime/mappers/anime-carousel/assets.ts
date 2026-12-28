@@ -13,6 +13,7 @@ import { detectMediaSource } from '@media/mappers/media-assets'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { toSlotTag } from '@media/utils/picture-tag'
 import type { MediaAsset } from '@media/types'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
 import { listArtworkCandidates } from './artwork'
 
 type MediaSize = (typeof CAROUSEL_MEDIA_SIZES)[number]
@@ -33,7 +34,9 @@ export const pickBestAsset = (
   assets: MediaAsset[],
   mediaType: string
 ): MediaAsset | undefined => {
-  const matches = assets.filter((asset) => asset.mediaType === mediaType)
+  const matches = assets.filter(
+    (asset) => asset.mediaType === mediaType && !isUnsafeArtworkUrl(asset.src)
+  )
   if (matches.length === 0) return undefined
 
   for (const source of CAROUSEL_SOURCE_PRIORITY) {
