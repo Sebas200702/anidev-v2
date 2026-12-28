@@ -15,7 +15,7 @@ The self-hosted stack above is the live configuration — the application runs o
 PostgreSQL (`DATABASE_URL`), Dragonfly (`REDIS_URL`), and Rustrak (`SENTRY_DSN`).
 Rustrak operations live in `.opencode/skills/rustrak/`.
 
-**News writing (`@ai`):** `@ai` `writeNewsArticle(input)` drafts a news article (es/en) from checked facts, with outside text sent as data blocks. `checkNewsDraft(input, draft)` lists unsupported numbers, dates, quotes, names and filler for the reviewer. No warnings does not mean the draft is true. The composer (`@news/services/composer`: `composeStory`, `recomposeStory`, `composePending`) stores one English `draft` per story, from a plain template when no model answers, and never touches a published, discarded or person-edited article. A new draft publishes itself only with `NEWS_AUTO_PUBLISH=true` and no doubt (`@news/utils/news-doubts`, second reading `checkNewsArticle`; 10 a day; `docs/specs/news-review.md`); run it by hand with `bun scripts/news/compose.ts [--dry] [--limit n]`.
+**News writing (`@ai`):** `@ai` `writeNewsArticle(input)` drafts a news article (es/en) from checked facts, with outside text sent as data blocks. `checkNewsDraft(input, draft)` lists unsupported numbers, dates, quotes, names and filler for the reviewer. No warnings does not mean the draft is true. The composer (`@news/services/composer`: `composeStory`, `recomposeStory`, `composePending`) stores one English `draft` per story, from a plain template when no model answers, and never touches a published, discarded or person-edited article. A new draft publishes itself only with `NEWS_AUTO_PUBLISH=true` and no doubt (`@news/utils/news-doubts`; two readers of different families must support every sentence, `checkNewsArticle`; 10 a day; what fails is tried again once or stored as `discarded`, never left for a person; `docs/specs/news-review.md`); run it by hand with `bun scripts/news/compose.ts [--dry] [--limit n]`.
 
 **Server-Timing:** every response carries `Server-Timing: db;dur=…;desc="N queries", cache;dur=…;desc="N ops", app;dur=…` (DevTools → Network → Timing). `db`/`cache` are accumulated per request with `AsyncLocalStorage` (`@lib/observability/request-timing`) by instrumenting the shared `pg` pool and ioredis `sendCommand` once at client creation; they are omitted when zero and are no-ops outside a request. `app` runs from middleware entry until the `Response` is returned (streamed HTML afterwards is not counted). `db`/`cache` are sums of operation durations (can exceed wall time with parallel queries); DB/cache calls in components streamed after the response returns are not captured. The header is not emitted under `/api/auth/` and `/api/user/` (counts could leak whether an email exists) nor when `Cache-Control` contains `public` (an edge cache would replay MISS timings). A route-set `Server-Timing` header is appended to, not replaced.
 
@@ -244,6 +244,10 @@ A provider entry with `toolCall400IsInvalidOutput` (Groq) reads a 400 on a
 request with tools as invalid output.
 A timeout cools a model only when the attempt had at least 10 s (and was not
 cut by the caller's budget).
+
+`limits.maxAttempts` bounds the models one run tries (no bound by default).
+A result, or its error, gives `attempts` (models tried) and `requests` (requests
+sent to providers, each step of a tool loop included).
 
 `limits.maxQuotaShare` (default 1) lowers every day and month limit for that
 agent's reservations; the image search agents use `0.6`, so the rest stays for

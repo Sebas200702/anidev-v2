@@ -64,6 +64,15 @@ adaptation, as catalog lines, never news. The volume count is left out when the
 news is the end of the series. Entries of one episode are no earlier season, and
 a catalog date in the headline or the summary is flagged as an old fact.
 
+An article written from its pages gets the catalog lines of its linked entry
+(format, studio, source, earlier seasons, print facts) without cast or staff,
+and the premise: whole sentences of our stored synopsis, 400 characters at most,
+without its credits. No premise for a placeholder, a spin-off not named as the
+entry, or an entry that does not bear the name of the work
+(`story-input/premise`). A line that says what a news line says is not sent.
+The writer of facts alone reads up to 6,000 bytes, news first. Articles have
+200 to 400 words when the material allows.
+
 ## Candidates
 
 A story without a sure main link may hold `candidates`. The automatic run
@@ -95,8 +104,9 @@ for being of another season are ignored. A person's draft is never linked again.
 - Pending stories: those with a readable article page or several sources first,
   then the rest; newest first in each group.
 - A brief is a story with one sentence of news and fewer than three facts about
-  its work. No writer is called: it is stored from the plain template with the
-  doubt `no-facts` (kind `brief`), in "Not enough facts" of the queue.
+  its work, whose pages hold under 500 characters beside the headlines. No
+  writer is called: it is stored from the plain template with the doubt
+  `no-facts` (kind `brief`), in "Not enough facts" of the queue.
 - An untouched draft or brief is written again when what its sources report
   changes. When only our way of writing changed, a brief does not replace a model
   draft whose article page could not be read this time. It does when the facts
@@ -104,20 +114,17 @@ for being of another season are ignored. A person's draft is never linked again.
   that somebody it names has died: the old text may be false.
 - An outdated draft nobody touched never stays: when no model answers, the plain
   template takes its place. One left with `facts-changed` is taken up again.
-- An automatic run asks the models once per story, facts and `WRITING_VERSION`,
-  noted in Dragonfly for 30 days before the call. After a run that broke, the
-  template is written instead. A rewrite a person asks for always asks.
-- A model reads the pages of a story only when the labelled facts make no more
-  than a brief, or when `NEWS_AUTO_PUBLISH` is `true` and asks for that proof.
-  Without it such a draft carries `unconfirmed`.
-- One text of the pages is read once per `READER_VERSION`. The answer is kept in
-  Dragonfly for 30 days, partial or not, as values and the places of the quotes,
-  never as page text. A later try asks only the question still open.
-- A failed reading waits 1 h, then 6 h; the third failure is the last, and the
-  draft is written from the labelled facts. Meanwhile the story is `waiting`:
-  no page is opened and no model asked. An outdated draft does not wait.
-- Only Groq reads pages, one request each. A per-minute limit is waited out once
-  when a minute or less is left.
+- An automatic run makes one request per story, facts and `WRITING_VERSION`,
+  noted in Dragonfly for 30 days before the call: the one about its pages, or
+  else the writer's. After a run that broke, the template is written instead. A
+  rewrite a person asks for always asks.
+- Every story with a readable article page and a labelled main claim is read,
+  and written, in one request (`@ai/agents/news-author`).
+- A failed request about the pages waits 1 h, then 6 h; the third failure is the
+  last, and the draft is written from the labelled facts. Meanwhile the story is
+  `waiting`: no page is opened and no model asked. An outdated draft does not
+  wait. Dragonfly keeps only that count, per text of the pages, never a claim or
+  page text.
 - A draft a person touched keeps its text. It gets `facts-changed`, and always
   `deceased` when a source calls somebody dead.
 - A brief with nothing but its headline tells what the page gives of the work
