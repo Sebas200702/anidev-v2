@@ -23,14 +23,22 @@ const datesIn = (text: string): string[] => {
   ]
 }
 
+const SEASON_OF = ['winter', 'spring', 'summer', 'fall']
+
+/** A model may write "fall 2027" as a month of it: the page's word stands. */
+const seasonSaid = (value: string, said: string[]): string | null => {
+  const [, year, month] = /^(\d{4})-(\d\d)$/.exec(value) ?? []
+  const season = `${year}-${SEASON_OF[Math.ceil(Number(month) / 3) - 1]}`
+  return said.includes(season) ? season : null
+}
+
 /** The value as far as the quote gives it: a year it lacks is left out. */
 export const datedValue = (value: string, quote: string): string | null => {
   if (!DATE_VALUE.test(value)) return null
   const said = datesIn(quote)
   if (said.some((date) => saysAsMuch(date, value))) return value
   const yearless = `-${value.slice(4)}`
-  return /^\d{4}-\d\d/.test(value) &&
-    said.some((date) => saysAsMuch(date, yearless))
-    ? yearless
-    : null
+  const isYearless =
+    /^\d{4}-\d\d/.test(value) && said.some((date) => saysAsMuch(date, yearless))
+  return isYearless ? yearless : seasonSaid(value, said)
 }

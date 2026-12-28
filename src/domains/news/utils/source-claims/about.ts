@@ -11,10 +11,14 @@ export const SEASON =
 /** `Foo anime`: a page of anime news just says Foo. */
 const MEDIUM = / (?:tv |television )?anime(?: series)?$/i
 
+/** Without its season and medium. */
+export const titleOf = (about: string) =>
+  about.replace(SEASON, '').replace(MEDIUM, '').trim()
+
 /** @returns `null` when the page does not name it */
 export const aboutOn = (text: string, about: string): string | null => {
   if (holds(text, about)) return about
-  const name = about.replace(SEASON, '').replace(MEDIUM, '').trim()
+  const name = titleOf(about)
   if (!holds(text, name)) return null
   const named = seasonsIn(about).map(({ season }) => season)
   // A first season is no season to name: pages just say the title.

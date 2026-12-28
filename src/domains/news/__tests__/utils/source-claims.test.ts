@@ -118,10 +118,32 @@ describe('factsOfReading', () => {
 })
 
 describe('copiesSource', () => {
+  it('takes a long title of another work as one word', () => {
+    const page = [
+      'He also wrote and then directed the old 1985 film Guinea Pig 2: Flower of Flesh and Blood.',
+    ]
+    const own = 'His films hold Guinea Pig 2: Flower of Flesh and Blood too.'
+    expect(copiesSource([own], page, [])).toBe(false)
+    expect(copiesSource(page, page, [])).toBe(true)
+  })
+
   const eight = 'joins the cast of the show in a new role'
   it.each([
     [`She ${eight}.`, [`Oka ${eight} today`], [], true],
     ['She joins the cast of the show.', [`Oka ${eight}`], [], false],
+    // Names and dates in a row are said one way only.
+    [
+      "It started as a short in Mono Press's Jump GIGA in December 2020.",
+      ["The work was a one-shot in Mono Press's Jump GIGA in December 2020."],
+      [],
+      false,
+    ],
+    [
+      'Oka told Mono Press that the show will never be drawn by hand.',
+      ['Oka told Mono Press that the show will never be drawn by hand again.'],
+      [],
+      true,
+    ],
     [
       'See A Very Long Title Of Eight Words Or More now.',
       ['Watch A Very Long Title Of Eight Words Or More.'],

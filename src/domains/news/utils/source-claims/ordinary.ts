@@ -38,6 +38,30 @@ const STUDIO = list(
   'studio animation animate animates animated produce produces'
 )
 
+/**
+ * Everything a sentence about a person may hold beside what a line ties to
+ * that person: grammar, the work and the credit itself. No word here tells
+ * anything of anybody. Jobs are not here: `roles` asks for them.
+ */
+export const PEOPLE_WORDS = new Set(
+  list(`
+  a an the of in on at for to from by with and as its it is are was were be
+  been has have will also this that these those which who whom whose their his
+  her he she they him them s both each all while then now here there among
+  alongside together besides along well including include includes included
+  under according anime series tv television show season title titled work
+  works working official officially production adaptation version
+  member members role roles character characters main lead supporting join
+  joins joined joining appear appears appearing feature features featuring
+  featured add adds added part credit credits credited name names list lists
+  listed serve serves serving take takes taking lend lends provide provides
+  handle handles handled handling cast staff team studio website site
+  premiere premieres premiered premiering debut debuts air airs airing aired
+  broadcast begin begins start starts set scheduled manga novel novels original
+  based book books story
+`)
+)
+
 /** Words of the event itself, once the story is about it. */
 const OF_EVENT: Partial<Record<StoryInput['events'][number], string[]>> = {
   'new-season': ['season', 'sequel', 'returns', 'gets', 'another'],

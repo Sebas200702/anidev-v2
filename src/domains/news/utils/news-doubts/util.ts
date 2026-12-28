@@ -4,7 +4,7 @@
  * @module domains/news/utils/news-doubts/util
  */
 import type { NewsStoryType } from '@news/types'
-import { deceasedNote } from '@news/utils/deceased'
+import { deceasedNote, isDeceased } from '@news/utils/deceased'
 import { publishBlocker } from '@news/utils/publish-rules'
 import { holdsContact } from './contact'
 import type { Doubt, DoubtCode, GateInput } from './types'
@@ -23,7 +23,7 @@ const flagDoubts = ({ draft }: GateInput): Doubt[] =>
     ...(text && { quote: text }),
   }))
 
-const readingDoubts = ({ draft, type, reading }: GateInput): Doubt[] => {
+const readingDoubts = ({ draft, reading }: GateInput): Doubt[] => {
   if (reading.status === 'read') {
     return reading.findings.map(({ kind, quote, reason }) => ({
       code: 'reading',
@@ -32,7 +32,7 @@ const readingDoubts = ({ draft, type, reading }: GateInput): Doubt[] => {
       detail: reason,
     }))
   }
-  const isDue = draft.composedBy === 'model' && !isForPeople(type)
+  const isDue = draft.composedBy === 'model'
   return isDue && reading.status === 'failed' ? [{ code: 'no-reading' }] : []
 }
 
@@ -51,8 +51,32 @@ const bodyFirst = (input: GateInput) => {
   return [...rest, title]
 }
 
-export const deceasedDoubts = (names: string[] = []): Doubt[] =>
-  names.length > 0 ? [{ code: 'deceased', detail: deceasedNote(names) }] : []
+/**
+ * @param texts - Of the article: where it calls every one of them dead itself,
+ *   the note is information and no alarm
+ */
+export const deceasedDoubts = (
+  names: string[] = [],
+  texts: string[] = []
+): Doubt[] => {
+  if (names.length === 0) return []
+  const isTold = names.every((name) => isDeceased(name, texts))
+  return [
+    {
+      code: 'deceased',
+      ...(isTold && { kind: 'told' }),
+      detail: deceasedNote(names),
+    },
+  ]
+}
+
+const namedDead = ({ deceased = [], isUnattended, ...input }: GateInput) => {
+  const text = textsOf(input as GateInput).join(' ')
+  return deceased.filter(
+    (name) =>
+      !isUnattended || name.split(' ').some((part) => text.includes(part))
+  )
+}
 
 const noEntry = ({ unclearEntry }: GateInput): Doubt => ({
   code: 'no-entry',
@@ -71,7 +95,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const rules: [boolean, DoubtCode][] = [
     [draft.composedBy === 'template', 'template'],
     [isForPeople(input.type) || isPersonal === true, 'type'],
-    [!hasOpening, 'no-artwork'],
+    [!hasOpening && !input.isUnattended, 'no-artwork'],
     [holdsContact(textsOf(input)), 'contact'],
     [input.isSuspicious === true, 'orders'],
     [!input.isStillShown, 'sources-changed'],
@@ -82,14 +106,21 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const doubts: Doubt[] = [
     ...flagDoubts(input),
     ...readingDoubts(input),
-    ...(input.unsupported ?? []).map((quote) => ({
+    ...(input.unsupported ?? []).map((sentence) => ({
       code: 'unsupported' as const,
-      quote,
+      ...sentence,
     })),
-    ...deceasedDoubts(input.deceased),
-    ...unconfirmed(input.main, bodyFirst(input)),
+    ...deceasedDoubts(namedDead(input), textsOf(input)).filter(
+      ({ kind }) => !input.isUnattended || kind !== 'told'
+    ),
+    ...unconfirmed(input.main, bodyFirst(input), input.isTitleFound),
     ...(blocker ? [{ code: blocker }] : []),
-    ...(input.hasSureMain ? [] : [noEntry(input)]),
+    ...(input.hasSureMain || (input.isUnattended && input.hasNoEntry)
+      ? []
+      : [noEntry(input)]),
+    ...(input.sensitive
+      ? [{ code: 'type' as const, quote: input.sensitive }]
+      : []),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
   ]
   // The reading is skipped for drafts held anyway; none publishes unread.

@@ -27,7 +27,9 @@ export const newsContentSchema = z.strictObject({
     .strictObject({ type: z.enum(NEWS_ENTITY_TYPES), id: int32IdSchema })
     .nullable(),
   opening: int32IdSchema.nullable(),
-  inline: z.array(int32IdSchema).max(2),
+  inline: z.array(int32IdSchema).max(4),
+  /** Indexes of the `catalog` blocks to take out. */
+  removed: z.array(z.number().int().min(0).max(200)).max(5).optional(),
   version,
   confirmWarnings: z.boolean().optional(),
 })

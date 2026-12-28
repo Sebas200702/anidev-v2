@@ -132,6 +132,8 @@ export interface StoryInput extends ReportedFacts {
   subject: string | null
   /** Main link is an anime, so the page can show its songs. */
   hasMainAnime: boolean
+  /** What the dead person was, as a headline says it. */
+  deadRole?: string | null
   /** Set only when the trailer is news. */
   trailerId: string | null
   /** The dates a text may tell. */
