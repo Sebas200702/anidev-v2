@@ -29,8 +29,8 @@ export const cohere: ProviderDefinition = {
       // Live trial: 1,394 on a short article.
       reasoningTokens: 2048,
       // https://docs.cohere.com/docs/compatibility-api
+      // JSON mode only: this model answers 422 to reasoning_effort 'none'.
       direct: {
-        reasoning_effort: 'none',
         response_format: { type: 'json_object' },
       },
     },

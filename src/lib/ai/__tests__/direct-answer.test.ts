@@ -37,14 +37,17 @@ const bodyOf = async (provider: string, direct?: boolean) => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('a direct answer', () => {
-  it.each([
-    ['zai', { thinking: { type: 'disabled' } }],
-    ['cohere', { reasoning_effort: 'none' }],
-  ])('turns reasoning of %s off and asks for JSON', async (provider, off) => {
-    expect(await bodyOf(provider, true)).toMatchObject({
-      ...off,
+  it('turns reasoning of zai off and asks for JSON', async () => {
+    expect(await bodyOf('zai', true)).toMatchObject({
+      thinking: { type: 'disabled' },
       response_format: { type: 'json_object' },
     })
+  })
+
+  it('asks cohere for JSON, its model refusing to stop reasoning', async () => {
+    const body = await bodyOf('cohere', true)
+    expect(body).toMatchObject({ response_format: { type: 'json_object' } })
+    expect(body).not.toHaveProperty('reasoning_effort')
   })
 
   it.each(['zai', 'cohere'])(
