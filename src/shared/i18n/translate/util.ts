@@ -10,8 +10,7 @@
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import type { Locale } from '@shared/i18n/locales'
 import { format } from '@shared/i18n/messages'
-import { CLIENT_TEXTS } from './client-keys'
-import { spanishTexts } from './es'
+import { CLIENT_TEXTS, spanishTexts } from './es'
 
 export type Values = Record<string, string | number>
 

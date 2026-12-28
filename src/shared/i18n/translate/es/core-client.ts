@@ -1,5 +1,5 @@
-/** Texts browser scripts draw; each needs a Spanish entry. */
-export const CLIENT_TEXTS = [
+/** Client texts of the shell, home and anime pages. */
+export const CORE_CLIENT: string[] = [
   'Retry',
   'Undo',
   'Removed from your list',
@@ -31,4 +31,4 @@ export const CLIENT_TEXTS = [
   'Could not restore {title}',
   '{title} removed from the list',
   'Your place is kept',
-] as const
+]

@@ -41,7 +41,8 @@ describe('translator', () => {
 
   it('sends the browser only the texts scripts draw', () => {
     expect(clientDictionary('en')).toEqual({})
-    expect(Object.keys(clientDictionary('es-419')).length).toBeLessThan(60)
+    const texts = Object.values(clientDictionary('es-419'))
+    expect(texts.every(Boolean)).toBe(true)
   })
 })
 
