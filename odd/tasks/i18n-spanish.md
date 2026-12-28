@@ -31,13 +31,13 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - [x] **T1** (S4) — Spike: `/es` routing, internal links, HTML cache headers (`bab0e87cb`)
 - [ ] **T2** (S1, S4) — Translation engine, language registry, key parity (`bab0e87cb`); stale checks pending
 - [x] **T3** (S1, S6) — Shell and shared components in Spanish: header, footer, tab bar, account menu, quick search, toaster and confirmation (`2627b1b74`, `3e62b1cfb`, `153b18298`)
-- [ ] **T4** (S1) — Closed dictionaries and `Intl` formats: dictionaries, months and seasons applied to the quick search, anime and manga heroes and the Information panel; cards, search pages and calendar pending with their pages (T5)
-- [ ] **T5** (S1) — Domain interfaces
+- [x] **T4** (S1) — Closed dictionaries and `Intl` formats (`40d805446`, `1b3321b42`)
+- [x] **T5** (S1) — Domain interfaces (`6ecf4d2be`, `5274db7f5`, `13fda403f`, `b1aa280c6`, `ca4855980`, `6cdb376eb`)
 - [ ] **T6** (S1) — System playlists, emails, OG images
-- [ ] **T7** (S2, S3) — Long texts: FAQ, about, contact, docs, legal
-- [ ] **T8** (S3) — Internal pages: showcase, design system, news review
+- [x] **T7** (S2, S3) — Long texts: FAQ, about, contact, docs, legal (`13fda403f`); pending user review
+- [x] **T8** (S3) — Internal pages: showcase, design system, news review (`13fda403f`)
 - [ ] **T9** (S4) — SEO, sitemap, language switcher, edge cache rules and purge
-- [ ] **T10** (S5) — Sampling sheet: 200 random strings by area, 20 paragraphs, all destructive/account/privacy strings
+- [x] **T10** (S5) — Sampling sheet: `docs/i18n/review-sample-es.md`; marking pending (user)
 
 ## Log
 
@@ -48,3 +48,7 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - **L5** (2026-12-28): Links built by client scripts and islands are not prefixed yet (T5). Later the same day: links are now prefixed when used and router navigations follow the page language; direct `location` assignments still do not.
 - **L6** (2026-12-28): Quick search data rows (season, episode and rank text built by `@search` utils) are still English (T5).
 - **L7** (2026-12-28): es-419 writes numbers like English, so figures need no change for this language. The manga page answers 503 on the local database (`staff.birthplace` missing) in English too; its Information panel was checked only through the shared component on the anime page.
+- **L8** (2026-12-28): user, verbatim: "tienes permiso a traducir toda la app me voy, continua con todo sin preguntarme me dejas el mustre registrado para revisarlo". Areas were translated by parallel subagents, then integrated here.
+- **L9** (2026-12-28): local database restored from the production backup of the day and migrated; the previous one is kept as `anidev_pre_prod_20261228`. This supersedes the 503 noted in L7.
+- **L10** (2026-12-28): still English: work titles, names, synopses and news (out of scope); TMDB attribution (required wording); "Song by Artist" composed on the server for party messages; titles stored in queue items (`Episode N`, `Ch. N`); image search and party API error messages; verification email; OG images. System playlist names are not drawn by any interface yet.
+- **L11** (2026-12-28): not verified: E2E suite, signed-in screens, party rooms, player and reader overlays in a browser, narrow (phone) widths.
