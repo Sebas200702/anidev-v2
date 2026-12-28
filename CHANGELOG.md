@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.89.2](https://github.com/Sebas200702/anidev-v2/compare/v0.89.1...v0.89.2) (2026-12-28)
+
+### Bug Fixes
+
+- **media:** tell Wikimedia how to reach the site ([c65ecaf](https://github.com/Sebas200702/anidev-v2/commit/c65ecaf508548fd5834b3f4356f6117443d5d507))
+- **media:** treat a refused original as throttled and ask once ([168d41f](https://github.com/Sebas200702/anidev-v2/commit/168d41fe734047895443835b87a00364817ad5a5))
+
+### Documentation
+
+- **media:** note that Wikimedia wants a contact ([39c391d](https://github.com/Sebas200702/anidev-v2/commit/39c391d24d87a76bffe82692f0ecab26366c9ad5))
+
 ## [0.89.1](https://github.com/Sebas200702/anidev-v2/compare/v0.89.0...v0.89.1) (2026-12-28)
 
 ### Bug Fixes
