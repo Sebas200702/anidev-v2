@@ -37,7 +37,18 @@ skipTimes?: { kind: 'Opening' | 'Ending'; startSeconds: number; endSeconds: numb
 - [x] T8 (S2.4, S2.5) own tracks that disagree, episode check of OpenSubtitles — delegated — commit: anidev `d5153e6a6`
 - [x] T9 (S1.5, S2.3, S2.4) follow the playback list as it changes, merge polled subtitles by file — delegated — commits: anidev `739f16572`, `e9ad7a9d4`
 - [x] T10 client budget raised to 800000, its own commit so it can be dropped — delegated — commit: anidev `df4d3bdad`
-- [ ] T7 (S3) validation against real streams — delegated — last run (list in parts) in progress
+- [x] T11 (S1.5) remember the segments found for a source when the list shrinks — delegated — last `fix(player)` commit of the branch
+- [ ] T7 (S3) validation against real streams — delegated — three runs done; pending, see "Resume here"
+
+## Resume here (2026-12-28, moved to another computer)
+
+State: all code is committed and pushed on both branches; no PR opened, nothing deployed.
+
+1. Client size at the head of the branch: build with the CI environment (see `.github/workflows/ci.yml`), then `bun scripts/client-budget.mjs`. Before T11 it was 799707 of 800000 and T11 adds about 267 bytes, so it may exceed the ceiling. CI measures about 900 bytes less than the first computer did.
+2. Full unit suite, `check` and build after T11. Only the player suite and `check:types` ran on it.
+3. Browser check of T11 on real streams: 38000/19 on `sun`, list shrinks, switch to `nineanime` and back; the opening (27.8-115.8) and ending (1282.8-1371.8) must stay.
+4. User decisions: one PR or a chain (about 4000 lines), keep or drop the budget commit (T10), and whether to fix the server menu (L25) on its own branch.
+5. Both repositories must be deployed: without the new scraper the skip times improve only in part.
 
 ## Log
 
@@ -63,4 +74,6 @@ skipTimes?: { kind: 'Opening' | 'Ending'; startSeconds: number; endSeconds: numb
 - **L21** (2026-12-28) Second browser run: `animeav1` now has both segments, dubs of 20583/2 too, no regression on 38000/19 and 16498/2, chapters follow a source switch. Fault: in one run the EN correction of `sun` was lost after switching back. The playback list arrives in parts and can shrink, track ids are list positions, and a verdict made without evidence was final. T8 and T4 reopened for it.
 - **L22** (2026-12-28) Older fault found on the way: `mergePlayback` matched polled subtitles by list position, so an inserted track was lost and another appeared twice. Fixed in T9.
 - **L23** (2026-12-28) Gate at `e9ad7a9d4`: 14659 unit tests passed, `check`, `check:types` and build green, client size 799707 locally with the CI environment (ceiling 800000). Integration and E2E suites not run locally.
+- **L24** (2026-12-28) Third browser run, list in parts: EN on `sun` is corrected and both segments appear without a reload, no language lost or repeated, the correction survives a shorter list, 20583/2 and 47778/3 still right. Fault in T4, reopened: after the list shrank, switching away from `sun` and back lost its opening and ending.
+- **L25** (2026-12-28) Older fault, outside this request, not changed: the server menu and failover keep the source list of the first playback answer (`selection.ts:28-39`), so a source that arrives later cannot be chosen, and a cold load can start on another server than the preferred one.
 - **L11** (2026-12-28) Same-file group: `justanime` and `aniyan` had the duration of `nineanime` in 66 of 66 comparisons.
