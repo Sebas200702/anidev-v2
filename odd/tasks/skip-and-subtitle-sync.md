@@ -16,7 +16,8 @@ Runner: anidev `bun run test`; scraper `bun test`.
   - S2.1 The scraper asks OpenSubtitles for the season and episode number that ani.zip gives for that entry's episode, never a default season 1. Without them it returns no tracks.
   - S2.2 Track choice per language: the playing source's own track; then a track of a provider that serves the same file (`nineanime`, `justanime`, `aniyan`); then other providers; `opensubtitles` last.
   - S2.3 A track borrowed from a different file is compared by cue start times with a reference: the playing source's own track in any language, or one of the same-file group. Another episode: not shown. Constant shift: shown moved by it. Shift that changes along the episode: moved by stretches. No reference: shown as today.
-  - S2.4 When two own tracks of one source disagree (Kimetsu S1 ep 19 on `sun`), the wrong one is not shown as if in sync. Rule pending the audio check.
+  - S2.4 When two own tracks of one source disagree (Kimetsu S1 ep 19 on `sun`), the wrong one is moved to match the right one. The wrong one is the track that coincides with a track of a file of another length; lengths come from the playlists, read only when the two own tracks disagree.
+  - S2.5 An `opensubtitles` track that scores as another episode against any other provider's track is not shown, even when the cut of that other track is unknown.
 - **S3** — User: "identifica valida y soluciona". Each fix is checked against real production streams.
 
 Contract (S1.2, S1.3), optional field on a scraped source:
@@ -30,10 +31,10 @@ skipTimes?: { kind: 'Opening' | 'Ending'; startSeconds: number; endSeconds: numb
 - [x] T1 (S1.1) anidev AniSkip mapper — delegated (parallel) — commit: anidev `7a93a77b1`
 - [x] T2 (S1.2, S1.4) scraper MegaPlay segments — delegated (parallel) — commit: scraper `0a119b2`
 - [x] T3 (S1.3, S1.4) anidev source to player — delegated (parallel) — commit: anidev `4d1e7b6eb`
-- [ ] T5 (S2.1) scraper OpenSubtitles season — delegated (parallel) — commit: pending
+- [x] T5 (S2.1) scraper OpenSubtitles season — delegated (parallel) — commit: scraper `57b2b21`
 - [ ] T6 (S2.2, S2.3) player track choice and cue alignment — delegated (parallel) — commit: pending
 - [ ] T4 (S1.5) move known segments to the playing cut with T6's alignment — after T6
-- [ ] T8 (S2.4) own tracks that disagree — waits for the audio check
+- [ ] T8 (S2.4, S2.5) own tracks that disagree, episode check of OpenSubtitles — after T6, same files
 - [ ] T7 (S3) full gate and validation against production streams
 
 ## Log
@@ -48,4 +49,7 @@ skipTimes?: { kind: 'Opening' | 'Ending'; startSeconds: number; endSeconds: numb
 - **L8** (2026-12-28) On AoT S1 the Miruro opening (43.43-134.99) is right on the `sun` cut (43.1-134.8), where MegaPlay and AniSkip are wrong. Candidate for T4.
 - **L9** (2026-12-28) Subtitle report, sub cuts of 6 episodes against audio, 54 source and language cells: 27 own and right, 12 foreign and right, 3 foreign with a constant shift, 3 foreign with a shift by stretches, 9 foreign from another episode. No own track was wrong in that set. Dub audio was not measured.
 - **L10** (2026-12-28) Cue alignment against audio, 37 pairs: median error 0.06 s, worst 0.17 s. Peak score: right episode at least 0.20, wrong episode of the same series at most 0.09. Thresholds were chosen on the same data: under 0.15 is another episode; constant shift needs score 0.2, second-peak ratio 2 and 80% of 4-minute windows within 0.3 s.
+- **L12** (2026-12-28) Kimetsu S1 ep 19 on `sun`, against audio: ES is in sync; EN is +0.8 to +1.0 s until about 720 s and -7.1 s after. EN has the timing of the 1420 s cut, `sun` plays the 1449.7 s one. Corrects L9: own tracks can be wrong.
+- **L13** (2026-12-28) ani.zip numbering against real OpenSubtitles files, 6 episodes: right for 25777/2, 40028/2, 32935/2 and 38524/3 (the last by text only); wrong for 47778/3 (gives 3:3, right is 2:10) and 51019/2 (gives 4:2, right is 3:2). S2.5 covers the misses when another provider has a track.
+- **L14** (2026-12-28) For 25777/2 the first OpenSubtitles file is another cut (score 0.29) and the second matches (0.96). The scraper keeps one file per language.
 - **L11** (2026-12-28) Same-file group: `justanime` and `aniyan` had the duration of `nineanime` in 66 of 66 comparisons.
