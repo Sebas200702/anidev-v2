@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.91.2](https://github.com/Sebas200702/anidev-v2/compare/v0.91.1...v0.91.2) (2026-12-28)
+
+### Bug Fixes
+
+- **ui:** return tabs to their scroll position and soften the closing CTAs ([4a040b2](https://github.com/Sebas200702/anidev-v2/commit/4a040b21ddeb7e768a43bf4ac92d2dea78b8637f))
+
 ## [0.91.1](https://github.com/Sebas200702/anidev-v2/compare/v0.91.0...v0.91.1) (2026-12-28)
 
 ### Bug Fixes
