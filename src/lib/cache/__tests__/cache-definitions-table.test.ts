@@ -362,7 +362,7 @@ const ROWS: Row[] = (
       'catalogSearchAllCache',
       '@search/cache/search-all/cache',
       [{ q: 'a' }],
-      'search:all:v7:{"q":"a"}',
+      'search:all:v8:{"q":"a"}',
       3600,
     ],
     [

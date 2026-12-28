@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { toQuickRows } from '@search/utils/search-rows'
 
 describe('toQuickRows — characters', () => {
-  it('shows the flipped name, role, voice cast and main anime', () => {
+  it('shows the character alone: name, role, kanji and main anime', () => {
     const [row] = toQuickRows('characters', [
       {
         malId: 40,
@@ -17,27 +17,34 @@ describe('toQuickRows — characters', () => {
         role: 'Main',
         anime: { malId: 21, title: 'One Piece' },
         animeCount: 31,
-        voiceActors: [
-          { name: 'Tanaka, Mayumi', language: 'Japanese' },
-          { name: 'Schemmel, Colleen', language: 'English' },
-        ],
       },
     ])
     expect(row).toMatchObject({
       title: 'Luffy Monkey D.',
-      subtitle: 'CV Mayumi Tanaka · Colleen Schemmel (EN)',
+      subtitle: 'モンキー・D・ルフィ',
       tag: 'MAIN',
       meta: 'One Piece +30',
       thumb: 'round',
     })
   })
 
-  it('falls back to the kanji name without a voice cast', () => {
+  it('shows the kanji name and an unknown role without facts', () => {
     const [row] = toQuickRows('characters', [
       { malId: 9, name: 'Frieren', nameKanji: 'フリーレン', imageUrl: '' },
     ])
     expect(row.subtitle).toBe('フリーレン')
     expect(row.tag).toBe('UNKNOWN')
+  })
+
+  it('never reads a voice cast', () => {
+    const [row] = toQuickRows('characters', [
+      {
+        malId: 2,
+        name: 'Fern',
+        voiceActors: [{ name: 'Ichinose, Kana', language: 'Japanese' }],
+      },
+    ])
+    expect(row.subtitle).toBeUndefined()
   })
 
   it('drops a kanji name that only repeats the name', () => {

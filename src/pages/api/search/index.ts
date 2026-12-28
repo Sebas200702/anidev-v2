@@ -15,7 +15,7 @@
  * composed `/search` page does not route them. Results list the closest match
  * first, then the most popular (`docs/specs/search/relevance`). Cards carry
  * search-only fields (English
- * title, studio, voice actors, top song, …) — see `catalog-search-card-schema`.
+ * title, studio, main anime, top song, …) — see `catalog-search-card-schema`.
  *
  * @see {@link catalogSearchRequestSchema} — request validation schema
  * @see {@link catalogSearchResponseSchema} — response validation schema

@@ -8,7 +8,7 @@
  */
 import type { CharacterSearchCard } from '@search/services/catalog-search'
 
-/** A main character with a Japanese and an English voice actor. */
+/** A main character with its best-known anime. */
 export const searchCharacterCardFixture: CharacterSearchCard = {
   malId: 184947,
   name: 'Frieren',
@@ -18,8 +18,4 @@ export const searchCharacterCardFixture: CharacterSearchCard = {
   role: 'Main',
   anime: { malId: 52991, title: 'Sousou no Frieren' },
   animeCount: 5,
-  voiceActors: [
-    { name: 'Tanezaki, Atsumi', language: 'Japanese' },
-    { name: 'Rodak, Mallorie', language: 'English' },
-  ],
 }

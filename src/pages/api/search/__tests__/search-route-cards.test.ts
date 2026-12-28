@@ -73,7 +73,6 @@ describe('GET /api/search cards', () => {
         role: 'Main',
         anime: { malId: 52991, title: 'Sousou no Frieren' },
         animeCount: 2,
-        voiceActors: [{ name: 'Tanezaki, Atsumi', language: 'Japanese' }],
       },
     ],
     [

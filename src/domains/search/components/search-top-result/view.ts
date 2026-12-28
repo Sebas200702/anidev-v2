@@ -16,6 +16,7 @@ import {
 import { toQuickRows } from '@search/utils/search-rows'
 import { PARTS } from './parts'
 import type { TopResultView } from './types'
+import { getVoiceLine } from './voice-line'
 
 /**
  * The card view, or `undefined` when the card cannot be read as a row.
@@ -43,13 +44,17 @@ export const buildTopResultView = (
     ownPreview && 'titleJapanese' in ownPreview
       ? ownPreview.titleJapanese
       : undefined
+  const voiceLine =
+    ownPreview?.type === 'characters'
+      ? getVoiceLine(ownPreview.voiceCast)
+      : undefined
   return {
     label,
     why,
     title: row.title,
     titleEnglish: row.titleEnglish,
     titleJapanese: row.titleJapanese ?? previewTitleJapanese,
-    subtitle: row.subtitle,
+    subtitle: voiceLine ?? row.subtitle,
     href: row.href,
     imageUrl,
     shape: row.thumb,

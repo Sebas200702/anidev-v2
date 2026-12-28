@@ -34,19 +34,11 @@ export const mangaSearchCardSchema = mangaCardSchema.extend({
   serialization: z.string().nullable(),
 })
 
-/** A voice actor credited on a character search card. */
-export const searchVoiceActorSchema = z.object({
-  name: z.string(),
-  language: z.string(),
-  imageUrl: z.string().optional(),
-})
-
-/** Character card plus role, best-known anime and voice actors. */
+/** Character card plus role and best-known anime. */
 export const characterSearchCardSchema = characterCardSchema.extend({
   role: z.enum(SEARCH_CARD_CAST_ROLES).nullable(),
   anime: z.object({ malId: z.number(), title: z.string() }).nullable(),
   animeCount: z.number(),
-  voiceActors: z.array(searchVoiceActorSchema),
 })
 
 /** Staff card plus credit counts, birthday and kind. */

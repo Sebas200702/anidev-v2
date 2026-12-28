@@ -61,6 +61,16 @@ describe('searchEnrichmentRepository', () => {
     }
   )
 
+  it('getCharacters reads no voice actors and no staff', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+
+    await repo.getCharacters([1])
+
+    const { sql } = lastQuery()
+    expect(sql).not.toMatch(/voice|staff/i)
+    expect(sql).toContain('"animeTitle"')
+  })
+
   it.each(cases)('%s returns [] when no card has a row', async (method) => {
     execute.mockResolvedValueOnce({ rows: [] })
 

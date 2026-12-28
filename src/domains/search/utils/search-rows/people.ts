@@ -24,17 +24,6 @@ const upper = (value: unknown) =>
   text(value).replaceAll('_', ' ').replaceAll('-', ' ').toUpperCase() ||
   undefined
 
-/** `CV Mayumi Tanaka · Colleen Schemmel (EN)`. */
-const voiceCast = (value: unknown) => {
-  const actors = Array.isArray(value) ? value.filter(isRaw) : []
-  const names = actors.flatMap(({ name, language }) => {
-    const display = formatPersonName(text(name))
-    if (!display) return []
-    return text(language) === 'Japanese' ? display : `${display} (EN)`
-  })
-  return names.length ? `CV ${names.join(' · ')}` : undefined
-}
-
 const getOthersSuffix = (others: number) => (others > 0 ? ` +${others}` : '')
 
 const getStaffTag = (kind: unknown, isVoiceActor: boolean) => {
@@ -43,7 +32,7 @@ const getStaffTag = (kind: unknown, isVoiceActor: boolean) => {
 }
 
 /**
- * Character row: voice cast (or kanji), cast role and best-known anime.
+ * Character row: the character alone — kanji, cast role and best-known anime.
  *
  * @returns `null` when the card has no name or MAL id
  */
@@ -57,9 +46,7 @@ export const toCharacterRow = (raw: Raw): QuickSearchRow | null => {
     id: `characters-${raw.malId}`,
     type: 'characters',
     title: formatPersonName(name),
-    subtitle:
-      voiceCast(raw.voiceActors) ??
-      (kanji && kanji !== name ? kanji : undefined),
+    subtitle: kanji && kanji !== name ? kanji : undefined,
     tag: upper(raw.role) || upper(UNKNOWN_CHARACTER_ROLE),
     meta: anime ? `${anime}${getOthersSuffix(others)}` : '',
     imageUrl: text(raw.imageUrl) || undefined,

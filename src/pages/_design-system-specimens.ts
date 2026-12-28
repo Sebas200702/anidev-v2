@@ -40,13 +40,6 @@ export const characterSpecimen: CharacterSearchCard = {
   favorites: 0,
   anime: { malId: 5114, title: 'Fullmetal Alchemist: Brotherhood' },
   animeCount: 1,
-  voiceActors: [
-    {
-      name: 'Romi Park',
-      language: 'Japanese',
-      imageUrl: '/media/staff/97/image',
-    },
-  ],
 }
 
 export const listSpecimen: SearchResultRow = {
