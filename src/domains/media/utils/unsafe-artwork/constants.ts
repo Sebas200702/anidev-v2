@@ -8,13 +8,4 @@
  */
 import type { ProviderFileRule } from '@media/utils/provider-placeholder'
 
-export const UNSAFE_ARTWORK_RULES: ReadonlyArray<ProviderFileRule> = [
-  {
-    host: 'thetvdb.com',
-    files: new Set([
-      '611c130a727cb.png',
-      '611c130d7d6e0.png',
-      '611c1311add8c.png',
-    ]),
-  },
-]
+export const UNSAFE_ARTWORK_RULES: ReadonlyArray<ProviderFileRule> = []
