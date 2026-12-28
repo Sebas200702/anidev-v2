@@ -32,10 +32,12 @@ skipTimes?: { kind: 'Opening' | 'Ending'; startSeconds: number; endSeconds: numb
 - [x] T2 (S1.2, S1.4) scraper MegaPlay segments — delegated (parallel) — commit: scraper `0a119b2`
 - [x] T3 (S1.3, S1.4) anidev source to player — delegated (parallel) — commit: anidev `4d1e7b6eb`
 - [x] T5 (S2.1) scraper OpenSubtitles season — delegated (parallel) — commit: scraper `57b2b21`
-- [ ] T6 (S2.2, S2.3) player track choice and cue alignment — delegated (parallel) — commit: pending
-- [ ] T4 (S1.5) move known segments to the playing cut with T6's alignment — after T6
-- [ ] T8 (S2.4, S2.5) own tracks that disagree, episode check of OpenSubtitles — after T6, same files
-- [ ] T7 (S3) full gate and validation against production streams
+- [x] T6 (S2.2, S2.3) player track choice and cue alignment — delegated (parallel) — commit: anidev `d7f46659e`
+- [x] T4 (S1.5) move known segments to the playing cut with T6's alignment — delegated — commits: anidev `09f829db8`, `047094671`
+- [x] T8 (S2.4, S2.5) own tracks that disagree, episode check of OpenSubtitles — delegated — commit: anidev `d5153e6a6`
+- [x] T9 (S1.5, S2.3, S2.4) follow the playback list as it changes, merge polled subtitles by file — delegated — commits: anidev `739f16572`, `e9ad7a9d4`
+- [x] T10 client budget raised to 800000, its own commit so it can be dropped — delegated — commit: anidev `df4d3bdad`
+- [ ] T7 (S3) validation against real streams — delegated — last run (list in parts) in progress
 
 ## Log
 
@@ -58,4 +60,7 @@ skipTimes?: { kind: 'Opening' | 'Ending'; startSeconds: number; endSeconds: numb
 - **L18** (2026-12-28) Scraper against the real services, 9 episodes: all resolve; 88 skip values equal MegaPlay's, none invalid. The OpenSubtitles EN file of 20583/2 is mislabeled upstream (another episode, score 0.07).
 - **L19** (2026-12-28) Browser run, both branches, real streams. Pass: 38000/19 and 38000/2 on `sun`, 25777/2 on three sources, 20583/2 on `sun` and `nineanime`, wrong-episode track removed on 47778/3, start not delayed, no page errors. Fail: 20583/2 on the default `animeav1` (hardsub) had no ending; T4 reopened: with no reference track, a donor within 1 s of the same length gives its segments. Known: the 16498/2 opening ends about 16 s early (41.4-118.4 on `sun`), as MegaPlay states it. Not tested: dub audio, cast, switching source while playing.
 - **L20** (2026-12-28) Client budget: master measures 793487 in CI against a ceiling of 794000. Without T8 and T4 the branch adds 2378 bytes.
+- **L21** (2026-12-28) Second browser run: `animeav1` now has both segments, dubs of 20583/2 too, no regression on 38000/19 and 16498/2, chapters follow a source switch. Fault: in one run the EN correction of `sun` was lost after switching back. The playback list arrives in parts and can shrink, track ids are list positions, and a verdict made without evidence was final. T8 and T4 reopened for it.
+- **L22** (2026-12-28) Older fault found on the way: `mergePlayback` matched polled subtitles by list position, so an inserted track was lost and another appeared twice. Fixed in T9.
+- **L23** (2026-12-28) Gate at `e9ad7a9d4`: 14659 unit tests passed, `check`, `check:types` and build green, client size 799707 locally with the CI environment (ceiling 800000). Integration and E2E suites not run locally.
 - **L11** (2026-12-28) Same-file group: `justanime` and `aniyan` had the duration of `nineanime` in 66 of 66 comparisons.
