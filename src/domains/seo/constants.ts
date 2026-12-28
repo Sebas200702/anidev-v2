@@ -12,7 +12,7 @@ export const SITEMAP_PAGE_SIZE = 10_000
 export const SITEMAP_CACHE_PREFIX = `seo:sitemap:v${CACHE_VERSIONS.sitemap}`
 
 /*
- * Popularity floors of the sitemap: only pages worth indexing are submitted.
+ * Floors of the sitemap: only pages worth indexing are submitted.
  * Pages below them stay public, crawlable and indexable.
  */
 
@@ -24,6 +24,21 @@ export const SITEMAP_MANGA_MIN_MEMBERS = 1000
 
 /** Minimum `character.favorites` for a character page to be submitted. */
 export const SITEMAP_CHARACTER_MIN_FAVORITES = 50
+
+/**
+ * Minimum popularity (members of the most popular linked anime) for a song
+ * page to be submitted, and for an artist's most popular safe song.
+ */
+export const SITEMAP_MUSIC_MIN_POPULARITY = 50_000
+
+/** Minimum distinct safe songs for an artist page to be submitted. */
+export const SITEMAP_ARTIST_MIN_SONGS = 2
+
+/** Minimum distinct safe anime credited for a studio page to be submitted. */
+export const SITEMAP_STUDIO_MIN_ANIME = 3
+
+/** Minimum distinct safe manga credited for a magazine page to be submitted. */
+export const SITEMAP_MAGAZINE_MIN_SERIES = 5
 
 /** Paths crawlers must skip (`Disallow:` lines of `robots.txt`). */
 export const ROBOTS_DISALLOWED_PATHS = [

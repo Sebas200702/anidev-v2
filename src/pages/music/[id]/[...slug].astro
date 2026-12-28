@@ -14,7 +14,8 @@
  * already current) only docks the player: playback keeps going. Audio,
  * lyrics and karaoke belong to the persistent shell (see `domains/player`).
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
- * (`/music/:id` stays canonical for a title with no slug).
+ * (`/music/:id` stays canonical for a title with no slug). A v1
+ * `/music/<Title>_<id>` path 301s to the canonical URL.
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
@@ -27,6 +28,7 @@ import { buildSongPageJsonLd, buildSongPageMeta } from '@music/utils/page-meta'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 import { createSongItem } from '@music/utils/song-item'
+import { withRequestSearch } from '@utils/entity-route'
 import { isSongPlayable } from '@music/utils/song-playable'
 
 const resolved = await resolveSongPage({
@@ -38,7 +40,7 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
+  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
 }
 if (resolved.kind === 'degraded') {
   Astro.response.status = 503

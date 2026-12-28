@@ -5,6 +5,7 @@
  */
 export * from './catalog-href'
 export * from './constants'
+export * from './legacy'
 export * from './redirect'
 export type * from './types'
 export * from './util'
