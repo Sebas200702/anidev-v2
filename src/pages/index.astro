@@ -10,17 +10,10 @@
  * has the artwork a slide needs. The slides arrive server-rendered with the
  * HTML, and the first slide's banner and logo are preloaded from `<head>`
  * (same `srcset`/`sizes` as the slide, so the preloaded candidate is the
- * one the slide uses) so the hero paints complete on first load. Below the hero, the category
- * shelves and feature blocks draw their own content per request (skipping
- * the carousel's anime) and come in a shuffled order. Each section skips
- * style, layout and paint while off screen (`content-visibility: auto`,
- * sized by `contain-intrinsic-size` until it has rendered once). Every block
- * sits in a wrapper with a stable `data-home-section` key, so the preferences
- * can hide or reorder it in the browser while the cached HTML stays the same.
- * The "continue" section sits right after the first block: the client fills it
- * in later, so it must not push the first screen down (the browser keeps the
- * scroll position when it appears above what is being read). Every other
- * section is a raised dithered band ({@link getBand}); news (streamed) ends it.
+ * one the slide uses) so the hero paints complete on first load. Below it,
+ * {@link HomeColumn} lays out the sections in their fixed order; news
+ * (streamed) and the search CTA close the page. What every block shows is
+ * drawn per request (skipping the carousel's anime).
  *
  * @see {@link animeCarouselService}
  * @see {@link homeSectionsService}
@@ -31,18 +24,13 @@ import { HOME_TITLE } from '@seo/utils/page-title'
 import { AnimeCarousel } from '@anime/components'
 import { HeroPreload } from '@anime/components/anime-carousel'
 import { animeCarouselService } from '@anime/services/anime-carousel'
-import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
-import { AnimeSpotlight } from '@anime/components/anime-spotlight'
-import { ContinueShelf } from '@search/components/continue-shelf'
-import { getBand } from '@search/components/home-bands'
+import HomeColumn from '@search/components/home-bands/home-column.astro'
 import { NewsLatest } from '@news/components/news-latest'
 import { newsPageService } from '@news/services/news-pages'
-import { HomeDossier } from '@search/components/home-dossier'
 import {
   HomeSearchCta,
   pickHomeSearchPick,
 } from '@search/components/home-search-cta'
-import { HomeShelf } from '@search/components/home-shelf'
 import {
   homeSectionsService,
   type HomeSection,
@@ -98,11 +86,6 @@ const searchPick = pickHomeSearchPick(sections)
   {...metadata}
   jsonLd={buildJsonLdGraph(buildSiteJsonLd(config.baseUrl))}
 >
-  <script>
-    import { paintHomeBands } from '@search/components/home-bands'
-
-    document.addEventListener('astro:page-load', () => paintHomeBands())
-  </script>
   {
     heroSlide && (
       <HeroPreload slot="head" bannerImage={heroSlide.bannerImage} logo={heroLogo} />
@@ -121,24 +104,7 @@ const searchPick = pickHomeSearchPick(sections)
           <AnimeCarousel items={carousel.items} theme={carousel.theme} />
         )}
         <h1 class="sr-only">Discover anime, manga and music</h1>
-        <div class="relative z-10 flex flex-col gap-14 py-12 md:-mt-48 md:gap-16 md:pt-0 md:pb-16 page-gutter *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
-          {sections.map((section, index) => {
-            const headingId = `home-section-${index}-heading`
-            return (
-              <Fragment>
-              <div data-home-section={section.key} data-band={getBand(index)}>
-                <span aria-hidden="true" class="band-tone"></span>
-                {section.group === 'shelf' && <HomeShelf shelf={section.shelf} index={index} />}
-                {section.group === 'dossier' && <HomeDossier entries={section.entries} headingId={headingId} />}
-                {section.group === 'spotlight' && <AnimeSpotlight feature={section.feature} headingId={headingId} />}
-                {section.group === 'banner' && <AnimeFeatureBanner feature={section.feature} headingId={headingId} />}
-              </div>
-              {index === 0 && <ContinueShelf />}
-              </Fragment>
-            )
-          })}
-          {sections.length === 0 && <ContinueShelf />}
-        </div>
+        <HomeColumn sections={sections} />
         {latestNews && <NewsLatest stories={latestNews} />}
         <div data-home-section="search-cta">
           <HomeSearchCta headingId="home-search-cta-heading" pick={searchPick} />

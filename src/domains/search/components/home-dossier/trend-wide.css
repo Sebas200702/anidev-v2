@@ -1,0 +1,67 @@
+/* "Trending now" from 64rem: the open panel and seven upright slices. */
+@media (min-width: 64rem) {
+  .trend-panel {
+    display: block;
+    padding: 30px 32px 32px;
+  }
+
+  .trend-backdrop {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        var(--color-surface-raised) 0 48%,
+        color-mix(in oklab, var(--color-surface-raised) 55%, transparent)
+      );
+    }
+  }
+
+  .trend-poster {
+    position: absolute;
+    right: 32px;
+    bottom: 32px;
+    width: min(280px, 34%);
+    height: auto;
+    aspect-ratio: 280 / 408;
+  }
+
+  .trend-text {
+    display: grid;
+    width: min(400px, 58%);
+    justify-items: start;
+    gap: 11px;
+  }
+
+  .trend-badge,
+  .trend-title,
+  .trend-metric,
+  .trend-wide {
+    grid-area: auto;
+    align-self: auto;
+    margin: 0;
+  }
+
+  .trend-slice {
+    flex: 1;
+    width: auto;
+    height: auto;
+    min-width: 0;
+  }
+
+  .trend-slice-name {
+    top: 8px;
+    right: auto;
+    bottom: 20px;
+    left: 14px;
+    gap: 4px;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+}

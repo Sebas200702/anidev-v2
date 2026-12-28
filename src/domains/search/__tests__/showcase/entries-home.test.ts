@@ -8,6 +8,9 @@ const m = vi.hoisted(() => ({
   pickHomeSearchPick: vi.fn(),
 }))
 vi.mock('@anime/fixtures', () => ({ animeCardFixture: { id: 1 } }))
+vi.mock('@search/components/home-bands/home-column.astro', () => ({
+  default: 'column',
+}))
 vi.mock('@search/components/home-dossier', () => ({ HomeDossier: 'dossier' }))
 vi.mock('@search/components/home-search-cta', () => ({
   HomeSearchCta: 'cta',
@@ -40,9 +43,10 @@ const entry = (slug: string) => {
 beforeEach(() => vi.clearAllMocks())
 
 describe('searchHomeShowcaseEntries', () => {
-  it('registers the three home components', () => {
+  it('registers the home components', () => {
     expect(searchHomeShowcaseEntries.map((item) => item.slug)).toEqual([
       'home-shelf',
+      'home-column',
       'home-dossier',
       'home-search-cta',
     ])
@@ -88,6 +92,13 @@ describe('searchHomeShowcaseEntries', () => {
   it('has no live dossier without entries', async () => {
     m.getDossier.mockResolvedValue([])
     expect(await entry('home-dossier').load?.({})).toBeUndefined()
+  })
+
+  it('loads the sections of one live home draw', async () => {
+    m.getSections.mockResolvedValue([{ group: 'shelf' }])
+    expect(await entry('home-column').load?.({})).toEqual({
+      sections: [{ group: 'shelf' }],
+    })
   })
 
   it('builds the search CTA from the title a home draw features', async () => {

@@ -4,6 +4,7 @@
  * @module domains/search/showcase/entries-home
  */
 import { animeCardFixture } from '@anime/fixtures'
+import HomeColumn from '@search/components/home-bands/home-column.astro'
 import { HomeDossier } from '@search/components/home-dossier'
 import {
   HomeSearchCta,
@@ -30,6 +31,11 @@ const loadDossier = async () => {
   const entries = await homeTrendingService.getDossier()
   return entries.length ? { entries, headingId: 'showcase-dossier' } : undefined
 }
+
+/** The sections of one live draw of the home. */
+const loadColumn = async () => ({
+  sections: await homeSectionsService.getSections(Promise.resolve([])),
+})
 
 /** The search CTA beside a title a live home draw features. */
 const loadSearchCta = async () => {
@@ -94,11 +100,22 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
   },
   {
+    slug: 'home-column',
+    title: 'HomeColumn',
+    owner: 'search',
+    summary:
+      'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.',
+    component: HomeColumn,
+    fixture: { sections: [] },
+    load: loadColumn,
+    controls: [{ name: 'sections', label: 'Sections (JSON)', kind: 'json' }],
+  },
+  {
     slug: 'home-dossier',
     title: 'HomeDossier',
     owner: 'search',
     summary:
-      'Trending now: the #1 of eight catalogs, each with its animated illustration over a blurred backdrop, spec icons and a switcher.',
+      'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.',
     component: HomeDossier,
     fixture: {
       headingId: 'showcase-dossier',
