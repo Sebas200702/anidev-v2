@@ -3,10 +3,10 @@
  *
  * @module domains/search/components/continue-shelf/render
  * @remarks
- * The page ships one `<template>` card per catalog (rendered by
- * `ContinueCard`); each entry clones it and fills the `data-continue-*`
- * hooks, so the cards carry the same markup and classes as the rest of the
- * design system.
+ * The page ships a `<template>` card per catalog (rendered by `ContinueCard`)
+ * and the row of a manga-only rail; each entry clones one and fills the
+ * `data-continue-*` hooks, so the cards carry the same markup and classes as
+ * the rest of the design system.
  */
 import { applyCardTitles } from '@anime/components/anime-card/titles'
 import { setPictureSource } from '@components/picture/client'
@@ -15,6 +15,29 @@ import { CONTINUE_LIMIT } from './constants'
 import { toCardView } from './view-model'
 import type { ContinueCardView, ContinueItem, ContinueRail } from './types'
 
+const writeTitle = (node: HTMLElement, view: ContinueCardView): void => {
+  node.textContent = view.title
+  delete node.dataset.titleMain
+  if (view.titleEnglish) node.dataset.titleEn = view.titleEnglish
+  else delete node.dataset.titleEn
+  if (view.titleJapanese) node.dataset.titleJa = view.titleJapanese
+  else delete node.dataset.titleJa
+}
+
+/** One line, or label and detail apart where the card splits them. */
+const writeMeta = (card: HTMLElement, view: ContinueCardView): void => {
+  const label = card.querySelector('[data-continue-label]')
+  const detail = card.querySelector('[data-continue-detail]')
+  if (label && detail) {
+    label.textContent = view.label
+    detail.textContent = view.detail
+    return
+  }
+  const meta = card.querySelector('[data-continue-meta]')
+  if (meta)
+    meta.textContent = [view.label, view.detail].filter(Boolean).join(' · ')
+}
+
 const fill = (card: HTMLElement, view: ContinueCardView): void => {
   card.dataset.continueId = String(view.id)
   card
@@ -22,18 +45,16 @@ const fill = (card: HTMLElement, view: ContinueCardView): void => {
     ?.setAttribute('aria-label', `Remove ${view.title} from the list`)
   const link = card.querySelector<HTMLAnchorElement>('[data-continue-link]')
   if (link) link.href = view.href
-  const title = card.querySelector<HTMLElement>('[data-continue-title]')
-  if (title) {
-    title.textContent = view.title
-    delete title.dataset.titleMain
-    if (view.titleEnglish) title.dataset.titleEn = view.titleEnglish
-    else delete title.dataset.titleEn
-    if (view.titleJapanese) title.dataset.titleJa = view.titleJapanese
-    else delete title.dataset.titleJa
+  for (const hook of ['title', 'spine']) {
+    const node = card.querySelector<HTMLElement>(`[data-continue-${hook}]`)
+    if (node) writeTitle(node, view)
   }
-  const meta = card.querySelector('[data-continue-meta]')
-  if (meta)
-    meta.textContent = [view.label, view.detail].filter(Boolean).join(' · ')
+  writeMeta(card, view)
+  const chip = card.querySelector<HTMLElement>('[data-continue-duration]')
+  if (chip) {
+    chip.textContent = view.duration
+    chip.hidden = !view.duration
+  }
   const image = card.querySelector<HTMLImageElement>('[data-continue-image]')
   if (image && view.imageUrl) {
     setPictureSource(image, view.imageUrl)
@@ -62,11 +83,13 @@ let renders = 0
 const cardOf = (
   root: HTMLElement,
   item: ContinueItem,
-  order: number
+  order: number,
+  isChapterList: boolean
 ): HTMLLIElement | null => {
   const view = toCardView(item)
+  const shape = isChapterList ? 'manga-row' : view.kind
   const template = root.querySelector<HTMLTemplateElement>(
-    `template[data-continue-template="${view.kind}"]`
+    `template[data-continue-template="${shape}"]`
   )
   const card = template?.content.firstElementChild?.cloneNode(true)
   if (!(card instanceof HTMLElement)) return null
@@ -99,11 +122,12 @@ export const renderContinue = (
     '[data-continue-rail]'
   )) {
     const spec = rails.find(({ id }) => id === rail.dataset.continueRail)
+    const isChapterList = spec?.kinds.join() === 'manga'
     const cards = spec
       ? items
           .filter(({ kind }) => spec.kinds.includes(kind))
           .slice(0, CONTINUE_LIMIT)
-          .map((item, order) => cardOf(root, item, order))
+          .map((item, order) => cardOf(root, item, order, isChapterList))
           .filter((card): card is HTMLLIElement => card !== null)
       : []
     rail.querySelector('[data-rail-track]')?.replaceChildren(...cards)

@@ -17,6 +17,9 @@ const minutesLeft = (
   return `${left} min left`
 }
 
+const lengthOf = (seconds: number): string =>
+  seconds > 0 ? `${Math.round(seconds / 60)} min` : ''
+
 /** The cover `/media` serves for a manga, so a card never lacks art. */
 export const getMangaCoverUrl = (mangaId: number): string =>
   withMediaRevision(`/media/manga/${mangaId}/cover/large`)
@@ -34,8 +37,9 @@ export const toCardView = (item: ContinueItem): ContinueCardView => {
       titleJapanese: item.titleJapanese ?? null,
       imageUrl: item.thumbnailUrl ?? item.posterUrl ?? '',
       fallbackUrl: item.posterUrl ?? '',
-      label: `Ep ${item.episodeNumber}`,
+      label: `Episode ${item.episodeNumber}`,
       detail: minutesLeft(item),
+      duration: lengthOf(item.durationSeconds ?? 0),
       percent,
     }
   }
@@ -47,10 +51,13 @@ export const toCardView = (item: ContinueItem): ContinueCardView => {
     title: item.title,
     titleEnglish: item.titleEnglish ?? null,
     titleJapanese: item.titleJapanese ?? null,
-    imageUrl: item.pageImageUrl ?? cover,
+    imageUrl: cover,
     fallbackUrl: cover,
-    label: item.chapterNumber === null ? 'Chapter' : `Ch ${item.chapterNumber}`,
-    detail: item.pageCount > 0 ? `p ${item.page + 1} / ${item.pageCount}` : '',
+    label:
+      item.chapterNumber === null ? 'Chapter' : `Chapter ${item.chapterNumber}`,
+    detail:
+      item.pageCount > 0 ? `Page ${item.page + 1} of ${item.pageCount}` : '',
+    duration: '',
     percent,
   }
 }

@@ -46,12 +46,15 @@ export const manga = (
   ...over,
 })
 
-const card = (kind: string) => `<template data-continue-template="${kind}">
+const card = (
+  kind: string,
+  template = kind
+) => `<template data-continue-template="${template}">
   <article data-continue-card="${kind}">
     <button data-continue-dismiss></button>
     <a data-continue-link href="/"><img data-continue-image hidden alt="" />
       <div role="progressbar" data-progress-bar aria-valuenow="0"><span data-progress-fill></span></div>
-      <h3 data-continue-title></h3><p data-continue-meta></p></a>
+      <h3 data-continue-title></h3><p data-continue-meta></p><span data-continue-duration hidden></span></a>
   </article></template>`
 
 /** What the home ships: hidden root, empty rails and the two templates. */
@@ -62,5 +65,5 @@ export const SECTION_HTML = `<div data-home-section="continue" hidden>
         `<div data-continue-rail="${id}" hidden><ul data-rail-track></ul></div>`
     )
     .join('')}
-  ${card('anime')}${card('manga')}
+  ${card('anime')}${card('manga')}${card('manga', 'manga-row')}
 </div>`

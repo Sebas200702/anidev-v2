@@ -35,17 +35,19 @@ export const continueShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'ContinueCard',
     owner: 'shared',
     summary:
-      'Resume card of the home "continue" section: thumbnail with progress ' +
-      'bar, title and a mono line. Anime shows the episode and time left; ' +
-      'manga the chapter and page.',
+      'Resume card of the home "continue" section: wide art with progress, ' +
+      'title and a mono line (episode and time left, or chapter and page). ' +
+      'A list of chapters alone uses the row.',
     component: ContinueCard,
     fixture: {
       kind: 'anime',
       href: '/anime/1/episode/4',
       title: 'Cowboy Bebop',
       imageUrl: '',
-      label: 'Ep 4',
+      label: 'Episode 4',
       detail: '12 min left',
+      duration: '24 min',
+      layout: 'tile',
       percent: 40,
     },
     controls: [
@@ -55,9 +57,16 @@ export const continueShowcaseEntries: readonly ShowcaseEntry[] = [
         kind: 'select',
         options: ['anime', 'manga'],
       },
+      {
+        name: 'layout',
+        label: 'Layout',
+        kind: 'select',
+        options: ['tile', 'row'],
+      },
       { name: 'title', label: 'Title', kind: 'text' },
       { name: 'label', label: 'Label', kind: 'text' },
       { name: 'detail', label: 'Detail', kind: 'text' },
+      { name: 'duration', label: 'Duration', kind: 'text' },
       { name: 'percent', label: 'Percent', kind: 'number', placeholder: '40' },
       { name: 'imageUrl', label: 'Image URL', kind: 'text' },
       { name: 'href', label: 'Link', kind: 'text' },
@@ -69,12 +78,14 @@ export const continueShowcaseEntries: readonly ShowcaseEntry[] = [
         values: {
           kind: 'manga',
           title: 'Monster',
-          label: 'Ch 12',
-          detail: 'p 7 / 20',
+          label: 'Chapter 12',
+          detail: 'Page 7 of 20',
+          duration: '',
           percent: '35',
           href: '/manga/1/chapter/12',
         },
       },
+      { label: 'chapter list', values: { kind: 'manga', layout: 'row' } },
       { label: 'no image', values: { imageUrl: '' } },
       {
         label: 'long title',

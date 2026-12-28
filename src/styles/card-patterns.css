@@ -127,3 +127,24 @@
 .card-tile:has([aria-current="true"]) .card-title {
   color: var(--color-focus);
 }
+
+/* Mixed continue rail: one art height, each card as wide as its art. */
+.continue-book {
+  width: calc(var(--continue-art, 11.25rem) * 2 / 3 + 21px);
+}
+.continue-book .card-vol {
+  height: var(--continue-art, 11.25rem); /* replaces the 2:3 of the whole */
+  aspect-ratio: auto;
+}
+[data-continue-rail="all"] [data-rail-track] {
+  --continue-art: 9.375rem;
+  grid-auto-columns: max-content;
+}
+[data-continue-rail="all"] [data-continue-card="anime"] {
+  width: calc(var(--continue-art) * 16 / 9);
+}
+@media (min-width: 48rem) {
+  [data-continue-rail="all"] [data-rail-track] {
+    --continue-art: 11.25rem;
+  }
+}

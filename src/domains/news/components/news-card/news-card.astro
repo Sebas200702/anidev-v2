@@ -8,7 +8,8 @@
  * arrow. `tile` is a {@link CardTile}: art with pixel corners, the same line
  * below and the catalog entry's name, which `isCompact` leaves out. The server
  * writes the date; `news-time` turns it into "5 hours ago". Without a catalog
- * entry the art is the section's pixel drawing.
+ * entry the art is the section's pixel drawing. `isDated={false}` leaves the
+ * date out, where a day column beside the card already says it.
  */
 import { CardRow } from '@components/card-row'
 import { CardTile } from '@components/card-tile'
@@ -24,11 +25,12 @@ interface Props {
   story: NewsStory
   view?: 'row' | 'tile'
   isCompact?: boolean
+  isDated?: boolean
   /** Level of the title: under a day heading it is `h3`. */
   level?: 'h2' | 'h3'
 }
 
-const { story, view = 'row', isCompact = false, level = 'h3' } = Astro.props as Props
+const { story, view = 'row', isCompact = false, isDated = true, level = 'h3' } = Astro.props as Props
 const { card, subject } = story
 const drawing = newsDrawing(card.type, card.mainEntity?.type)
 const section = newsTabLabel(newsTabOf(card.type, card.mainEntity?.type))
@@ -50,7 +52,8 @@ const sizes = isTile ? '(min-width: 768px) 240px, 50vw' : '48px'
         </span>
       )}
       <p slot="under" class="card-meta whitespace-normal!">
-        {section} · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt)}</time>
+        {section}
+        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt)}</time></Fragment>}
       </p>
       {!isCompact && subject && (
         <p slot="under" class="card-meta" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</p>
@@ -67,7 +70,8 @@ const sizes = isTile ? '(min-width: 768px) 240px, 50vw' : '48px'
           </span>
         )}
         <span slot="status" class="card-meta">
-          {section} · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt)}</time>
+          {section}
+        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt)}</time></Fragment>}
         </span>
       </CardRow>
     </div>

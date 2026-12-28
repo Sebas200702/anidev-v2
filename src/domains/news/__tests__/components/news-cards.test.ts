@@ -25,6 +25,11 @@ describe('news card', () => {
     expect(card).toContain('data-news-ago="long"')
     expect(card).not.toContain('standfirst')
   })
+
+  it('leaves the date to the day column of the listing', () => {
+    expect(card).toContain('isDated = true')
+    expect(read(`${news}news-day/news-day.astro`)).toContain('isDated={false}')
+  })
 })
 
 describe('article card', () => {
