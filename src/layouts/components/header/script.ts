@@ -5,8 +5,7 @@
  * @remarks
  * Listens to the scroll of `#app` (the shell's scroll container, not
  * `window`) and writes `data-state` on `[data-header]`; every visual change
- * is CSS keyed on that attribute. The collapsed utility strip is made
- * `inert` so its hidden controls cannot take focus.
+ * is CSS keyed on that attribute.
  */
 import { getNextHeaderState, type HeaderState } from './state'
 
@@ -35,14 +34,12 @@ export const initHeader = (): HeaderControls | undefined => {
   if (!(header instanceof HTMLElement) || !(app instanceof HTMLElement)) {
     return undefined
   }
-  const strip = header.querySelector('[data-header-collapsible]')
   let frame = 0
   let isScheduled = false
 
   const apply = (state: HeaderState) => {
     if (header.dataset.state === state) return
     header.dataset.state = state
-    if (strip instanceof HTMLElement) strip.inert = state === 'condensed'
   }
 
   const update = () => {

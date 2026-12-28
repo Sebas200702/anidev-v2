@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { ABOUT_SOURCES } from '@components/about/constants'
-import { FOOTER_DATA_SOURCES } from '@components/footer/constants'
 
 describe('data source credits', () => {
   it('credits TMDB with the notice its terms require', () => {
@@ -11,12 +10,11 @@ describe('data source credits', () => {
     })
   })
 
-  it('names TMDB, AnimeThemes and Wikimedia Commons on both the About page and the footer', () => {
+  it('names TMDB, AnimeThemes and Wikimedia Commons once on the About page', () => {
     for (const name of ['TMDB', 'AnimeThemes', 'Wikimedia Commons']) {
       expect(
         ABOUT_SOURCES.filter((source) => source.name === name)
       ).toHaveLength(1)
-      expect(FOOTER_DATA_SOURCES).toContain(name)
     }
   })
 })

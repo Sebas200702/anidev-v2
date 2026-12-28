@@ -17,8 +17,6 @@ class FakeElement extends FakeEventTarget {
 const mount = ({ hasApp = true, hasHeader = true } = {}) => {
   const header = new FakeElement()
   header.dataset.state = 'full'
-  const strip = new FakeElement()
-  header.children['[data-header-collapsible]'] = strip
   const app = new FakeElement()
   vi.stubGlobal('HTMLElement', FakeElement)
   vi.stubGlobal('document', {
@@ -30,7 +28,7 @@ const mount = ({ hasApp = true, hasHeader = true } = {}) => {
     return 1
   })
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
-  return { header, strip, app }
+  return { header, app }
 }
 
 const scrollTo = (app: FakeElement, top: number) => {
@@ -50,21 +48,19 @@ describe('initHeader', () => {
     expect(initHeader()).toBeUndefined()
   })
 
-  it('condenses on scroll and makes the strip inert', () => {
-    const { header, strip, app } = mount()
+  it('condenses on scroll', () => {
+    const { header, app } = mount()
     initHeader()
     scrollTo(app, 200)
     expect(header.dataset.state).toBe('condensed')
-    expect(strip.inert).toBe(true)
   })
 
-  it('expands back near the top and restores the strip', () => {
-    const { header, strip, app } = mount()
+  it('expands back near the top', () => {
+    const { header, app } = mount()
     initHeader()
     scrollTo(app, 200)
     scrollTo(app, 0)
     expect(header.dataset.state).toBe('full')
-    expect(strip.inert).toBe(false)
   })
 
   it('syncs to the current scroll position on init', () => {

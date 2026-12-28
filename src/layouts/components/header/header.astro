@@ -1,20 +1,16 @@
 ---
 /**
- * Header — editorial masthead with a full and a condensed state.
+ * Header — one bar with a full and a condensed state.
  *
  * @module layouts/components/header
  * @remarks
- * Full at the top of the page: utility strip (date · season progress ·
- * status + langs) above the main bar (logo · catalog nav · search · access).
- * Once `#app` scrolls, {@link initHeader} sets `data-state="condensed"`: the
- * strip folds away, the mark shrinks and the access button keeps only its
- * icon. Every visual change is a `group-data-[state=condensed]/header`
- * variant; the bar is translucent with a backdrop blur so content reads
- * through it while scrolling.
+ * Logo · catalog nav · search · access, over a brand-950 field behind the logo
+ * that dissolves into pixel squares (`.header-edge` in `pixel-edge.css`). Once
+ * `#app` scrolls, {@link initHeader} sets `data-state="condensed"`: the bar
+ * gets shorter and the avatar smaller, through
+ * `group-data-[state=condensed]/header` variants.
  *
- * @see {@link Button}
  * @see {@link Isotipo}
- * @see {@link HeaderUtilityStrip}
  */
 import { isRealUser } from '@auth/utils/is-real-user'
 import { AccountMenu } from '@components/account-menu'
@@ -25,13 +21,14 @@ import { QuickSearch } from '@search/components/quick-search'
 import { isEmailEnabled } from '@lib/email'
 import { IconSearch } from '@components/icon/icons'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
-import HeaderUtilityStrip from './header-utility-strip.astro'
 import { Icon } from '@components/icon'
 
 const { pathname } = Astro.url
 // A guest (anonymous) session gets the visitor menu.
 const user = isRealUser(Astro.locals.user) ? Astro.locals.user : null
 const currentPath = pathname + Astro.url.search
+const NAV_LINK =
+  'text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:after:bg-brand-400 aria-[current=page]:[&>svg]:text-brand-300 text-13 relative flex h-11 items-center gap-1.5 px-2 font-semibold whitespace-nowrap transition-colors after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-1 min-[68.75rem]:gap-2 min-[68.75rem]:px-3'
 ---
 
 <script>
@@ -47,53 +44,27 @@ const currentPath = pathname + Astro.url.search
 <header
   data-header
   data-state="full"
-  class="group/header bg-surface/70 font-heading sticky top-0 z-35 flex w-full flex-col border-b border-transparent backdrop-blur-md backdrop-saturate-150 transition-colors duration-300 [grid-area:header] data-[state=condensed]:border-border"
+  class="group/header header-edge page-gutter bg-surface border-border font-heading sticky top-0 z-35 w-full border-b [grid-area:header]"
 >
-  <div
-    data-header-collapsible
-    class:list={[
-      'grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-300 ease-out',
-      'group-data-[state=condensed]/header:grid-rows-[0fr] group-data-[state=condensed]/header:opacity-0',
-    ]}
-  >
-    <div class="min-h-0 overflow-hidden">
-      <HeaderUtilityStrip />
-    </div>
-  </div>
-
-  <div
-    class:list={[
-      'flex items-center justify-between gap-6 py-3.5 transition-[padding] duration-300 page-gutter',
-      'group-data-[state=condensed]/header:py-2',
-    ]}
-  >
+  <div class="flex h-15 items-center gap-2 transition-[height] duration-300 group-data-[state=condensed]/header:h-12.25 motion-reduce:transition-none md:h-17 md:gap-3 md:group-data-[state=condensed]/header:h-13">
     <a
       href="/"
-      class:list={['flex items-center gap-3', HEADER_FOCUS_RING]}
+      class:list={['flex flex-none items-center gap-2.5 text-neutral-50 md:w-39 min-[68.75rem]:w-51', HEADER_FOCUS_RING]}
       aria-label="AniDev — home"
     >
-      <Isotipo
-        className="h-9 w-auto transition-[height] duration-300 group-data-[state=condensed]/header:h-6"
-      />
-      <span
-        class="text-22 leading-none font-bold tracking-tight transition-[font-size] duration-300 group-data-[state=condensed]/header:text-lg"
-      >
-        AniDev
-      </span>
+      <Isotipo className="h-7 w-auto" />
+      <span class="text-18 leading-none font-bold">AniDev</span>
     </a>
 
     <nav class="hidden md:block" aria-label="Main">
-      <ul class="flex items-center gap-4 text-sm font-semibold lg:gap-7">
+      <ul class="flex items-center min-[68.75rem]:gap-1">
         {
           HEADER_NAV.map((item) => (
             <li>
               <a
                 href={item.href}
                 aria-current={isNavTabActive(pathname, item.match) ? 'page' : undefined}
-                class:list={[
-                  'text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink inline-flex items-center gap-2 transition-colors',
-                  HEADER_FOCUS_RING,
-                ]}
+                class:list={[NAV_LINK, HEADER_FOCUS_RING]}
               >
                 <NavIcon name={item.icon} class="size-4 max-lg:hidden" />
                 {item.label}
@@ -104,7 +75,7 @@ const currentPath = pathname + Astro.url.search
       </ul>
     </nav>
 
-    <div class="flex items-center gap-3">
+    <div class="ml-auto flex items-center gap-1.5">
       <button
         type="button"
         data-quick-search-open
@@ -115,7 +86,6 @@ const currentPath = pathname + Astro.url.search
       >
         <Icon icon={IconSearch} class="size-4" aria-hidden="true" />
       </button>
-      <div class="bg-border hidden h-6 w-px md:block"></div>
       <div data-auth-slot class="contents">
         {
           user ? (

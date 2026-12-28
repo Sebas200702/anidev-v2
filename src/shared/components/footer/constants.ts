@@ -57,6 +57,5 @@ export const FOOTER_COLUMNS = [
   },
 ] as const
 
-/** Catalogs the data comes from, credited in the bottom bar. */
-export const FOOTER_DATA_SOURCES =
-  'MyAnimeList, AniList, TheTVDB, TMDB, fanart.tv, AnimeThemes and Wikimedia Commons'
+/** Languages listed in the legal block (static; no switching yet). */
+export const FOOTER_LANGUAGES = ['ES', 'EN', '日本語'] as const
