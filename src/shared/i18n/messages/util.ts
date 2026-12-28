@@ -59,3 +59,11 @@ export const plural = (
     count: new Intl.NumberFormat(locale).format(count),
   })
 }
+
+/**
+ * Looks up text carried as its English label (nav items, tabs, entries).
+ *
+ * @returns The translation, or the label itself without one
+ */
+export const labelOf = (messages: object, label: string): string =>
+  (messages as Record<string, string>)[label] ?? label

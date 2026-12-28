@@ -7,6 +7,8 @@
  * adaptation, songs, appearances, roles or notable works. Each empty part is
  * skipped, so whatever is left moves up.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import { buildCatalogHref } from '@utils/entity-route'
 import {
@@ -54,7 +56,7 @@ const makeAdaptation = (work: PreviewWork) => {
     make(
       'span',
       'font-label text-on-surface-muted text-11 tracking-[0.08em] uppercase',
-      'Anime adaptation'
+      qsText().animeAdaptation
     )
   )
   link.append(
@@ -75,27 +77,29 @@ const blocksByType: { [Type in QuickSearchType]: Block<Type> } = {
     genres.length > 0 && makeChips(genres),
   ],
   manga: ({ adaptation, synopsis, genres }) => [
-    adaptation && makeSection('Adapted as'),
+    adaptation && makeSection(qsText().adaptedAs),
     adaptation && makeAdaptation(adaptation),
     !adaptation && synopsis && makeClamp(synopsis),
     genres.length > 0 && makeChips(genres),
   ],
   music: ({ streams, artist, moreByArtist }) => [
-    streams.length > 0 && makeSection('Listen on'),
+    streams.length > 0 && makeSection(qsText().listenOn),
     streams.length > 0 && makeStoreGrid(streams),
-    artist && moreByArtist.length > 0 && makeSection(`More by ${artist.name}`),
+    artist &&
+      moreByArtist.length > 0 &&
+      makeSection(format(qsText().moreBy, { name: artist.name })),
     moreByArtist.length > 0 && makeSongList(moreByArtist),
   ],
   characters: ({ appearances }) => [
-    appearances.length > 0 && makeSection('Appears in'),
+    appearances.length > 0 && makeSection(qsText().appearsIn),
     makeStrip(toItems(appearances, animeHref), 'poster'),
   ],
   artists: ({ topSongs }) => [
-    topSongs.length > 0 && makeSection('Top songs'),
+    topSongs.length > 0 && makeSection(qsText().topSongs),
     makeSongList(topSongs),
   ],
   staff: ({ knownFor }) => [
-    knownFor.length > 0 && makeSection('Known for'),
+    knownFor.length > 0 && makeSection(qsText().knownFor),
     makeStrip(
       knownFor.map(({ character, imageUrl, animeTitle }) => ({
         href: buildFullSearchHref(character, 'characters'),
@@ -108,12 +112,12 @@ const blocksByType: { [Type in QuickSearchType]: Block<Type> } = {
   ],
   studios: ({ about, notableWorks }) => [
     about && makeClamp(about),
-    notableWorks.length > 0 && makeSection('Notable works'),
+    notableWorks.length > 0 && makeSection(qsText().notableWorks),
     makeStrip(toItems(notableWorks, animeHref), 'poster'),
   ],
   magazines: (preview) => [
     preview.works > 0 && makeStatusBar(preview),
-    preview.topManga.length > 0 && makeSection('Top serialized'),
+    preview.topManga.length > 0 && makeSection(qsText().topSerialized),
     makeStrip(toItems(preview.topManga, mangaHref), 'book'),
   ],
 }

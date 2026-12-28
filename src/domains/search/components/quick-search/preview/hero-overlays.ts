@@ -4,6 +4,8 @@
  *
  * @module domains/search/components/quick-search/preview/hero-overlays
  */
+import { qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import {
   formatCompact,
@@ -56,11 +58,13 @@ export const getHeroNotes = (
   return [
     row.note && makeHeroAccentNote(row.note),
     manga?.popularityRank &&
-      makeHeroNote(`Popularity #${manga.popularityRank}`),
-    votes && makeHeroNote(`${votes} votes`),
-    members && makeHeroNote(`${members} members`),
+      makeHeroNote(format(qsText().popularity, { rank: manga.popularityRank })),
+    votes && makeHeroNote(format(qsText().votes, { count: votes })),
+    members && makeHeroNote(format(qsText().members, { count: members })),
     row.type === 'characters' &&
-      makeHeroNote(`${Number(others ?? 0) + 1} anime`),
+      makeHeroNote(
+        format(qsText().animeCount, { count: Number(others ?? 0) + 1 })
+      ),
     row.type === 'staff' && roles && makeHeroNote(roles.toLowerCase()),
   ].filter((node): node is HTMLElement => node instanceof HTMLElement)
 }
@@ -81,6 +85,6 @@ export const makeMusicPlay = (row: QuickSearchRow) => {
     'span',
     'absolute right-2.75 bottom-2.75 flex flex-row-reverse items-center gap-2.5'
   )
-  box.append(button, makeHeroNote('Preview'))
+  box.append(button, makeHeroNote(qsText().preview))
   return [box]
 }

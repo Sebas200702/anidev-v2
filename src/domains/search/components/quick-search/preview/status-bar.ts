@@ -3,6 +3,8 @@
  *
  * @module domains/search/components/quick-search/preview/status-bar
  */
+import { qsText } from '@search/components/quick-search/text'
+import { labelOf } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import { QUICK_SEARCH_PREVIEW_STATUS_SEGMENTS } from './constants'
 import type { PreviewOf } from '@search/utils/preview-facts'
@@ -24,7 +26,9 @@ export const makeStatusBar = (preview: PreviewOf<'magazines'>) => {
     const segment = make('span', `min-w-1 ${color}`)
     segment.style.flexGrow = String(count)
     bar.append(segment)
-    legend.append(make('span', 'whitespace-nowrap', `${count} ${label}`))
+    legend.append(
+      make('span', 'whitespace-nowrap', `${count} ${labelOf(qsText(), label)}`)
+    )
   }
   block.append(bar, legend)
   return block

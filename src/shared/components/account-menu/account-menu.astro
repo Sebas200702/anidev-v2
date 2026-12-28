@@ -9,6 +9,9 @@
  * handles sign-out and is only emitted when a user is signed in.
  */
 import { Icon } from '@components/icon'
+import { MessagesData } from '@components/messages-data'
+import { format, labelOf } from '@shared/i18n/messages'
+import { accountMenuMessages } from './messages'
 import Picture from '@components/picture/picture.astro'
 import AccountSignOutScript from './account-sign-out-script.astro'
 import {
@@ -33,8 +36,9 @@ interface Props {
 }
 
 const { guest = false, avatar, returnTo, canVerifyEmail = false } = Astro.props
-const name = Astro.props.name ?? (guest ? GUEST_NAME : '')
-const email = guest ? GUEST_NOTE : (Astro.props.email ?? '')
+const t = accountMenuMessages(Astro.locals.locale)
+const name = Astro.props.name ?? (guest ? labelOf(t, GUEST_NAME) : '')
+const email = guest ? labelOf(t, GUEST_NOTE) : (Astro.props.email ?? '')
 const initials = name
   .split(/\s+/)
   .slice(0, 2)
@@ -62,7 +66,7 @@ const ITEM =
 
 <details data-account-menu data-account-guest={guest ? '' : undefined} class="group/account relative">
   <summary
-    aria-label={`Account — ${name}`}
+    aria-label={format(t.accountOf, { name })}
     class="border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface focus-visible:outline-focus rounded-editorial flex cursor-pointer list-none items-center gap-2 border-2 p-0.5 pr-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
   >
     <span
@@ -88,7 +92,7 @@ const ITEM =
           <li class:list={[phoneOnly && 'md:hidden']}>
             <a href={href} class={ITEM}>
               <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
-              {label}
+              {labelOf(t, label)}
             </a>
           </li>
         ))
@@ -100,13 +104,13 @@ const ITEM =
           AUTH_LINKS.map(({ label, href, icon: LinkIcon }) => (
             <a href={href} data-astro-reload class={ITEM}>
               <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
-              {label}
+              {labelOf(t, label)}
             </a>
           ))
         ) : (
           <button type="button" data-sign-out class={ITEM}>
             <Icon icon={IconLogout2} aria-hidden="true" class="text-on-surface-muted size-4.5" />
-            <span data-sign-out-label>Sign out</span>
+            <span data-sign-out-label>{t['Sign out']}</span>
           </button>
         )
       }
@@ -114,4 +118,5 @@ const ITEM =
   </div>
 </details>
 
+<MessagesData id="account-menu" messages={t} />
 {!guest && <AccountSignOutScript />}

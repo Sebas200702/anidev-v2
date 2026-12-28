@@ -8,7 +8,9 @@
  * `client-session/runtime.ts`); anonymous visitors load zero JS for this menu.
  */
 import { toast } from '@components/toaster'
+import { readMessages } from '@shared/i18n/client'
 import { clearCachedShell } from '@utils/client-session/storage'
+import { accountMenuEnglish } from './messages.en'
 
 const HTTP_UNAUTHORIZED = 401
 
@@ -26,11 +28,12 @@ const signOut = async (button: HTMLButtonElement) => {
     // Same message as a rejected request.
   }
   button.disabled = false
+  const t = readMessages('account-menu', accountMenuEnglish)
   toast({
     id: 'sign-out',
     kind: 'error',
-    title: 'Could not sign out',
-    action: { label: 'Retry', run: () => signOut(button) },
+    title: t.signOutFailed,
+    action: { label: t.retry, run: () => signOut(button) },
   })
 }
 

@@ -22,13 +22,17 @@ import { isEmailEnabled } from '@lib/email'
 import { IconSearch } from '@components/icon/icons'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
 import { headerMessages } from './messages'
+import { localizeHref } from '@shared/i18n/path'
 import { Icon } from '@components/icon'
 
 const { pathname } = Astro.url
 const t = headerMessages(Astro.locals.locale)
 // A guest (anonymous) session gets the visitor menu.
 const user = isRealUser(Astro.locals.user) ? Astro.locals.user : null
-const currentPath = pathname + Astro.url.search
+const currentPath = localizeHref(
+  pathname + Astro.url.search,
+  Astro.locals.locale
+)
 const NAV_LINK =
   'text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:after:bg-brand-400 aria-[current=page]:[&>svg]:text-brand-300 text-13 relative flex h-11 items-center gap-1.5 px-2 font-semibold whitespace-nowrap transition-colors after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-1 min-[68.75rem]:gap-2 min-[68.75rem]:px-3'
 ---

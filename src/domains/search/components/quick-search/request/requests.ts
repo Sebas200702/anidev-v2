@@ -8,6 +8,8 @@
  * flags a failed one instead of failing — one catalog being down never
  * empties the tab.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { labelOf } from '@shared/i18n/messages'
 import {
   QUICK_SEARCH_ALL_TYPES,
   QUICK_SEARCH_LABELS,
@@ -88,7 +90,7 @@ export const fetchAllGroups = async (
     if (rows.length)
       groups.push({
         type,
-        label: QUICK_SEARCH_LABELS[type],
+        label: labelOf(qsText(), QUICK_SEARCH_LABELS[type]),
         rows,
         total: totals[type],
       })
