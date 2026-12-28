@@ -10,9 +10,11 @@
  * signed-in requests so SSR can load personalized search landing/history.
  * Non-catalog authenticated HTML responses without an explicit `Cache-Control`
  * are stamped with `private, no-cache`. Non-HTML responses and responses that
- * already carry a `Cache-Control` are returned untouched. Edge-cacheable HTML
- * also gets `Cache-Tag: html` so deploys can purge it by tag. A page whose
- * request marked a failed load takes a short window instead of its own.
+ * already carry a `Cache-Control` are returned untouched (but see below).
+ * Edge-cacheable HTML also gets `Cache-Tag: html` so deploys can purge it by
+ * tag. A page whose request marked a failed load takes a short window instead
+ * of its own; the shorter window wins when the route (a release) already cut
+ * the page.
  */
 import { applyPublicCache } from '@http/public-cache'
 import { hasLoadFailure } from '@lib/observability/load-failure'
@@ -24,6 +26,7 @@ import {
   PARTY_LOBBY_PATH,
   PRIVATE_HTML_CACHE_CONTROL,
 } from './constants'
+import { shortenForLoadFailure } from './degraded'
 import { DEGRADED_HTML_CACHE_PROFILE } from './entity'
 import { resolveHtmlCacheProfile } from './profile'
 import type { HtmlCacheRequest } from './types'
@@ -109,7 +112,10 @@ export const applyHtmlCache = <T>(
   { method, pathname, search, hasAuthCookie, cookieHeader }: HtmlCacheRequest
 ): T => {
   if (!(response instanceof Response)) return response
-  if (response.headers.has('Cache-Control')) return response
+  if (response.headers.has('Cache-Control')) {
+    const shortened = shortenForLoadFailure(response, method)
+    return (shortened ? withHtmlCacheTag(shortened) : response) as T
+  }
   if (!response.headers.get('content-type')?.includes('text/html')) {
     return response
   }

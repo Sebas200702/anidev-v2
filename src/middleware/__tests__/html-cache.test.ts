@@ -515,6 +515,49 @@ describe('a page with a section that failed to load', () => {
     expect(cacheControl(failing('/api/anime'))).toBeNull()
   })
 
+  const LONG_RELEASE = 'public, max-age=60, s-maxage=3600'
+  const set = (value: string, status = 200) =>
+    html(status, { 'Cache-Control': value })
+
+  it.each(['/anime/1/x', '/partials/anime/1/x/characters'])(
+    'cuts a longer release window short at %s',
+    (pathname) => {
+      const res = failing(pathname, set(LONG_RELEASE))
+
+      expect(cacheControl(res)).toBe(SHORT)
+      expect(res.headers.get('Cache-Tag')).toBe('html')
+    }
+  )
+
+  it.each([
+    'public, max-age=60, s-maxage=120',
+    'public, max-age=60, s-maxage=300',
+    'public, max-age=3600',
+    'private, max-age=60, s-maxage=3600',
+    'public, no-cache, s-maxage=3600',
+    'public, no-store, s-maxage=3600',
+  ])('keeps the route header %s', (value) => {
+    const res = failing('/anime/1/x', set(value))
+
+    expect(cacheControl(res)).toBe(value)
+    expect(res.headers.get('Cache-Tag')).toBeNull()
+  })
+
+  it('keeps the route header of a non-200', () => {
+    const res = failing('/anime/1/x', set(LONG_RELEASE, 404))
+
+    expect(cacheControl(res)).toBe(LONG_RELEASE)
+  })
+
+  it('keeps a longer release window when nothing failed', () => {
+    const res = runWithRequestTiming(() =>
+      applyHtmlCache(set(LONG_RELEASE), anon('/anime/1/x'))
+    )
+
+    expect(cacheControl(res)).toBe(LONG_RELEASE)
+    expect(res.headers.get('Cache-Tag')).toBeNull()
+  })
+
   it('does not outlive its request', () => {
     failing('/anime/1/x')
 
