@@ -48,9 +48,11 @@ const poster = buildMediaUrl({
     <span aria-hidden="true" class="spotlight-stripe"></span>
     <div class="spotlight-copy">
       {kicker && <p class="home-lead-chip bg-surface-raised">{kicker}</p>}
-      <h3 class="font-heading text-on-surface line-clamp-3 text-[clamp(28px,2.6vw,36px)] leading-[1.1] font-bold">
-        <a href={feature.href} data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{feature.title}</a>
-      </h3>
+      <div class="relative">
+        <h3 class="font-heading text-on-surface line-clamp-3 text-[clamp(28px,2.6vw,36px)] leading-[1.1] font-bold">
+          <a href={feature.href} data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2.5 max-md:after:content-[''] hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{feature.title}</a>
+        </h3>
+      </div>
       {facts.length > 0 && <p class="home-lead-facts">{facts.join(' · ')}</p>}
       <p class="text-on-surface font-body line-clamp-3 max-w-[370px] text-sm leading-relaxed">{view.synopsis}</p>
       {feature.genres.length > 0 && (

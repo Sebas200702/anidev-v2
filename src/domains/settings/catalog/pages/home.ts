@@ -5,8 +5,8 @@
  * @remarks
  * The keys are the ones the home marks its blocks with
  * (`data-home-section`); the browser hides and reorders them after the
- * cached page arrives. Left as they come, the sections keep the shuffled
- * order of each visit.
+ * cached page arrives. Left as they come, the sections keep the order of the
+ * page, in which only the shelf of each place is drawn.
  */
 import {
   IconBook,
@@ -49,7 +49,7 @@ export const homePage: SettingsPage = {
         {
           path: 'site.home.sections',
           label: 'Order and visibility of each section',
-          hint: 'Move a section to fix its place; while the order is untouched, the sections come in a different order on each visit.',
+          hint: 'Move a section to fix every place; while the order is untouched, the home keeps its own order and only which shelf takes each place changes.',
           icon: IconSparkles,
           control: order(...HOME_SECTION_OPTIONS),
           fallback: HOME_SECTION_KEYS.map((key) => ({ key, on: true })),

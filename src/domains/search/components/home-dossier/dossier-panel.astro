@@ -46,9 +46,11 @@ const fit = entry.kind === 'studio' ? 'object-contain object-center' : 'object-c
   </a>
   <div class="trend-text">
     <p class="trend-badge font-label text-brand-300 text-11 font-bold tracking-[0.2em] uppercase">#1 {label}</p>
-    <h3 class="trend-title font-heading text-on-surface line-clamp-3 text-2xl leading-[1.05] font-bold lg:text-[44px]">
-      <a href={entry.href} data-title-en={entry.titleEnglish || undefined} data-title-ja={entry.titleJapanese || undefined} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
-    </h3>
+    <div class="relative trend-title">
+      <h3 class="font-heading text-on-surface line-clamp-3 text-2xl leading-[1.05] font-bold lg:text-[44px]">
+        <a href={entry.href} data-title-en={entry.titleEnglish || undefined} data-title-ja={entry.titleJapanese || undefined} class="max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2.5 max-md:after:content-[''] hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
+      </h3>
+    </div>
     {entry.altTitle && <p class="text-on-surface-muted text-sm max-lg:hidden">{entry.altTitle}</p>}
     <p class="trend-metric font-label text-on-surface-muted text-11 font-bold tracking-[0.2em] uppercase">
       <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">{entry.metric.value}</b>{entry.metric.label}

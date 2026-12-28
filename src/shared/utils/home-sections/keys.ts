@@ -3,7 +3,7 @@
  *
  * @module shared/utils/home-sections/keys
  * @remarks
- * The page shuffles its sections on every visit, so a preference cannot refer
+ * The page draws which shelf takes each place, so a preference cannot refer
  * to a position. Each block has a key that never depends on that order: the
  * feature blocks use their own name, the shelves their catalog and, when a
  * catalog has more than one shelf, its place among them in the layout.
