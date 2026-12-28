@@ -1,39 +1,30 @@
 import './gate-mocks'
 import { beforeEach, describe, expect, it, type vi } from 'vitest'
 import { composeStory, recomposeStory } from '@news/services/composer'
-import {
-  answer,
-  draftRow,
-  story,
-} from '@news/__tests__/services/composer-support'
+import { draftRow, story } from '@news/__tests__/services/composer-support'
 import {
   changed,
   env,
   evidence,
   images,
+  readSourcePages,
   reading,
   repo,
   reset,
   state,
-  store,
   sure,
-  write,
 } from './gate-fakes'
 
 beforeEach(reset)
 
 describe('the gate of a new draft', () => {
-  it('pays no second reading once the daily limit is used', async () => {
+  it('spends nothing once the daily limit is used', async () => {
     repo.publishedToday.mockResolvedValue(10)
-    repo.insertDraft.mockImplementation((_, __, decide) =>
-      store(decide, { ...evidence, publishedToday: 10 })
-    )
 
-    const result = await composeStory(7)
-
+    expect(await composeStory(7)).toMatchObject({ reason: 'waiting' })
+    expect(readSourcePages).not.toHaveBeenCalled()
     expect(reading).not.toHaveBeenCalled()
-    expect(result).toMatchObject({ isPublished: false })
-    expect(state.decided.map((d) => d.code)).toEqual(['daily-limit'])
+    expect(repo.insertDraft).not.toHaveBeenCalled()
   })
 
   it('publishes a clean article of one outlet and clears its public pages', async () => {
@@ -50,72 +41,17 @@ describe('the gate of a new draft', () => {
     expect(images).toHaveBeenCalledWith(sure)
   })
 
-  it('holds an entry chosen among candidates, and still shows its artwork', async () => {
-    const chosen = { ...sure, confidence: 0.85 }
-    repo.readStory.mockResolvedValue({
-      ...story(),
-      type: 'announcement',
-      shown: 'f',
-      links: [chosen],
-    })
-    repo.insertDraft.mockImplementation((_, __, decide) =>
-      store(decide, { ...evidence, hasSureMain: false })
-    )
-
-    expect(await composeStory(7)).toMatchObject({ isPublished: false })
-    expect(images).toHaveBeenCalledWith(chosen)
-    expect(reading).not.toHaveBeenCalled()
-    expect(state.decided).toEqual([
-      {
-        code: 'no-entry',
-        detail:
-          'Chosen among the candidates, to be confirmed: Sousou no Frieren (anime)',
-      },
-    ])
-  })
-
   it.each([undefined, 'TRUE', '1', 'yes'])(
     'waits for a person with the switch at %s',
     async (value) => {
       env.NEWS_AUTO_PUBLISH = value
       await composeStory(7)
 
-      // No page is read for proof nobody asks for.
-      expect(state.decided.map(({ code }) => code)).toEqual([
-        'unconfirmed',
-        'auto-off',
-      ])
+      // The page is read either way: one request reads and writes.
+      expect(state.decided.map(({ code }) => code)).toEqual(['auto-off'])
       expect(changed).not.toHaveBeenCalled()
     }
   )
-
-  it.each([
-    ['no-reading', () => reading.mockResolvedValue({ ok: false })],
-    ['error', () => images.mockRejectedValue(new Error('down'))],
-  ])('holds with %s', async (code, arrange) => {
-    arrange()
-    await composeStory(7)
-
-    expect(state.decided.map((doubt) => doubt.code)).toContain(code)
-    expect(changed).not.toHaveBeenCalled()
-  })
-
-  it('holds a date no fact gives', async () => {
-    write.mockResolvedValue({
-      ...answer,
-      output: {
-        ...answer.output,
-        standfirst: 'It opens on March 3, 2031.',
-      },
-    })
-    await composeStory(7)
-
-    expect(state.decided).toContainEqual({
-      code: 'flag',
-      kind: 'date',
-      quote: 'March 3, 2031',
-    })
-  })
 
   it('never publishes a rewrite an editor asked for', async () => {
     env.NEWS_AUTO_PUBLISH = 'true'

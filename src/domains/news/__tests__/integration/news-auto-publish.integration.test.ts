@@ -4,8 +4,13 @@
 import { newsArticle, newsStory, newsStoryEntity } from '@db/schemas'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { answer, facts } from './composer-fakes'
-import { claim, director, page } from '@news/__tests__/services/gate-fakes'
+import { facts } from './composer-fakes'
+import {
+  authored,
+  claim,
+  director,
+  page,
+} from '@news/__tests__/services/gate-fakes'
 
 const env = vi.hoisted(() => ({
   NODE_ENV: 'test',
@@ -16,16 +21,15 @@ const env = vi.hoisted(() => ({
 }))
 vi.mock('@config/env', () => ({ env }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: vi.fn() }))
-vi.mock('@ai/agents/news-checker', () => ({
-  checkNewsArticle: async () => ({
-    ok: true,
-    provider: 'cloudflare',
-    output: { agrees: true, wrong: [] },
-  }),
+vi.mock('@ai/agents/news-checker', async () => ({
+  checkNewsArticle: (
+    await import('@news/__tests__/services/gate-fakes')
+  ).answers(),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
   newsArtworkService: {
     options: async () => [{ id: 8, type: 'banner', url: '/b' }],
+    context: async () => null,
   },
 }))
 
@@ -34,26 +38,19 @@ vi.mock('@news/services/source-pages', () => ({
   hasArticlePage: () => true,
   OUTLET_HOSTS: [],
 }))
-vi.mock('@ai/agents/news-reader', () => ({
-  readNewsSources: async () => ({
-    main: claim,
-    claims: [claim, director],
-    provider: 'groq',
-  }),
-  readMainClaim: async () => null,
-}))
+vi.mock('@ai/agents/news-author', () => ({ authorNewsArticle: vi.fn() }))
 
-/** Every sentence rests on the work and the date the page gives. */
-const clean = () => {
-  const told = 'Sousou no Frieren premieres on January 15, 2027'
-  const standfirst = `${told}.`
-  const body = [{ subheading: null, text: standfirst, factIds: ['f1'] }]
-  return { ...answer(told), output: { headline: told, standfirst, body } }
-}
+const authoredAnswer = () => ({
+  ...authored([claim, director]),
+  attempts: 1,
+  requests: 1,
+  usage: {} as never,
+  latencyMs: 1,
+})
 
 const load = async () => ({
   ...(await import('@db/client')),
-  ...(await import('@ai/agents/news-writer/agent')),
+  ...(await import('@ai/agents/news-author')),
   ...(await import('@news/services/composer')),
   s: await import('./support'),
 })
@@ -61,7 +58,6 @@ const load = async () => ({
 const enabled = !!process.env.RUN_DB_TESTS
 describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
   let m: Awaited<ReturnType<typeof load>>
-  let count = 0
 
   const story = async (outlets = ['Anime Corner', 'MyAnimeList']) => {
     const id = await m.s.addStory([
@@ -78,7 +74,7 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
       .set({ type: 'announcement' })
       .where(eq(newsStory.id, id))
     for (const outlet of outlets) {
-      const url = `https://example.test/auto-${++count}`
+      const url = `https://example.test/auto-${crypto.randomUUID()}`
       await m.s.addSignal(id, url, facts, outlet)
     }
     return id
@@ -92,7 +88,9 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     m = await load()
     await m.s.removeRows()
     await m.s.seedCatalog()
-    vi.mocked(m.writeNewsArticle).mockImplementation(async () => clean())
+    vi.mocked(m.authorNewsArticle).mockImplementation(async () =>
+      authoredAnswer()
+    )
   })
   afterAll(() => m.s.removeRows())
 
@@ -111,9 +109,9 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
 
   it('holds a story that gained a source while it was written', async () => {
     const id = await story()
-    vi.mocked(m.writeNewsArticle).mockImplementationOnce(async () => {
+    vi.mocked(m.authorNewsArticle).mockImplementationOnce(async () => {
       await m.s.addSignal(id, `https://example.test/late-${id}`, facts)
-      return clean()
+      return authoredAnswer()
     })
 
     await m.composeStory(id)
@@ -129,34 +127,31 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     expect((await stored(id)).status).toBe('published')
   })
 
-  it('holds a doubtful link', async () => {
+  it.each([
+    ['a doubtful link', 0.75],
+    ['an entry chosen among candidates', 0.85],
+  ])('publishes without %s, and says why', async (_, confidence) => {
     const id = await story()
     await m.db
       .update(newsStoryEntity)
-      .set({ confidence: 0.75 })
-      .where(eq(newsStoryEntity.storyId, id))
-
-    await m.composeStory(id)
-
-    expect((await stored(id)).doubts).toContainEqual(
-      expect.objectContaining({ code: 'no-entry' })
-    )
-  })
-
-  it('holds an entry chosen among candidates', async () => {
-    const id = await story()
-    await m.db
-      .update(newsStoryEntity)
-      .set({ confidence: 0.85 })
+      .set({ confidence })
       .where(eq(newsStoryEntity.storyId, id))
 
     await m.composeStory(id)
 
     const row = await stored(id)
-    expect(row.status).toBe('draft')
-    expect(row.doubts).toContainEqual(
-      expect.objectContaining({ code: 'no-entry' })
-    )
+    expect(row).toMatchObject({ status: 'published', approvedVia: 'system' })
+    expect(row.doubts).toEqual([
+      {
+        code: 'no-entry',
+        detail: expect.stringContaining('is only likely (0.85)'),
+      },
+      expect.objectContaining({ code: 'read-from' }),
+    ])
+    // Even the unsure one is chosen first, by its title. Its picture and its lists are of that entry.
+    const kinds = (row.body as { type: string }[]).map(({ type }) => type)
+    expect(kinds).not.toContain('artwork')
+    expect(kinds).not.toContain('catalog')
   })
 
   it('stops at ten a day, even for calls at once', async () => {

@@ -23,6 +23,9 @@ vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@news/repositories/news-draft/repository', () => ({
   newsDraftRepository: repo,
 }))
+vi.mock('@news/cache/recheck/thin', () => ({
+  thinStories: { list: async () => [], add: async () => {} },
+}))
 vi.mock('@news/cache/page-reading/cache', () => import('./page-reading-fake'))
 vi.mock('@news/cache/compose-lock/cache', () => ({
   composeLock: { ...lock, isFirstAsk: async () => true },
@@ -32,7 +35,7 @@ vi.mock('@ai/agents/news-checker', () => ({
   checkNewsArticle: async () => ({ ok: false }),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
-  newsArtworkService: { options: async () => [] },
+  newsArtworkService: { options: async () => [], context: async () => null },
 }))
 vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),

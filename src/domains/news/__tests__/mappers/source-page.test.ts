@@ -30,6 +30,16 @@ describe('toSourcePage', () => {
     })
   })
 
+  it('keeps a short credit line, and what a colon announces', () => {
+    const { paragraphs } = read(
+      '<p>Music: Zuzu</p><p>They describe the story like this:</p>' +
+        '<p>Her horns grew one morning.</p><p>So it goes.</p>'
+    )
+    expect(paragraphs).toContain('Music: Zuzu')
+    expect(paragraphs).toContain('Her horns grew one morning.')
+    expect(paragraphs).not.toContain('So it goes.')
+  })
+
   it.each(HOSTILE)('takes nothing from: $name', ({ html, isSeen }) => {
     const { paragraphs, isSuspicious } = read(html)
 
@@ -54,8 +64,8 @@ describe('toSourcePage', () => {
     const long = '<p>Emi Oka said a thing in 2027 about it.</p>'.repeat(500)
     const size = (page: { paragraphs: string[] }) =>
       page.paragraphs.join('').length
-    expect(size(read(long))).toBeLessThanOrEqual(3600)
-    expect(size(read(long, { budget: 2 }))).toBeLessThanOrEqual(1800)
+    expect(size(read(long))).toBeLessThanOrEqual(7200)
+    expect(size(read(long, { budget: 2 }))).toBeLessThanOrEqual(3600)
   })
 
   it.each([

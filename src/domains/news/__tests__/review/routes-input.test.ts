@@ -38,7 +38,7 @@ describe('editor route input', () => {
     ['HTML', { ...content, title: '<b>x</b>' }],
     ['an unknown field', { ...content, approvedBy: 'x' }],
     ['a URL as artwork', { ...content, opening: 'https://evil.test/a.png' }],
-    ['three inline images', { ...content, inline: [1, 2, 3] }],
+    ['five inline images', { ...content, inline: [1, 2, 3, 4, 5] }],
     ['an empty title', { ...content, title: ' ' }],
     ['no body', { ...content, blocks: [] }],
     [

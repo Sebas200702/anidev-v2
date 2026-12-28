@@ -37,7 +37,7 @@ vi.mock('@news/services/source-pages', () => ({
   readSourcePages: async () => ({ pages: [], isSuspicious: false }),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
-  newsArtworkService: { options: async () => [] },
+  newsArtworkService: { options: async () => [], context: async () => null },
 }))
 vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),
@@ -143,7 +143,11 @@ describe('a story the scraper could not link', () => {
     repo.linkMain.mockResolvedValue(true)
 
     await composeStory(7)
-    expect(repo.linkMain).toHaveBeenCalledWith(7, { type: 'anime', id: 1 })
+    expect(repo.linkMain).toHaveBeenCalledWith(
+      7,
+      { type: 'anime', id: 1 },
+      false
+    )
     expect(repo.insertDraft.mock.calls[0][3].shown).toBe('linked')
   })
 

@@ -13,6 +13,7 @@ vi.mock('@news/repositories/news-review', async () => ({
 vi.mock('@news/services/news-artwork', async () => ({
   newsArtworkService: {
     options: (await import('./service-support')).images,
+    context: async () => null,
   },
 }))
 vi.mock('@news/services/composer', async () => ({

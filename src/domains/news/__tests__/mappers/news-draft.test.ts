@@ -34,7 +34,7 @@ describe('toModelDraft', () => {
     })
   })
 
-  it('adds the trailer, the songs of a music story and the conflicts', () => {
+  it('adds the trailer and the conflicts, and leaves the lists to the catalog', () => {
     const facts = {
       labelled: true,
       trailerUrl: 'https://www.youtube.com/watch?v=abcDEF_-123',
@@ -65,7 +65,6 @@ describe('toModelDraft', () => {
       'trailer',
       'heading',
       'paragraph',
-      'catalog',
     ])
     expect(draft.checkFlags).toContainEqual(
       expect.objectContaining({ kind: 'source-conflict', block: null })

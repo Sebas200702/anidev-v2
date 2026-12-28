@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   media: vi.fn(),
   backdrop: vi.fn(),
   full: vi.fn(),
+  studio: vi.fn(),
 }))
 vi.mock('@anime/services/anime', () => ({
   animeService: { getAnimeDetails: m.anime },
@@ -29,6 +30,12 @@ vi.mock('@people/services/person', () => ({ personService: {} }))
 vi.mock('@producer/services/producer-details', () => ({
   producerDetailsService: {},
 }))
+
+vi.mock('@producer/services/producer-studio', () => ({
+  producerStudioService: { getStudioPage: m.studio },
+}))
+
+vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 
 import { newsSubjectService } from '@news/services/news-subjects'
 
@@ -64,6 +71,19 @@ describe('newsSubjectService', () => {
       titleEnglish: 'Black Clover (EN)',
       titleJapanese: null,
     })
+  })
+
+  it('prints the studio only, not a magazine that shares its id', async () => {
+    const titled = (name: string) => ({ malId: 2, name, role: 'studio' })
+    m.full.mockResolvedValue({
+      value: {
+        titles: [],
+        producers: [titled('Young Animal'), titled('Kyoto Animation')],
+      },
+    })
+    m.studio.mockResolvedValue({ value: { name: 'Kyoto Animation' } })
+    const card = await newsSubjectService.getCard(entity)
+    expect(card?.company).toBe('Kyoto Animation')
   })
 
   it('shows nothing for a hidden or missing entry', async () => {

@@ -15,7 +15,12 @@ vi.mock('@news/repositories/news-review', async () => ({
 vi.mock('@news/services/news-artwork', async () => ({
   newsArtworkService: {
     options: (await import('./service-support')).images,
+    context: async () => null,
   },
+}))
+// The catalog shows nothing the story does not link.
+vi.mock('@news/services/news-subjects', () => ({
+  newsSubjectService: { get: async () => null },
 }))
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
@@ -62,7 +67,7 @@ describe('save', () => {
     expect(result).toMatchObject({ ok: false, reason: 'status' })
   })
 
-  it('refuses an entry the story does not offer', async () => {
+  it('refuses an entry neither linked nor in the catalog', async () => {
     const result = await reviewService.save(7, {
       ...input,
       entry: { type: 'anime', id: 999 },

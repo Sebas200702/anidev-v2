@@ -104,7 +104,6 @@ describe.skipIf(!enabled)('stories with candidates', () => {
       'The news: The light novel Zz Death Game ends with volume 11.'
     )
     expect(input.catalog.map(({ text }) => text)).toEqual([
-      'Type of Zz Death Game: Light Novel.',
       'Author of Zz Death Game: Yuushi Ukai.',
     ])
     const [draft] = await m.stored(id)

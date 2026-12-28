@@ -21,13 +21,25 @@ vi.mock('@ai/agents/news-writer/agent', async () => ({
 }))
 vi.mock('@news/services/composer/material', () => import('./gate-fakes'))
 vi.mock('@news/services/news-artwork/service', async () => ({
-  newsArtworkService: { options: (await import('./gate-fakes')).images },
+  newsArtworkService: {
+    options: (await import('./gate-fakes')).images,
+    context: (await import('./gate-fakes')).context,
+  },
 }))
 vi.mock('@news/services/source-pages', () => import('./gate-fakes'))
-vi.mock('@ai/agents/news-reader', () => import('./gate-fakes'))
+vi.mock('@ai/agents/news-author', () => import('./gate-fakes'))
 vi.mock('@ai/agents/news-checker', async () => ({
   checkNewsArticle: (await import('./gate-fakes')).reading,
 }))
 vi.mock('@news/services/public-change/service', async () => ({
   newsPublicChange: (await import('./gate-fakes')).changed,
+}))
+vi.mock('@ai/agents/news-editor', async () => ({
+  editSentences: (await import('./gate-fakes')).edit,
+}))
+vi.mock('@news/services/composer/lookups', () => ({
+  lookUp: async () => ({ lines: [] }),
+}))
+vi.mock('@news/services/composer/research', () => ({
+  research: async () => [],
 }))

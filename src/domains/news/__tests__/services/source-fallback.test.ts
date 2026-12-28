@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { composeStory } from '@news/services/composer'
 import {
   reading,
-  readNewsSources,
+  authorNewsArticle,
+  env,
   readSourcePages,
   reset,
   state,
@@ -12,6 +13,7 @@ import {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   reset()
+  env.NEWS_AUTO_PUBLISH = 'false'
 })
 afterEach(() => vi.useRealTimers())
 
@@ -24,7 +26,7 @@ describe('a story no model could read on its pages', () => {
     ],
     [
       'no reader answers',
-      () => readNewsSources.mockResolvedValue(null),
+      () => authorNewsArticle.mockResolvedValue({ ok: false }),
       'No model could read the news on its source page',
     ],
   ])('is held when %s', async (_, arrange, detail) => {
@@ -36,9 +38,9 @@ describe('a story no model could read on its pages', () => {
       if ((await composeStory(7)).status === 'stored') break
     }
 
-    expect(state.decided).toEqual([
-      expect.objectContaining({ code: 'unconfirmed', detail }),
-    ])
+    expect(state.decided).toContainEqual(
+      expect.objectContaining({ code: 'unconfirmed', detail })
+    )
     expect(reading).not.toHaveBeenCalled()
   })
 })

@@ -26,7 +26,7 @@ vi.mock('@news/cache/compose-lock/cache', () => ({
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
 vi.mock('@news/services/news-artwork/service', () => ({
-  newsArtworkService: { options: async () => [] },
+  newsArtworkService: { options: async () => [], context: async () => null },
 }))
 vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),
