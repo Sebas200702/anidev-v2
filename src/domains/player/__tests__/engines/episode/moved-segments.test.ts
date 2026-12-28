@@ -73,13 +73,14 @@ describe('segments moved from another cut', () => {
     expect(skips()[0]).toEqual(['Opening', 60, 150])
   })
 
-  it('never moves segments to or from a dub', async () => {
+  it('never aligns a dub by subtitle files', async () => {
     const playing = source('sun', { audioLanguage: 'en' })
     const donor = source('bee', { skipTimes: theirs, audioLanguage: 'en' })
     const made = setup({ playing, others: [], dub: [playing, donor] })
     await load(made)
     expect(skips()).toEqual([])
-    expect(made.fetchImpl).not.toHaveBeenCalled()
+    const read = made.fetchImpl.mock.calls.map(([url]) => url)
+    expect(read.some((url) => url.includes('/vtt/'))).toBe(false)
   })
 
   it('publishes what is known before the files are read', async () => {

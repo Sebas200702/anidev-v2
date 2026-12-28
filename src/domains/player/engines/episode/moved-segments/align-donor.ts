@@ -17,7 +17,7 @@ import type {
 } from '@player/engines/episode/types'
 
 /** Files this close in length are the same cut. */
-const SAME_LENGTH_SECONDS = 1
+export const SAME_LENGTH_SECONDS = 1
 /** Donor tracks tried before giving up. */
 const CANDIDATES = 3
 

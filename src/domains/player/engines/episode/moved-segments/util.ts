@@ -4,42 +4,35 @@
  *
  * @module domains/player/engines/episode/moved-segments/util
  * @remarks
- * Subtitled sources only: subtitle tracks are timed for the subtitled file.
+ * Alignment serves subtitled sources only: subtitle tracks are timed for the
+ * subtitled file. A source with no reference track goes by file length.
  */
 import type { SkipSegment } from '@anime/services/skip-times'
 import type { EpisodeContext } from '@player/engines/episode/context'
-import { shiftAt, type Alignment } from '@player/engines/episode/cue-align'
 import { sharesFile } from '@player/engines/episode/languages'
 import { trustedTracks } from '@player/engines/episode/own-tracks'
 import type { EpisodePlaybackSource } from '@player/engines/episode/types'
 import { alignDonor } from './align-donor'
+import { moveSegment } from './move-segment'
+import { sameLengthSegments } from './same-length'
 
-/** A moved segment whose length changed more than this spans two cuts. */
-const MAX_LENGTH_CHANGE = 3
-/** A moved segment may stick out of the video by this much. */
-const EDGE_TOLERANCE = 2
-
-/** Each end moved by the shift of its own time; `undefined` if unsound. */
-const moveSegment = (
-  alignment: Alignment,
-  { kind, startSeconds, endSeconds }: SkipSegment,
-  duration: number
-): SkipSegment | undefined => {
-  const startShift = shiftAt(alignment, startSeconds)
-  const endShift = shiftAt(alignment, endSeconds)
-  if (startShift === null || endShift === null) return undefined
-  const start = startSeconds + startShift
-  const end = endSeconds + endShift
-  const isUnsound =
-    Math.abs(endShift - startShift) > MAX_LENGTH_CHANGE ||
-    start < -EDGE_TOLERANCE ||
-    end > duration + EDGE_TOLERANCE
-  if (isUnsound) return undefined
-  return {
-    kind,
-    startSeconds: Math.max(0, start),
-    endSeconds: Math.min(end, duration),
-  }
+/** Sources of the same audio kind, another file, with a missing kind. */
+const donorsOf = (
+  ctx: EpisodeContext,
+  playing: EpisodePlaybackSource,
+  missing: ReadonlySet<SkipSegment['kind']>
+) => {
+  const { sub = [], dub = [] } = ctx.data?.sources ?? {}
+  const isPlaying = ({ id }: EpisodePlaybackSource) => id === playing.id
+  const isSubbed = sub.some(isPlaying)
+  const isDubbed = !isSubbed && dub.some(isPlaying)
+  const kind = isDubbed ? dub : sub
+  const donors = (isSubbed || isDubbed ? kind : []).filter(
+    ({ provider, skipTimes }) =>
+      !sharesFile(provider, playing.provider) &&
+      skipTimes?.some((segment) => missing.has(segment.kind))
+  )
+  return { donors, isSubbed }
 }
 
 /**
@@ -52,17 +45,13 @@ export const movedSegments = async (
   kinds: readonly SkipSegment['kind'][],
   duration: number
 ): Promise<SkipSegment[]> => {
-  const subbed = ctx.data?.sources.sub ?? []
-  if (!subbed.some(({ id }) => id === playing.id)) return []
   const missing = new Set(kinds)
-  const donors = subbed.filter(
-    ({ provider, skipTimes }) =>
-      !sharesFile(provider, playing.provider) &&
-      skipTimes?.some(({ kind }) => missing.has(kind))
-  )
+  const { donors, isSubbed } = donorsOf(ctx, playing, missing)
   if (donors.length === 0) return []
-  const references = await trustedTracks(ctx, playing)
-  if (references.length === 0) return []
+  // Subtitle tracks are timed for the subtitled file: a dub has none.
+  const references = isSubbed ? await trustedTracks(ctx, playing) : []
+  if (references.length === 0)
+    return sameLengthSegments(ctx, playing, donors, missing, duration)
   const found: SkipSegment[] = []
   for (const donor of donors) {
     const wanted = donor.skipTimes?.filter(({ kind }) => missing.has(kind))
