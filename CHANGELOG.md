@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.89.0](https://github.com/Sebas200702/anidev-v2/compare/v0.88.0...v0.89.0) (2026-12-28)
+
+### Features
+
+- **media:** credit Wikimedia Commons pictures on person and artist pages ([dfd65e6](https://github.com/Sebas200702/anidev-v2/commit/dfd65e6fb8080a34f0b7433d1c9cd27a6c29e175))
+
 ## [0.88.0](https://github.com/Sebas200702/anidev-v2/compare/v0.87.1...v0.88.0) (2026-12-28)
 
 ### Features
