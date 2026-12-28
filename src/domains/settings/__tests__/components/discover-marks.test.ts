@@ -5,6 +5,7 @@
  * @module domains/settings/__tests__/components/discover-marks
  */
 import { readFileSync } from 'node:fs'
+import { DISCOVER_MARKS_NAMES } from '@settings/components/settings-boot/boot-names'
 import { HOME_SECTION_KEYS } from '@utils/home-sections'
 import { beforeEach, expect, it } from 'vitest'
 
@@ -17,7 +18,7 @@ const body = source.slice(
     '<script is:inline define:vars={{ names }}>'.length,
   source.lastIndexOf('</script>')
 )
-const names = { homeKeys: HOME_SECTION_KEYS, style: 'home-prefs' }
+const names = DISCOVER_MARKS_NAMES
 type Apply = (site: Record<string, unknown>) => void
 const apply = (site: Record<string, unknown>) => {
   new Function('names', body)(names)
@@ -51,6 +52,52 @@ it('lists the hidden formats as plain tokens only', () => {
   expect(document.documentElement.dataset.hideFormat).toBe('Movie ONA')
 })
 
+/** The default before the sections took the order the page draws. */
+const OLD_DEFAULT = [
+  'spotlight',
+  'continue',
+  'banner',
+  'dossier',
+  'shelf-anime-1',
+  'shelf-manga',
+  'shelf-anime-2',
+  'shelf-music',
+  'search-cta',
+]
+
+it('lists the sections by default in the order the page draws them', () => {
+  expect(HOME_SECTION_KEYS).toEqual([
+    'shelf-anime-1',
+    'continue',
+    'spotlight',
+    'shelf-manga',
+    'banner',
+    'dossier',
+    'shelf-anime-2',
+    'shelf-music',
+    'search-cta',
+  ])
+})
+
+it('writes no style for the saved old default with everything shown', () => {
+  apply({ home: { sections: OLD_DEFAULT.map((key) => ({ key, on: true })) } })
+  expect(css()).toBeUndefined()
+})
+
+it('fixes no order for someone who only hid a section under the old default', () => {
+  const sections = OLD_DEFAULT.map((key) => ({ key, on: key !== 'banner' }))
+  apply({ home: { sections } })
+  expect(css()).toBe('[data-home-section="banner"]{display:none}')
+})
+
+it('keeps an order that is neither default', () => {
+  const sections = [...OLD_DEFAULT]
+  sections.splice(0, 2, 'continue', 'spotlight')
+  apply({ home: { sections: sections.map((key) => ({ key, on: true })) } })
+  expect(css()).toContain('[data-home-section="continue"]{order:0;}')
+  expect(css()).toContain('[data-home-section="shelf-anime-1"]{order:4;}')
+})
+
 it('hides a section without fixing the order of the others', () => {
   apply({ home: { sections: shown({ banner: false }) } })
   expect(css()).toBe('[data-home-section="banner"]{display:none}')
@@ -63,8 +110,8 @@ it('numbers every section once the order is changed, hidden ones too', () => {
   }))
   apply({ home: { sections } })
   expect(css()).toContain('[data-home-section="search-cta"]{order:0;}')
-  expect(css()).toContain('[data-home-section="dossier"]{order:5;display:none}')
-  expect(css()).toContain('[data-home-section="spotlight"]{order:8;}')
+  expect(css()).toContain('[data-home-section="dossier"]{order:3;display:none}')
+  expect(css()).toContain('[data-home-section="shelf-anime-1"]{order:8;}')
 })
 
 it('drops the style again when the choices go back to the default', () => {

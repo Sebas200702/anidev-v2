@@ -25,8 +25,25 @@ export const HOME_SHELF_KEYS: readonly string[] = HOME_SHELF_LAYOUT.map(
     )
 )
 
-/** Every home section below the hero, in the order they have by default. */
+const [firstShelf = '', secondShelf = '', ...otherShelves] = HOME_SHELF_KEYS
+
+/** Every home section below the hero, in the order the page draws them. */
 export const HOME_SECTION_KEYS: readonly string[] = [
+  firstShelf,
+  'continue',
+  'spotlight',
+  secondShelf,
+  'banner',
+  'dossier',
+  ...otherShelves,
+  'search-cta',
+]
+
+/**
+ * The default order saved preferences were stored with before the page fixed
+ * its own. A list still in this order was never moved.
+ */
+export const PREVIOUS_HOME_SECTION_KEYS: readonly string[] = [
   'spotlight',
   'continue',
   'banner',

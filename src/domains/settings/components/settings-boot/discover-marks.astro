@@ -8,8 +8,9 @@
  * the `site` group on every apply. Spoilers and hidden formats become
  * `data-spoilers` and `data-hide-format` on `<html>`; the sections of the home
  * become a small style sheet, written only when they are hidden or moved, so
- * a home left as it is keeps the shuffled order of the visit. Values come from
- * storage, so only plain tokens reach the markup and the style sheet.
+ * a home left as it is keeps the order of the page. A list still in the
+ * previous default order was never moved. Values come from storage, so only
+ * plain tokens reach the markup and the style sheet.
  */
 import { DISCOVER_MARKS_NAMES as names } from './boot-names'
 ---
@@ -38,7 +39,9 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
     }
     const applyHome = (stored) => {
       const entries = homeEntries(stored)
-      const moved = entries.some(({ key }, index) => key !== names.homeKeys[index])
+      const moved = [names.homeKeys, names.previousHomeKeys].every((keys) =>
+        entries.some(({ key }, index) => key !== keys[index])
+      )
       const css = entries
         .map(({ key, on }, index) => (!moved && on ? '' : `[data-home-section="${key}"]{${moved ? `order:${index};` : ''}${on ? '' : 'display:none'}}`))
         .join('')

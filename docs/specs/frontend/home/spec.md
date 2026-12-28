@@ -141,7 +141,8 @@ Trending now is a raised band. On desktop the first section SHALL overlap the
 foot of the carousel.
 
 The preferences SHALL keep hiding and reordering the keyed sections, including
-orders saved before this order was fixed. The Discord invite SHALL stay behind
+orders saved before this order was fixed. A saved list still in the previous
+default order SHALL count as not moved. The Discord invite SHALL stay behind
 the section that precedes it, and the "More shelves" rule SHALL be hidden once
 sections were moved. The search call to action stays last.
 

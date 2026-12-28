@@ -49,7 +49,7 @@ export const CSP_SCRIPT_HASHES: readonly string[] = [
   // settings-boot/settings-boot.astro: main boot script (define:vars).
   "'sha256-z6tMTEgd/iY/XLVm4CjardbMFRkJZx3tc9upNgmMTMw='",
   // settings-boot/discover-marks.astro (define:vars).
-  "'sha256-iZj9jm8zBXm/MmNi0rf/x6/QBJp0JvVurs3EpD5qmhs='",
+  "'sha256-aZRUJhTUldcRjJgZ0LrN0tXEiNeiBcSTUK7Cb8izF1E='",
   // settings-boot/display-marks.astro (define:vars).
   "'sha256-rQFuAWpqZjeaHucbz6oQJWEVAW4joOnqr/oGQiKrzhU='",
   // room-redirect/room-redirect.astro (define:vars).

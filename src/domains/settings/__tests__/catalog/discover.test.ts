@@ -82,7 +82,7 @@ it('orders the home sections with the keys the home marks, all shown', () => {
     row?.control.kind === 'order'
       ? row.control.options.map(({ value }) => value)
       : []
-  expect([...keys].sort()).toEqual([...HOME_SECTION_KEYS].sort())
+  expect(keys).toEqual(HOME_SECTION_KEYS)
   expect(row?.fallback).toEqual(
     HOME_SECTION_KEYS.map((key) => ({ key, on: true }))
   )

@@ -24,12 +24,12 @@ import type { SettingsPage } from '@settings/catalog/types'
 
 /** The sections of the home, in the order they have by default. */
 export const HOME_SECTION_OPTIONS = [
-  option('spotlight', 'Clear-art spotlight', IconSparkles),
+  option('shelf-anime-1', 'First anime shelf', IconDeviceTv),
   option('continue', 'Continue where you left off', IconPlayerPlay),
+  option('spotlight', 'Clear-art spotlight', IconSparkles),
+  option('shelf-manga', 'Manga shelf', IconBook),
   option('banner', 'Feature banner', IconPhoto),
   option('dossier', 'Trending now', IconFlame),
-  option('shelf-anime-1', 'First anime shelf', IconDeviceTv),
-  option('shelf-manga', 'Manga shelf', IconBook),
   option('shelf-anime-2', 'Second anime shelf', IconDeviceTv),
   option('shelf-music', 'Music shelf', IconMusic),
   {

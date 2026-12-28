@@ -7,6 +7,7 @@
 export {
   getHomeShelfKey,
   HOME_SECTION_KEYS,
+  PREVIOUS_HOME_SECTION_KEYS,
   HOME_SHELF_KEYS,
   getHomeShelfSlotKey,
 } from './keys'
