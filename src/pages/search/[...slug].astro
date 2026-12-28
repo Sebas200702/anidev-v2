@@ -97,7 +97,7 @@ const runs = state && !hasInfraError && !isTooShort && !isImage ? await recordSe
 const indexing = !state ? { shouldIndex: true } : hasInfraError || isTooShort || isImage ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
 if (hasInfraError) Astro.response.status = 503
 
-const { canList, tabCounts, chips, pageCount, meta: pageMeta, eyebrow, summary, prevUrl, nextUrl } =
+const { tabCounts, chips, pageCount, meta: pageMeta, eyebrow, summary, prevUrl, nextUrl } =
   buildSearchPageView({ state, landing, all, result, labels, total })
 const meta = isImage
   ? { heading: 'Anime results for your image', title: 'Anime results for your image - AniDev', description: 'Anime matching an image on AniDev.' }
@@ -124,7 +124,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
           <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
             <SearchFilters state={state} vocabulary={vocabulary} labels={labels} formId="search-form" activeCount={chips.length} />
             <section aria-label="Results" class="group/results flex min-w-0 flex-1 flex-col gap-5">
-              {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} defaultView={state.type === 'music' ? 'list' : 'grid'} />}
+              {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} defaultView={state.type === 'music' ? 'list' : 'grid'} />}
               <SearchChips state={state} labels={labels} />
               {imageFact && total > 0 && <SearchImageFact fact={imageFact} />}
               {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}
