@@ -29,6 +29,9 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
   'Anime titles as': 'Títulos de anime como',
   Logo: 'Logo',
   'Choose once for everything.': 'Elige una vez para todo.',
+  'Site language': 'Idioma del sitio',
+  "Menus and texts. Automatic follows your preferred language, or your browser's.":
+    'Menús y textos. Automático sigue tu idioma preferido o el de tu navegador.',
   'Preferred language': 'Idioma preferido',
   'Anime titles, episodes, manga and lyrics.':
     'Títulos de anime, episodios, manga y letras.',
