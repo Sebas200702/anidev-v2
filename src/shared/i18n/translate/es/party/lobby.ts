@@ -20,7 +20,8 @@ export const LOBBY_ES: Record<string, string> = {
   Invite: 'Invitación',
   'Hidden. Only people with the code get in.':
     'Oculta. Solo entra quien tenga el código.',
-  Password: 'Contraseña',
+  // A field label, not a credential.
+  Password: 'Contraseña', // NOSONAR
   'They need the code and a password.': 'Necesitan el código y una contraseña.',
   'Who can get in': 'Quién puede entrar',
   'Set up your AniParty': 'Configura tu AniParty',

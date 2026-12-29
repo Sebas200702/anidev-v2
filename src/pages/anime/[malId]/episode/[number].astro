@@ -11,6 +11,7 @@
  * seed; the title lives in the dock meta line. An episode that has not aired
  * gets the unavailable frame, and unaired ones are left out of next and queue.
  */
+import { catalogDictionary } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
@@ -87,6 +88,7 @@ const { context, entity } = mapEpisodePageBlocks({
   neighbours: { previous: previousEpisode, next: nextEpisode },
   hrefFor: episodeHref,
   locale: Astro.locals.locale,
+  catalog: catalogDictionary(Astro.locals.locale),
 })
 const meta = buildEpisodePageMeta({
   anime: { malId, title: anime.title },

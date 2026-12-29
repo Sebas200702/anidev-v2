@@ -3,7 +3,8 @@
  *
  * @module domains/anime/mappers/episode-page-blocks/helpers
  */
-import { localizeValue } from '@shared/i18n/format'
+import type { CatalogDictionary } from '@shared/i18n/catalog/label'
+import { localizeValueWith } from '@shared/i18n/format/value'
 import type { Locale } from '@shared/i18n/locales'
 import { clientText } from '@shared/i18n/translate/client'
 import {
@@ -31,7 +32,8 @@ export const formatAiredDate = (
 /** Score, rank, format, season and studios of the anime, known values only. */
 export const buildAnimeMeta = (
   full: AnimeFullDetails | null,
-  locale?: Locale
+  locale?: Locale,
+  catalog: CatalogDictionary = {}
 ): MetaItem[] => {
   if (!full) return []
   const studio = full.producers
@@ -39,7 +41,7 @@ export const buildAnimeMeta = (
     .map(({ name }) => name)
     .join(' · ')
   const format = [
-    localizeValue(locale, full.type),
+    localizeValueWith(locale, full.type, catalog),
     isKnownValue(full.episodes)
       ? clientText('{count} eps', { count: full.episodes })
       : '',
@@ -61,9 +63,10 @@ export const buildAnimeMeta = (
     { icon: 'tv', label: format },
     {
       icon: 'calendar',
-      label: localizeValue(
+      label: localizeValueWith(
         locale,
-        formatSeasonYear(full.season ?? '', full.year ?? 0) ?? ''
+        formatSeasonYear(full.season ?? '', full.year ?? 0) ?? '',
+        catalog
       ),
     },
     { icon: 'studio', label: studio },

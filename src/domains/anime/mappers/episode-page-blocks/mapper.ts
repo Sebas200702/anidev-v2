@@ -3,7 +3,7 @@
  *
  * @module domains/anime/mappers/episode-page-blocks/mapper
  */
-import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { catalogLabel } from '@shared/i18n/catalog/label'
 import { clientText } from '@shared/i18n/translate/client'
 import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
 import {
@@ -32,6 +32,7 @@ export const mapEpisodePageBlocks = ({
   neighbours,
   hrefFor,
   locale,
+  catalog = {},
 }: EpisodePageBlocksInput): EpisodePageBlocks => {
   const toCard = (isNext: boolean) => {
     const neighbour = isNext ? neighbours?.next : neighbours?.previous
@@ -76,9 +77,9 @@ export const mapEpisodePageBlocks = ({
         tab: 'overview',
       }),
       imageUrl: anime.imageUrl || undefined,
-      meta: buildAnimeMeta(full, locale),
+      meta: buildAnimeMeta(full, locale, catalog),
       genres: (full ? full.genres.map(({ name }) => name) : anime.genres).map(
-        (name) => catalogLabel(catalogDictionary(locale), name)
+        (name) => catalogLabel(catalog, name)
       ),
       synopsis: full?.synopsis || anime.synopsis,
     },

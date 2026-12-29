@@ -8,15 +8,15 @@ import { Picture } from '@components/picture/Picture'
 import { SectionHeadingView } from '@components/section-heading/SectionHeadingView'
 import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
 import { clientText } from '@shared/i18n/translate/client'
-import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
-import { pageLocale } from '@shared/i18n/client'
-import { localizeValue } from '@shared/i18n/format'
+import { catalogLabel } from '@shared/i18n/catalog/label'
+import { pageLocale, readMessages } from '@shared/i18n/client'
+import { localizeValueWith } from '@shared/i18n/format/value'
 
 const localizeFact = (label: string): string => {
   const rank = /^Rank #(\d+)$/.exec(label)
   return rank
     ? clientText('Rank #{rank}', { rank: rank[1] })
-    : localizeValue(pageLocale(), label)
+    : localizeValueWith(pageLocale(), label, readMessages('catalog', {}))
 }
 
 export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
@@ -68,7 +68,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
               key={genre}
               className="font-label border-border-strong bg-surface/50 rounded-editorial border px-2 text-11 leading-5 tracking-[0.06em] text-neutral-300"
             >
-              {catalogLabel(catalogDictionary(pageLocale()), genre)}
+              {catalogLabel(readMessages('catalog', {}), genre)}
             </li>
           ))}
         </ul>

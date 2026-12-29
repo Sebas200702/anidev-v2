@@ -6,20 +6,14 @@
  * Overview lives at `/artist/:id/:slug`; every other tab at
  * `/artist/:id/:slug/:tab`, paged with `?page=`.
  */
-import { slugify } from '@utils/string'
+export * from '@music/utils/artist-href'
 import {
-  ARTIST_FALLBACK_SLUG,
   ARTIST_MAX_PAGE,
   ARTIST_TAB_LABELS,
   ARTIST_TABS,
   DEFAULT_ARTIST_TAB,
 } from './constants'
-import type {
-  ArtistTab,
-  ArtistTabCounts,
-  ArtistTabLink,
-  ArtistTabTarget,
-} from './types'
+import type { ArtistTab, ArtistTabCounts, ArtistTabLink } from './types'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
@@ -45,31 +39,6 @@ export const parseArtistPage = (raw: string | null): number | undefined => {
   if (!/^[1-9]\d{0,5}$/.test(raw)) return undefined
   const page = Number(raw)
   return page <= ARTIST_MAX_PAGE ? page : undefined
-}
-
-/** Canonical slug of an artist name; names without letters get a fallback. */
-export const buildArtistSlug = (name: string): string =>
-  slugify(name) || ARTIST_FALLBACK_SLUG
-
-/**
- * Canonical URL of an artist tab; overview maps to the bare URL and page 1 to
- * no query.
- *
- * @example
- * ```ts
- * buildArtistTabHref({ id: 4214, slug: 'nana-mizuki', tab: 'songs', page: 2 })
- * // → '/artist/4214/nana-mizuki/songs?page=2'
- * ```
- */
-export const buildArtistTabHref = ({
-  id,
-  slug,
-  tab,
-  page = 1,
-}: ArtistTabTarget & { tab: ArtistTab; page?: number }): string => {
-  const base = `/artist/${id}/${encodeURIComponent(slug)}`
-  const path = tab === DEFAULT_ARTIST_TAB ? base : `${base}/${tab}`
-  return page > 1 ? `${path}?page=${page}` : path
 }
 
 /**
