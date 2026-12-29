@@ -9,7 +9,7 @@
  * so the container logic lives once. A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
  * and a known tab with no data 302s to Overview (the data may come back). The
- * cache is cut short when a listed episode is about to air.
+ * cache is cut short when the premiere or a listed episode is about to air.
  */
 import { AnimeDetails } from '@anime/components/anime-details'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
@@ -20,6 +20,7 @@ import {
   getAvailableTabs,
   isAnimeTabAvailable,
 } from '@anime/utils/anime-detail-tab'
+import { resolveHeroPremiere } from '@anime/utils/episode-release'
 import { loadAnimeDetailPage } from '@anime/utils/load-anime-detail-page'
 import { buildAnimePageJsonLd, buildAnimePageMeta } from '@anime/utils/page-meta'
 import { ShareButton } from '@shared/components'
@@ -43,9 +44,7 @@ if (resolution.kind === 'not-found') {
 if (resolution.kind === 'redirect') {
   return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
 }
-if (resolution.kind === 'degraded') {
-  Astro.response.status = 503
-}
+if (resolution.kind === 'degraded') Astro.response.status = 503
 if (
   resolution.kind === 'ok' &&
   sections &&
@@ -54,9 +53,13 @@ if (
   const { malId, slug } = resolution.anime
   return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
 }
-if (resolution.kind === 'ok') {
+if (resolution.kind === 'ok' && sections) {
+  const episodes = sections.episodes?.list ?? []
   applyReleaseCache(
-    sections?.episodes?.list.map(({ release }) => release) ?? [],
+    [
+      resolveHeroPremiere(sections.full, episodes),
+      ...episodes.map(({ release }) => release),
+    ],
     Astro.request.headers,
     Astro.response.headers
   )

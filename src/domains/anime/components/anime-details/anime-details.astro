@@ -34,7 +34,7 @@
 import { AnimeHero } from '@anime/components/anime-hero'
 import { AnimeInfoAside } from '@anime/components/anime-info-aside'
 import { AnimeSectionNav } from '@anime/components/anime-section-nav'
-import { resolvePremiere } from '@anime/utils/episode-release'
+import { resolveHeroPremiere } from '@anime/utils/episode-release'
 import { getDetailSections } from './helpers'
 import AnimeDetailPanel from './panel.astro'
 import type { AnimeDetailsProps } from './types'
@@ -53,17 +53,7 @@ const {
   timeline,
   sourceMangaHref,
 } = Astro.props as Props
-// Without an episode 1 row, the anime record alone dates the premiere.
-const first = episodes?.list.find(({ number }) => number === 1)
-const premiere = first
-  ? first.release
-  : resolvePremiere({
-      status: full.status,
-      airedFrom: full.airedFrom?.slice(0, 10) ?? null,
-      airedTo: null,
-      broadcastDay: null,
-      broadcastTime: null,
-    })
+const premiere = resolveHeroPremiere(full, episodes?.list)
 const sections = getDetailSections({
   full,
   episodes,

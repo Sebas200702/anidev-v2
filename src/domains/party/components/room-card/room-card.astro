@@ -13,17 +13,14 @@ import { IconArrowRight } from '@components/icon/icons'
 import { AvatarStack } from '@party/components/PartyAvatar'
 import type { PartyRoomPreview } from '@party/services/preview'
 import { describeRoom } from './describe'
-import { wayIn } from '@party/utils/way-in'
 import RoomArt from './room-art.astro'
 
 interface Props {
   room: PartyRoomPreview
-  /** Guests create an account on the way in. */
-  isGuest?: boolean
 }
 
 const { code, name, memberCount, people, nowPlaying } = Astro.props.room
-const href = wayIn(code, Astro.props.isGuest === true)
+const href = `/party/${code}`
 const { crowd, playing } = describeRoom(memberCount, nowPlaying)
 ---
 

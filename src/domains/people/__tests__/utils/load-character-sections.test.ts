@@ -3,6 +3,8 @@
  *
  * @module domains/people/__tests__/utils/load-character-sections
  */
+import { hasLoadFailure } from '@lib/observability/load-failure'
+import { runWithRequestTiming } from '@lib/observability/request-timing'
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -129,5 +131,19 @@ describe('loadCharacterSections', () => {
 
     expect(result.appearances).toEqual([])
     expect(result.total).toBe(7)
+  })
+})
+
+describe('load failure mark', () => {
+  const failed = () =>
+    runWithRequestTiming(async () => {
+      await loadCharacterSections(5, 'overview', 1)
+      return hasLoadFailure()
+    })
+
+  it('is set only when a source fails', async () => {
+    await expect(failed()).resolves.toBe(false)
+    m.getCharacterBackdropUrl.mockRejectedValue(new Error('db'))
+    await expect(failed()).resolves.toBe(true)
   })
 })

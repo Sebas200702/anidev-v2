@@ -75,3 +75,30 @@ describe('describeRoom', () => {
     })
   })
 })
+
+describe('cached lobby', () => {
+  const page = readFileSync(
+    join(process.cwd(), 'src/pages/party/index.astro'),
+    'utf8'
+  )
+
+  it('renders the same rooms and dialog for everybody', () => {
+    expect(page).not.toMatch(/isGuest/)
+    expect(page).toContain('<CreateRoom />')
+    expect(read('open-rooms/open-rooms.astro')).not.toMatch(/isGuest/)
+    expect(read('create-room/create-room.astro')).not.toMatch(/isGuest/)
+  })
+
+  it('ships both ways of the dialog, the sign-in one hidden', () => {
+    const dialog = read('create-room/create-room.astro')
+    expect(dialog).toContain('<SignInFirst />')
+    expect(dialog).toContain('<form data-create-room')
+    expect(read('create-room/sign-in-first.astro')).toContain(
+      'data-room-sign-in hidden'
+    )
+  })
+
+  it('keeps a code from the address resolved on the server', () => {
+    expect(page).toContain('wayIn(code, !isRealUser(Astro.locals.user))')
+  })
+})

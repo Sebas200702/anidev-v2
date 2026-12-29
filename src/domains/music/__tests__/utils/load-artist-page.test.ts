@@ -3,6 +3,8 @@
  *
  * @module domains/music/__tests__/utils/load-artist-page
  */
+import { hasLoadFailure } from '@lib/observability/load-failure'
+import { runWithRequestTiming } from '@lib/observability/request-timing'
 import type { ArtistDetail } from '@music/types'
 import {
   ARTIST_OVERVIEW_LIMITS,
@@ -130,5 +132,19 @@ describe('loadArtistPage', () => {
       expect.objectContaining({ section: 'anime' }),
       'artist section unavailable'
     )
+  })
+})
+
+describe('load failure mark', () => {
+  const failed = () =>
+    runWithRequestTiming(async () => {
+      await loadArtistPage(artist, 'overview', 1)
+      return hasLoadFailure()
+    })
+
+  it('is set only when a source fails', async () => {
+    await expect(failed()).resolves.toBe(false)
+    m.getGallery.mockRejectedValue(new Error('db'))
+    await expect(failed()).resolves.toBe(true)
   })
 })

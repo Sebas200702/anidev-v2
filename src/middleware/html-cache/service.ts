@@ -10,17 +10,24 @@
  * signed-in requests so SSR can load personalized search landing/history.
  * Non-catalog authenticated HTML responses without an explicit `Cache-Control`
  * are stamped with `private, no-cache`. Non-HTML responses and responses that
- * already carry a `Cache-Control` are returned untouched. Edge-cacheable HTML
- * also gets `Cache-Tag: html` so deploys can purge it by tag.
+ * already carry a `Cache-Control` are returned untouched (but see below).
+ * Edge-cacheable HTML also gets `Cache-Tag: html` so deploys can purge it by
+ * tag. A page whose request marked a failed load takes a short window instead
+ * of its own; the shorter window wins when the route (a release) already cut
+ * the page.
  */
 import { applyPublicCache } from '@http/public-cache'
+import { hasLoadFailure } from '@lib/observability/load-failure'
 import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cookies'
 import {
   HTML_CACHE_TAG,
   MANGA_DETAIL_PATH,
   MANGA_VARY_COOKIE,
+  PARTY_LOBBY_PATH,
   PRIVATE_HTML_CACHE_CONTROL,
 } from './constants'
+import { shortenForLoadFailure } from './degraded'
+import { DEGRADED_HTML_CACHE_PROFILE } from './entity'
 import { resolveHtmlCacheProfile } from './profile'
 import type { HtmlCacheRequest } from './types'
 
@@ -63,13 +70,21 @@ const withHtmlCacheTag = (response: Response): Response => {
  *
  * @param pathname - Request pathname
  * @param cookieHeader - Raw `Cookie` header, used to detect vary cookies
- * @returns `true` when the path has a cache profile and no vary cookie applies
+ * @param search - Query string; the party lobby with `?code=` is never cached
+ * @returns `true` when the path has a cache profile and nothing rules it out
  */
 export const isCacheableHtmlRequest = (
   pathname: string,
-  cookieHeader?: string | null
+  cookieHeader?: string | null,
+  search = ''
 ): boolean => {
   if (!resolveHtmlCacheProfile(pathname)) return false
+  if (
+    pathname === PARTY_LOBBY_PATH &&
+    new URLSearchParams(search).has('code')
+  ) {
+    return false
+  }
   if (isSearchPath(pathname) && hasAuthSessionCookie(cookieHeader ?? null)) {
     return false
   }
@@ -89,15 +104,18 @@ export const isCacheableHtmlRequest = (
  * non-catalog HTML responses.
  *
  * @param response - Downstream response (any type is passed through)
- * @param request - Method, pathname, auth cookie flag and cookie header
+ * @param request - Method, pathname, query, auth cookie flag and cookie header
  * @returns The response, with cache headers when every rule holds
  */
 export const applyHtmlCache = <T>(
   response: T,
-  { method, pathname, hasAuthCookie, cookieHeader }: HtmlCacheRequest
+  { method, pathname, search, hasAuthCookie, cookieHeader }: HtmlCacheRequest
 ): T => {
   if (!(response instanceof Response)) return response
-  if (response.headers.has('Cache-Control')) return response
+  if (response.headers.has('Cache-Control')) {
+    const shortened = shortenForLoadFailure(response, method)
+    return (shortened ? withHtmlCacheTag(shortened) : response) as T
+  }
   if (!response.headers.get('content-type')?.includes('text/html')) {
     return response
   }
@@ -106,9 +124,10 @@ export const applyHtmlCache = <T>(
     if (
       profile &&
       !(hasAuthCookie && isSearchPath(pathname)) &&
-      isCacheableHtmlRequest(pathname, cookieHeader)
+      isCacheableHtmlRequest(pathname, cookieHeader, search)
     ) {
-      return withHtmlCacheTag(applyPublicCache(response, profile)) as T
+      const window = hasLoadFailure() ? DEGRADED_HTML_CACHE_PROFILE : profile
+      return withHtmlCacheTag(applyPublicCache(response, window)) as T
     }
   }
   if (hasAuthCookie) {

@@ -8,17 +8,14 @@
 import { CardRow } from '@components/card-row'
 import type { PartyRoomPreview } from '@party/services/preview'
 import { describeCrowd } from '@party/utils/describe-room'
-import { wayIn } from '@party/utils/way-in'
 import RoomArt from './room-art.astro'
 
 interface Props {
   room: PartyRoomPreview
-  /** Guests create an account on the way in. */
-  isGuest?: boolean
 }
 
 const { code, name, memberCount, nowPlaying } = Astro.props.room
-const href = wayIn(code, Astro.props.isGuest === true)
+const href = `/party/${code}`
 ---
 
 <CardRow title={name} href={href} thumb="wide" level={3} meta={describeCrowd(memberCount, nowPlaying?.kind)}>

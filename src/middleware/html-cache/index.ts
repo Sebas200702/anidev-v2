@@ -6,4 +6,5 @@
 export * from './profile'
 export * from './service'
 export * from './constants'
+export * from './entity'
 export type { HtmlCacheRequest } from './types'
