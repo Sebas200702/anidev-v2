@@ -9,7 +9,7 @@
 import { enterRoom, leaveRoom } from '@player/services/room-session'
 import { ensureSession } from '@utils/ensure-session'
 
-import { callParty, type PartyAnswer } from './api'
+import { callParty } from './api'
 import { askToLeave } from './ask-leave'
 import { syncClock } from './clock'
 import { feedEvent } from './feed'
@@ -17,19 +17,21 @@ import { forgetRoom, rememberRoom } from './memory'
 import { createPlayerRoom } from './player-room'
 import { NO_SESSION, partySessionStore } from './store'
 import { openStream } from './stream'
+import {
+  askToSwitch,
+  type Departure,
+  type JoinAnswer,
+  settleDeparture,
+  stayPut,
+} from './switch-room'
 import { startTimers } from './timers'
-import type { PartyEnding } from './types'
+import type { PartyEnding, RoomGlance } from './types'
 
 const RETRY_MS = 3000
 
-interface RoomGlance {
-  isActive: boolean
-  viewer: { role: string | null; isRemoved: boolean }
-}
-
 let stops: (() => void)[] = []
 
-/** Stops everything and gives the player back; keeps why it ended on screen. */
+/** Gives the player back; keeps why it ended on screen. */
 const finish = (ending: PartyEnding) => {
   for (const stop of stops) stop()
   stops = []
@@ -79,7 +81,7 @@ const connect = (code: string) => {
     onLive() {
       const { connection } = partySessionStore.getState()
       partySessionStore.setState({ connection: 'live' })
-      // Back from a sleep or another network: the clock may have moved.
+      // The clock may have moved while away.
       if (connection === 'reconnecting') void syncClock()
     },
     onDropped() {
@@ -96,16 +98,19 @@ const connect = (code: string) => {
 }
 
 /**
- * Enters `code` and lets the room drive the player.
+ * Enters `code` and lets the room drive the player, asking before another room
+ * is left. A refusal (wrong password, closed room) changes nothing.
  *
- * @returns The answer of the server: a wrong password or a closed room leave
- * everything as it was.
+ * @param departure - What they already answered, when asked earlier
  */
 export const joinParty = async (
   code: string,
-  password?: string
-): Promise<PartyAnswer> => {
+  password?: string,
+  departure?: Departure
+): Promise<JoinAnswer> => {
   if (isCurrent(code)) return { isOk: true, status: 200, data: null }
+  const decided = departure ?? (await askToSwitch())
+  if (!decided) return stayPut()
   await ensureSession()
   const answer = await callParty<{ userId: string }>(
     'POST',
@@ -113,6 +118,7 @@ export const joinParty = async (
     password ? { password } : {}
   )
   if (!answer.isOk || isCurrent(code)) return answer
+  if (!(await settleDeparture(decided))) return stayPut()
   if (partySessionStore.getState().code) leaveParty()
   partySessionStore.setState({
     ...NO_SESSION,

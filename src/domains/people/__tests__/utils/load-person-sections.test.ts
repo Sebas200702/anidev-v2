@@ -18,6 +18,8 @@ vi.mock('@people/services', () => ({
 }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 
+import { hasLoadFailure } from '@lib/observability/load-failure'
+import { runWithRequestTiming } from '@lib/observability/request-timing'
 import { loadPersonSections } from '@people/utils/load-person-sections'
 import type { PersonProfile } from '@people/types'
 
@@ -93,5 +95,19 @@ describe('loadPersonSections', () => {
     expect(m.getPosition).toHaveBeenCalledWith(65, 'Director', 48, 0)
     expect(m.getCredits).not.toHaveBeenCalled()
     expect(sections.filtered).toMatchObject({ total: 7 })
+  })
+})
+
+describe('load failure mark', () => {
+  const failed = () =>
+    runWithRequestTiming(async () => {
+      await loadPersonSections(profile, 'overview', 1)
+      return hasLoadFailure()
+    })
+
+  it('is set only when a source fails', async () => {
+    await expect(failed()).resolves.toBe(false)
+    m.getStats.mockRejectedValue(new Error('db'))
+    await expect(failed()).resolves.toBe(true)
   })
 })

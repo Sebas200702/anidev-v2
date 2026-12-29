@@ -18,6 +18,14 @@ const m = vi.hoisted(() => ({
   openStream: vi.fn(),
   close: vi.fn(),
   stopTimer: vi.fn(),
+  askToSwitch: vi.fn(),
+  settleDeparture: vi.fn(),
+}))
+
+vi.mock('@party/session/switch-room', () => ({
+  askToSwitch: m.askToSwitch,
+  settleDeparture: m.settleDeparture,
+  stayPut: () => ({ isOk: false, status: 0, data: null, stayedIn: 'ROOM1' }),
 }))
 
 vi.mock('@party/session/api', () => ({ callParty: m.callParty }))
@@ -54,6 +62,8 @@ beforeEach(() => {
   m.callParty.mockResolvedValue(ok({ userId: 'me' }))
   m.startTimers.mockReturnValue([m.stopTimer])
   m.openStream.mockReturnValue(m.close)
+  m.askToSwitch.mockResolvedValue('leave')
+  m.settleDeparture.mockResolvedValue(true)
 })
 
 afterEach(() => {
@@ -113,6 +123,34 @@ describe('joinParty', () => {
       true
     )
     expect(partySessionStore.getState().code).toBe('ROOM2')
+  })
+
+  it('stays, asking the server nothing, when they say no', async () => {
+    await joinParty('ROOM1')
+    m.callParty.mockClear()
+    m.askToSwitch.mockResolvedValueOnce(null)
+    expect(await joinParty('ROOM2')).toMatchObject({ stayedIn: 'ROOM1' })
+    expect(m.callParty).not.toHaveBeenCalled()
+    expect(partySessionStore.getState().code).toBe('ROOM1')
+  })
+
+  it('does not ask again what was already answered', async () => {
+    await joinParty('ROOM1')
+    m.askToSwitch.mockClear()
+    await joinParty('ROOM2', undefined, 'close')
+    expect(m.askToSwitch).not.toHaveBeenCalled()
+    expect(m.settleDeparture).toHaveBeenLastCalledWith('close')
+  })
+
+  it('keeps the old room when the new one refuses or it cannot close', async () => {
+    await joinParty('ROOM1')
+    m.settleDeparture.mockClear()
+    m.callParty.mockResolvedValueOnce(fail(403))
+    await joinParty('ROOM2', undefined, 'close')
+    expect(m.settleDeparture).not.toHaveBeenCalled()
+    m.settleDeparture.mockResolvedValueOnce(false)
+    await joinParty('ROOM2', undefined, 'close')
+    expect(partySessionStore.getState().code).toBe('ROOM1')
   })
 })
 

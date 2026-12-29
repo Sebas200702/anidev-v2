@@ -3,28 +3,19 @@
  *
  * @module domains/party/session/ask-leave
  * @remarks
- * A guest just goes (they can come back). The host is asked first, because
- * the room passes to someone else or closes.
+ * Everybody is asked first. The host is also told what happens to the room,
+ * because it passes to someone else or closes.
  */
-import { confirmAction } from '@components/confirm'
+import { confirmAction, type ConfirmOptions } from '@components/confirm'
 import { closeRoom } from './manage'
 import { selectHeir, selectMe } from './selectors'
 import { partySessionStore } from './store'
 import { clientText } from '@shared/i18n/translate/client'
 
-/**
- * @param leave - Leaves the room, keeping it open
- * @returns `false` when they stayed
- */
-export const askToLeave = async (
-  leave: () => void,
-  anchor?: HTMLElement
-): Promise<boolean> => {
+type Question = Omit<ConfirmOptions, 'anchor'>
+
+const hostQuestion = (): Question => {
   const state = partySessionStore.getState()
-  if (selectMe(state)?.role !== 'host') {
-    leave()
-    return true
-  }
   const heir = selectHeir(state)
   const answer = await confirmAction({
     anchor,
@@ -43,10 +34,41 @@ export const askToLeave = async (
     alternatives: heir
       ? [{ id: 'close', label: clientText('Close for everyone') }]
       : undefined,
-  })
+  }
+}
+
+const GUEST_QUESTION: Question = {
+  title: 'Leave the room?',
+  body: 'The party goes on without you.',
+  confirmLabel: 'Leave',
+  cancelLabel: 'Stay',
+  tone: 'default',
+}
+
+/** @returns How they want out, or `null` to stay */
+export const askToDepart = async (
+  anchor?: HTMLElement
+): Promise<'leave' | 'close' | null> => {
+  const state = partySessionStore.getState()
+  const question =
+    selectMe(state)?.role === 'host' ? hostQuestion() : GUEST_QUESTION
+  const answer = await confirmAction({ anchor, ...question })
   // The room may have ended while the question was open.
-  if (!answer || partySessionStore.getState().code !== state.code) return false
-  if (answer === 'close' && !(await closeRoom())) return false
+  if (!answer || partySessionStore.getState().code !== state.code) return null
+  return answer === 'close' ? 'close' : 'leave'
+}
+
+/**
+ * @param leave - Leaves the room, keeping it open
+ * @returns `false` when they stayed
+ */
+export const askToLeave = async (
+  leave: () => void,
+  anchor?: HTMLElement
+): Promise<boolean> => {
+  const departure = await askToDepart(anchor)
+  if (!departure) return false
+  if (departure === 'close' && !(await closeRoom())) return false
   leave()
   return true
 }

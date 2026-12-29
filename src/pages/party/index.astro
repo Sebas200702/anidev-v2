@@ -7,6 +7,9 @@
  * Container route. `?code=` is the code ticket: a room that exists redirects to
  * its page, anything else comes back with the reason under the field. The open
  * rooms are not awaited, so the top of the page streams first.
+ *
+ * Without `?code=` the HTML is publicly cached and the same for everybody:
+ * nothing here may depend on who asks, the lobby's scripts do.
  */
 import { config } from '@config/index'
 import { animeCarouselService } from '@anime/services/anime-carousel'
@@ -95,7 +98,7 @@ const metadata = {
     />
     <StartKinds art={art} createModalId={CREATE_ROOM_MODAL_ID} />
     <HowItWorks />
-    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} isGuest={isGuest} />
+    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} />
     <RoleGuide />
     <PartyFaq />
   </div>
@@ -104,5 +107,5 @@ const metadata = {
     createModalId={CREATE_ROOM_MODAL_ID}
     signInHref={buildAuthHref('/login', '/party#create')}
   />
-  <CreateRoom isGuest={isGuest} />
+  <CreateRoom />
 </Base>

@@ -5,5 +5,6 @@
  */
 export * from './cache'
 export * from './label'
+export * from './premiere'
 export * from './util'
 export type * from './types'

@@ -23,6 +23,7 @@ const m = vi.hoisted(() => {
     navigate: vi.fn(),
     openModal: vi.fn(),
     startParty: vi.fn(),
+    askToSwitch: vi.fn(),
     readPlayerStart: vi.fn(),
     showPlayerStart: vi.fn(),
   }
@@ -30,7 +31,10 @@ const m = vi.hoisted(() => {
 vi.mock('astro:transitions/client', () => ({ navigate: m.navigate }))
 vi.mock('@components/modal', () => ({ openModal: m.openModal }))
 vi.mock('@party/session/api', () => ({ callParty: m.callParty }))
-vi.mock('@party/session', () => ({ startParty: m.startParty }))
+vi.mock('@party/session', () => ({
+  startParty: m.startParty,
+  askToSwitch: m.askToSwitch,
+}))
 vi.mock('@party/components/room-surfaces', () => ({}))
 vi.mock('@party/components/create-room/player-start', () => ({
   readPlayerStart: m.readPlayerStart,
@@ -45,6 +49,7 @@ import { mount, pick, submit, text } from './create-room-support'
 
 beforeEach(() => {
   vi.resetAllMocks()
+  m.askToSwitch.mockResolvedValue('none')
   m.readPlayerStart.mockReturnValue(null)
   location.hash = ''
 })
@@ -108,8 +113,30 @@ describe('initCreateRoom submit', () => {
     ;(form.querySelector('[name="bringQueue"]') as HTMLInputElement).checked =
       true
     await submit(form)
-    expect(m.startParty).toHaveBeenCalledWith('NEW', start)
+    expect(m.startParty).toHaveBeenCalledWith('NEW', start, 'none')
     expect(m.navigate).toHaveBeenCalledWith('/party/NEW')
+  })
+
+  it('opens no room when they would rather stay in theirs', async () => {
+    const { form } = mount()
+    initCreateRoom()
+    m.askToSwitch.mockResolvedValue(null)
+    await submit(form)
+    expect(m.callParty).not.toHaveBeenCalled()
+    expect(m.navigate).not.toHaveBeenCalled()
+  })
+
+  it('moves into the new room once they agreed to leave', async () => {
+    const { form } = mount()
+    initCreateRoom()
+    m.askToSwitch.mockResolvedValue('leave')
+    m.callParty.mockResolvedValue({ status: 201, data: { code: 'NEW' } })
+    await submit(form)
+    expect(m.startParty).toHaveBeenCalledWith(
+      'NEW',
+      { items: [], position: 0 },
+      'leave'
+    )
   })
 
   it('refreshes the player row when the dialog opens, and cleans up', async () => {

@@ -9,6 +9,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ANIME_DETAIL_MEDIA_LIMIT } from '@anime/constants'
+import { hasLoadFailure } from '@lib/observability/load-failure'
+import { runWithRequestTiming } from '@lib/observability/request-timing'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 
@@ -275,5 +277,31 @@ describe('loadAnimeDetailSections', () => {
       expect(Object.values(calls()).every((n) => n === 0)).toBe(true)
       expect(sections?.full).toEqual(full)
     })
+  })
+})
+
+describe('load failure mark', () => {
+  const failed = () =>
+    runWithRequestTiming(async () => {
+      await loadAnimeDetailSections(1)
+      return hasLoadFailure()
+    })
+
+  it('is not set when every source answers, even with nothing', async () => {
+    mocks.getAnimeStaff.mockResolvedValue({ value: [], isStale: false })
+
+    await expect(failed()).resolves.toBe(false)
+  })
+
+  it('is set when a secondary source fails', async () => {
+    mocks.getAnimeStaff.mockRejectedValue(infraError())
+
+    await expect(failed()).resolves.toBe(true)
+  })
+
+  it('is set when the aggregate is served degraded or stale', async () => {
+    mocks.getAnimeFullByMalId.mockResolvedValue({ value: full, isStale: true })
+
+    await expect(failed()).resolves.toBe(true)
   })
 })

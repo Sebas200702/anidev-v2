@@ -6,7 +6,8 @@
  * @remarks
  * Presentational. Takes a promise so the page above it streams first; `null`
  * means the rooms could not be read. Tiles, or rows by the view preference,
- * with the Grid/List switch beside the heading.
+ * with the Grid/List switch beside the heading. Every link goes to the room;
+ * `script.ts` sends a guest through creating an account first.
  */
 import { SectionHeading } from '@components/section-heading'
 import { ViewSwitch } from '@components/view-switch'
@@ -17,8 +18,6 @@ import { translator } from '@shared/i18n/translate'
 interface Props {
   rooms: Promise<PartyRoomPreview[] | null>
   createModalId: string
-  /** Guests create an account on the way into a room. */
-  isGuest?: boolean
 }
 
 const t = translator(Astro.locals.locale)
@@ -38,15 +37,15 @@ const count = rooms?.length ?? 0
       <Fragment>
         <ul data-view="grid" class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
           {rooms.map((room) => (
-            <li class="flex min-w-0">
-              <RoomCard room={room} isGuest={isGuest} />
+            <li data-room-code={room.code} class="flex min-w-0">
+              <RoomCard room={room} />
             </li>
           ))}
         </ul>
         <ul data-view="list" class="divide-border border-border flex flex-col divide-y border-b pt-3">
           {rooms.map((room) => (
-            <li class="min-w-0">
-              <RoomRow room={room} isGuest={isGuest} />
+            <li data-room-code={room.code} class="min-w-0">
+              <RoomRow room={room} />
             </li>
           ))}
         </ul>
@@ -68,3 +67,10 @@ const count = rooms?.length ?? 0
     )
   }
 </section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initOpenRooms } from './script'
+
+  mountOnPage('#rooms', initOpenRooms)
+</script>

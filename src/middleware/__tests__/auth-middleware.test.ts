@@ -495,3 +495,25 @@ describe('onRequest session hint cookie', () => {
     }
   )
 })
+
+describe('party lobby with a room code', () => {
+  const COOKIE = 'better-auth.session_token=abc'
+
+  it('resolves the session: the code redirect depends on the visitor', async () => {
+    resolveAuthActor.mockResolvedValue({ user: null, session: null })
+    isPublicRoute.mockReturnValue(true)
+
+    await (onRequest as unknown as Middleware)(
+      ctx('/party?code=ABC123', COOKIE),
+      next
+    )
+
+    expect(resolveAuthActor).toHaveBeenCalledOnce()
+  })
+
+  it('skips the session on the plain lobby', async () => {
+    await (onRequest as unknown as Middleware)(ctx('/party', COOKIE), next)
+
+    expect(resolveAuthActor).not.toHaveBeenCalled()
+  })
+})

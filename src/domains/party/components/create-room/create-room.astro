@@ -6,7 +6,9 @@
  * @remarks
  * Presentational: everything is a plain form control, `script.ts` reads the
  * form, opens the room and goes in. The quick setups and the fine-tuning are
- * two views of the same listener permissions.
+ * two views of the same listener permissions. The lobby HTML is the same for
+ * everybody, so the form and the sign-in message both ship and the script
+ * shows a guest the second.
  */
 import { Icon } from '@components/icon'
 import { IconArrowRight, IconChevronDown, IconLock, IconTicket, IconX } from '@components/icon/icons'
@@ -56,7 +58,7 @@ const chatModes = [
         <Icon icon={IconX} class="size-5" aria-hidden="true" />
       </button>
     </div>
-    {isGuest ? <SignInFirst /> : (
+    <SignInFirst />
     <form data-create-room novalidate class="flex flex-col gap-6 p-5 sm:p-7">
       <div class="relative">
         <TextField id="room-name" name="name" label={t('Room name')} icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder={t('Friday Frieren club')} autocomplete="off" required />
@@ -105,14 +107,12 @@ const chatModes = [
         </button>
       </div>
     </form>
-    )}
   </div>
 </Modal>
 
 <script>
   import { mountOnPage } from '@utils/mount-on-page'
-  import { initCreateRoom, openFromAddress } from './script'
+  import { initCreateRoom } from './script'
 
   mountOnPage('[data-create-room]', initCreateRoom)
-  mountOnPage('[data-room-sign-in]', openFromAddress)
 </script>

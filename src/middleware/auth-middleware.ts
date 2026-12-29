@@ -6,10 +6,9 @@
  * handlers run. Invalid sessions on protected routes are cleared, not rejected.
  *
  * @remarks
- * Login/register paths and requests without auth cookies get anonymous locals;
- * failed resolution on a protected route clears them. Each request runs inside a
- * request-timing context that feeds the `Server-Timing` response header.
- * @see {@link module:config/public-routes} for routes that skip session enforcement
+ * Login/register, cookie-less and failed protected-route requests get anonymous
+ * locals. A per-request timing context feeds the `Server-Timing` header.
+ * @see {@link module:config/public-routes} for routes without session enforcement
  * @see {@link module:lib/auth/server} for the Better Auth server instance
  */
 import { defineMiddleware } from 'astro:middleware'
@@ -72,7 +71,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   const hasHint = hasSessionHintCookie(cookieHeader)
   const isCacheableHtml =
     context.request.method === 'GET' &&
-    isCacheableHtmlRequest(pathname, cookieHeader)
+    isCacheableHtmlRequest(pathname, cookieHeader, search)
   const isSessionFree =
     SESSION_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
     isCacheableHtml
@@ -97,6 +96,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     const cached = applyHtmlCache(hinted, {
       method: context.request.method,
       pathname,
+      search,
       hasAuthCookie: hasCookie,
       cookieHeader,
     })
