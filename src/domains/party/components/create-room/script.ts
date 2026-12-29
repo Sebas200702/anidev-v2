@@ -48,6 +48,10 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   const data = new FormData(form)
   const { startPath } = form.dataset
   const start = !startPath && data.get('bringQueue') ? readPlayerStart() : null
+  const { askToSwitch } = await import('@party/session')
+  // Before the room exists: staying must not leave an empty one behind.
+  const departure = await askToSwitch()
+  if (!departure) return null
   const answer = await callParty<{ code: string }>(
     'POST',
     '',
@@ -58,14 +62,14 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   if (answer.status === 401) return 'Sign in to open a room.'
   if (!answer.data) return 'The room could not be opened. Try again.'
   const { code } = answer.data
-  if (start) {
+  if (startPath) await openStartPath(code, startPath, departure)
+  else if (start || departure !== 'none') {
     const [{ startParty }] = await Promise.all([
       import('@party/session'),
       import('@party/components/room-surfaces'),
     ])
-    await startParty(code, start)
+    await startParty(code, start ?? { items: [], position: 0 }, departure)
   }
-  if (startPath) await openStartPath(code, startPath)
   await navigate(`/party/${code}`)
   return null
 }
