@@ -30,7 +30,7 @@ export const BARS_1_ES: Record<string, string> = {
   'Continue playback': 'Continuar reproducción',
   'Ep. {number}': 'Ep. {number}',
   'Resume playback': 'Reanudar reproducción',
-  'Resume at {time}?': '¿Reanudar en {time}?',
+  'Resume at {time}?': '¿Reanudar desde {time}?',
   'Continue ·': 'Continuar ·',
   'Start over': 'Empezar de nuevo',
   'Lyrics style': 'Estilo de letra',

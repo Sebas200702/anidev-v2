@@ -4,8 +4,8 @@ export const UI_2_ES: Record<string, string> = {
   'Resolved props': 'Props resueltas',
   '{title} preview': 'Vista previa de {title}',
   "This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark.":
-    'Este componente es parte del armazón de la app, así que la instancia en vivo es la de esta misma página: desplázate hacia arriba o abajo para verlo. Dibujar otro aquí duplicaría un punto de referencia del documento.',
-  'Stage width': 'Ancho del escenario',
+    'Este componente es parte de la estructura fija de la app, así que la instancia en vivo es la de esta misma página: desplázate hacia arriba o abajo para verlo. Dibujar otro aquí duplicaría un punto de referencia del documento.',
+  'Stage width': 'Ancho de la vista',
   Mobile: 'Móvil',
   Tablet: 'Tablet',
   Desktop: 'Escritorio',

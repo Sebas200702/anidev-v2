@@ -24,7 +24,7 @@ export const PASSWORD_HINTS_ES: Record<string, string> = {
   'Common names and surnames are easy to guess.':
     'Los nombres y apellidos comunes son fáciles de adivinar.',
   'There should not be any personal or page related data.':
-    'No uses datos personales ni relacionados con la página.',
+    'No uses datos personales ni relacionados con este sitio.',
   'Your password was exposed by a data breach on the Internet.':
     'Tu contraseña quedó expuesta en una filtración de datos en internet.',
   "Avoid predictable letter substitutions like '@' for 'a'.":

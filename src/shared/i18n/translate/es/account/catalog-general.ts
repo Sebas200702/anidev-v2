@@ -46,7 +46,7 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
   'Move a section to fix every place; while the order is untouched, the home keeps its own order and only which shelf takes each place changes.':
     'Mueve una sección para fijar todas las posiciones; si no tocas el orden, el inicio mantiene el suyo y solo cambia qué estante ocupa cada lugar.',
   'First anime shelf': 'Primer estante de anime',
-  'Clear-art spotlight': 'Destacado con clear art',
+  'Clear-art spotlight': 'Destacado con ilustración transparente',
   'Manga shelf': 'Estante de manga',
   'Feature banner': 'Banner destacado',
   'Second anime shelf': 'Segundo estante de anime',
@@ -67,7 +67,7 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
   Large: 'Grandes',
   'They show': 'Muestran',
   'Format and season': 'Formato y temporada',
-  'Rank badge': 'Insignia de ranking',
+  'Rank badge': 'Puesto en el ranking',
   'Show lists as': 'Mostrar listas como',
   'Default keeps the layout of each list. The switch on a list changes this too.':
     'Predeterminado mantiene el diseño de cada lista. El selector de una lista también lo cambia.',
@@ -90,6 +90,6 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
     'Deja fuera los tipos de anime que no quieres ver en tarjetas.',
   Formats: 'Formatos',
   'Hidden on lists, shelves and search. The page of a title itself still opens.':
-    'Se ocultan en listas, estantes y búsqueda. La página de cada título sigue abriendo.',
+    'Se ocultan en listas, estantes y búsqueda. La página de cada título se puede abrir igual.',
   Discover: 'Descubrir',
 }

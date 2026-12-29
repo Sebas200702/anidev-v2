@@ -19,7 +19,7 @@ export const PAGES_1_ES: Record<string, string> = {
   Draft: 'Borrador',
   'Published {date}': 'Publicado el {date}',
   ago: 'atrás',
-  'Enough reading.': 'Basta de leer.',
+  'Enough reading.': 'Ya leíste bastante.',
   'Pick one.': 'Elige uno.',
   read: 'Leer',
   'new chapter': 'capítulo nuevo',

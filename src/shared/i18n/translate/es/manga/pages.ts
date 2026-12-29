@@ -41,7 +41,7 @@ export const PAGES: Record<string, string> = {
   '{count} CH': '{count} CAP.',
   '{count} VOL': '{count} VOL.',
   '{count} volumes': '{count} volúmenes',
-  'Finished, read it in one go': 'Terminados, para leer de una vez',
+  'Finished, read it in one go': 'Terminados, para leer de una sentada',
   '{count} manga on the shelves': '{count} manga en los estantes',
   'Pulled from the shelf': 'Sacado del estante',
   'Search {count} manga': 'Buscar entre {count} manga',

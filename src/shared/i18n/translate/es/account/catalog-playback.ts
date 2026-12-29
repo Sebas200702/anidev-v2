@@ -16,7 +16,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   'Replaces the queue': 'Reemplaza la cola',
   'Asks me': 'Me pregunta',
   'Allow repeats': 'Permitir repetidos',
-  'Continuing by itself': 'Continuar solo',
+  'Continuing by itself': 'Continuación automática',
   'Go on to the next': 'Pasar al siguiente',
   'Wait before an episode': 'Esperar antes de un episodio',
   'Ask if I am still there': 'Preguntar si sigo ahí',
@@ -32,10 +32,11 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   'When I leave the player': 'Cuando salgo del reproductor',
   'Only sound': 'Solo sonido',
   For: 'Para',
-  'Also when I scroll past the video': 'También al pasar el video con scroll',
+  'Also when I scroll past the video':
+    'También al bajar y dejar atrás el video',
   'The same for episodes, songs and trailers.':
     'Lo mismo para episodios, canciones y tráilers.',
-  'Volume when I arrive': 'Volumen al llegar',
+  'Volume when I arrive': 'Volumen al entrar',
   'The last one': 'El último',
   Jump: 'Salto',
   'Hold to play at 2×': 'Mantener pulsado para 2×',
@@ -46,7 +47,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   'Start in full screen': 'Empezar en pantalla completa',
   'When I change tabs': 'Cuando cambio de pestaña',
   'Keep playing': 'Seguir',
-  Float: 'Flotar',
+  Float: 'Ventana flotante',
   'Remember my changes in each title': 'Recordar mis cambios en cada título',
   'Language, server, speed and manga layout.':
     'Idioma, servidor, velocidad y diseño de manga.',
@@ -54,7 +55,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
     'Volumen y ecualizador para todo lo que reproduce AniDev.',
   General: 'General',
   'Multiplies the three below. Above 100 % boosts the sound.':
-    'Multiplica los tres de abajo. Sobre 100 % amplifica el sonido.',
+    'Multiplica los tres de abajo. Por encima de 100 % se amplifica el sonido.',
   Trailers: 'Tráilers',
   'Trailers play inside YouTube, which cannot go over 100 %.':
     'Los tráilers se reproducen en YouTube, que no pasa de 100 %.',
@@ -63,7 +64,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
     'Canciones, episodios y películas suenan al mismo nivel.',
   Equalizer: 'Ecualizador',
   'Moving a band makes it Custom, and Custom is kept.':
-    'Al mover una banda pasa a Personalizado, y este se conserva.',
+    'Al mover una banda, el ajuste pasa a Personalizado y se guarda.',
   Flat: 'Plano',
   'Bass boost': 'Más graves',
   'Treble boost': 'Más agudos',
@@ -83,5 +84,5 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   'Both ears hear the same.': 'Ambos oídos escuchan lo mismo.',
   'At 0, one song starts right after the other.':
     'En 0, una canción empieza justo tras la otra.',
-  'Openings and endings play the': 'Los openings y endings reproducen',
+  'Openings and endings play the': 'En openings y endings se reproduce',
 }

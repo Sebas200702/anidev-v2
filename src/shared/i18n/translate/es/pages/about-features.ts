@@ -22,7 +22,7 @@ export const ABOUT_FEATURES_ES: Record<string, string> = {
     'Lista de capítulos y un lector sin distracciones',
   'Switch language when a series has more than one':
     'Cambia de idioma cuando una serie tiene más de uno',
-  'Every opening and ending': 'Cada opening y ending',
+  'Every opening and ending': 'Todos los openings y endings',
   'Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available.':
     'Reproduce openings y endings con una vista previa de 30 segundos, añádelos a la cola y crea playlists. Letras sincronizadas donde estén disponibles.',
   'Openings and endings of every anime': 'Openings y endings de cada anime',

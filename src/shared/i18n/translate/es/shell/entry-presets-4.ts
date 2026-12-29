@@ -23,7 +23,7 @@ export const ENTRY_PRESETS_4_ES: Record<string, string> = {
   'signed in, not in list': 'con sesión, fuera de la lista',
   'signed in, in list': 'con sesión, en la lista',
   answered: 'respondido',
-  liked: 'gustado',
+  liked: 'con me gusta',
   picked: 'elegido',
   'sign in': 'iniciar sesión',
   'create account': 'crear cuenta',

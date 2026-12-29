@@ -27,7 +27,7 @@ export const ENTRY_SUMMARIES_2_ES: Record<string, string> = {
   'Vertical card: pixel-cornered art, details below it.':
     'Tarjeta vertical: imagen con esquinas pixeladas y los detalles debajo.',
   'Horizontal card: plain small art, title, meta and a right end.':
-    'Tarjeta horizontal: imagen pequeña simple, título, datos y un extremo derecho.',
+    'Tarjeta horizontal: imagen pequeña simple, título, datos y un elemento al final, a la derecha.',
   'Linked genre or theme tile; the name picks the default search link.':
     'Recuadro enlazado de género o tema; el nombre elige el enlace de búsqueda predeterminado.',
   'Information card of the detail pages: audience, art rows, facts and links; sticky with its own scroll.':
@@ -67,7 +67,7 @@ export const ENTRY_SUMMARIES_2_ES: Record<string, string> = {
   'Header menu: a signed-in user, or the local profile of a visitor.':
     'Menú del encabezado: un usuario con sesión iniciada o el perfil local de un visitante.',
   'Brand column on the pixel edge, link columns and legal block — also part of the shell.':
-    'Columna de marca sobre el borde pixelado, columnas de enlaces y bloque legal; también es parte del armazón.',
+    'Columna de marca sobre el borde pixelado, columnas de enlaces y bloque legal; también es parte de la estructura fija.',
   'Search modal opened from the header button, / or Ctrl+K — live on this page.':
     'Ventana de búsqueda que se abre con el botón del encabezado, / o Ctrl+K; funciona en esta página.',
   'Mobile tab bar (below md): hides on scroll down. Resize the window to see it.':

@@ -16,7 +16,7 @@ export const HOME_ES: Record<string, string> = {
   'Previous slide': 'Anterior',
   'Next slide': 'Siguiente',
   'Featured slides': 'Destacados',
-  'More shelves': 'Más estantes',
+  'More shelves': 'Más secciones',
   'Latest news': 'Últimas noticias',
   'Anime, manga or song': 'Anime, manga o canción',
   'Search with a screenshot': 'Buscar con una captura',

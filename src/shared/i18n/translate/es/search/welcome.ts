@@ -2,7 +2,7 @@
 export const WELCOME_ES: Record<string, string> = {
   'What is AniDev? - AniDev': '¿Qué es AniDev? - AniDev',
   'A free, open source site for anime, manga and their music: watch, read, listen, follow the calendar and watch together.':
-    'Un sitio gratuito y de código abierto de anime, manga y su música: mira, lee, escucha, sigue el calendario y vean juntos.',
+    'Un sitio gratuito y de código abierto de anime, manga y su música: mira, lee, escucha, sigue el calendario y mira en compañía.',
   News: 'Noticias',
   'Know what airs today, and what comes next.':
     'Entérate de qué se emite hoy y qué viene después.',

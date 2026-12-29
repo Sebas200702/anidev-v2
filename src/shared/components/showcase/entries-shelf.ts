@@ -123,7 +123,7 @@ export const shelfShowcaseEntries: readonly ShowcaseEntry[] = [
     component: ContinueBarDemo,
     fixture: { share: 0.6, label: 'Continue ch. 381' },
     controls: [
-      { name: 'share', label: 'Share', kind: 'number' },
+      { name: 'share', label: 'Share::part', kind: 'number' },
       { name: 'label', label: 'Label', kind: 'text' },
     ],
   },

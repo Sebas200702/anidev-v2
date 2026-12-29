@@ -9,12 +9,12 @@ export const BARS_3_ES: Record<string, string> = {
   'Pick the one to watch this episode in.': 'Elige en cuál ver este episodio.',
   'A better language arrived': 'Llegó un idioma mejor',
   'Switch to it, or keep the one that is playing.':
-    'Cámbiate o mantén el que se está reproduciendo.',
+    'Cambia a ese o quédate con el actual.',
   'Started from the beginning': 'Empezó desde el principio',
   'You were at {time}': 'Ibas en {time}',
   'Could not go back': 'No se pudo volver',
   'Could not switch to {name}': 'No se pudo cambiar a {name}',
   'This server is cut differently: you may be off by some seconds':
-    'Este servidor tiene otro corte: puede haber unos segundos de diferencia',
+    'Este servidor usa otra edición del video: puede haber unos segundos de diferencia',
   "the room's version": 'la versión de la sala',
 }

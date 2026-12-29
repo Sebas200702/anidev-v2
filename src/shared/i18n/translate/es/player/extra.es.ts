@@ -2,7 +2,7 @@
 export const EXTRA_ES: Record<string, string> = {
   '{count} song': '{count} canción',
   '{count} trailer': '{count} tráiler',
-  '{count} trailers': '{count} tráilers',
+  '{count} trailers': '{count} tráileres',
   '{count} item': '{count} elemento',
   '{count} items': '{count} elementos',
   '{items} is waiting in it.': 'Hay {items} esperando.',
@@ -29,7 +29,7 @@ export const EXTRA_ES: Record<string, string> = {
   '{count} of {total} chosen': '{count} de {total} elegidos',
   '{done} / {total} pages': '{done} / {total} páginas',
   '{count} waiting': '{count} esperando',
-  '{count} waiting for you': '{count} te esperan',
+  '{count} waiting for you': 'Te esperan: {count}',
   'at the top left': 'arriba a la izquierda',
   'at the top right': 'arriba a la derecha',
   'at the bottom left': 'abajo a la izquierda',

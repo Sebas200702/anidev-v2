@@ -38,7 +38,7 @@ export const IMAGE_ES: Record<string, string> = {
   'Network error while searching by image. Please try again.':
     'Error de red al buscar por imagen. Inténtalo de nuevo.',
   'Search by image': 'Buscar por imagen',
-  'Likely this image': 'Probablemente esta imagen',
+  'Likely this image': 'Origen probable',
   'Thanks for the feedback': 'Gracias por tu opinión',
   'Sign in to send feedback.': 'Inicia sesión para enviar tu opinión.',
   'This result expired. Search again to send feedback.':

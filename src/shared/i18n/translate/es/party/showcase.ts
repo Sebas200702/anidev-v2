@@ -7,7 +7,7 @@ export const SHOWCASE_ES: Record<string, string> = {
   'What an AniParty is, and the two ways into one.':
     'Qué es una AniParty y las dos formas de entrar a una.',
   'Public rooms, newest first; streamed into the lobby.':
-    'Salas públicas, las más nuevas primero; llegan por streaming al lobby.',
+    'Salas públicas, las más nuevas primero; se cargan por streaming en la página de AniParty.',
   'An open room: what plays, how far in, and who is inside.':
     'Una sala abierta: qué suena, por dónde va y quién está dentro.',
   'An open room as a row, the phone view of the card.':
@@ -23,7 +23,7 @@ export const SHOWCASE_ES: Record<string, string> = {
   'Name of the room, how close this device is to its second, who is inside and the way out.':
     'Nombre de la sala, qué tan cerca está este dispositivo de su segundo, quién está dentro y la salida.',
   'Allow, ask first or block each action, for DJs and for listeners.':
-    'Permitir, preguntar o bloquear cada acción, para DJ y para oyentes.',
+    'Permitir, pedir permiso o bloquear cada acción, para DJ y para oyentes.',
   'What a person may do in the room and what they have to ask for.':
     'Lo que una persona puede hacer en la sala y lo que tiene que pedir.',
   'The code of the room, ready to copy.':
@@ -31,9 +31,9 @@ export const SHOWCASE_ES: Record<string, string> = {
   'A room code, one cell per character.':
     'Un código de sala, una casilla por carácter.',
   'The code field of the lobby, drawn as cells.':
-    'El campo de código del lobby, dibujado en casillas.',
+    'El campo de código de la página de AniParty, dibujado en casillas.',
   'Closing CTA of /party: print the ticket of a new room.':
-    'CTA final de /party: imprime el boleto de una sala nueva.',
+    'Llamado final de /party: imprime el boleto de una sala nueva.',
   'Code typed before': 'Código escrito antes',
   'Code error': 'Error de código',
   'Unknown code': 'Código desconocido',

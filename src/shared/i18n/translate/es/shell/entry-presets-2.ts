@@ -30,7 +30,7 @@ export const ENTRY_PRESETS_2_ES: Record<string, string> = {
   'square shelf': 'estante cuadrado',
   'bare heading': 'solo encabezado',
   'short rail': 'riel corto',
-  'song themes': 'temas de canciones',
+  'song themes': 'openings y endings',
   half: 'a la mitad',
   'almost done': 'casi terminado',
   'out of range': 'fuera de rango',

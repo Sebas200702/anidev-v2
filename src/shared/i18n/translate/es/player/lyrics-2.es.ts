@@ -21,7 +21,7 @@ export const LYRICS_2_ES: Record<string, string> = {
     'Los subtítulos vienen incrustados en el video',
   'The dub has no subtitles': 'El doblaje no tiene subtítulos',
   'Different cut: it would drift from the room':
-    'Otro corte: se desfasaría de la sala',
+    'Otra edición: se desincronizaría de la sala',
   Dubbed: 'Doblado',
   Subtitled: 'Subtitulado',
   dub: 'doblaje',

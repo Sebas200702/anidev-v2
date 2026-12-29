@@ -51,7 +51,7 @@ export const ACTIONS_ES: Record<string, string> = {
   'Keep it': 'Conservar',
   'Could not remove {title}': 'No se pudo quitar {title}',
   'Could not restore {title}': 'No se pudo restaurar {title}',
-  '{title} removed from the list': '{title} quitado de la lista',
+  '{title} removed from the list': 'Se quitó {title} de la lista',
   'Your place is kept': 'Se guarda por dónde vas',
   '← Previous': '← Anterior',
   'Next →': 'Siguiente →',

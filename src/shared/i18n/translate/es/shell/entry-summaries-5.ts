@@ -27,7 +27,7 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Numbered links with gaps; the current page is aria-current.':
     'Enlaces numerados con saltos; la página actual tiene aria-current.',
   'Illustrated no-results state with the ways out, links only.':
-    'Estado ilustrado sin resultados con las salidas posibles, solo enlaces.',
+    'Pantalla ilustrada de «sin resultados» con opciones para seguir, solo enlaces.',
   'Leading result as a horizontal card on its art in brand-blue duotone.':
     'Resultado principal como tarjeta horizontal sobre su imagen en duotono azul.',
   'The /search page before a query: trending, recents, catalogs.':

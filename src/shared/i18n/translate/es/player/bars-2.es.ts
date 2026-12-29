@@ -4,8 +4,8 @@ export const BARS_2_ES: Record<string, string> = {
   'Mini player': 'Minireproductor',
   'Open reader': 'Abrir lector',
   'Chapter progress': 'Progreso del capítulo',
-  'Leave the party': 'Salir de la party',
-  Seek: 'Buscar posición',
+  'Leave the party': 'Salir de la sala',
+  Seek: 'Posición de reproducción',
   Resize: 'Cambiar tamaño',
   'Expand player': 'Ampliar reproductor',
   'This item has no page to expand to yet':
@@ -20,7 +20,7 @@ export const BARS_2_ES: Record<string, string> = {
   'Open in YouTube': 'Abrir en YouTube',
   Subs: 'Subs',
   'Subs · {language}': 'Subs · {language}',
-  'Subs · off': 'Subs · no',
+  'Subs · off': 'Sin subs',
   'Sub {language}': 'Sub {language}',
   'Sub off': 'Sin sub',
   'Private: no connection to YouTube until you press play':
@@ -31,7 +31,7 @@ export const BARS_2_ES: Record<string, string> = {
     'Eso no parece un enlace de YouTube.',
   'Try the link shown when you share the video on YouTube.':
     'Prueba con el enlace que aparece al compartir el video en YouTube.',
-  ' · Starts at {time}': ' · Empieza en {time}',
+  ' · Starts at {time}': ' · Empieza desde {time}',
   'This is a vertical video': 'Es un video vertical',
   'It will show with bars on the sides.': 'Se verá con barras a los lados.',
   'This video is part of a playlist': 'Este video es parte de una playlist',

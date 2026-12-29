@@ -1,6 +1,6 @@
 /** Showcase, design system and listing page titles. */
 export const UI_3_ES: Record<string, string> = {
-  Hover: 'Hover',
+  Hover: 'Cursor encima',
   Focus: 'Foco',
   Disabled: 'Deshabilitado',
   'Anime card.': 'Tarjeta de anime.',

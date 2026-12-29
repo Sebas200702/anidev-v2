@@ -27,7 +27,7 @@ export const RULES_ES: Record<string, string> = {
   'Sets the speed for the whole room': 'Fija la velocidad para toda la sala',
   Playback: 'Reproducción',
   Allow: 'Permitir',
-  'Ask first': 'Preguntar',
+  'Ask first': 'Pedir permiso',
   Block: 'Bloquear',
   'Always on for the host': 'Siempre activo para el anfitrión',
   'Just watch': 'Solo mirar',
@@ -37,7 +37,7 @@ export const RULES_ES: Record<string, string> = {
   'Bring something': 'Trae algo',
   'Everyone adds. They ask to pause or skip.':
     'Todos añaden. Piden permiso para pausar o saltar.',
-  'Open floor': 'Pista libre',
+  'Open floor': 'Control libre',
   'Everyone controls everything.': 'Todos controlan todo.',
   'Quick setup for listeners': 'Ajuste rápido para oyentes',
   'Who can do what': 'Quién puede hacer qué',

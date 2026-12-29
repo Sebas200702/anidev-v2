@@ -11,7 +11,7 @@ export const LANDING_ES: Record<string, string> = {
   'By format': 'Por formato',
   Studios: 'Estudios',
   'All studios': 'Todos los estudios',
-  'Season leaders': 'Líderes de la temporada',
+  'Season leaders': 'Lo mejor de la temporada',
   'Recent episodes': 'Episodios recientes',
   'Just now': 'Ahora mismo',
   'This season': 'Esta temporada',
@@ -35,6 +35,6 @@ export const LANDING_ES: Record<string, string> = {
   'Times in your time zone: {city}, {offset}':
     'Horarios en tu zona horaria: {city}, {offset}',
   'Popular {genre}': 'Popular: {genre}',
-  '{title} turned over': '{title} volteada',
+  '{title} turned over': 'Carta volteada: {title}',
   'Pick|tonight’s|anime': 'Elige el|anime de|esta noche',
 }

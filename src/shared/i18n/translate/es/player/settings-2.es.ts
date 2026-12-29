@@ -9,7 +9,7 @@ export const SETTINGS_2_ES: Record<string, string> = {
   'Turn the timer off': 'Desactivar temporizador',
   'Now: {value}': 'Ahora: {value}',
   Original: 'Original',
-  Listening: 'Escucha',
+  Listening: 'Reproducción',
   Sound: 'Sonido',
   'Sleep timer': 'Temporizador',
   'Subtitles built into the video': 'Subtítulos incrustados en el video',

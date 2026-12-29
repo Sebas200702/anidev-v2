@@ -19,7 +19,7 @@ export const PAGES_5_ES: Record<string, string> = {
   Work: 'Obra',
   'New title': 'Nuevo título',
   'Announced by': 'Anunciado por',
-  'Voice cast': 'Reparto',
+  'Voice cast': 'Reparto de voces',
   'Name quoted': 'Nombre citado',
   'Official site': 'Sitio oficial',
   'Theme song': 'Tema musical',

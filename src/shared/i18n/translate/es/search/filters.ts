@@ -17,7 +17,7 @@ export const FILTERS_ES: Record<string, string> = {
   Decade: 'Década',
   Minimum: 'Mínimo',
   Sings: 'Canta',
-  'Voiced in': 'Doblado en',
+  'Voiced in': 'Dobla en',
   'Dub language': 'Idioma de doblaje',
   'Born in': 'Nacido en',
   'Credited as': 'Acreditado como',

@@ -6,15 +6,15 @@ export const ENTRY_SUMMARIES_4_ES: Record<string, string> = {
   'Latest news on the home page; nothing without stories.':
     'Últimas noticias en el inicio; nada si no hay noticias.',
   'A story as a row or a tile; a pixel drawing without an entry.':
-    'Una noticia como fila o recuadro; un dibujo pixelado si no tiene imagen.',
+    'Una noticia como fila o recuadro; un dibujo pixelado si no tiene ficha en el catálogo.',
   'Section, date and reading time of a story.':
     'Sección, fecha y tiempo de lectura de una noticia.',
   'The time column beside a card.':
     'La columna de la hora junto a una tarjeta.',
   'Title on artwork, or the brief opening without it.':
-    'Título sobre la imagen, o la apertura breve sin ella.',
+    'Título sobre la imagen, o el encabezado breve sin ella.',
   'Typed blocks as text, with images and trailer.':
-    'Bloques con tipo como texto, con imágenes y tráiler.',
+    'Bloques de distintos tipos como texto, con imágenes y tráiler.',
   "The article's one catalog card.":
     'La única tarjeta del catálogo del artículo.',
   'Links to the original stories, web links only.':
@@ -30,7 +30,7 @@ export const ENTRY_SUMMARIES_4_ES: Record<string, string> = {
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
     'Cola lateral editable: controles de aleatorio, repetición y transición, el elemento actual, lo que sigue (arrastrar, reproducir a continuación, quitar) y el historial, con filas genéricas. La columna real se reordena arrastrando y con Alt+Arriba / Alt+Abajo.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
-    'Cara de la base de audio centrada en la letra: cambios de idioma, ajuste de sincronía, línea sincronizada (relleno opcional por palabra), texto plano, nota de alineación y estados vacío y de error.',
+    'Vista de la base de audio centrada en la letra: cambios de idioma, ajuste de sincronía, línea sincronizada (relleno opcional por palabra), texto plano, nota de alineación y estados vacío y de error.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":
     'Nombra el anime de los openings y endings en la página de una canción, con su póster y «Ver anime».',
   'Phone karaoke (390 px): close button, language toggles, lyrics first and minimal controls. Opens from the dock fullscreen button below md; a swipe down closes it.':

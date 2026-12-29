@@ -39,7 +39,7 @@ export const PRIVACY_ES: Record<string, string> = {
   'To keep you signed in and let a session be revoked.':
     'Para mantener tu sesión iniciada y permitir revocarla.',
   'Profile: name, last name, avatar, banner and the optional preferences you fill in (birthday, gender, favorites, viewing habits)':
-    'Perfil: nombre, apellido, avatar, banner y las preferencias opcionales que completes (cumpleaños, género, favoritos, hábitos de visualización)',
+    'Perfil: nombre, apellido, avatar, banner y las preferencias opcionales que completes (fecha de nacimiento, género, favoritos, hábitos de visualización)',
   'To show your profile and personalize it.':
     'Para mostrar tu perfil y personalizarlo.',
   'Anime list, favorites, scores and watch progress':

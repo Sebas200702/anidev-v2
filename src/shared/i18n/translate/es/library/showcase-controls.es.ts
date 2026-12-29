@@ -1,6 +1,6 @@
 /** Control and preset labels of the same showcase entries. */
 export const SHOWCASE_CONTROLS_ES: Record<string, string> = {
-  Kind: 'Clase',
+  Kind: 'Tipo',
   Biography: 'Biografía',
   'Biography source': 'Fuente de la biografía',
   Total: 'Total',
@@ -43,11 +43,11 @@ export const SHOWCASE_CONTROLS_ES: Record<string, string> = {
   'linked rows': 'filas con enlace',
   'one row': 'una fila',
   'long labels': 'nombres largos',
-  '2010s': '2010',
+  '2010s': 'Años 2010',
   'Filter (decade or position)': 'Filtro (década o cargo)',
   Noun: 'Sustantivo',
   decade: 'década',
-  '1990s': '1990',
+  '1990s': 'Años 1990',
   position: 'cargo',
   'Theme Song Performance': 'Interpretación del tema',
   'Logo URL': 'URL del logo',

@@ -31,7 +31,7 @@ export const PAGE_ES: Record<string, string> = {
   'Best match': 'Mejor coincidencia',
   '#1 result': 'Resultado n.º 1',
   'Top of this list': 'Primero de la lista',
-  'from your image': 'desde tu imagen',
+  'from your image': 'a partir de tu imagen',
   'best match': 'mejor coincidencia',
   'leads these filters': 'encabeza estos filtros',
   'We could not search right now': 'No pudimos buscar en este momento',
@@ -45,9 +45,9 @@ export const PAGE_ES: Record<string, string> = {
   'Search needs at least {count} characters.':
     'La búsqueda necesita al menos {count} caracteres.',
   'This page is past the last result':
-    'Esta página está después del último resultado',
+    'Esta página va más allá del último resultado',
   'The results got shorter since this link was made.':
-    'Los resultados disminuyeron desde que se creó este enlace.',
+    'Ahora hay menos resultados que cuando se creó este enlace.',
   'Back to page 1': 'Volver a la página 1',
   'Nothing matches these filters': 'Nada coincide con estos filtros',
   'Remove a filter or two, or widen the search to every catalog.':

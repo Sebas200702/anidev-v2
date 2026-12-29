@@ -1,8 +1,8 @@
 /** Showcase preset labels. */
 export const ENTRY_PRESETS_3_ES: Record<string, string> = {
   default: 'predeterminado',
-  'two ways': 'dos formas',
-  'several ways': 'varias formas',
+  'two ways': 'dos opciones',
+  'several ways': 'varias opciones',
   unrated: 'sin clasificación',
   'no theme': 'sin tema',
   'no synopsis': 'sin sinopsis',
@@ -34,7 +34,7 @@ export const ENTRY_PRESETS_3_ES: Record<string, string> = {
   '9 awards': '9 premios',
   'line highlight': 'resaltado de línea',
   'long line, wraps': 'línea larga, con salto',
-  'kana + CJK line': 'kana + línea CJK',
+  'kana + CJK line': 'línea con kana + CJK',
   checklist: 'lista de casillas',
   'long series': 'serie larga',
   loading: 'cargando',

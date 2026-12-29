@@ -67,7 +67,7 @@ export const SESSION_ES: Record<string, string> = {
   Reset: 'Restablecer',
   'Apply "{title}"?': '¿Aplicar "{title}"?',
   'Your own mix for listeners will be replaced.':
-    'Se reemplazará tu propia mezcla para oyentes.',
+    'Se reemplazará tu combinación de permisos para oyentes.',
   Apply: 'Aplicar',
   'Hand the room to {name}?': '¿Pasar la sala a {name}?',
   'Only they can give it back.': 'Solo esa persona puede devolvértela.',

@@ -5,7 +5,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'The brand mark (A + >_); the prompt takes the accent color.':
     'El logotipo (A + >_); el prompt toma el color de acento.',
   'Degraded-page fallback. Renders its own heading, as it does on a real 503.':
-    'Respaldo para una página degradada. Dibuja su propio encabezado, como en un 503 real.',
+    'Aviso de reemplazo para una página que falla en parte. Dibuja su propio encabezado, como en un 503 real.',
   'Labelled input with a leading icon, focus and error states.':
     'Campo con etiqueta, icono inicial y estados de foco y error.',
   'Button-sized radio or checkbox with an icon beside its label.':
@@ -27,7 +27,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'At-a-glance points: icon badge, title and one-liner in a bordered grid.':
     'Puntos de un vistazo: insignia con icono, título y una línea en una cuadrícula con borde.',
   'Anchor cards to the sections of a page, each with an icon and a count.':
-    'Tarjetas ancla a las secciones de una página, cada una con un icono y una cantidad.',
+    'Tarjetas que llevan a las secciones de una página, cada una con un icono y una cantidad.',
   'Closing "still stuck?" card with a primary and a secondary link.':
     'Tarjeta final «¿sigues con dudas?» con un enlace principal y uno secundario.',
   'Short actionable items, each with a check mark.':
@@ -41,7 +41,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'Opening of /about: statement, live catalog numbers and its pixel scene.':
     'Inicio de /about: declaración, cifras del catálogo en vivo y su escena pixelada.',
   'Feature block: copy beside a visual slot, alternating sides. Filled here with placeholder tiles.':
-    'Bloque de función: texto junto a un espacio visual, alternando lados. Aquí relleno con recuadros de muestra.',
+    'Bloque de función: texto junto a un espacio visual, alternando lados. Aquí, con recuadros de muestra.',
   'The four promises as a bordered grid.':
     'Las cuatro promesas como una cuadrícula con borde.',
   'Data providers behind the catalog.':
@@ -69,7 +69,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'Sidebar of endpoints by domain; a details menu on phones.':
     'Barra lateral de endpoints por área; un menú desplegable en teléfonos.',
   'One endpoint: parameters, code samples, example response and the Try-it island.':
-    'Un endpoint: parámetros, ejemplos de código, respuesta de ejemplo y la isla para probarlo.',
+    'Un endpoint: parámetros, ejemplos de código, respuesta de ejemplo y el componente interactivo para probarlo.',
   'curl, JavaScript and Python samples switched without JavaScript.':
     'Ejemplos en curl, JavaScript y Python que se cambian sin JavaScript.',
   'Parameters derived from a route schema.':

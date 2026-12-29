@@ -19,15 +19,16 @@ export const PANELS_ES: Record<string, string> = {
   Select: 'Selector',
   'One of many options.': 'Una entre muchas opciones.',
   Switch: 'Interruptor',
-  'On or off, saved at once.': 'Activado o no, se guarda al instante.',
+  'On or off, saved at once.': 'Activado o desactivado, se guarda al instante.',
   'Segmented choice': 'Opción segmentada',
   'One of two to four, all visible.': 'Una de dos a cuatro, todas a la vista.',
   Stepper: 'Contador',
   'A number in a range.': 'Un número dentro de un rango.',
   'Choices and where you stopped watching or reading. Off: this device keeps its own.':
-    'Tus elecciones y dónde dejaste de ver o leer. Apagado: este dispositivo guarda lo suyo.',
+    'Lo que eliges y dónde dejaste de ver o leer. Apagado: este dispositivo guarda lo suyo.',
   'The same on all my devices': 'Igual en todos mis dispositivos',
   'Copy::action': 'Copiar',
+  'Share::part': 'Proporción',
   'Light::theme': 'Claro',
   'Light::lamp': 'Luz',
   'Heavy::weight': 'Extragruesa',
@@ -37,19 +38,19 @@ export const PANELS_ES: Record<string, string> = {
     'Un archivo para guardar o usar en otro navegador.',
   Import: 'Importar',
   Export: 'Exportar',
-  'Choices in each title': 'Elecciones en cada título',
+  'Choices in each title': 'Lo elegido en cada título',
   'The language you chose in one anime or manga.':
     'El idioma que elegiste en un anime o manga.',
   'All preferences': 'Todas las preferencias',
   'They go back to how they came. Your theme stays.':
-    'Vuelven a como venían. Tu tema se queda.',
+    'Vuelven a sus valores originales. Tu tema se conserva.',
   'Reset all': 'Restablecer todo',
   'Reset all preferences?': '¿Restablecer todas las preferencias?',
   'Every preference and shortcut goes back to how it came, and the name and picture kept in this browser are cleared. Your theme stays.':
-    'Todas las preferencias y atajos vuelven a como venían, y se borran el nombre y la foto guardados en este navegador. Tu tema se queda.',
+    'Todas las preferencias y atajos vuelven a sus valores originales, y se borran el nombre y la foto guardados en este navegador. Tu tema se conserva.',
   'Every preference and shortcut goes back to how it came. Your profile and your theme stay.':
-    'Todas las preferencias y atajos vuelven a como venían. Tu perfil y tu tema se quedan.',
-  'Reset choices in each title?': '¿Restablecer las elecciones de cada título?',
+    'Todas las preferencias y atajos vuelven a sus valores originales. Tu perfil y tu tema se conservan.',
+  'Reset choices in each title?': '¿Restablecer lo elegido en cada título?',
   'The language you chose in each anime and manga is forgotten.':
     'Se olvidará el idioma que elegiste en cada anime y manga.',
   'Settings reset': 'Preferencias restablecidas',

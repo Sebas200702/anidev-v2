@@ -34,7 +34,7 @@ export const ENTRY_CONTROLS_6_ES: Record<string, string> = {
   'Show spoilers button': 'Botón para mostrar spoilers',
   'List entry (JSON or null)': 'Entrada de lista (JSON o null)',
   Step: 'Paso',
-  Liked: 'Gustado',
+  Liked: 'Con me gusta',
   Square: 'Cuadrado',
   Banner: 'Banner',
   Hue: 'Matiz',

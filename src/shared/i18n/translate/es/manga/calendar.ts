@@ -13,7 +13,7 @@ export const CALENDAR: Record<string, string> = {
     'Cuándo salen los próximos episodios y capítulos.',
   Week: 'Semana',
   'Calendar view': 'Vista del calendario',
-  'Next on air': 'Próximo en emisión',
+  'Next on air': 'Lo próximo en emitirse',
   'No title of this season matches these filters.':
     'Ningún título de esta temporada coincide con estos filtros.',
   Format: 'Formato',
@@ -42,7 +42,7 @@ export const CALENDAR: Record<string, string> = {
   'current year': 'año actual',
   'Previous year': 'Año anterior',
   'Next year': 'Año siguiente',
-  'Jump to now': 'Ir a ahora',
+  'Jump to now': 'Ir al momento actual',
   'Manga chapters': 'Capítulos de manga',
   'Anime episodes': 'Episodios de anime',
   'No chapters come out on this day.': 'Este día no salen capítulos.',

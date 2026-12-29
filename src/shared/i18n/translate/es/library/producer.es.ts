@@ -13,7 +13,7 @@ export const PRODUCER_ES: Record<string, string> = {
   'Anime per year': 'Anime por año',
   '{name} logo': 'Logo de {name}',
   'Manga magazine': 'Revista de manga',
-  'Established {date}': 'Fundado en {date}',
+  'Established {date}': 'Fundación: {date}',
   'Avg score ★ {score}': 'Puntuación media ★ {score}',
   '{name}: anime produced by the studio, on AniDev.':
     '{name}: anime producidos por el estudio, en AniDev.',

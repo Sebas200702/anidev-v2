@@ -3,7 +3,7 @@ export const ENTRY_SUMMARIES_6_ES: Record<string, string> = {
   'Position in the onboarding, one bar per step.':
     'Posición en la bienvenida, una barra por paso.',
   'Genre to like: the artwork of an anime with its name below.':
-    'Género que te gusta: la imagen de un anime con su nombre debajo.',
+    'Género para marcar como favorito: la imagen de un anime con su nombre debajo.',
   'Anime, manga or song to mark: a vertical card as a toggle.':
     'Anime, manga o canción para marcar: una tarjeta vertical que se activa.',
   'Profile shown beside the last onboarding step.':

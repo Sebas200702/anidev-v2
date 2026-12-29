@@ -52,7 +52,7 @@ export const LOBBY_ES: Record<string, string> = {
     'Ocho caracteres. Tus amigos los escriben o abren tu enlace.',
   'Press play': 'Dale a reproducir',
   'One play button and one queue. Late friends land on the right second.':
-    'Un botón de reproducir y una cola. Quien llega tarde cae en el segundo exacto.',
+    'Un botón de reproducir y una cola. Quien llega tarde entra en el segundo exacto.',
   'How it works': 'Cómo funciona',
   'Three steps': 'Tres pasos',
   'Admits anyone with the code': 'Entra cualquiera con el código',

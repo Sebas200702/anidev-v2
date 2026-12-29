@@ -27,8 +27,8 @@ export const TIME: Record<string, string> = {
   'Airs in {hours} h {minutes} min': 'Se emite en {hours} h {minutes} min',
   'Airs in {hours} h': 'Se emite en {hours} h',
   'Japan (JST) time': 'Hora de Japón (JST)',
-  'Japan (JST) is {gap} ahead': 'Japón (JST) va {gap} adelante',
-  'Japan (JST) is {gap} behind': 'Japón (JST) va {gap} atrás',
+  'Japan (JST) is {gap} ahead': 'Japón (JST) va {gap} adelantado',
+  'Japan (JST) is {gap} behind': 'Japón (JST) va {gap} atrasado',
   '{weekday} {day} {month}': '{weekday} {day} de {month}',
   '{from} to {to} {month}': '{from} al {to} de {month}',
   '{from} {fromMonth} to {to} {month}':
@@ -75,7 +75,7 @@ export const TIME: Record<string, string> = {
   '{count} shows': '{count} series',
   '{count} night': '{count} noche',
   '{count} nights': '{count} noches',
-  'Tap a cover. It drops on its day.': 'Toca una portada. Cae en su día.',
+  'Tap a cover. It drops on its day.': 'Toca una portada y caerá en su día.',
   'Could not save {shows}. Try again.':
     'No se pudo guardar: {shows}. Vuelve a intentarlo.',
   'Saved {shows} to your list': 'Guardado en tu lista: {shows}',
