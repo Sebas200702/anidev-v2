@@ -9,13 +9,15 @@ const NOTICE_ID = 'virtual:anime4k-notice'
 const SHADER = /[\\/]anime4k[\\/]vendor[\\/][^\\/?]+\.glsl\?raw$/
 const FIRST_PASS = '//!DESC'
 
-// Indentation and the padding between matrix weights mean nothing to GLSL.
+// Indentation, padding and the 0 of `0.5` mean nothing to GLSL or to WGSL.
 // `//!` lines are mpv directives whose spaces do separate tokens.
 const compact = (/** @type {string} */ body) =>
   body
     .replace(/^[ \t]+/gm, '')
     .replaceAll(', ', ',')
-    .replace(/^(?!\/\/).*$/gm, (line) => line.replace(/ (\+=|=|\*|\+) /g, '$1'))
+    .replace(/^(?!\/\/).*$/gm, (line) =>
+      line.replace(/ (\+=|=|\*|\+) /g, '$1').replace(/\b0\.(?=\d)/g, '.')
+    )
 
 export const anime4kNotice = () => {
   // Filled by the first shader load, which always precedes the notice's.

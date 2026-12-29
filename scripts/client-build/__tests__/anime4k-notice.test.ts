@@ -21,7 +21,9 @@ const shipped = (file: string) => {
   return { notice: notice as string, text: `${notice}${body}` }
 }
 
-const bare = (code: string) => code.replace(/\s+/g, '')
+/** `0.5` and `.5` are the same number; spacing does not matter either. */
+const bare = (code: string) =>
+  code.replace(/\b0\.(?=\d)/g, '.').replace(/\s+/g, '')
 
 /** What the player runs: the directives of each pass and its WGSL. */
 const passes = (text: string) =>
