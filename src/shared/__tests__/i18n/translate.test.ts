@@ -33,7 +33,10 @@ describe('translator', () => {
     expect(translator('en')('Watch Now')).toBe('Watch Now')
   })
 
-  it('has Spanish for every text a component asks for', () => {
+  // Reads every source file: slow under load and coverage.
+  it('has Spanish for every text a component asks for', {
+    timeout: 60_000,
+  }, () => {
     const used = usedTexts()
     expect(used.length).toBeGreaterThan(50)
     expect(used.filter((text) => !(text in spanishTexts))).toEqual([])
