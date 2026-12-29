@@ -14,7 +14,7 @@ const FIRST_PASS = '//!DESC'
 const compact = (/** @type {string} */ body) =>
   body
     .replace(/^[ \t]+/gm, '')
-    .replace(/, /g, ',')
+    .replaceAll(', ', ',')
     .replace(/^(?!\/\/).*$/gm, (line) => line.replace(/ (\+=|=|\*|\+) /g, '$1'))
 
 export const anime4kNotice = () => {
