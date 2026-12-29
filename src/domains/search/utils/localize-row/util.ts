@@ -18,7 +18,9 @@ const COUNTS: Record<string, string> = {
   CH: '{count} CH',
   VOL: '{count} VOL',
 }
-const COUNT = new RegExp(`^([\\d,]+) (${Object.keys(COUNTS).join('|')})$`)
+const COUNT = new RegExp(
+  String.raw`^([\d,]+) (${Object.keys(COUNTS).join('|')})$`
+)
 const SEASON = /^(WINTER|SPRING|SUMMER|FALL) (\d{4})$/
 
 /** A catalog value that was upper-cased stays upper-cased. */

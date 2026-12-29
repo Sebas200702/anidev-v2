@@ -14,7 +14,7 @@ const localizeDate = (words: Words, value: string): string =>
       words.text('{month} {day}, {year}', { month, day, year })
     )
     .replace(MONTH, (month) => words.text(month))
-    .replace(/(\d+) y\/o$/, (_, age: string) =>
+    .replace(/\b(\d+) y\/o$/, (_, age: string) =>
       words.text('{age} y/o', { age })
     )
     .replace('(date TBA)', words.text('(date TBA)'))
@@ -54,10 +54,10 @@ const VALUES: Record<string, (words: Words, value: string) => string> = {
   },
   Length: (words, value) =>
     value
-      .replace(/(\d+) vol\b/, (_, count: string) =>
+      .replace(/\b(\d+) vol\b/, (_, count: string) =>
         words.text('{count} vol', { count })
       )
-      .replace(/(\d+) ch\b/, (_, count: string) =>
+      .replace(/\b(\d+) ch\b/, (_, count: string) =>
         words.text('{count} ch', { count })
       ),
 }

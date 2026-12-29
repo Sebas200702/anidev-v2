@@ -18,7 +18,8 @@ export const paintSlots = (root: ParentNode, zone: string): void => {
     const { slotDay, slotMinutes } = element.dataset
     if (!slotDay || !slotMinutes) continue
     const slot = localSlot(Number(slotDay), Number(slotMinutes), zone, now)
-    element.textContent = `${clientText(`${WEEKDAY_NAMES[slot.weekday]}s`)} ${formatClock(slot.minutes)}`
+    const weekday = `${WEEKDAY_NAMES[slot.weekday]}s`
+    element.textContent = `${clientText(weekday)} ${formatClock(slot.minutes)}`
   }
 }
 

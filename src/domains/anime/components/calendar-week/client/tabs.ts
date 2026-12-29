@@ -25,14 +25,11 @@ export const paintDayTabs = (
     const now = tab.querySelector<HTMLElement>('[data-day-now]')
     if (now) now.hidden = day.date !== today
     const count = day.episodes
+    const unit = count === 1 ? '{count} episode' : '{count} episodes'
     setText(
       tab,
       '[data-day-episodes]',
-      count
-        ? clientText(count === 1 ? '{count} episode' : '{count} episodes', {
-            count,
-          })
-        : ' '
+      count ? clientText(unit, { count }) : ' '
     )
     const covers = tab.querySelectorAll<HTMLElement>('[data-day-cover]')
     covers.forEach((cover, index) => {

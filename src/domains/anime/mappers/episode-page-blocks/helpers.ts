@@ -83,8 +83,10 @@ export const pickAltTitle = (
 }
 
 /** `E06`, or `E08 · Next` for the following episode. */
-const episodeLabel = (number: number, isNext: boolean): string =>
-  `E${String(number).padStart(2, '0')}${isNext ? ` · ${clientText('Next')}` : ''}`
+const episodeLabel = (number: number, isNext: boolean): string => {
+  const code = `E${String(number).padStart(2, '0')}`
+  return isNext ? `${code} · ${clientText('Next')}` : code
+}
 
 /** Navigation card of a neighbour episode. */
 export const toEpisodeNavCard = (

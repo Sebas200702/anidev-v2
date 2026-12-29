@@ -19,7 +19,10 @@ export const formatMonthYear = (locale: Locale, date: Date): string => {
 }
 
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
-const MONTH_YEAR = new RegExp(`\\b(${MONTHS.join('|')}) (\\d{4})\\b`, 'g')
+const MONTH_YEAR = new RegExp(
+  String.raw`\b(${MONTHS.join('|')}) (\d{4})\b`,
+  'g'
+)
 const SEASON_YEAR = /^(winter|spring|summer|fall) (\d{4})$/i
 
 const PHRASES: [RegExp, string][] = [

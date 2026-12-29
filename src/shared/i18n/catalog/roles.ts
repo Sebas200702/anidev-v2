@@ -17,6 +17,14 @@ const roleLabel = (locale: Locale | undefined, name: string): string => {
   return ALL_ROLES[locale ?? 'en']?.[name.toLowerCase()] ?? name
 }
 
+/** Where `(OP)` or `+2` begins; the whole length when there is neither. */
+const detailStart = (part: string): number => {
+  const paren = part.indexOf('(')
+  if (paren >= 0) return paren
+  const plus = part.lastIndexOf(' +')
+  return plus >= 0 && /^\d+$/.test(part.slice(plus + 2)) ? plus : part.length
+}
+
 /** `Director, Storyboard` or `Theme Song Performance (OP)`. */
 export const localizeRole = (
   locale: Locale | undefined,
@@ -26,8 +34,7 @@ export const localizeRole = (
     .split(/, (?![^()]*\))/)
     .map((raw) => {
       const part = raw.trim()
-      const [, name, detail = ''] =
-        /^(.*?)(\s*\(.*|\s+\+\d+)?$/.exec(part) ?? []
-      return `${roleLabel(locale, name)}${detail}`
+      const name = part.slice(0, detailStart(part)).trimEnd()
+      return `${roleLabel(locale, name)}${part.slice(name.length)}`
     })
     .join(', ')

@@ -15,23 +15,22 @@ import { SEARCH_CLIENT, SEARCH_ES } from './search'
 import { SHELL_CLIENT, SHELL_ES } from './shell'
 
 /** English text → es-419. */
-export const spanishTexts: Record<string, string> = Object.assign(
-  {},
-  ACTIONS_ES,
-  HOME_ES,
-  LANDING_ES,
-  ANIME_ES,
-  MANGA_ES,
-  CALENDAR_ES,
-  LIBRARY_ES,
-  SEARCH_ES,
-  PLAYER_ES,
-  PARTY_ES,
-  ACCOUNT_ES,
-  NEWS_ES,
-  PAGES_ES,
-  SHELL_ES
-)
+export const spanishTexts: Record<string, string> = {
+  ...ACTIONS_ES,
+  ...HOME_ES,
+  ...LANDING_ES,
+  ...ANIME_ES,
+  ...MANGA_ES,
+  ...CALENDAR_ES,
+  ...LIBRARY_ES,
+  ...SEARCH_ES,
+  ...PLAYER_ES,
+  ...PARTY_ES,
+  ...ACCOUNT_ES,
+  ...NEWS_ES,
+  ...PAGES_ES,
+  ...SHELL_ES,
+}
 
 /** The texts browser code draws. */
 export const CLIENT_TEXTS: string[] = [

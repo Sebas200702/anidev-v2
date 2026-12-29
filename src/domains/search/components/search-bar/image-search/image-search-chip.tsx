@@ -47,19 +47,15 @@ export function ImageSearchChip({ imageId }: Props) {
 
   if (live?.dropping) {
     return (
-      <span role="status" className={`${CHIP} border-brand-700 pl-1.5`}>
+      <output className={`${CHIP} border-brand-700 pl-1.5`}>
         <IconCamera aria-hidden="true" className="size-4" />
         {clientText('Drop image to search')}
-      </span>
+      </output>
     )
   }
   if (live?.loading) {
     return (
-      <span
-        role="status"
-        className={CHIP}
-        aria-label={clientText('Searching by image')}
-      >
+      <output className={CHIP} aria-label={clientText('Searching by image')}>
         {live.previewUrl ? (
           <Picture
             imageUrl={live.previewUrl}
@@ -76,7 +72,7 @@ export function ImageSearchChip({ imageId }: Props) {
           aria-hidden="true"
           className="size-3.5 motion-safe:animate-spin"
         />
-      </span>
+      </output>
     )
   }
   if (!imageId) return null

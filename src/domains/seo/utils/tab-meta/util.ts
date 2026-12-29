@@ -71,19 +71,16 @@ export const buildEntityMeta = ({
   const t = translator(locale)
   const label = getOgTabLabel(section, tab)
   const tabId = label ? tab : undefined
+  const intro = () =>
+    locale === 'es-419'
+      ? t('{name} on AniDev: {section}.', { name, section: t(label ?? '') })
+      : `Explore the ${label?.toLowerCase()} of ${name} on AniDev.`
   return {
     title: label
       ? buildTabTitle(section, name, tabId)
       : buildEntityTitle(section, name),
     description: label
-      ? buildMetaDescription(
-          `${
-            locale === 'es-419'
-              ? t('{name} on AniDev: {section}.', { name, section: t(label) })
-              : `Explore the ${label.toLowerCase()} of ${name} on AniDev.`
-          } ${description}`,
-          description
-        )
+      ? buildMetaDescription(`${intro()} ${description}`, description)
       : description,
     imageUrl: buildOgImageUrl(section, id, tabId),
     imageAlt: `${name} - ${label ?? OG_SECTION_LABELS[section]} on AniDev`,

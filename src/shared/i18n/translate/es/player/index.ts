@@ -17,30 +17,28 @@ import { EXTRA_ES } from './extra.es'
 import { SERVER_ES } from './server.es'
 import { PLAYER_REUSED } from './reused'
 
-const CLIENT_ES: Record<string, string> = Object.assign(
-  {},
-  QUEUE_1_ES,
-  QUEUE_2_ES,
-  BARS_1_ES,
-  BARS_2_ES,
-  BARS_3_ES,
-  SETTINGS_1_ES,
-  SETTINGS_2_ES,
-  SETTINGS_3_ES,
-  ENHANCE_ES,
-  LYRICS_1_ES,
-  LYRICS_2_ES,
-  MANGA_1_ES,
-  MANGA_2_ES,
-  MISC_ES,
-  EXTRA_ES
-)
+const CLIENT_ES: Record<string, string> = {
+  ...QUEUE_1_ES,
+  ...QUEUE_2_ES,
+  ...BARS_1_ES,
+  ...BARS_2_ES,
+  ...BARS_3_ES,
+  ...SETTINGS_1_ES,
+  ...SETTINGS_2_ES,
+  ...SETTINGS_3_ES,
+  ...ENHANCE_ES,
+  ...LYRICS_1_ES,
+  ...LYRICS_2_ES,
+  ...MANGA_1_ES,
+  ...MANGA_2_ES,
+  ...MISC_ES,
+  ...EXTRA_ES,
+}
 
-export const PLAYER_ES: Record<string, string> = Object.assign(
-  {},
-  CLIENT_ES,
-  SERVER_ES
-)
+export const PLAYER_ES: Record<string, string> = {
+  ...CLIENT_ES,
+  ...SERVER_ES,
+}
 
 export const PLAYER_CLIENT: string[] = [
   ...Object.keys(CLIENT_ES),

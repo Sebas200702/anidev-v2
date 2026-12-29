@@ -49,11 +49,12 @@ interface Preparation extends Event {
 
 // Back and forward return to the URL as it was, whatever its language.
 const localizeNavigation = (event: Event): void => {
-  const { to, navigationType } = event as Preparation
+  const preparation = event as Preparation
+  const { to, navigationType } = preparation
   if (navigationType === 'traverse' || to.origin !== location.origin) return
   const path = localizeHref(to.pathname, pageLocale())
   if (path === to.pathname) return
-  ;(event as Preparation).to = new URL(`${path}${to.search}${to.hash}`, to)
+  preparation.to = new URL(`${path}${to.search}${to.hash}`, to)
 }
 
 /**
