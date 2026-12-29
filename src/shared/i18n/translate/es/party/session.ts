@@ -86,6 +86,7 @@ export const SESSION_ES: Record<string, string> = {
     '{name} vuelve a tener los permisos de su rol',
   // Leaving, queue and pages.
   'Leave the room?': '¿Salir de la sala?',
+  'The party goes on without you.': 'La fiesta sigue sin ti.',
   '{name} becomes host and the party goes on. Closing ends it for all {count}.':
     '{name} pasa a ser anfitrión y la fiesta sigue. Si la cierras, termina para las {count} personas.',
   'Nobody else is here, so the room closes when you go.':

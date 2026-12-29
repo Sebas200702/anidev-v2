@@ -23,7 +23,7 @@ interface Props {
 const t = translator(Astro.locals.locale)
 
 const { code, name, memberCount, people, nowPlaying } = Astro.props.room
-const href = wayIn(code, Astro.props.isGuest === true)
+const href = `/party/${code}`
 const { crowd, playing } = describeRoom(memberCount, nowPlaying, t)
 ---
 

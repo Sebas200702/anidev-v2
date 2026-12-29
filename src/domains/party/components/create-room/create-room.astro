@@ -25,14 +25,7 @@ import SignInFirst from './sign-in-first.astro'
 import StartWith from './start-with.astro'
 import { translator } from '@shared/i18n/translate'
 
-interface Props {
-  /** Guests cannot open rooms: they are asked to sign in instead. */
-  isGuest?: boolean
-}
-
 const t = translator(Astro.locals.locale)
-
-const { isGuest = false } = Astro.props
 
 const presets = LISTENER_PRESETS.map(({ id, title }) => ({ value: id, label: t(title) }))
 const chatModes = [

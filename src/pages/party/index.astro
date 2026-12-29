@@ -37,7 +37,6 @@ import { logger } from '@utils/logger-util'
 import { translator } from '@shared/i18n/translate'
 
 const t = translator(Astro.locals.locale)
-const isGuest = !isRealUser(Astro.locals.user)
 const code = Astro.url.searchParams.get('code')?.trim().toUpperCase()
 let codeError: string | undefined
 if (code) {
@@ -45,7 +44,7 @@ if (code) {
   const room = parsed.success
     ? await partyRoomService.get(code, Astro.locals.user?.id ?? '').catch(() => null)
     : null
-  if (room) return Astro.redirect(wayIn(code, isGuest))
+  if (room) return Astro.redirect(wayIn(code, !isRealUser(Astro.locals.user)))
   codeError = t('No room has that code. Check it with whoever sent it.')
 }
 

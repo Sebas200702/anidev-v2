@@ -17,8 +17,7 @@ type Question = Omit<ConfirmOptions, 'anchor'>
 const hostQuestion = (): Question => {
   const state = partySessionStore.getState()
   const heir = selectHeir(state)
-  const answer = await confirmAction({
-    anchor,
+  return {
     title: clientText('Leave the room?'),
     body: heir
       ? clientText(
@@ -37,13 +36,14 @@ const hostQuestion = (): Question => {
   }
 }
 
-const GUEST_QUESTION: Question = {
-  title: 'Leave the room?',
-  body: 'The party goes on without you.',
-  confirmLabel: 'Leave',
-  cancelLabel: 'Stay',
+// Built on demand: the texts are read in the page's language.
+const guestQuestion = (): Question => ({
+  title: clientText('Leave the room?'),
+  body: clientText('The party goes on without you.'),
+  confirmLabel: clientText('Leave'),
+  cancelLabel: clientText('Stay'),
   tone: 'default',
-}
+})
 
 /** @returns How they want out, or `null` to stay */
 export const askToDepart = async (
@@ -51,7 +51,7 @@ export const askToDepart = async (
 ): Promise<'leave' | 'close' | null> => {
   const state = partySessionStore.getState()
   const question =
-    selectMe(state)?.role === 'host' ? hostQuestion() : GUEST_QUESTION
+    selectMe(state)?.role === 'host' ? hostQuestion() : guestQuestion()
   const answer = await confirmAction({ anchor, ...question })
   // The room may have ended while the question was open.
   if (!answer || partySessionStore.getState().code !== state.code) return null

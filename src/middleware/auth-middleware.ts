@@ -61,6 +61,7 @@ initAstroSentry()
  */
 const handleRequest: MiddlewareHandler = async (context, next) => {
   const { locale, pathname, proceed } = readLocale(context, next)
+  const { search } = context.url
   const requestId = resolveRequestId(
     context.request.headers.get('x-request-id')
   )

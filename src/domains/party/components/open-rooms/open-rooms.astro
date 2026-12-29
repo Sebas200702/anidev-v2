@@ -22,7 +22,6 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 
-const { isGuest = false } = Astro.props
 const rooms = await Astro.props.rooms
 const count = rooms?.length ?? 0
 ---
