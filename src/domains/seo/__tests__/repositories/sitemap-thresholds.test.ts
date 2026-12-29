@@ -29,6 +29,13 @@ const { sitemapEntitiesRepository: repo } = await import(
 const lastQuery = () =>
   new PgDialect().sqlToQuery(execute.mock.calls.at(-1)?.[0])
 
+/** Value bound to the placeholder that `pattern` captures in the last query. */
+const boundTo = (pattern: RegExp) => {
+  const { sql, params } = lastQuery()
+  const match = sql.match(pattern)
+  return match ? params[Number(match[1]) - 1] : undefined
+}
+
 const whereOf = async (read: () => Promise<unknown>, rows: unknown[] = []) => {
   const { chain, wheres } = captureWhere(rows)
   select.mockReturnValue(chain)
@@ -72,9 +79,39 @@ describe('sitemap popularity floors', () => {
     expect(lastQuery().params).toContain(min)
   })
 
-  it('leaves music without a popularity floor', async () => {
+  it('floors the music pages and layout on popularity', async () => {
     execute.mockResolvedValue({ rows: [] })
+    const floor = /is_safe AND popularity >= \$(\d+)/
+
     await repo.music.after(null, 10)
-    expect(lastQuery().sql).not.toMatch(/members|favorites/)
+    expect(boundTo(floor)).toBe(50000)
+
+    await repo.music.layout(10)
+    expect(boundTo(floor)).toBe(50000)
+  })
+
+  it('lists artists with 2 safe songs and a popular one', async () => {
+    execute.mockResolvedValue({ rows: [] })
+    await repo.artist.all()
+    const { sql } = lastQuery()
+
+    expect(sql).toContain('ar.merged_into IS NULL')
+    expect(sql).toMatch(/ar\.id IN \(\s*SELECT ma\.artist_id/)
+    expect(sql).toMatch(/WHERE mu\.is_safe\s+GROUP BY ma\.artist_id/)
+    expect(sql).not.toContain('ma.artist_id = ar.id')
+    expect(boundTo(/count\(DISTINCT mu\.id\) >= \$(\d+)/)).toBe(2)
+    expect(boundTo(/max\(mu\.popularity\) >= \$(\d+)/)).toBe(50000)
+  })
+
+  it.each([
+    ['studio', 'studio', 3],
+    ['magazine', 'serialization', 5],
+  ] as const)('floors %s pages on safe credits', async (name, role, min) => {
+    execute.mockResolvedValue({ rows: [] })
+    await repo[name].all()
+
+    expect(boundTo(/c\.role = \$(\d+) AND/)).toBe(role)
+    expect(lastQuery().sql).toMatch(/GROUP BY c\.producer_id\s+HAVING/)
+    expect(boundTo(/count\(DISTINCT w\.mal_id\) >= \$(\d+)/)).toBe(min)
   })
 })

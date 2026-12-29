@@ -3,6 +3,19 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.92.0](https://github.com/Sebas200702/anidev-v2/compare/v0.91.2...v0.92.0) (2026-12-28)
+
+### Features
+
+- **seo:** redirect v1 anime and song URLs to their canonical page ([b60b465](https://github.com/Sebas200702/anidev-v2/commit/b60b4652c052bdd7f59f71c18ef0f00a2ed2242a))
+- **seo:** submit only songs, artists, studios and magazines worth indexing ([fbd54a0](https://github.com/Sebas200702/anidev-v2/commit/fbd54a0fc713732a45cbe1ef5e491c2e810b8137))
+
+## [0.91.2](https://github.com/Sebas200702/anidev-v2/compare/v0.91.1...v0.91.2) (2026-12-28)
+
+### Bug Fixes
+
+- **ui:** return tabs to their scroll position and soften the closing CTAs ([4a040b2](https://github.com/Sebas200702/anidev-v2/commit/4a040b21ddeb7e768a43bf4ac92d2dea78b8637f))
+
 ## [0.91.1](https://github.com/Sebas200702/anidev-v2/compare/v0.91.0...v0.91.1) (2026-12-28)
 
 ### Bug Fixes
