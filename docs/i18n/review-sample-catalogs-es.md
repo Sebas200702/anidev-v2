@@ -5,33 +5,33 @@ Marca en la última columna lo que esté mal.
 
 ## Créditos de staff (25 de 538)
 
-| Inglés                                       | Español                                                 | ¿Mal? |
-| -------------------------------------------- | ------------------------------------------------------- | ----- |
-| 12; ED eps 3-8                               | 12; ED eps. 3-8                                         |       |
-| 4K HDR Editing                               | Edición 4K HDR                                          |       |
-| Art Design Assistance                        | Asistencia de diseño artístico                          |       |
-| Avant Title Animation Director               | Director de animación del avant-title                   |       |
-| CG Animation Director                        | Director de animación CG                                |       |
-| Ch 11]                                       | Cap. 11]                                                |       |
-| Chief Supervisor                             | Supervisor jefe                                         |       |
-| Coreography                                  | Coreografía                                             |       |
-| Digital Animation                            | Animación digital                                       |       |
-| ED4                                          | ED4                                                     |       |
-| Ending Card                                  | Tarjeta final                                           |       |
-| Graphic Design                               | Diseño gráfico                                          |       |
-| Insert Song Lyrics("FLY"; ep 10)             | Letra de canción insertada ("FLY"; ep. 10)              |       |
-| Main Prop Design                             | Diseño de utilería principal                            |       |
-| Motion Graphics Material Assistance          | Asistencia de material de gráficos en movimiento        |       |
-| Music Management                             | Gestión musical                                         |       |
-| Notice Narration                             | Narración de avisos                                     |       |
-| OP9                                          | OP9                                                     |       |
-| Paint Effects                                | Efectos de pintura                                      |       |
-| Promotion Illustration Production Assistance | Asistencia de producción de ilustraciones promocionales |       |
-| SD Character Animation                       | Animación de personajes SD                              |       |
-| Sotry & Art                                  | Historia y arte                                         |       |
-| Story&Art                                    | Historia y arte                                         |       |
-| Theme Song Chorus Performance                | Interpretación coral del tema musical                   |       |
-| Unit Director                                | Director de unidad                                      |       |
+| Inglés                                       | Español                                                | ¿Mal? |
+| -------------------------------------------- | ------------------------------------------------------ | ----- |
+| 12; ED eps 3-8                               | 12; ED eps. 3-8                                        |       |
+| 4K HDR Editing                               | Edición 4K HDR                                         |       |
+| Art Design Assistance                        | Asistente de diseño gráfico                            |       |
+| Avant Title Animation Director               | Director de animación de títulos de apertura           |       |
+| CG Animation Director                        | Director de animación CG                               |       |
+| Ch 11]                                       | Cap. 11]                                               |       |
+| Chief Supervisor                             | Supervisor jefe                                        |       |
+| Coreography                                  | Coreografía                                            |       |
+| Digital Animation                            | Animación digital                                      |       |
+| ED4                                          | ED4                                                    |       |
+| Ending Card                                  | Tarjeta final                                          |       |
+| Graphic Design                               | Diseño gráfico                                         |       |
+| Insert Song Lyrics("FLY"; ep 10)             | Letra de canción insertada ("FLY"; ep. 10)             |       |
+| Main Prop Design                             | Diseño de utilería principal                           |       |
+| Motion Graphics Material Assistance          | Asistente de material de gráficos en movimiento        |       |
+| Music Management                             | Gestión musical                                        |       |
+| Notice Narration                             | Narración de avisos                                    |       |
+| OP9                                          | OP9                                                    |       |
+| Paint Effects                                | Efectos de pintura                                     |       |
+| Promotion Illustration Production Assistance | Asistente de producción de ilustraciones promocionales |       |
+| SD Character Animation                       | Animación de personajes SD                             |       |
+| Sotry & Art                                  | Historia y dibujo                                      |       |
+| Story&Art                                    | Historia y dibujo                                      |       |
+| Theme Song Chorus Performance                | Interpretación de coros del tema musical               |       |
+| Unit Director                                | Director de unidad                                     |       |
 
 ## Ocupaciones de artista (12 de 130)
 
@@ -45,7 +45,7 @@ Marca en la última columna lo que esté mal.
 | Jazz musician               | Músico de jazz                 |       |
 | Motion Capture Actor        | Actor de captura de movimiento |       |
 | Music video director        | Director de videos musicales   |       |
-| Performance artist          | Artista de performance         |       |
+| Performance artist          | Artista escénico               |       |
 | Professional mahjong player | Jugador profesional de mahjong |       |
 | Session musician            | Músico de sesión               |       |
 | Twitch streamer             | Streamer de Twitch             |       |
@@ -96,7 +96,7 @@ Marca en la última columna lo que esté mal.
 | Independent animation    | Animación independiente     |       |
 | Literary scholar         | Estudioso de la literatura  |       |
 | Music producer           | Productor musical           |       |
-| Playback singer          | Cantante de playback        |       |
+| Playback singer          | Cantante de doblaje musical |       |
 | Racing automobile driver | Piloto de automovilismo     |       |
 | Soccer player            | Futbolista                  |       |
 | Trumpeter                | Trompetista                 |       |
@@ -105,7 +105,7 @@ Marca en la última columna lo que esté mal.
 
 | Inglés                           | Español                            | ¿Mal? |
 | -------------------------------- | ---------------------------------- | ----- |
-| Anime appreciation               | Apreciación de anime               |       |
+| Anime appreciation               | Ver anime                          |       |
 | Bicycling                        | Andar en bicicleta                 |       |
 | Card games                       | Juegos de cartas                   |       |
 | Collecting figures               | Coleccionar figuras                |       |
@@ -125,8 +125,8 @@ Marca en la última columna lo que esté mal.
 | Saunas                           | Saunas                             |       |
 | Snorkeling                       | Esnórquel                          |       |
 | Strolling                        | Pasear                             |       |
-| Tap dancing                      | Claqué                             |       |
-| UFO catcher                      | UFO catcher                        |       |
+| Tap dancing                      | Baile tap                          |       |
+| UFO catcher                      | Máquina de garra (UFO catcher)     |       |
 | Watches                          | Relojes                            |       |
 | Watching musicals                | Ver musicales                      |       |
 | Wine                             | Vino                               |       |
@@ -167,7 +167,7 @@ Marca en la última columna lo que esté mal.
 | ------------------ | ------------------------ | ----- |
 | Anomalocaris       | Anomalocaris             |       |
 | Bottlenose Dolphin | Delfín nariz de botella  |       |
-| Demonfolk          | Gente demonio            |       |
+| Demonfolk          | Raza demoníaca           |       |
 | Fairy              | Hada                     |       |
 | Grassrunner        | Corredor de las praderas |       |
 | Human (Imanity)    | Humano (Imanity)         |       |
