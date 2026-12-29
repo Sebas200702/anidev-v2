@@ -50,6 +50,7 @@ export const buildMenu = (
 ): HTMLDetailsElement => {
   const details = doc.createElement('details')
   details.dataset.accountMenu = ''
+  details.setAttribute('name', 'header-menu')
   details.dataset.accountUserKey = view.key
   if (view.guest) details.dataset.accountGuest = ''
   details.className = 'group/account relative'

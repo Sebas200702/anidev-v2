@@ -58,6 +58,11 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
   },
   shellEntry(
+    'language-picker',
+    'LanguagePicker',
+    'Header menu that opens this page in another language.'
+  ),
+  shellEntry(
     'footer',
     'Footer',
     'Brand column on the pixel edge, link columns and legal block — also part of the shell.',

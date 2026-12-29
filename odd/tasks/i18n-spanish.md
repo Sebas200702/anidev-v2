@@ -36,7 +36,7 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - [ ] **T6** (S1) — System playlists, emails, OG images
 - [x] **T7** (S2, S3) — Long texts: FAQ, about, contact, docs, legal (`13fda403f`); pending user review
 - [x] **T8** (S3) — Internal pages: showcase, design system, news review (`13fda403f`)
-- [ ] **T9** (S4) — SEO, sitemap, language switcher, edge cache rules and purge
+- [ ] **T9** (S4) — SEO, sitemap, language switcher, edge cache rules and purge; language picker done in the header
 - [x] **T10** (S5) — Sampling sheet: `docs/i18n/review-sample-es.md`; marking pending (user)
 
 ## Log

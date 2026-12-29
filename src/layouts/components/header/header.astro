@@ -15,6 +15,7 @@
 import { isRealUser } from '@auth/utils/is-real-user'
 import { AccountMenu } from '@components/account-menu'
 import { isNavTabActive } from '@components/bottom-nav/state'
+import { LanguagePicker } from '@components/language-picker'
 import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@search/components/quick-search'
@@ -92,6 +93,7 @@ const NAV_LINK =
       >
         <Icon icon={IconSearch} class="size-4" aria-hidden="true" />
       </button>
+      <LanguagePicker />
       <div data-auth-slot class="contents">
         {
           user ? (
