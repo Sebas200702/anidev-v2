@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.93.0](https://github.com/Sebas200702/anidev-v2/compare/v0.92.0...v0.93.0) (2026-12-29)
+
+### Features
+
+- **cache:** keep detail pages a day at the edge and cache the party lobby ([d620115](https://github.com/Sebas200702/anidev-v2/commit/d620115e5372eb3c9ff87ae5d6b02311372b322d))
+- **party:** serve one lobby to everybody and resolve the visitor in the browser ([f40a32f](https://github.com/Sebas200702/anidev-v2/commit/f40a32f01cda5d650f85d1717abb51063225f52d))
+
+### Bug Fixes
+
+- **cache:** keep an incomplete anime page 5 minutes even when a release is near ([4a09638](https://github.com/Sebas200702/anidev-v2/commit/4a09638f317e5811f3d7ea7479db22028eb92540))
+- **party:** ask before leaving a room ([2779907](https://github.com/Sebas200702/anidev-v2/commit/27799079f936427407fe5bb5530297758457cf5a))
+
 ## [0.92.0](https://github.com/Sebas200702/anidev-v2/compare/v0.91.2...v0.92.0) (2026-12-28)
 
 ### Features
