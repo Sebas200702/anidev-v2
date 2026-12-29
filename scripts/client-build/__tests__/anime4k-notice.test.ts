@@ -4,6 +4,7 @@ import { anime4kNotice } from '@scripts/client-build/anime4k-notice.mjs'
 import { clientOnly } from '@scripts/client-build/client-only.mjs'
 import { describe, expect, it } from 'vitest'
 import { parseHooks } from '@player/filters/anime4k'
+import { hookToWgsl } from '@player/filters/anime4k/wgsl'
 
 const dir = join(process.cwd(), 'src/domains/player/filters/anime4k/vendor')
 const files = readdirSync(dir).filter((name) => name.endsWith('.glsl'))
@@ -20,13 +21,25 @@ const shipped = (file: string) => {
   return { notice: notice as string, text: `${notice}${body}` }
 }
 
+const bare = (code: string) => code.replace(/\s+/g, '')
+
+/** What the player runs: the directives of each pass and its WGSL. */
+const passes = (text: string) =>
+  parseHooks(text).map((hook) => ({
+    ...hook,
+    body: bare(hook.body),
+    wgsl: bare(hookToWgsl(hook)),
+  }))
+
 describe('anime4kNotice', () => {
-  it.each(files)('%s ships the exact vendored text', (file) => {
+  it.each(files)('%s ships the vendored code minus its padding', (file) => {
     const original = readFileSync(join(dir, file), 'utf8')
     const { notice, text } = shipped(file)
 
-    expect(text).toBe(original)
-    expect(parseHooks(text)).toEqual(parseHooks(original))
+    expect(text.length).toBeLessThan(original.length)
+    expect(original.startsWith(notice)).toBe(true)
+    expect(bare(text)).toBe(bare(original))
+    expect(passes(text)).toEqual(passes(original))
     expect(notice).toContain('MIT License')
     expect(notice).toContain('THE SOFTWARE IS PROVIDED "AS IS"')
   })
