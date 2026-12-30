@@ -28,7 +28,8 @@ export const TERMS_ES: Record<string, string> = {
   'g - all ages': 'G - Todo público',
   'pg - children': 'PG - Niños',
   'pg-13 - teens 13 or older': 'PG-13 - Mayores de 13 años',
-  'r - 17+ (violence & profanity)': 'R - 17+ (violencia y lenguaje)',
+  'r - 17+ (violence & profanity)':
+    'R - 17+ (violencia y lenguaje inapropiado)',
   'rx - hentai': 'Rx - Hentai',
   original: 'Original',
   book: 'Libro',
