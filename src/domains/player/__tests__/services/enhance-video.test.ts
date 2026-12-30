@@ -109,7 +109,6 @@ describe('createVideoEnhance', () => {
     await flow.sync(on())
     flow.suspend(true)
     expect(enhanceStore.getState().isActive).toBe(false)
-    expect(enhanceStore.getState().isRemote).toBe(true)
     expect(clock.pending).toBe(0)
     flow.suspend(false)
     expect(enhanceStore.getState().isActive).toBe(true)

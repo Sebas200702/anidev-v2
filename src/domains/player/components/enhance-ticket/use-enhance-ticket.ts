@@ -4,6 +4,7 @@
  * @module domains/player/components/enhance-ticket/use-enhance-ticket
  */
 import {
+  allowEnhanceOnBattery,
   loadCapabilities,
   updateEnhanceSettings,
   useEnhanceCaps,
@@ -28,6 +29,7 @@ export const useEnhanceTicket = (sourceHeight: number): EnhanceTicketProps => {
   const caps = useEnhanceCaps()
   const isActive = useEnhanceRuntime((state) => state.isActive)
   const still = useEnhanceRuntime((state) => state.still)
+  const isBatteryPaused = useEnhanceRuntime((state) => state.isBatteryPaused)
   useEffect(() => void loadCapabilities(), [])
   return {
     value: enhanceTicketValue(settings),
@@ -35,6 +37,7 @@ export const useEnhanceTicket = (sourceHeight: number): EnhanceTicketProps => {
     isPending: settings.enabled && still.pending > 0,
     notice: settings.enabled ? still.notice : null,
     menu: buildEnhanceMenu({ settings, caps, sourceHeight }),
+    onUseOnBattery: isBatteryPaused ? allowEnhanceOnBattery : undefined,
     onChoose: (choice: EnhanceChoice) =>
       updateEnhanceSettings((current) => applyEnhanceChoice(current, choice)),
   }

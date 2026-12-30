@@ -26,6 +26,10 @@ export const ENHANCE_ES: Record<string, string> = {
   'Filters paused.': 'Filtros en pausa.',
   'Unavailable while you cast to another screen. They return when you stop.':
     'No disponibles mientras transmites a otra pantalla. Vuelven al terminar.',
+  'Filters paused to save battery.': 'Filtros en pausa para ahorrar batería.',
+  'Your settings apply when you plug in the charger.':
+    'Tus ajustes se aplican al conectar el cargador.',
+  'Use it on battery': 'Usar también con batería',
   'Your device is struggling with enhancement. If the video stutters, try a lighter preset or turn it off.':
     'A tu dispositivo le cuesta la mejora. Si el video se traba, prueba un preajuste más ligero o desactívala.',
   'We turned enhancement off because the video was dropping frames. You can turn it back on anytime.':
