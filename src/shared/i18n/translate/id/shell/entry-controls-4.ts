@@ -8,7 +8,7 @@ export const ENTRY_CONTROLS_4_ID: Record<string, string> = {
   'Limit (Overview summary)': 'Batas (ringkasan Ikhtisar)',
   'Music (JSON)': 'Musik (JSON)',
   'Timeline (JSON)': 'Linimasa (JSON)',
-  'Full watch order href': 'Tautan urutan tonton lengkap',
+  'Full watch order href': 'Tautan urutan menonton lengkap',
   'Anime title': 'Judul anime',
   'Total episodes': 'Total episode',
   Subtitle: 'Subjudul',

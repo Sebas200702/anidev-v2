@@ -1,7 +1,7 @@
 /** Shared components. */
 export const COMPONENTS_ID: Record<string, string> = {
   'Remove from the list': 'Hapus dari daftar',
-  'chapter {number}': 'bab {number}',
+  'chapter {number}': 'chapter {number}',
   'Add {title} to queue': 'Tambahkan {title} ke antrean',
   'Scroll to top': 'Kembali ke atas',
   View: 'Tampilan',
@@ -27,7 +27,7 @@ export const COMPONENTS_ID: Record<string, string> = {
   order: 'urutan',
   'story order': 'urutan cerita',
   'release order': 'urutan rilis',
-  'watch order': 'urutan tonton',
+  'watch order': 'urutan menonton',
   'reading order': 'urutan baca',
   "You're on {current} of {total}, in {order}":
     'Anda berada di {current} dari {total}, dalam {order}',

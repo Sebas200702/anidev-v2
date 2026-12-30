@@ -8,7 +8,7 @@ export const SESSION_FR: Record<string, string> = {
   'Ep {number}': 'Ép. {number}',
   '{title} by {artist}': '{title}, de {artist}',
   '{count} episodes of {title}': '{count} épisodes de {title}',
-  '{count} songs by {title}': '{count} chansons de {title}',
+  '{count} songs by {title}': '{count} morceaux de {title}',
   '{count} trailers of {title}': '{count} bandes-annonces de {title}',
   '{count} chapters of {title}': '{count} chapitres de {title}',
   '{title} and {count} more': '{title} et {count} de plus',

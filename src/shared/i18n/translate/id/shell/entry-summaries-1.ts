@@ -67,7 +67,7 @@ export const ENTRY_SUMMARIES_1_ID: Record<string, string> = {
   'Sidebar of endpoints by domain; a details menu on phones.':
     'Bilah samping endpoint per domain; menu lipat di ponsel.',
   'One endpoint: parameters, code samples, example response and the Try-it island.':
-    'Satu endpoint: parameter, contoh kode, contoh respons, dan island Coba.',
+    'Satu endpoint: parameter, contoh kode, contoh respons, dan island interaktif untuk mencobanya.',
   'curl, JavaScript and Python samples switched without JavaScript.':
     'Contoh curl, JavaScript, dan Python yang diganti tanpa JavaScript.',
   'Parameters derived from a route schema.':

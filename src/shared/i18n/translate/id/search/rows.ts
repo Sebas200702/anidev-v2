@@ -43,7 +43,7 @@ export const ROWS_ID: Record<string, string> = {
   '(day TBA)': '(hari menyusul)',
   '{count} as studio': '{count} sebagai studio',
   '{count} vol': '{count} vol',
-  '{count} ch': '{count} bab',
+  '{count} ch': '{count} chapter',
   '{name}, {role} in {anime}': '{name}, {role} di {anime}',
   'All {count} titles': 'Semua {count} judul',
   'Top serialized': 'Serialisasi teratas',

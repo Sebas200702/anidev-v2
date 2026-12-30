@@ -10,14 +10,14 @@ export const ABOUT_FEATURES_ID: Record<string, string> = {
     'Karakter, staf, dan studio punya halaman sendiri',
   'Watch without leaving the page': 'Tonton tanpa meninggalkan halaman',
   'Open an anime and press play. Subtitles or dubs when a source offers them, and it remembers where you stopped.':
-    'Buka anime lalu tekan putar. Tersedia subtitle atau sulih suara bila sumber menyediakannya, dan posisi terakhir Anda diingat.',
+    'Buka anime lalu tekan putar. Tersedia subtitle atau dub bila sumber menyediakannya, dan posisi terakhir Anda diingat.',
   'Built-in player with quality and language options':
     'Pemutar bawaan dengan pilihan kualitas dan bahasa',
   'Resume from your last position': 'Lanjutkan dari posisi terakhir Anda',
   'Pick something to watch': 'Pilih tontonan',
   'Read it in the chapter reader': 'Baca di pembaca chapter',
   'Follow a series from its page to its chapters and read them right here.':
-    'Ikuti sebuah seri dari halamannya ke chapter-chapternya dan baca langsung di sini.',
+    'Ikuti sebuah seri dari halamannya ke chapter-babnya dan baca langsung di sini.',
   'Chapter list and a focused reader': 'Daftar chapter dan pembaca yang fokus',
   'Switch language when a series has more than one':
     'Ganti bahasa bila sebuah seri tersedia dalam beberapa bahasa',

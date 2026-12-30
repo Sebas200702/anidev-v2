@@ -26,19 +26,19 @@ export const ENTRY_SUMMARIES_3_ID: Record<string, string> = {
   'Closing CTA of /anime: turn over one of three cards.':
     'CTA penutup /anime: balik salah satu dari tiga kartu.',
   'Cover card of a slot, a chapter or a premiere.':
-    'Kartu sampul untuk slot, bab, atau premiere.',
+    'Kartu sampul untuk slot, chapter, atau premiere.',
   "Today's date, the next episode and the wall calendar.":
     'Tanggal hari ini, episode berikutnya, dan kalender dinding.',
   'Week and Season tabs.': 'Tab Minggu dan Musim.',
   'Time-zone line with its picker.': 'Baris zona waktu dengan pemilihnya.',
   'Day tabs and the episodes or chapters of the selected day.':
-    'Tab hari serta episode atau bab pada hari terpilih.',
+    'Tab hari serta episode atau chapter pada hari terpilih.',
   'Year, season tiles, filters and premieres.':
     'Tahun, ubin musim, filter, dan premiere.',
   "Closing CTA of /calendar: build your week from this week's shows.":
     'CTA penutup /calendar: susun minggu Anda dari tayangan minggu ini.',
   'Full detail page: hero, tab bar, active tab panel (Overview summary or one full section) and sticky aside; failed sources hide their tab.':
-    'Halaman detail lengkap: hero, bilah tab, panel tab aktif (ringkasan Ikhtisar atau satu bagian penuh), dan samping yang menempel; sumber yang gagal menyembunyikan tabnya.',
+    'Halaman detail lengkap: hero, bilah tab, panel tab aktif (ringkasan Ikhtisar atau satu bagian penuh), dan panel samping yang menempel; sumber yang gagal menyembunyikan tabnya.',
   'Banner, overlapping poster, title block and score box.':
     'Banner, poster tumpang tindih, blok judul, dan kotak skor.',
   'Information list and genre chips; unknown rows are omitted.':
@@ -58,9 +58,9 @@ export const ENTRY_SUMMARIES_3_ID: Record<string, string> = {
   'Openings & endings; Overview links "View all" to the Music tab.':
     'Opening & ending; Ikhtisar menautkan "Lihat semua" ke tab Musik.',
   'Franchise seasons/parts/movies in airing order, labeled by premiere; the watch page draws them as an OrderPath.':
-    'Musim/bagian/film waralaba sesuai urutan tayang, diberi label premiere; halaman tonton menampilkannya sebagai OrderPath.',
+    'Musim/bagian/film waralaba sesuai urutan tayang, diberi label menurut penayangan perdananya; halaman tonton menampilkannya sebagai OrderPath.',
   'Watch order under the episode player: numbered posters, Now watching and Full watch order.':
-    'Urutan tonton di bawah pemutar episode: poster bernomor, Sedang ditonton, dan Urutan tonton lengkap.',
+    'Urutan menonton di bawah pemutar episode: poster bernomor, Sedang ditonton, dan Urutan menonton lengkap.',
   'Overview block: progress bar, three rows around the current title, branches and a link to the Timeline tab.':
     'Blok ikhtisar: bilah progres, tiga baris di sekitar judul saat ini, cabang, dan tautan ke tab Linimasa.',
   'Timeline tab: vertical rail of the main path with side stories (solid) and alternatives (dashed) attached to their anchor.':

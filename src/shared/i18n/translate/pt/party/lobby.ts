@@ -72,7 +72,7 @@ export const LOBBY_PT: Record<string, string> = {
   'Create a room': 'Criar uma sala',
   'Do I need an account?': 'Preciso de uma conta?',
   'Yes. Rooms are for people with an account, so everyone knows who is in. It is free, and you come back to the room after creating it.':
-    'Sim. As salas são para quem tem conta, assim todos sabem quem está. É grátis, e você volta para a sala depois de criá-la.',
+    'Sim. As salas são para quem tem conta, assim todos sabem quem está. É grátis, e você volta para a sala depois de criar a conta.',
   'Can I keep a room private?': 'Posso ter uma sala privada?',
   'Yes. An invite room is reached by its code only, and a password room asks for the password as well. Public rooms are listed here.':
     'Sim. Em uma sala por convite só se chega pelo código, e uma sala com senha também pede a senha. As salas públicas aparecem aqui.',

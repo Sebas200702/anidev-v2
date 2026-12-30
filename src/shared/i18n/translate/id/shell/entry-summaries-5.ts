@@ -3,7 +3,7 @@ export const ENTRY_SUMMARIES_5_ID: Record<string, string> = {
   'Mute button with a volume slider that expands on hover or keyboard focus. Touch devices keep Mute only. Used by the docked and fullscreen episode bars, the docked audio bar and the music fullscreen bar.':
     'Tombol bisukan dengan penggeser volume yang melebar saat hover atau fokus keyboard. Perangkat sentuh hanya menampilkan Bisukan. Dipakai bilah episode tertambat dan layar penuh, bilah audio tertambat, serta bilah musik layar penuh.',
   'The "this episode / song / chapter" block under the player: artwork by aspect, section header, title, icon meta row and a two-line description.':
-    'Blok "episode / lagu / bab ini" di bawah pemutar: ilustrasi sesuai rasio, header bagian, judul, baris info berikon, dan deskripsi dua baris.',
+    'Blok "episode / lagu / chapter ini" di bawah pemutar: ilustrasi sesuai rasio, header bagian, judul, baris info berikon, dan deskripsi dua baris.',
   'The anime, manga or artist an item belongs to, without a box: large art (a book for a manga), one line of facts, the synopsis and a button.':
     'Anime, manga, atau artis pemilik suatu item, tanpa kotak: ilustrasi besar (buku untuk manga), satu baris fakta, sinopsis, dan tombol.',
   'What a song page shows under the player: the song, the themes path and the artist.':
@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_5_ID: Record<string, string> = {
   'Hits in each catalog’s card: posters, books, songs, portraits or rows.':
     'Hasil dalam kartu tiap katalog: poster, buku, lagu, potret, atau baris.',
   'Numbered links with gaps; the current page is aria-current.':
-    'Tautan bernomor dengan jeda; halaman saat ini ditandai aria-current.',
+    'Tautan bernomor dengan celah; halaman saat ini ditandai aria-current.',
   'Illustrated no-results state with the ways out, links only.':
     'Keadaan tanpa hasil berilustrasi dengan jalan keluar, hanya tautan.',
   'Leading result as a horizontal card on its art in brand-blue duotone.':
@@ -61,7 +61,7 @@ export const ENTRY_SUMMARIES_5_ID: Record<string, string> = {
   'Compact popover under the camera button: a small drop area, browse and a pasted image link. Dropping a file on the bar searches; the bar shows a small chip (thumbnail, spinner, clear) instead of covering the page. Esc, a click outside or the camera closes it.':
     'Popover ringkas di bawah tombol kamera: area taruh kecil, telusuri, dan tautan gambar yang ditempel. Menaruh berkas di bilah langsung mencari; bilah menampilkan chip kecil (thumbnail, spinner, hapus) alih-alih menutupi halaman. Esc, klik di luar, atau tombol kamera menutupnya.',
   'The product landing (/welcome): the opening carousel and its sections, with manga shown by its covers; a section without data is left out.':
-    'Halaman utama produk (/welcome): carousel pembuka dan bagian-bagiannya, dengan manga ditampilkan lewat sampulnya; bagian tanpa data tidak ditampilkan.',
+    'Halaman arahan produk (/welcome): carousel pembuka dan bagian-bagiannya, dengan manga ditampilkan lewat sampulnya; bagian tanpa data tidak ditampilkan.',
   'One preference and its control.': 'Satu preferensi dan kontrolnya.',
   'A row with its state and what can be done.':
     'Baris berisi keadaannya dan apa yang bisa dilakukan.',

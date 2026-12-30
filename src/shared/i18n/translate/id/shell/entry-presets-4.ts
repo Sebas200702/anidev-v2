@@ -1,6 +1,6 @@
 /** Showcase preset labels. */
 export const ENTRY_PRESETS_4_ID: Record<string, string> = {
-  landing: 'halaman utama produk',
+  landing: 'halaman arahan',
   rows: 'baris',
   first: 'pertama',
   last: 'terakhir',

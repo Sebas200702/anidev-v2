@@ -31,10 +31,10 @@ export const ROOM_ID: Record<string, string> = {
   'This trailer': 'Trailer ini',
   'This chapter': 'Chapter ini',
   Played: 'Sudah diputar',
-  'Up next': 'Selanjutnya',
+  'Up next': 'Berikutnya',
   '{name} wants to {what}': '{name} ingin {what}',
   'Go ahead': 'Silakan',
-  'Not now': 'Jangan sekarang',
+  'Not now': 'Nanti saja',
   Someone: 'Seseorang',
   "You're the host now": 'Anda sekarang host',
   'Playback, the queue and the roles are in your hands.':

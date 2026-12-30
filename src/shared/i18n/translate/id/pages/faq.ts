@@ -36,7 +36,7 @@ export const FAQ_ID: Record<string, string> = {
   'Are subtitles and dubs available?':
     'Apakah tersedia subtitle dan sulih suara?',
   'When a source offers them. Each source is marked as subbed or dubbed, and the available subtitle and audio languages depend on the provider, so they vary from one anime and episode to the next.':
-    'Bila sumber menyediakannya. Setiap sumber ditandai sebagai bersubtitle atau sulih suara, dan bahasa subtitle serta audio yang tersedia bergantung pada penyedia, sehingga berbeda antar anime dan episode.',
+    'Bila sumber menyediakannya. Setiap sumber ditandai sebagai bersubtitle atau bersulih suara, dan bahasa subtitle serta audio yang tersedia bergantung pada penyedia, sehingga berbeda antar anime dan episode.',
   'Does AniDev store my playback position?':
     'Apakah AniDev menyimpan posisi pemutaran saya?',
   'Yes. Without an account it stays in your browser (local storage). With an account it is also saved to our database so you can resume on another device.':

@@ -51,7 +51,7 @@ export const LYRICS_1_ID: Record<string, string> = {
   'YouTube subtitles are controlled by YouTube: here you can only turn them on or change their language.':
     'Subtitle YouTube diatur oleh YouTube: di sini Anda hanya bisa menyalakannya atau mengganti bahasanya.',
   'They only work with focus on the player or the shell; never inside text fields.':
-    'Hanya berfungsi saat fokus ada di pemutar atau shell; tidak pernah di dalam kolom teks.',
+    'Hanya berfungsi saat fokus ada di pemutar atau antarmuka; tidak pernah di dalam kolom teks.',
   'Nunito Sans': 'Nunito Sans',
   Thin: 'Tipis',
   Thick: 'Tebal',

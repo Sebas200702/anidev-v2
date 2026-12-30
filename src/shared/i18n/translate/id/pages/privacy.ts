@@ -33,7 +33,7 @@ export const PRIVACY_ID: Record<string, string> = {
   'Email, name and sign-in credentials (the password is stored as a hash; with Google, the provider tokens)':
     'Email, nama, dan kredensial masuk (kata sandi disimpan sebagai hash; dengan Google, token dari penyedia)',
   'To create your account and sign you in.':
-    'Untuk membuat akun Anda dan memasukkan Anda.',
+    'Untuk membuat akun Anda dan agar Anda bisa masuk.',
   'Session records: token, expiry, IP address and user agent':
     'Catatan sesi: token, masa berlaku, alamat IP, dan user agent',
   'To keep you signed in and let a session be revoked.':

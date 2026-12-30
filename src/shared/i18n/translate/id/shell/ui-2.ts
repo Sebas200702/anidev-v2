@@ -4,7 +4,7 @@ export const UI_2_ID: Record<string, string> = {
   'Resolved props': 'Prop akhir',
   '{title} preview': 'Pratinjau {title}',
   "This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark.":
-    'Komponen ini bagian dari shell aplikasi, jadi instans langsungnya adalah chrome halaman ini sendiri — gulir ke atas atau bawah untuk melihatnya. Merender yang kedua di sini akan menggandakan landmark dokumen.',
+    'Komponen ini bagian dari shell aplikasi, jadi instans langsungnya adalah yang ada di halaman ini sendiri — gulir ke atas atau bawah untuk melihatnya. Merender yang kedua di sini akan menggandakan landmark dokumen.',
   'Stage width': 'Lebar panggung',
   Mobile: 'Seluler',
   Tablet: 'Tablet',
@@ -27,7 +27,7 @@ export const UI_2_ID: Record<string, string> = {
   'Form controls': 'Kontrol formulir',
   'Pixel art': 'Pixel art',
   'Surfaces and shape': 'Permukaan dan bentuk',
-  'Do and don’t': 'Boleh dan jangan',
+  'Do and don’t': 'Lakukan dan jangan lakukan',
   'Brand follows the accent you pick; neutrals and feedback colors stay put.':
     'Warna merek mengikuti aksen pilihan Anda; warna netral dan warna umpan balik tetap.',
   'Two families, each with one job. Sizes are the real classes.':
@@ -53,7 +53,7 @@ export const UI_2_ID: Record<string, string> = {
   'Deletes or resets something.': 'Menghapus atau mengatur ulang sesuatu.',
   'Utility actions around code.': 'Aksi utilitas di sekitar kode.',
   'Links in a section header.': 'Tautan di header bagian.',
-  'Landing calls to action.': 'Ajakan bertindak di halaman utama produk.',
+  'Landing calls to action.': 'Ajakan bertindak di halaman arahan.',
   'Add new': 'Tambah baru',
   'Reset to default': 'Kembalikan ke bawaan',
 }

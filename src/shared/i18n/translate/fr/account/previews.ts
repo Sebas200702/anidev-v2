@@ -16,7 +16,7 @@ export const PREVIEWS_FR: Record<string, string> = {
   'we could not say out loud.': 'que nous n’avons pas su dire à voix haute.',
   'Continues at 12:40': 'Reprend à 12:40',
   'Starts from the beginning': 'Reprend depuis le début',
-  'Asks where to start': 'Commence depuis le début',
+  'Asks where to start': 'Demande où commencer',
   Highest: 'Maximale',
   'Opening skipped': 'Opening passé',
   'Skip opening': 'Passer l’opening',

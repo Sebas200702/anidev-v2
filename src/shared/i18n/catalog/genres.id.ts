@@ -55,7 +55,7 @@ export const GENRES_ID: Record<string, string> = {
   sports: 'Olahraga',
   'strategy game': 'Permainan strategi',
   'super power': 'Kekuatan super',
-  supernatural: 'Supernatural',
+  supernatural: 'Supranatural',
   survival: 'Bertahan hidup',
   suspense: 'Ketegangan',
   'team sports': 'Olahraga tim',

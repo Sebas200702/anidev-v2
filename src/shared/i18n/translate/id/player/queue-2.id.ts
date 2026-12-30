@@ -8,13 +8,13 @@ export const QUEUE_2_ID: Record<string, string> = {
   'Turns this player into a room. Your queue comes along and nothing restarts.':
     'Mengubah pemutar ini menjadi ruang. Antrean Anda ikut dan tidak ada yang dimulai ulang.',
   'Bring people to {title}': 'Ajak orang ke {title}',
-  'Read this chapter with others': 'Baca bab ini bersama orang lain',
+  'Read this chapter with others': 'Baca chapter ini bersama orang lain',
   Back: 'Kembali',
   'Back to queue': 'Kembali ke antrean',
   'Select all': 'Pilih semua',
   of: 'dari',
   chosen: 'dipilih',
-  Chapters: 'Bab',
+  Chapters: 'Chapter',
   'Choose {noun} to add': 'Pilih {noun} untuk ditambahkan',
   'Add {count}': 'Tambahkan {count}',
   'Loading {noun}…': 'Memuat {noun}…',
@@ -24,7 +24,7 @@ export const QUEUE_2_ID: Record<string, string> = {
   'The first {shown} of {total} {noun}': '{shown} {noun} pertama dari {total}',
   'All {noun}': 'Semua {noun}',
   'Unwatched episodes': 'Episode belum ditonton',
-  'Unread chapters': 'Bab belum dibaca',
+  'Unread chapters': 'Chapter belum dibaca',
   'Coming later: there is no {noun} history on this device yet':
     'Menyusul: belum ada riwayat {noun} di perangkat ini',
   watching: 'tontonan',
@@ -33,5 +33,5 @@ export const QUEUE_2_ID: Record<string, string> = {
   'Choose which ones · shift-click picks a range':
     'Pilih yang mana · shift-klik memilih rentang',
   'Choose {noun}': 'Pilih {noun}',
-  'CH {number}': 'BAB {number}',
+  'CH {number}': 'CHAPTER {number}',
 }

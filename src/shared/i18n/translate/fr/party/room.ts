@@ -27,7 +27,7 @@ export const ROOM_FR: Record<string, string> = {
   'Previous in queue: {title}': 'Précédent dans la file : {title}',
   'Neighbour items': 'Éléments voisins',
   'This episode': 'Cet épisode',
-  'This song': 'Cette chanson',
+  'This song': 'Ce morceau',
   'This trailer': 'Cette bande-annonce',
   'This chapter': 'Ce chapitre',
   Played: 'Déjà lu',
@@ -60,7 +60,7 @@ export const ROOM_FR: Record<string, string> = {
   'Nothing left in the queue': 'La file est vide',
   'What are we playing?': 'Qu’est-ce qu’on lance ?',
   'Add an episode, a song, a trailer or a chapter to keep going.':
-    'Ajoutez un épisode, une chanson, une bande-annonce ou un chapitre pour continuer.',
+    'Ajoutez un épisode, un morceau, une bande-annonce ou un chapitre pour continuer.',
   'You could not get in': 'Impossible d’entrer',
   'The room did not answer. Check your connection and try again.':
     'La salle n’a pas répondu. Vérifiez votre connexion et réessayez.',

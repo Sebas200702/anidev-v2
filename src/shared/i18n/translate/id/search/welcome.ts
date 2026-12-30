@@ -29,7 +29,7 @@ export const WELCOME_ID: Record<string, string> = {
   'Watch, read and sing in your language.':
     'Tonton, baca, dan bernyanyi dalam bahasa Anda.',
   'Audio, subtitles, chapters and lyrics, where available.':
-    'Audio, subtitle, bab, dan lirik, jika tersedia.',
+    'Audio, subtitle, chapter, dan lirik, jika tersedia.',
   'Illustration of subtitles': 'Ilustrasi subtitle',
   Listen: 'Dengarkan',
   'The openings you never skip.': 'Opening yang tak pernah Anda lewati.',
@@ -72,7 +72,7 @@ export const WELCOME_ID: Record<string, string> = {
   'One page, two pages or one long strip.':
     'Satu halaman, dua halaman, atau satu jalur panjang.',
   'Either direction, with night tones, and resume a chapter.':
-    'Dari arah mana pun, dengan nuansa malam, dan lanjutkan bab.',
+    'Dari arah mana pun, dengan nuansa malam, dan lanjutkan chapter.',
   '{title} in the anime': '{title} dalam anime',
   '1 episode': '1 episode',
   '1 volume': '1 volume',

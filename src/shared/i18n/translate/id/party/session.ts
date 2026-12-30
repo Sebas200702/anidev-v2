@@ -30,7 +30,7 @@ export const SESSION_ID: Record<string, string> = {
   'That could not be asked': 'Permintaan tidak dapat dikirim',
   'Too late for that one.': 'Sudah terlambat untuk yang itu.',
   'said yes': 'menyetujui',
-  'said not now': 'bilang jangan sekarang',
+  'said not now': 'bilang nanti saja',
   'Too late: the room moved on.': 'Terlambat: ruang sudah beralih.',
   // Activity.
   'put on {item}': 'memutar {item}',

@@ -13,7 +13,7 @@ export const UI_4_ID: Record<string, string> = {
   'No pills, gradients or new shapes.': 'Tanpa pil, gradasi, atau bentuk baru.',
   'Characters and artists are portraits.': 'Karakter dan artis berupa potret.',
   'No circles for them.': 'Jangan pakai lingkaran untuk mereka.',
-  Do: 'Boleh',
+  Do: 'Lakukan',
   'Don’t': 'Jangan',
   '--radius-editorial: controls, thumbnails':
     '--radius-editorial: kontrol, thumbnail',

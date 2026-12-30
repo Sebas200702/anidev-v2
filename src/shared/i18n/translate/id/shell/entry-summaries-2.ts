@@ -13,7 +13,7 @@ export const ENTRY_SUMMARIES_2_ID: Record<string, string> = {
   'Icon-only share: native share sheet, else copies the link and says so.':
     'Bagikan hanya ikon: lembar berbagi bawaan, jika tidak ada maka menyalin tautan dan memberi tahu.',
   'Add to queue for a song, anime, manga, episode or chapter. Songs, episodes and chapters are added at once; anime and manga open the player picker. Looks: hero (beside Watch / Read now), overlay (poster corner, shown on hover with a mouse) and row (icon).':
-    'Tambah ke antrean untuk lagu, anime, manga, episode, atau bab. Lagu, episode, dan bab langsung ditambahkan; anime dan manga membuka pemilih pemutar. Gaya: hero (di samping Tonton / Baca sekarang), overlay (sudut poster, tampil saat hover dengan mouse), dan row (ikon).',
+    'Tambah ke antrean untuk lagu, anime, manga, episode, atau chapter. Lagu, episode, dan chapter langsung ditambahkan; anime dan manga membuka pemilih pemutar. Gaya: hero (di samping Tonton / Baca sekarang), overlay (sudut poster, tampil saat hover dengan mouse), dan row (ikon).',
   '"Add to" button of the anime hero: a native details menu with Queue (opens the episode picker) and the List control the page slots in. Closes on an outside press, Escape or the queue pick.':
     'Tombol "Tambahkan ke" pada hero anime: menu details bawaan dengan Antrean (membuka pemilih episode) dan kontrol Daftar yang disisipkan halaman. Tertutup saat menekan di luar, Escape, atau memilih antrean.',
   'Normalised anime/manga status: dot, hollow ring (hiatus) or cross (discontinued) plus a label.':
@@ -61,7 +61,7 @@ export const ENTRY_SUMMARIES_2_ID: Record<string, string> = {
   'Thin brand fill on a neutral track, exposed as a progressbar with its values. Clamped to 0 to 100.':
     'Isian tipis warna merek pada jalur netral, diekspos sebagai progressbar beserta nilainya. Dibatasi 0 sampai 100.',
   'Resume card of the home "continue" section: wide art with progress, title and a mono line (episode and time left, or chapter and page). A list of chapters alone uses the row.':
-    'Kartu lanjutkan di bagian "lanjutkan" beranda: ilustrasi lebar dengan progres, judul, dan baris mono (episode dan sisa waktu, atau bab dan halaman). Daftar yang hanya berisi bab memakai baris.',
+    'Kartu lanjutkan di bagian "lanjutkan" beranda: ilustrasi lebar dengan progres, judul, dan baris mono (episode dan sisa waktu, atau chapter dan halaman). Daftar yang hanya berisi chapter memakai baris.',
   'One bar with the pixel edge — the live instance is this page’s own.':
     'Satu bilah dengan tepi piksel — instans langsungnya adalah milik halaman ini.',
   'Header menu: a signed-in user, or the local profile of a visitor.':

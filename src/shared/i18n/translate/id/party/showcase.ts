@@ -21,7 +21,7 @@ export const SHOWCASE_ID: Record<string, string> = {
   'Create, share, play.': 'Buat, bagikan, putar.',
   'Questions before the first room.': 'Pertanyaan sebelum ruang pertama.',
   'Name of the room, how close this device is to its second, who is inside and the way out.':
-    'Nama ruang, seberapa dekat perangkat ini dengan detiknya, siapa di dalam, dan jalan keluar.',
+    'Nama ruang, seberapa dekat perangkat ini dengan posisi ruang saat ini, siapa di dalam, dan jalan keluar.',
   'Allow, ask first or block each action, for DJs and for listeners.':
     'Izinkan, minta izin dulu, atau blokir tiap tindakan, untuk DJ dan pendengar.',
   'What a person may do in the room and what they have to ask for.':
@@ -34,7 +34,7 @@ export const SHOWCASE_ID: Record<string, string> = {
   'Closing CTA of /party: print the ticket of a new room.':
     'Ajakan penutup /party: cetak tiket ruang baru.',
   'Code typed before': 'Kode yang diketik sebelumnya',
-  'Code error': 'Error kode',
+  'Code error': 'Kesalahan kode',
   'Unknown code': 'Kode tidak dikenal',
   'No room with that code.': 'Tidak ada ruang dengan kode itu.',
   Name: 'Nama',
@@ -48,6 +48,6 @@ export const SHOWCASE_ID: Record<string, string> = {
   Code: 'Kode',
   Typed: 'Diketik',
   Picks: 'Pilihan',
-  'Position (s)': 'Posisi (d)',
+  'Position (s)': 'Posisi (dtk)',
   Playing: 'Memutar',
 }

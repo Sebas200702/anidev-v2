@@ -22,7 +22,7 @@ export const SHOWCASE: Record<string, string> = {
   unscored: 'tanpa skor',
   'no read link': 'tanpa tautan baca',
   'Hero "Start reading": known chapter, loading list, disabled (no chapters).':
-    'Tombol hero "Mulai membaca": chapter diketahui, daftar dimuat, nonaktif (tanpa chapter).',
+    'Tombol hero "Mulai membaca": chapter diketahui, daftar sedang dimuat, nonaktif (tanpa chapter).',
   'List pending': 'Daftar tertunda',
   known: 'diketahui',
   'loading (unknown)': 'memuat (tidak diketahui)',

@@ -9,6 +9,6 @@ export const SERVER_ID: Record<string, string> = {
     'Lagu ini belum punya audio di katalog',
   'Player: {title}': 'Pemutar: {title}',
   '{title} - Anime on AniDev': '{title} - Anime di AniDev',
-  '{title} · Chapter {number} - AniDev': '{title} · Bab {number} - AniDev',
-  'Read {title} chapter {number}': 'Baca {title} bab {number}',
+  '{title} · Chapter {number} - AniDev': '{title} · Chapter {number} - AniDev',
+  'Read {title} chapter {number}': 'Baca {title} chapter {number}',
 }

@@ -99,7 +99,7 @@ export const FACTS_ID: Record<string, string> = {
   Purple: 'Ungu',
   Golden: 'Keemasan',
   Gold: 'Emas',
-  Amber: 'Kuning sawo',
+  Amber: 'Kuning ambar',
   Germany: 'Jerman',
   Spain: 'Spanyol',
   Mexico: 'Meksiko',

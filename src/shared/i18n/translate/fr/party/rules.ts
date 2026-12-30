@@ -6,7 +6,7 @@
 export const RULES_FR: Record<string, string> = {
   'Add content': 'Ajouter du contenu',
   'Put episodes, songs, trailers or chapters in the queue':
-    'Mettre des épisodes, chansons, bandes-annonces ou chapitres dans la file',
+    'Mettre des épisodes, morceaux, bandes-annonces ou chapitres dans la file',
   'Change the order': 'Changer l’ordre',
   'Move anything up or down the queue':
     'Monter ou descendre tout élément de la file',

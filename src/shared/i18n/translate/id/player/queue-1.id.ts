@@ -4,7 +4,7 @@ export const QUEUE_1_ID: Record<string, string> = {
   'You cannot add to this room’s queue':
     'Anda tidak bisa menambahkan ke antrean ruang ini',
   'Already in the queue': 'Sudah ada di antrean',
-  'Clear Up next?': 'Kosongkan Berikutnya?',
+  'Clear Up next?': 'Kosongkan “Berikutnya”?',
   'Queue cleared': 'Antrean dikosongkan',
   'Clear history?': 'Hapus riwayat?',
   'History cleared': 'Riwayat dihapus',
@@ -27,9 +27,9 @@ export const QUEUE_1_ID: Record<string, string> = {
   'Loading more as you watch · {count} more {noun}':
     'Memuat lagi selagi Anda menonton · {count} {noun} lagi',
   episodes: 'episode',
-  chapters: 'bab',
+  chapters: 'chapter',
   episode: 'episode',
-  chapter: 'bab',
+  chapter: 'chapter',
   songs: 'lagu',
   song: 'lagu',
   'Repeat: off': 'Ulangi: mati',

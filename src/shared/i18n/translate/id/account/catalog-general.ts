@@ -7,7 +7,7 @@ export const CATALOG_GENERAL_ID: Record<string, string> = {
   'Ask me': 'Tanyakan saya',
   'Move them as I watch or read': 'Pindahkan saat saya menonton atau membaca',
   'To Watching when you start, to Completed when you finish.':
-    'Ke Sedang ditonton saat Anda mulai, ke Selesai saat Anda tamat.',
+    'Ke Sedang ditonton saat Anda mulai, ke Selesai saat Anda menamatkannya.',
   'An episode counts from': 'Episode dihitung mulai dari',
   'New playlists are': 'Playlist baru bersifat',
   Private: 'Pribadi',

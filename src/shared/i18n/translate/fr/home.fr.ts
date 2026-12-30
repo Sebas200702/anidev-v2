@@ -11,7 +11,7 @@ export const HOME_FR: Record<string, string> = {
   'Score: {score}': 'Note : {score}',
   'Banner image of {title}': 'Bannière de {title}',
   'Popular now': 'Populaires en ce moment',
-  Now: 'maintenant',
+  Now: 'aujourd’hui',
   'Pause autoplay': 'Mettre en pause le défilement',
   'Previous slide': 'Diapositive précédente',
   'Next slide': 'Diapositive suivante',

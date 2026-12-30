@@ -59,7 +59,7 @@ export const CATALOG_PLAYBACK_ID: Record<string, string> = {
   Trailers: 'Trailer',
   'Trailers play inside YouTube, which cannot go over 100 %.':
     'Trailer diputar di dalam YouTube, yang tidak bisa melebihi 100 %.',
-  'Volume normalizer': 'Penormal volume',
+  'Volume normalizer': 'Normalisasi volume',
   'Songs, episodes and films come out at the same level.':
     'Lagu, episode, dan film terdengar pada tingkat yang sama.',
   Equalizer: 'Ekualiser',

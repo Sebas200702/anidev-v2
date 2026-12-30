@@ -20,7 +20,7 @@ export const PREVIEWS_ID: Record<string, string> = {
   Highest: 'Tertinggi',
   'Opening skipped': 'Opening dilewati',
   'Skip opening': 'Lewati opening',
-  '{count} s with both songs': '{count} d dengan kedua lagu',
+  '{count} s with both songs': '{count} dtk dengan kedua lagu',
   'One right after the other': 'Satu langsung setelah yang lain',
   'Audio in {language}': 'Audio dalam {language}',
   'Japanese audio, subtitles in {language}':

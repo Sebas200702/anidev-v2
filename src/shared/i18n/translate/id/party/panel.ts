@@ -73,7 +73,7 @@ export const PANEL_ID: Record<string, string> = {
   Room: 'Ruang',
   unread: 'belum dibaca',
   'Now playing': 'Sedang diputar',
-  'Up next · {count}': 'Selanjutnya · {count}',
+  'Up next · {count}': 'Berikutnya · {count}',
   'Nothing after this. Add something for everyone.':
     'Tidak ada lagi setelah ini. Tambahkan sesuatu untuk semua orang.',
   Clear: 'Kosongkan',

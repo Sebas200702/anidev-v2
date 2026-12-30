@@ -34,7 +34,7 @@ export const ENTRY_PRESETS_2_ID: Record<string, string> = {
   half: 'setengah',
   'almost done': 'hampir selesai',
   'out of range': 'di luar rentang',
-  'chapter list': 'daftar bab',
+  'chapter list': 'daftar chapter',
   'long title': 'judul panjang',
   success: 'berhasil',
   removed: 'dihapus',

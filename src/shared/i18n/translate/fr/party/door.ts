@@ -9,7 +9,7 @@ export const DOOR_FR: Record<string, string> = {
   '{count} reading': '{count} en train de lire',
   '{count} inside': '{count} dans la salle',
   Episode: 'Épisode',
-  Song: 'Chanson',
+  Song: 'Morceau',
   Chapter: 'Chapitre',
   'Episode {number}': 'Épisode {number}',
   'Chapter {number}': 'Chapitre {number}',

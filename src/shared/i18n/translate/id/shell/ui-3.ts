@@ -20,7 +20,7 @@ export const UI_3_ID: Record<string, string> = {
     'Baris netral: ilustrasi kecil polos, lalu skor, aksi, atau panah di ujungnya.',
   'Current row.': 'Baris saat ini.',
   'An accent line at the left; episode, chapter, related and review rows share it.':
-    'Garis aksen di kiri; dipakai baris episode, bab, karya terkait, dan ulasan.',
+    'Garis aksen di kiri; dipakai baris episode, chapter, karya terkait, dan ulasan.',
   'Song row.': 'Baris lagu.',
   'Track lists on anime, artist and search pages; second row playing.':
     'Daftar trek di halaman anime, artis, dan pencarian; baris kedua sedang diputar.',

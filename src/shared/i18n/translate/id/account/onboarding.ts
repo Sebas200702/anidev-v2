@@ -64,7 +64,7 @@ export const ONBOARDING_ID: Record<string, string> = {
   Daily: 'Setiap hari',
   Weekly: 'Setiap minggu',
   Monthly: 'Setiap bulan',
-  'How big a fan are you?': 'Seberapa besar Anda menggemarinya?',
+  'How big a fan are you?': 'Seberapa besar Anda menggemari anime?',
   Casual: 'Santai',
   Regular: 'Rutin',
   Superfan: 'Penggemar berat',

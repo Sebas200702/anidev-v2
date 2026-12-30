@@ -48,21 +48,21 @@ export const ENTRY_SUMMARIES_4_ID: Record<string, string> = {
   'Field that accepts any YouTube link (youtu.be, watch, Shorts, start time) with inline feedback and play or queue actions.':
     'Kolom yang menerima tautan YouTube apa pun (youtu.be, watch, Shorts, waktu mulai) dengan umpan balik langsung serta aksi putar atau antrekan.',
   'Asks which episodes or chapters of an anime or manga to queue: all, unwatched (locked until there is a watch history) or a checklist with shift-click ranges. A modal dialog from md up, a bottom sheet below; the shared toaster confirms each add.':
-    'Menanyakan episode atau bab anime atau manga mana yang akan diantrekan: semua, belum ditonton (terkunci sampai ada riwayat tonton), atau daftar centang dengan rentang shift-klik. Dialog modal mulai md, lembar bawah di bawahnya; toaster bersama mengonfirmasi setiap penambahan.',
+    'Menanyakan episode atau chapter anime atau manga mana yang akan diantrekan: semua, belum ditonton (terkunci sampai ada riwayat tonton), atau daftar centang dengan rentang shift-klik. Dialog modal mulai md, lembar bawah di bawahnya; toaster bersama mengonfirmasi setiap penambahan.',
   'Frame of the queue on pages without a dock: a non-modal 400 px panel from md up, a bottom sheet below. It wraps the same queue list as the side column.':
     'Bingkai antrean pada halaman tanpa dok: panel non-modal 400 px mulai md, lembar bawah di bawahnya. Membungkus daftar antrean yang sama dengan kolom samping.',
   'Bottom bar of the player below md: thumbnail by kind, title, 44 px buttons and a progress line. Swipe down closes it, swipe up opens the item page.':
     'Bilah bawah pemutar di bawah md: thumbnail sesuai jenis, judul, tombol 44 px, dan garis progres. Usap ke bawah untuk menutup, usap ke atas untuk membuka halaman item.',
   'Docked manga reader: tall reading frame plus the page bar. Open a chapter, turn pages, switch language; navigate away and the cover with the current page floats in the mini-player.':
-    'Pembaca manga tertambat: bingkai baca tinggi beserta bilah halaman. Buka bab, balik halaman, ganti bahasa; pindah halaman dan sampul dengan halaman saat ini mengambang di pemutar mini.',
+    'Pembaca manga tertambat: bingkai baca tinggi beserta bilah halaman. Buka chapter, balik halaman, ganti bahasa; pindah halaman dan sampul dengan halaman saat ini mengambang di pemutar mini.',
   'Docked reader bar on the shared ControlBar, as the manga figure draws it: next-page hero, page numbers around the sectioned track, previous page and thumbnails, the gear and the immersive view; meta line below.':
     'Bilah pembaca tertambat pada ControlBar bersama, seperti pada gambar manga: tombol utama halaman berikutnya, nomor halaman di sekitar jalur bersegmen, halaman sebelumnya dan thumbnail, roda gigi, dan tampilan imersif; baris info di bawahnya.',
   'Chapter drawer of the reader: number and title per row, read and current state, listbox with arrow keys, opens on the current chapter. Never names a source.':
-    'Laci bab pada pembaca: nomor dan judul per baris, status sudah dibaca dan saat ini, listbox dengan tombol panah, terbuka pada bab saat ini. Tidak pernah menyebut sumber.',
+    'Laci chapter pada pembaca: nomor dan judul per baris, status sudah dibaca dan saat ini, listbox dengan tombol panah, terbuka pada chapter saat ini. Tidak pernah menyebut sumber.',
   'Chapter-end card, thumbnail tray and the settings sheet (page animation, background, brightness, margin crop, night filter) over the reading surface.':
-    'Kartu akhir bab, baki thumbnail, dan lembar pengaturan (animasi halaman, latar, kecerahan, pangkas margin, filter malam) di atas bidang baca.',
+    'Kartu akhir chapter, baki thumbnail, dan lembar pengaturan (animasi halaman, latar, kecerahan, pangkas margin, filter malam) di atas bidang baca.',
   'Reader card of the mini-player (mockup FIG. 28): grip strip, current page, title with chapter and page counter, previous and next page, open reader and close, and a flush page line. No play/pause: a chapter is read, not played.':
-    'Kartu pembaca pada pemutar mini (mockup FIG. 28): jalur pegangan, halaman saat ini, judul dengan bab dan penghitung halaman, halaman sebelumnya dan berikutnya, buka pembaca dan tutup, serta garis halaman yang rata tepi. Tanpa putar/jeda: bab dibaca, bukan diputar.',
+    'Kartu pembaca pada pemutar mini (mockup FIG. 28): jalur pegangan, halaman saat ini, judul dengan chapter dan penghitung halaman, halaman sebelumnya dan berikutnya, buka pembaca dan tutup, serta garis halaman yang rata tepi. Tanpa putar/jeda: chapter dibaca, bukan diputar.',
   'Dock of an episode page: the persistent player plays the episode over the frame, the bar sits below and navigating away keeps it in the mini-player.':
     'Dok halaman episode: pemutar persisten memutar episode di atas bingkai, bilah berada di bawahnya, dan saat pindah halaman tetap diputar di pemutar mini.',
   'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / QUALITY / ENHANCE / SPEED tickets.':
@@ -78,5 +78,5 @@ export const ENTRY_SUMMARIES_4_ID: Record<string, string> = {
   'What the picture area shows while a TV plays the media: the artwork behind a dark scrim, the destination and the way back. The local video and the image filters stay off.':
     'Yang ditampilkan area gambar saat TV memutar media: ilustrasi di balik lapisan gelap, tujuan, dan cara kembali. Video lokal dan filter gambar tetap mati.',
   'Bubble over the episode timeline while hovering or scrubbing: a 160 px storyboard frame (here a rectangle of the artwork), the time and the chapter title. Without a storyboard it falls back to a hidden low-quality video, and without that to the time alone.':
-    'Gelembung di atas linimasa episode saat hover atau menggeser: bingkai storyboard 160 px (di sini persegi dari ilustrasi), waktu, dan judul bab. Tanpa storyboard, dipakai video tersembunyi berkualitas rendah, dan tanpa itu hanya waktu.',
+    'Gelembung di atas linimasa episode saat hover atau menggeser: bingkai storyboard 160 px (di sini persegi dari ilustrasi), waktu, dan judul chapter. Tanpa storyboard, dipakai video tersembunyi berkualitas rendah, dan tanpa itu hanya waktu.',
 }
