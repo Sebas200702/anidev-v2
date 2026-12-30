@@ -100,6 +100,9 @@ export const MUSIC_BLOCKED_SOURCE_HOSTS = [
   'scdn.co',
 ] as const
 
+/** Provider label of sources read from `music_resolution`. */
+export const MUSIC_STORED_SOURCE_PROVIDER = 'stored'
+
 /** Scraper endpoint that resolves the raw lyrics of one music track. */
 export const MUSIC_LYRICS_PATH = '/v1/resolve-lyrics'
 
