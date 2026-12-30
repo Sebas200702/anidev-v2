@@ -80,7 +80,7 @@ export const TIME: Record<string, string> = {
     'No se pudo guardar: {shows}. Vuelve a intentarlo.',
   'Saved {shows} to your list': 'Guardado en tu lista: {shows}',
   'Saved {shows} to your list, {count} already there':
-    'Guardado en tu lista: {shows}; ya estaban: {count}',
+    'Guardado en tu lista: {shows} ({count} ya en la lista)',
   '{count} episode': '{count} episodio',
   '{count} episodes': '{count} episodios',
   '{count} chapter': '{count} capítulo',
@@ -88,5 +88,5 @@ export const TIME: Record<string, string> = {
   '{shown} most followed of {total} chapters':
     '{shown} más seguidos de {total} capítulos',
   '{year} (date TBA)': '{year} (fecha por confirmar)',
-  '{month} {year} (day TBA)': '{month} {year} (día por confirmar)',
+  '{month} {year} (day TBA)': '{month} de {year} (día por confirmar)',
 }

@@ -19,7 +19,7 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Per-catalog filter panel (switch Catalog); a bottom sheet on phones.':
     'Panel de filtros por catálogo (cambia el catálogo); hoja inferior en teléfonos.',
   'Applied filters; each chip links to the URL without it.':
-    'Filtros aplicados; cada etiqueta enlaza a la URL sin él.',
+    'Filtros aplicados; cada etiqueta enlaza a la URL sin ese filtro.',
   'Eyebrow, mono heading and results summary of the search page.':
     'Antetítulo, encabezado monoespaciado y resumen de resultados de la página de búsqueda.',
   'Hits in each catalog’s card: posters, books, songs, portraits or rows.':
@@ -59,7 +59,7 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Home closing CTA: find by name or by screenshot, beside one featured anime.':
     'Llamado final del inicio: buscar por nombre o por captura, junto a un anime destacado.',
   'Compact popover under the camera button: a small drop area, browse and a pasted image link. Dropping a file on the bar searches; the bar shows a small chip (thumbnail, spinner, clear) instead of covering the page. Esc, a click outside or the camera closes it.':
-    'Ventana compacta bajo el botón de la cámara: un área pequeña para soltar, explorar y un enlace de imagen pegado. Soltar un archivo en la barra busca; la barra muestra una etiqueta pequeña (miniatura, indicador, borrar) en vez de tapar la página. Esc, un clic afuera o la cámara la cierran.',
+    'Ventana compacta bajo el botón de la cámara: un área pequeña para soltar, opción para explorar archivos y un enlace de imagen pegado. Soltar un archivo en la barra inicia la búsqueda; la barra muestra una etiqueta pequeña (miniatura, indicador, borrar) en vez de tapar la página. Esc, un clic afuera o la cámara la cierran.',
   'The product landing (/welcome): the opening carousel and its sections, with manga shown by its covers; a section without data is left out.':
     'La portada del producto (/welcome): el carrusel inicial y sus secciones, con el manga mostrado por sus portadas; una sección sin datos se omite.',
   'One preference and its control.': 'Una preferencia y su control.',
@@ -76,7 +76,7 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Keyboard shortcuts of the app with their current keys.':
     'Atajos de teclado de la app con sus teclas actuales.',
   'Uncovers the parts marked as spoilers; the optional button uncovers all of them.':
-    'Descubre las partes marcadas como spoilers; el botón opcional las descubre todas.',
+    'Revela las partes marcadas como spoilers; el botón opcional las revela todas.',
   'Status select + optimistic PUT/DELETE; anonymous viewers get a sign-in link.':
     'Selector de estado con PUT/DELETE optimista; quien no inició sesión ve un enlace para entrar.',
   'Answers of the first onboarding step. The page adds the live preview and the image pickers.':

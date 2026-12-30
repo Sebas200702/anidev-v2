@@ -2,7 +2,7 @@
 export const QUEUE_1_ES: Record<string, string> = {
   'Asked to add {title}': 'Pediste añadir {title}',
   'You cannot add to this room’s queue':
-    'No puedes añadir a la cola de esta sala',
+    'No puedes añadir nada a la cola de esta sala',
   'Already in the queue': 'Ya está en la cola',
   'Clear Up next?': '¿Vaciar «A continuación»?',
   'Queue cleared': 'Cola vaciada',

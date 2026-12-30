@@ -22,7 +22,7 @@ export const UI_4_PT: Record<string, string> = {
   Round: 'Redondo',
   'site users, discs, swatches': 'usuários do site, discos, amostras de cor',
   '2px, at rest': '2px, em repouso',
-  '4px, hover and popovers': '4px, com o cursor sobre e em popovers',
+  '4px, hover and popovers': '4px, ao passar o cursor e em popovers',
   '1px border': 'Borda de 1px',
   'neutral-800: dividers between rows': 'neutral-800: divisores entre linhas',
   '2px border-strong': 'border-strong de 2px',

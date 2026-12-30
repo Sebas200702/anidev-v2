@@ -19,3 +19,5 @@ Second interface language (`pt-BR`, prefix `/pt`), on the base built for Spanish
 - **L2** (2026-12-30): glossary: "você"; mangá; opening → abertura; ending → encerramento; anime, AniDev, AniParty, OVA, ONA, shonen, shojo, seinen, josei kept.
 - **L3** (2026-12-30): translations are machine written, not checked by a person. Composed phrases with `{noun}` can disagree in gender.
 - **L4** (2026-12-30): checked in a browser: `/pt` and `/pt/anime` only. E2E not run.
+- **L5** (2026-12-30): user asked for an outside review with Gemini (Antigravity CLI) of Spanish and Portuguese. 12 of 23 batches done before the quota ran out; 135 corrections applied, 9 rejected. Pending: closed catalogs, person facts, part of library and account.
+- **L6** (2026-12-30): glossary lessons for the next languages: count "anime/manga" takes the plural of the language; "play" in party rooms is "reproducir/reproduzir"; `{time}` in party is a clock time; "Now" in year ranges means "present".

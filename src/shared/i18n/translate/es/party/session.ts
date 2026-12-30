@@ -28,7 +28,7 @@ export const SESSION_ES: Record<string, string> = {
   'Too many asks at once. Wait a moment.':
     'Demasiadas peticiones a la vez. Espera un momento.',
   'That could not be asked': 'No se pudo pedir',
-  'Too late for that one.': 'Ya es tarde para esa.',
+  'Too late for that one.': 'Ya es tarde para eso.',
   'said yes': 'dijo que sí',
   'said not now': 'dijo que ahora no',
   'Too late: the room moved on.': 'Demasiado tarde: la sala ya avanzó.',
@@ -53,7 +53,7 @@ export const SESSION_ES: Record<string, string> = {
   left: 'salió',
   'is a DJ now': 'ahora es DJ',
   'is the host now': 'ahora es anfitrión',
-  'Now on: {title}': 'Ahora suena: {title}',
+  'Now on: {title}': 'Reproduciendo ahora: {title}',
   // Managing the room.
   'That did not go through': 'No se completó',
   '{count} permission of their own will be lost.':
@@ -110,8 +110,10 @@ export const SESSION_ES: Record<string, string> = {
   'Take out': 'Quitar',
   'Removed from the queue': 'Quitado de la cola',
   "Clear the room's queue?": '¿Vaciar la cola de la sala?',
-  '{count} thing goes, for everyone.': 'Se va {count} cosa, para todos.',
-  '{count} things go, for everyone.': 'Se van {count} cosas, para todos.',
+  '{count} thing goes, for everyone.':
+    'Se quitará {count} elemento para todos.',
+  '{count} things go, for everyone.':
+    'Se quitarán {count} elementos para todos.',
   'Room queue cleared': 'Cola de la sala vaciada',
   'Your queue did not come along': 'Tu cola no vino contigo',
 }

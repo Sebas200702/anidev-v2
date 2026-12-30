@@ -7,7 +7,7 @@ export const PAGES_5_PT: Record<string, string> = {
   'A quote is not in the facts': 'Uma citação não está nos fatos',
   'A name is not in the facts': 'Um nome não está nos fatos',
   'A phrase says more than the facts': 'Uma frase diz mais que os fatos',
-  'A spelling looks wrong': 'Uma palavra parece escrita errada',
+  'A spelling looks wrong': 'Uma palavra parece ter erro de grafia',
   'The text cites a fact that does not exist':
     'O texto cita um fato que não existe',
   'A paragraph has no fact behind it':

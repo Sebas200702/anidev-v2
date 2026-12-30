@@ -1,6 +1,6 @@
 /** Showcase, design system and listing page titles. */
 export const UI_3_PT: Record<string, string> = {
-  Hover: 'Cursor sobre',
+  Hover: 'Ao passar o cursor',
   Focus: 'Foco',
   Disabled: 'Desativado',
   'Anime card.': 'Cartão de anime.',
@@ -20,7 +20,7 @@ export const UI_3_PT: Record<string, string> = {
     'Uma linha neutra: imagem pequena e simples e nota, ação ou seta no final.',
   'Current row.': 'Linha atual.',
   'An accent line at the left; episode, chapter, related and review rows share it.':
-    'Uma linha de destaque à esquerda; as linhas de episódios, capítulos, relacionados e revisão a compartilham.',
+    'Uma linha de destaque à esquerda; as linhas de episódios, capítulos, relacionados e resenhas a compartilham.',
   'Song row.': 'Linha de música.',
   'Track lists on anime, artist and search pages; second row playing.':
     'Listas de faixas nas páginas de anime, artista e busca; a segunda linha está tocando.',

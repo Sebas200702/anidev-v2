@@ -40,9 +40,9 @@ export const TERMS_PT: Record<string, string> = {
     'Você pode pedir a exclusão da conta a qualquer momento escrevendo para o endereço da [página de contato](/contact). Veja a [política de privacidade](/privacy) para saber o que é removido.',
   'Third-party content': 'Conteúdo de terceiros',
   'AniDev does not host video files. Episodes and theme media come from third-party providers and are not stored by AniDev. Catalog data and artwork come from MyAnimeList, AniList, TheTVDB, fanart.tv and AnimeThemes, and belong to their respective owners.':
-    'O AniDev não hospeda arquivos de vídeo. Os episódios e os arquivos de temas vêm de provedores terceiros e não são armazenados pelo AniDev. Os dados e artes do catálogo vêm do MyAnimeList, AniList, TheTVDB, fanart.tv e AnimeThemes, e pertencem a seus respectivos proprietários.',
+    'O AniDev não hospeda arquivos de vídeo. Os episódios e as mídias de abertura e encerramento vêm de provedores terceiros e não são armazenados pelo AniDev. Os dados e artes do catálogo vêm do MyAnimeList, AniList, TheTVDB, fanart.tv e AnimeThemes, e pertencem a seus respectivos proprietários.',
   'We do not control those providers, so we cannot promise that any episode, source, subtitle or dub is available, accurate or lawful in your country. Check what you are allowed to watch where you live.':
-    'Não controlamos esses provedores, portanto não podemos prometer que qualquer episódio, fonte, legenda ou dublagem esteja disponível, correto ou legal no seu país. Verifique o que você tem permissão para assistir onde mora.',
+    'Não controlamos esses provedores, portanto não podemos prometer que qualquer episódio, fonte, legenda ou dublagem esteja disponível, correta ou legal no seu país. Verifique o que você tem permissão para assistir onde mora.',
   [`If you own rights to something linked from AniDev and want it removed, write to ${MAIL} with the page and what you want removed.`]: `Se você detém direitos sobre algo vinculado pelo AniDev e quer que seja removido, escreva para ${MAIL} informando a página e o que deseja remover.`,
   'Availability and liability': 'Disponibilidade e responsabilidade',
   'AniDev is made by volunteers and provided without warranties of any kind. It can be slow, change or go offline without notice. To the extent the law allows, the authors are not liable for losses that come from using the site or relying on its data.':
@@ -50,5 +50,5 @@ export const TERMS_PT: Record<string, string> = {
   [`The source code is public on [GitHub](${REPO_URL}) and is governed by the license in that repository, not by these terms. Report problems in the [issue tracker](${ISSUES_URL}).`]: `O código-fonte é público no [GitHub](${REPO_URL}) e é regido pela licença desse repositório, não por estes termos. Relate problemas no [issue tracker](${ISSUES_URL}).`,
   Changes: 'Alterações',
   'We may update these terms. The date at the top shows the latest version; using the site after a change means you accept it. Questions go to the [contact page](/contact).':
-    'Podemos atualizar estes termos. A data no topo mostra a versão mais recente; usar o site após uma mudança significa que você a aceita. Dúvidas vão para a [página de contato](/contact).',
+    'Podemos atualizar estes termos. A data no topo mostra a versão mais recente; usar o site após uma mudança significa que você a aceita. Em caso de dúvidas, acesse a [página de contato](/contact).',
 }

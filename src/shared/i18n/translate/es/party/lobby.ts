@@ -133,5 +133,5 @@ export const LOBBY_ES: Record<string, string> = {
   'Anime, music or manga': 'Anime, música o manga',
   'Open a room': 'Abrir una sala',
   'Picking what to play': 'Eligiendo qué poner',
-  'Playing right now': 'Sonando ahora',
+  'Playing right now': 'Reproduciendo ahora',
 }

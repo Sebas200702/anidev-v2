@@ -28,7 +28,7 @@ export const PRIVACY_RETENTION_ES: Record<string, string> = {
     'Desactiva Ayudar a mejorar la búsqueda por imagen en Preferencias → Privacidad.',
   'Player settings, queue, positions and cookies in your browser':
     'Configuración del reproductor, cola, posiciones y cookies en tu navegador',
-  'Until you clear them.': 'Hasta que los borres.',
+  'Until you clear them.': 'Hasta que las borres.',
   'Clear the site data in your browser settings.':
     'Borra los datos del sitio en la configuración de tu navegador.',
   [`Account data stays while your account exists. To delete your account or any of its data, write to ${MAIL} from the address of the account. Deleting an account also removes its profile, lists, progress, playlists and search history.`]: `Los datos de la cuenta se conservan mientras la cuenta exista. Para eliminar tu cuenta o cualquiera de sus datos, escribe a ${MAIL} desde el correo de la cuenta. Al eliminar una cuenta también se eliminan su perfil, listas, progreso, playlists e historial de búsqueda.`,

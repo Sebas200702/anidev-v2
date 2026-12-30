@@ -9,7 +9,7 @@ export const SHOWCASE_PT: Record<string, string> = {
   'Public rooms, newest first; streamed into the lobby.':
     'Salas públicas, as mais novas primeiro; carregadas por streaming na página do AniParty.',
   'An open room: what plays, how far in, and who is inside.':
-    'Uma sala aberta: o que toca, em que ponto está e quem está nela.',
+    'Uma sala aberta: o que está sendo reproduzido, em que ponto está e quem está nela.',
   'An open room as a row, the phone view of the card.':
     'Uma sala aberta em linha, a versão de celular do cartão.',
   'What an invited person sees before going in.':
@@ -18,10 +18,10 @@ export const SHOWCASE_PT: Record<string, string> = {
     'O que fazem anfitriões, DJs e ouvintes.',
   'Anime, music or manga: what a room can start with.':
     'Anime, música ou mangá: com o que uma sala pode começar.',
-  'Create, share, play.': 'Criar, compartilhar, tocar.',
+  'Create, share, play.': 'Criar, compartilhar, reproduzir.',
   'Questions before the first room.': 'Perguntas antes da primeira sala.',
   'Name of the room, how close this device is to its second, who is inside and the way out.':
-    'Nome da sala, quão perto este dispositivo está do segundo dela, quem está dentro e a saída.',
+    'Nome da sala, quão perto este dispositivo está do segundo atual da sala, quem está dentro e a saída.',
   'Allow, ask first or block each action, for DJs and for listeners.':
     'Permitir, pedir antes ou bloquear cada ação, para DJs e para ouvintes.',
   'What a person may do in the room and what they have to ask for.':
@@ -50,5 +50,5 @@ export const SHOWCASE_PT: Record<string, string> = {
   Typed: 'Digitado',
   Picks: 'Opções',
   'Position (s)': 'Posição (s)',
-  Playing: 'Tocando',
+  Playing: 'Reproduzindo',
 }

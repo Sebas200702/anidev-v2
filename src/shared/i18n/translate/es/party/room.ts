@@ -67,7 +67,7 @@ export const ROOM_ES: Record<string, string> = {
   'See open rooms': 'Ver salas abiertas',
   'Getting you back in': 'Volviendo a la sala',
   'The room keeps playing. You land right where everyone else is.':
-    'La sala sigue reproduciendo. Entras justo donde van los demás.',
+    'La sala sigue reproduciendo. Entras justo donde están los demás.',
   'Waiting for everyone': 'Esperando a todos',
   'It starts for all of you at once, as soon as it has loaded.':
     'Empieza para todos a la vez, en cuanto cargue.',
@@ -85,7 +85,7 @@ export const ROOM_ES: Record<string, string> = {
   'That did not work. Try again.': 'No funcionó. Vuelve a intentarlo.',
   '{kind} · From your player': '{kind} · De tu reproductor',
   'Your queue of {count} comes along': 'Tu cola de {count} viene contigo',
-  'Everyone lands where you are': 'Todos entran donde vas tú',
+  'Everyone lands where you are': 'Todos entran donde estás tú',
   'Give the room a name': 'Ponle un nombre a la sala',
   'Use at least {count} characters': 'Usa al menos {count} caracteres',
   'You already have {count} rooms open. Close one first.':

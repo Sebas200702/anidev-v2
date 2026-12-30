@@ -5,7 +5,8 @@ export const LANDING_PT: Record<string, string> = {
     'Não foi possível carregar os animes agora',
   'Airing next': 'Próximas exibições',
   'Full calendar': 'Calendário completo',
-  'No upcoming episode is known.': 'Nenhum próximo episódio é conhecido.',
+  'No upcoming episode is known.':
+    'Não há informações sobre próximos episódios.',
   'Browse by decade': 'Explorar por década',
   'By genre': 'Por gênero',
   'All genres': 'Todos os gêneros',
@@ -25,7 +26,7 @@ export const LANDING_PT: Record<string, string> = {
   tonight: 'hoje à noite',
   Score: 'Nota',
   'Deal again': 'Dar as cartas de novo',
-  'One of three, face down': 'Uma de três, viradas para baixo',
+  'One of three, face down': 'Uma de três, virada para baixo',
   'Browse anime': 'Explorar animes',
   'Turn one over.': 'Vire uma.',
   'MyAnimeList rank': 'Posição no MyAnimeList',

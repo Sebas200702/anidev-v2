@@ -1,7 +1,7 @@
 /** Showcase entry summaries. */
 export const ENTRY_SUMMARIES_1_PT: Record<string, string> = {
   'The five pill variants, with icon, loading and disabled states.':
-    'As cinco variantes de botão arredondado, com estados de ícone, carregamento e desativado.',
+    'As cinco variantes de botão arredondado, com ícone e estados de carregamento e desativado.',
   'The brand mark (A + >_); the prompt takes the accent color.':
     'O símbolo da marca (A + >_); o prompt usa a cor de destaque.',
   'Degraded-page fallback. Renders its own heading, as it does on a real 503.':
@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_1_PT: Record<string, string> = {
   'Opening of a long-form page: kicker, display title, lede, meta chips.':
     'Abertura de uma página de texto longo: chapéu, título grande, linha fina e etiquetas de dados.',
   'At-a-glance points: icon badge, title and one-liner in a bordered grid.':
-    'Pontos em um relance: selo com ícone, título e uma linha em uma grade com borda.',
+    'Pontos em um relance: selo com ícone, título e texto de uma linha em uma grade com borda.',
   'Anchor cards to the sections of a page, each with an icon and a count.':
     'Cartões que levam às seções de uma página, cada um com um ícone e uma quantidade.',
   'Closing "still stuck?" card with a primary and a secondary link.':
@@ -39,7 +39,7 @@ export const ENTRY_SUMMARIES_1_PT: Record<string, string> = {
   'Author, licence and file page of a Wikimedia Commons photo, or the X profile a portrait comes from.':
     'Autor, licença e página do arquivo de uma foto do Wikimedia Commons, ou o perfil do X de onde vem um retrato.',
   'Opening of /about: statement, live catalog numbers and its pixel scene.':
-    'Abertura de /about: declaração, números do catálogo ao vivo e sua cena pixelada.',
+    'Abertura de /about: declaração, números do catálogo em tempo real e sua cena pixelada.',
   'Feature block: copy beside a visual slot, alternating sides. Filled here with placeholder tiles.':
     'Bloco de recurso: texto ao lado de um espaço visual, alternando os lados. Aqui, preenchido com blocos de exemplo.',
   'The four promises as a bordered grid.':
@@ -78,7 +78,7 @@ export const ENTRY_SUMMARIES_1_PT: Record<string, string> = {
   'An endpoint path with its :param segments highlighted.':
     'O caminho de um endpoint com os segmentos :param realçados.',
   'Dark editorial tokens: type, color, buttons, surfaces, rules.':
-    'Tokens editoriais escuros: tipografia, cor, botões, superfícies e regras.',
+    'Tokens editoriais escuros: tipografia, cor, botões, superfícies e linhas divisórias.',
   'Token-driven gradient scrim, shown over a sample image.':
     'Degradê de sobreposição baseado em tokens, mostrado sobre uma imagem de exemplo.',
   'Full-screen dialog for a group of image links: zoom, pan, rotate, prev/next, download. Click a sample to open it.':

@@ -28,7 +28,7 @@ export const LYRICS_1_PT: Record<string, string> = {
   Subtle: 'Sutil',
   Vivid: 'Vívido',
   'this song': 'esta música',
-  'We don’t have the lyrics for': 'Ainda não temos a letra de',
+  'We don’t have the lyrics for': 'Ainda não temos a letra para',
   'yet.': '.',
   Romaji: 'Romaji',
   Spanish: 'Espanhol',

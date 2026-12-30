@@ -23,7 +23,7 @@ export const MISC_ES: Record<string, string> = {
   'Next / previous': 'Siguiente / anterior',
   'Skip segment': 'Saltar segmento',
   Window: 'Ventana',
-  'Move mini player': 'Mover minireproductor',
+  'Move mini player': 'Mover minirreproductor',
   'Reorder in queue': 'Reordenar en la cola',
   'Shift+{key}': 'Mayús+{key}',
   'Alt+arrows': 'Alt+flechas',

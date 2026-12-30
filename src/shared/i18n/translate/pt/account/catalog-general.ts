@@ -81,7 +81,7 @@ export const CATALOG_GENERAL_PT: Record<string, string> = {
   'Title A–Z': 'Título A–Z',
   Spoilers: 'Spoilers',
   'Cover what gives away a story until you press it.':
-    'Cobrir o que entrega a história até você tocar.',
+    'Cubra o que entrega a história até você tocar.',
   'In episodes, cover': 'Nos episódios, cobrir',
   'The episode number always shows.': 'O número do episódio sempre aparece.',
   Thumbnail: 'Miniatura',

@@ -19,7 +19,7 @@ export const ENTRY_SUMMARIES_5_PT: Record<string, string> = {
   'Per-catalog filter panel (switch Catalog); a bottom sheet on phones.':
     'Painel de filtros por catálogo (troque o catálogo); painel inferior em celulares.',
   'Applied filters; each chip links to the URL without it.':
-    'Filtros aplicados; cada etiqueta leva à URL sem ele.',
+    'Filtros aplicados; cada etiqueta leva à URL sem esse filtro.',
   'Eyebrow, mono heading and results summary of the search page.':
     'Antetítulo, título monoespaçado e resumo dos resultados da página de busca.',
   'Hits in each catalog’s card: posters, books, songs, portraits or rows.':

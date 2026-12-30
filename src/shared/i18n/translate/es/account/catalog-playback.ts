@@ -28,7 +28,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   'Play something similar': 'Reproducir algo parecido',
   Exit: 'Salir',
   'It follows you around AniDev.': 'Te acompaña por AniDev.',
-  'Use the mini player': 'Usar el minireproductor',
+  'Use the mini player': 'Usar el minirreproductor',
   'When I leave the player': 'Cuando salgo del reproductor',
   'Only sound': 'Solo sonido',
   For: 'Para',
@@ -50,7 +50,7 @@ export const CATALOG_PLAYBACK_ES: Record<string, string> = {
   Float: 'Ventana flotante',
   'Remember my changes in each title': 'Recordar mis cambios en cada título',
   'Language, server, speed and manga layout.':
-    'Idioma, servidor, velocidad y diseño de manga.',
+    'Idioma, servidor, velocidad y disposición del manga.',
   'Volume and equalizer for everything AniDev plays.':
     'Volumen y ecualizador para todo lo que reproduce AniDev.',
   General: 'General',

@@ -21,7 +21,7 @@ export const CATALOG_READING_PT: Record<string, string> = {
     'Redesenha as linhas com sua placa de vídeo.',
   Ultra: 'Ultra',
   'Ultra+': 'Ultra+',
-  'My own, from the player': 'A minha, do player',
+  'My own, from the player': 'O meu, do player',
   'Turn it off if the video stutters': 'Desligar se o vídeo travar',
   'See every change on the picture.': 'Veja cada mudança na imagem.',
   Color: 'Cor',
@@ -52,7 +52,7 @@ export const CATALOG_READING_PT: Record<string, string> = {
   'No effect': 'Sem efeito',
   'Comfort for your eyes.': 'Conforto para seus olhos.',
   'Warmer, with less blue light.': 'Mais quente, com menos luz azul.',
-  Warmth: 'Temperatura quente',
+  Warmth: 'Tom quente',
   Account: 'Conta',
   'Sign-in and security': 'Login e segurança',
   'How you enter and where you are signed in.':

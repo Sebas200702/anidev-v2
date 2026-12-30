@@ -70,10 +70,10 @@ export const DOCS_ENDPOINTS_PT: Record<string, string> = {
   'Published playlists.': 'Playlists publicadas.',
   'Filter by playlist name.': 'Filtrar por nome da playlist.',
   'Search a catalog by text. Closest matches first, then the most popular.':
-    'Busca um catálogo por texto. Primeiro as correspondências mais próximas, depois as mais populares.',
+    'Busca em um catálogo por texto. Primeiro as correspondências mais próximas, depois as mais populares.',
   'Search text. Every type needs at least 3 characters.':
     'Texto da busca. Todos os tipos exigem pelo menos 3 caracteres.',
-  'Catalog to search.': 'Catálogo a buscar.',
+  'Catalog to search.': 'Catálogo no qual buscar.',
   'Searches people are running right now.':
     'Buscas que as pessoas estão fazendo agora.',
   'Entries to return.': 'Entradas a retornar.',

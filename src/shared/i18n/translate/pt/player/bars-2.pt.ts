@@ -9,7 +9,7 @@ export const BARS_2_PT: Record<string, string> = {
   Resize: 'Redimensionar',
   'Expand player': 'Expandir player',
   'This item has no page to expand to yet':
-    'Este item ainda não tem uma página para expandir',
+    'Este item ainda não tem uma página para expandir o player',
   'Previous page': 'Página anterior',
   'Next page': 'Próxima página',
   'The player stopped working': 'O player parou de funcionar',

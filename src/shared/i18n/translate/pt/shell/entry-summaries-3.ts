@@ -77,6 +77,6 @@ export const ENTRY_SUMMARIES_3_PT: Record<string, string> = {
   'Tag, date and countdown of an unaired episode; the date follows the viewer zone when the hour is known.':
     'Etiqueta, data e contagem regressiva de um episódio não exibido; a data segue seu fuso horário quando a hora é conhecida.',
   'Title, date and lead story of the landing.':
-    'Título, data e matéria principal da página inicial.',
+    'Título, data e matéria principal da capa.',
   'Section filter as plain links.': 'Filtro de seção como links simples.',
 }

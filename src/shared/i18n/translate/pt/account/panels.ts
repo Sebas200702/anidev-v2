@@ -25,7 +25,7 @@ export const PANELS_PT: Record<string, string> = {
   Stepper: 'Contador',
   'A number in a range.': 'Um número dentro de um intervalo.',
   'Choices and where you stopped watching or reading. Off: this device keeps its own.':
-    'Suas escolhas e onde você parou de assistir ou ler. Desligado: este dispositivo guarda o próprio.',
+    'Suas escolhas e onde você parou de assistir ou ler. Desligado: este dispositivo guarda os próprios dados.',
   'The same on all my devices': 'Igual em todos os meus dispositivos',
   'Copy::action': 'Copiar',
   'Share::part': 'Proporção',

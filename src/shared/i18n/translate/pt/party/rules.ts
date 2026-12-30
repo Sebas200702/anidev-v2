@@ -12,11 +12,11 @@ export const RULES_PT: Record<string, string> = {
   'Remove from the queue': 'Remover da fila',
   'Take out what others added, or clear it':
     'Tirar o que outros adicionaram, ou limpar a fila',
-  'Play and pause': 'Tocar e pausar',
+  'Play and pause': 'Reproduzir e pausar',
   'Stops or resumes it for everyone': 'Para ou retoma para todos',
   'Next and previous': 'Próximo e anterior',
   'Moves the room to another item': 'Leva a sala para outro item',
-  'Pick what plays': 'Escolher o que toca',
+  'Pick what plays': 'Escolher o que é reproduzido',
   'Jump straight to any item in the queue':
     'Pular direto para qualquer item da fila',
   'Move the timeline': 'Mover a linha do tempo',

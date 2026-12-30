@@ -35,7 +35,7 @@ export const ABOUT_FEATURES_PT: Record<string, string> = {
   'One play button for the whole room':
     'Um só botão de play para a sala inteira',
   'A shared queue anyone can add to':
-    'Uma fila compartilhada em que qualquer um adiciona',
+    'Uma fila compartilhada em que qualquer um pode adicionar conteúdo',
   Lists: 'Listas',
   'Keep your lists, bring your history':
     'Guarde suas listas, traga seu histórico',

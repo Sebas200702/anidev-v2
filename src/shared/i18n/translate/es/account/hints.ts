@@ -1,7 +1,7 @@
 /** Password advice the strength check writes on the server. */
 export const PASSWORD_HINTS_ES: Record<string, string> = {
   'Straight rows of keys on your keyboard are easy to guess.':
-    'Las filas seguidas del teclado son fáciles de adivinar.',
+    'Las teclas seguidas en una fila del teclado son fáciles de adivinar.',
   'Short keyboard patterns are easy to guess.':
     'Los patrones cortos del teclado son fáciles de adivinar.',
   'Repeated characters like "aaa" are easy to guess.':
@@ -34,7 +34,7 @@ export const PASSWORD_HINTS_ES: Record<string, string> = {
   'Capitalize some, but not all letters.':
     'Usa mayúsculas en algunas letras, no en todas.',
   'Capitalize more than the first letter.':
-    'Usa mayúsculas en más que la primera letra.',
+    'Usa mayúsculas no solo en la primera letra.',
   'Avoid dates and years that are associated with you.':
     'Evita fechas y años relacionados contigo.',
   'Avoid recent years.': 'Evita los años recientes.',

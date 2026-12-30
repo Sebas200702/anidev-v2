@@ -27,7 +27,7 @@ export const COMMON_PT: Record<string, string> = {
   'The ground rules for using AniDev.': 'As regras básicas para usar o AniDev.',
   'API docs': 'Documentação da API',
   'The public read-only JSON API.': 'A API JSON pública somente leitura.',
-  'Come talk anime': 'Vem falar de anime',
+  'Come talk anime': 'Venha falar de anime',
   'Episodes, chapters and openings. Bring your take.':
     'Episódios, capítulos e aberturas. Traga sua opinião.',
   'Join the Discord': 'Entre no Discord',

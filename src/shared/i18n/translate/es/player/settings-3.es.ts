@@ -18,7 +18,7 @@ export const SETTINGS_3_ES: Record<string, string> = {
   'When returning to an episode': 'Al volver a un episodio',
   'Float on scroll': 'Flotar al desplazar',
   'When you scroll down, the video moves to a mini player.':
-    'Al bajar la página, el video pasa al minireproductor.',
+    'Al bajar la página, el video pasa al minirreproductor.',
   Place: 'Posición',
   Size: 'Tamaño',
 }

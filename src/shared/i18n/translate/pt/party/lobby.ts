@@ -107,7 +107,7 @@ export const LOBBY_PT: Record<string, string> = {
   'Three to choose from.': 'Três para escolher.',
   "Friend's": 'Canhoto do',
   stub: 'seu amigo',
-  'Admit one': 'Vale um',
+  'Admit one': 'Vale uma entrada',
   'Free account to go in': 'Conta grátis para entrar',
   'Add to the queue': 'Adicionar à fila',
   Skip: 'Pular',

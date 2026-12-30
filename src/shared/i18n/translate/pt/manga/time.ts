@@ -4,7 +4,7 @@ export const TIME: Record<string, string> = {
   'Still looking — this can take a moment':
     'Ainda procurando — isso pode levar um momento',
   '{title} is out. Pull another, or put it back.':
-    '{title} saiu. Tire outro ou devolva.',
+    'Você tirou {title} da estante. Tire outro ou devolva.',
   '{title} is back on the shelf.': '{title} voltou para a estante.',
   Today: 'Hoje',
   Yesterday: 'Ontem',
@@ -81,7 +81,7 @@ export const TIME: Record<string, string> = {
     'Não foi possível salvar {shows}. Tente novamente.',
   'Saved {shows} to your list': 'Salvo na sua lista: {shows}',
   'Saved {shows} to your list, {count} already there':
-    'Salvo na sua lista: {shows}; já estavam: {count}',
+    'Salvo na sua lista: {shows} ({count} já na lista)',
   '{count} episode': '{count} episódio',
   '{count} episodes': '{count} episódios',
   '{count} chapter': '{count} capítulo',

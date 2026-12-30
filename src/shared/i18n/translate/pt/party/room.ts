@@ -33,7 +33,7 @@ export const ROOM_PT: Record<string, string> = {
   Played: 'Reproduzido',
   'Up next': 'A seguir',
   '{name} wants to {what}': '{name} quer {what}',
-  'Go ahead': 'Pode ir',
+  'Go ahead': 'Vá em frente',
   'Not now': 'Agora não',
   Someone: 'Alguém',
   "You're the host now": 'Agora você é o anfitrião',
@@ -44,7 +44,7 @@ export const ROOM_PT: Record<string, string> = {
     'Quem pode fazer isso aqui: {names}. Volume, legendas e qualidade são sempre com você.',
   'You asked to {what}': 'Você pediu para {what}',
   'Whoever runs the room can say yes to this once.':
-    'Quem comanda a sala pode aceitar desta vez.',
+    'Quem comanda a sala pode aceitar isso uma vez.',
   'Waiting for an answer': 'Aguardando resposta',
   'This room is closed': 'Esta sala está fechada',
   'The host closed it for everyone.': 'O anfitrião a fechou para todos.',
@@ -58,7 +58,7 @@ export const ROOM_PT: Record<string, string> = {
   'You left the room': 'Você saiu da sala',
   'You can go back in any time.': 'Você pode voltar quando quiser.',
   'Nothing left in the queue': 'Não há mais nada na fila',
-  'What are we playing?': 'O que vamos tocar?',
+  'What are we playing?': 'O que vamos colocar?',
   'Add an episode, a song, a trailer or a chapter to keep going.':
     'Adicione um episódio, uma música, um trailer ou um capítulo para continuar.',
   'You could not get in': 'Não foi possível entrar',
@@ -74,7 +74,7 @@ export const ROOM_PT: Record<string, string> = {
   'The room is playing': 'A sala está reproduzindo',
   'You stopped on this device. Come back to where everyone is.':
     'Você parou neste dispositivo. Volte para onde todos estão.',
-  'Play with the room': 'Tocar com a sala',
+  'Play with the room': 'Reproduzir com a sala',
   'This room just closed.': 'Esta sala acabou de fechar.',
   'Sign in to go in.': 'Entre na sua conta para acessar.',
   'Too many tries. Wait a few minutes.':

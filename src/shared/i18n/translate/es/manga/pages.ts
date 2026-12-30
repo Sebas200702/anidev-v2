@@ -42,9 +42,9 @@ export const PAGES: Record<string, string> = {
   '{count} VOL': '{count} VOL.',
   '{count} volumes': '{count} volúmenes',
   'Finished, read it in one go': 'Terminados, para leer de una sentada',
-  '{count} manga on the shelves': '{count} manga en los estantes',
+  '{count} manga on the shelves': '{count} mangas en los estantes',
   'Pulled from the shelf': 'Sacado del estante',
-  'Search {count} manga': 'Buscar entre {count} manga',
+  'Search {count} manga': 'Buscar entre {count} mangas',
   Magazines: 'Revistas',
   'All magazines': 'Todas las revistas',
   title: 'título',
@@ -77,11 +77,11 @@ export const PAGES: Record<string, string> = {
   'We could not load this manga right now':
     'No pudimos cargar este manga en este momento',
   'We could not load manga right now':
-    'No pudimos cargar el manga en este momento',
+    'No pudimos cargar los mangas en este momento',
   'Manga: read online, top rated and magazines - AniDev':
     'Manga: lee en línea, mejor puntuados y revistas - AniDev',
   'Manga, manhwa and manhua you can read, finished series, the best rated, manga behind popular anime and the catalog by reader and magazine.':
-    'Manga, manhwa y manhua para leer, series terminadas, los mejor puntuados, el manga detrás de anime popular y el catálogo por público y revista.',
+    'Manga, manhwa y manhua para leer, series terminadas, los mejor puntuados, el manga detrás del anime popular y el catálogo por público y revista.',
   'Episode {number} of {total}': 'Episodio {number} de {total}',
   'No chapters found yet': 'Aún no se encontraron capítulos',
   'No source has this title right now. Try again in a moment.':

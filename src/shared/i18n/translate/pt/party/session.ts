@@ -28,7 +28,7 @@ export const SESSION_PT: Record<string, string> = {
   'Too many asks at once. Wait a moment.':
     'Pedidos demais de uma vez. Espere um momento.',
   'That could not be asked': 'Não foi possível fazer o pedido',
-  'Too late for that one.': 'Tarde demais para esse.',
+  'Too late for that one.': 'Tarde demais para isso.',
   'said yes': 'disse que sim',
   'said not now': 'disse que agora não',
   'Too late: the room moved on.': 'Tarde demais: a sala já avançou.',
@@ -37,7 +37,7 @@ export const SESSION_PT: Record<string, string> = {
   'added {title}': 'adicionou {title}',
   'took out {title}': 'tirou {title}',
   'moved {title}': 'moveu {title}',
-  'to play next': 'para tocar em seguida',
+  'to play next': 'para reproduzir em seguida',
   'to number {place} in line': 'para a posição {place} da fila',
   'cleared the queue': 'limpou a fila',
   'went back to {title}': 'voltou para {title}',
@@ -53,7 +53,7 @@ export const SESSION_PT: Record<string, string> = {
   left: 'saiu',
   'is a DJ now': 'agora é DJ',
   'is the host now': 'agora é anfitrião',
-  'Now on: {title}': 'Tocando agora: {title}',
+  'Now on: {title}': 'Reproduzindo agora: {title}',
   // Managing the room.
   'That did not go through': 'Não foi concluído',
   '{count} permission of their own will be lost.':
@@ -96,7 +96,7 @@ export const SESSION_PT: Record<string, string> = {
   Stay: 'Ficar',
   'Close for everyone': 'Fechar para todos',
   'Added to the queue. Someone else picks what plays.':
-    'Adicionado à fila. Outra pessoa escolhe o que toca.',
+    'Adicionado à fila. Outra pessoa escolhe o que é reproduzido.',
   'Could not reach the room': 'Não foi possível conectar à sala',
   "Replace the room's queue with this?": 'Substituir a fila da sala por isto?',
   'There are things waiting in it.': 'Há itens esperando nela.',
@@ -109,8 +109,9 @@ export const SESSION_PT: Record<string, string> = {
   'Take out': 'Tirar',
   'Removed from the queue': 'Removido da fila',
   "Clear the room's queue?": 'Limpar a fila da sala?',
-  '{count} thing goes, for everyone.': '{count} item sai, para todos.',
-  '{count} things go, for everyone.': '{count} itens saem, para todos.',
+  '{count} thing goes, for everyone.': '{count} item será removido para todos.',
+  '{count} things go, for everyone.':
+    '{count} itens serão removidos para todos.',
   'Room queue cleared': 'Fila da sala limpa',
   'Your queue did not come along': 'Sua fila não veio junto',
 }

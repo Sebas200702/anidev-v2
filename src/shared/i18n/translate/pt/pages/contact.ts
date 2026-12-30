@@ -12,7 +12,7 @@ export const CONTACT_PT: Record<string, string> = {
   'General questions, account or data requests and anything private.':
     'Perguntas gerais, solicitações sobre conta ou dados e qualquer assunto privado.',
   'Something broken or missing? Open an issue so it can be tracked in public.':
-    'Algo quebrado ou faltando? Abra uma issue para que seja acompanhado publicamente.',
+    'Algo quebrado ou faltando? Abra uma issue para que seja acompanhada publicamente.',
   'GitHub issues': 'Issues no GitHub',
   'Source code': 'Código-fonte',
   'Read the code, suggest a change or send a pull request.':

@@ -1,7 +1,7 @@
 /** Showcase entry summaries. */
 export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'The five pill variants, with icon, loading and disabled states.':
-    'Las cinco variantes de botón redondeado, con estados de icono, carga y deshabilitado.',
+    'Las cinco variantes de botón redondeado, con icono y estados de carga y deshabilitado.',
   'The brand mark (A + >_); the prompt takes the accent color.':
     'El logotipo (A + >_); el prompt toma el color de acento.',
   'Degraded-page fallback. Renders its own heading, as it does on a real 503.':
@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'Opening of a long-form page: kicker, display title, lede, meta chips.':
     'Inicio de una página de texto largo: antetítulo, título grande, entradilla y etiquetas de datos.',
   'At-a-glance points: icon badge, title and one-liner in a bordered grid.':
-    'Puntos de un vistazo: insignia con icono, título y una línea en una cuadrícula con borde.',
+    'Puntos de un vistazo: insignia con icono, título y texto de una línea en una cuadrícula con borde.',
   'Anchor cards to the sections of a page, each with an icon and a count.':
     'Tarjetas que llevan a las secciones de una página, cada una con un icono y una cantidad.',
   'Closing "still stuck?" card with a primary and a secondary link.':
@@ -39,7 +39,7 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'Author, licence and file page of a Wikimedia Commons photo, or the X profile a portrait comes from.':
     'Autor, licencia y página del archivo de una foto de Wikimedia Commons, o el perfil de X del que viene un retrato.',
   'Opening of /about: statement, live catalog numbers and its pixel scene.':
-    'Inicio de /about: declaración, cifras del catálogo en vivo y su escena pixelada.',
+    'Inicio de /about: declaración, cifras del catálogo en tiempo real y su escena pixelada.',
   'Feature block: copy beside a visual slot, alternating sides. Filled here with placeholder tiles.':
     'Bloque de función: texto junto a un espacio visual, alternando lados. Aquí, con recuadros de muestra.',
   'The four promises as a bordered grid.':
@@ -79,9 +79,9 @@ export const ENTRY_SUMMARIES_1_ES: Record<string, string> = {
   'An endpoint path with its :param segments highlighted.':
     'La ruta de un endpoint con sus segmentos :param resaltados.',
   'Dark editorial tokens: type, color, buttons, surfaces, rules.':
-    'Tokens editoriales oscuros: tipografía, color, botones, superficies y reglas.',
+    'Tokens editoriales oscuros: tipografía, color, botones, superficies y líneas divisorias.',
   'Token-driven gradient scrim, shown over a sample image.':
-    'Degradado de fondo basado en tokens, mostrado sobre una imagen de muestra.',
+    'Degradado superpuesto basado en tokens, mostrado sobre una imagen de muestra.',
   'Full-screen dialog for a group of image links: zoom, pan, rotate, prev/next, download. Click a sample to open it.':
     'Diálogo de pantalla completa para un grupo de enlaces a imágenes: zoom, desplazamiento, giro, anterior/siguiente y descarga. Haz clic en una muestra para abrirlo.',
 }

@@ -63,7 +63,7 @@ export const ENTRY_SUMMARIES_2_PT: Record<string, string> = {
   'Resume card of the home "continue" section: wide art with progress, title and a mono line (episode and time left, or chapter and page). A list of chapters alone uses the row.':
     'Cartão de retomada da seção “continuar” da página inicial: imagem larga com progresso, título e uma linha monoespaçada (episódio e tempo restante, ou capítulo e página). Uma lista só de capítulos usa a linha.',
   'One bar with the pixel edge — the live instance is this page’s own.':
-    'Uma barra com a borda pixelada: a instância ao vivo é a desta própria página.',
+    'Uma barra com a borda pixelada: a instância ativa é a desta própria página.',
   'Header menu: a signed-in user, or the local profile of a visitor.':
     'Menu do cabeçalho: um usuário conectado ou o perfil local de um visitante.',
   'Brand column on the pixel edge, link columns and legal block — also part of the shell.':

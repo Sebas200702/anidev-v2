@@ -15,7 +15,7 @@ export const PRIVACY_PT: Record<string, string> = {
   'What an account stores': 'O que uma conta armazena',
   'With an account we store what its features need: your profile, lists, progress, recent searches and uploaded images.':
     'Com uma conta, armazenamos o que seus recursos precisam: seu perfil, listas, progresso, buscas recentes e imagens enviadas.',
-  'Never sold, no ads': 'Sem venda, sem anúncios',
+  'Never sold, no ads': 'Sem venda de dados, sem anúncios',
   'We do not sell your data and AniDev shows no ads.':
     'Não vendemos seus dados e o AniDev não exibe anúncios.',
   'Video is not ours': 'O vídeo não é nosso',

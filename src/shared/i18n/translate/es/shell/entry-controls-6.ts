@@ -11,7 +11,7 @@ export const ENTRY_CONTROLS_6_ES: Record<string, string> = {
   'Backdrop URL': 'URL del fondo',
   Query: 'Búsqueda',
   'Anime count': 'Cantidad de anime',
-  'Best-known anime (JSON)': 'Anime más conocidos (JSON)',
+  'Best-known anime (JSON)': 'Animes más conocidos (JSON)',
   Facts: 'Datos',
   'Audio URL': 'URL del audio',
   'Store links': 'Enlaces a tiendas',

@@ -55,7 +55,7 @@ export const ENTRY_SUMMARIES_2_ES: Record<string, string> = {
   'Progress line inside a primary button that continues something.':
     'Línea de progreso dentro de un botón principal que continúa algo.',
   'Dropdown of real links, one current: sort orders, languages.':
-    'Menú desplegable de enlaces reales, uno actual: órdenes y idiomas.',
+    'Menú desplegable de enlaces reales, uno actual: criterios de orden e idiomas.',
   'A franchise in order: year column, one row per main title and its side works under it.':
     'Una franquicia en orden: columna de año, una fila por título principal y sus obras derivadas debajo.',
   'Thin brand fill on a neutral track, exposed as a progressbar with its values. Clamped to 0 to 100.':
@@ -63,7 +63,7 @@ export const ENTRY_SUMMARIES_2_ES: Record<string, string> = {
   'Resume card of the home "continue" section: wide art with progress, title and a mono line (episode and time left, or chapter and page). A list of chapters alone uses the row.':
     'Tarjeta para retomar de la sección «continuar» del inicio: imagen ancha con progreso, título y una línea (episodio y tiempo restante, o capítulo y página). Una lista solo de capítulos usa la fila.',
   'One bar with the pixel edge — the live instance is this page’s own.':
-    'Una barra con el borde pixelado: la instancia en vivo es la de esta misma página.',
+    'Una barra con el borde pixelado: la instancia activa es la de esta misma página.',
   'Header menu: a signed-in user, or the local profile of a visitor.':
     'Menú del encabezado: un usuario con sesión iniciada o el perfil local de un visitante.',
   'Brand column on the pixel edge, link columns and legal block — also part of the shell.':

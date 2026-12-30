@@ -1,6 +1,6 @@
 /** Queue, playlists, rooms and the add-to-queue picker. */
 export const QUEUE_2_ES: Record<string, string> = {
-  ', {count} waiting for you': ', te esperan: {count}',
+  ', {count} waiting for you': ', {count} esperándote',
   'Back to the room {code}{asking}': 'Volver a la sala {code}{asking}',
   waiting: 'esperando',
   ' for you': ' a ti',

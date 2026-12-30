@@ -4,14 +4,14 @@ export const UI_2_ES: Record<string, string> = {
   'Resolved props': 'Props resueltas',
   '{title} preview': 'Vista previa de {title}',
   "This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark.":
-    'Este componente es parte de la estructura fija de la app, así que la instancia en vivo es la de esta misma página: desplázate hacia arriba o abajo para verlo. Dibujar otro aquí duplicaría un punto de referencia del documento.',
+    'Este componente es parte de la estructura fija de la app, así que la instancia real es la de esta misma página: desplázate hacia arriba o abajo para verlo. Dibujar otro aquí duplicaría un punto de referencia del documento.',
   'Stage width': 'Ancho de la vista',
   Mobile: 'Móvil',
   Tablet: 'Tablet',
   Desktop: 'Escritorio',
   Full: 'Completo',
   'The tokens, type and pieces AniDev is built with.':
-    'Los tokens, la tipografía y las piezas con las que está hecho AniDev.',
+    'Los tokens, la tipografía y las piezas con los que está hecho AniDev.',
   'Living documentation: every AniDev component, driven prop by prop.':
     'Documentación viva: cada componente de AniDev, controlado prop por prop.',
   'See them live.': 'Míralos en vivo.',

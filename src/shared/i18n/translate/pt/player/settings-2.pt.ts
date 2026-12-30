@@ -18,7 +18,7 @@ export const SETTINGS_2_PT: Record<string, string> = {
     'Mude apenas se o vídeo não carregar. Normalmente escolhemos o melhor para você.',
   Automatic: 'Automático',
   'Only one server for this episode': 'Só há um servidor para este episódio',
-  None: 'Nenhum',
+  None: 'Nenhuma',
   'This video has no subtitles': 'Este vídeo não tem legendas',
   'YouTube subtitles': 'Legendas do YouTube',
   'YouTube controls the subtitle style.':

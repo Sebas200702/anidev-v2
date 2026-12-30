@@ -4,7 +4,7 @@ export const UI_2_PT: Record<string, string> = {
   'Resolved props': 'Props resolvidas',
   '{title} preview': 'Prévia de {title}',
   "This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark.":
-    'Este componente faz parte da estrutura fixa do app, então a instância ao vivo é a desta própria página: role para cima ou para baixo para vê-la. Renderizar outra aqui duplicaria um ponto de referência do documento.',
+    'Este componente faz parte da estrutura fixa do app, então a instância real é a desta própria página: role para cima ou para baixo para vê-la. Renderizar outra aqui duplicaria um ponto de referência do documento.',
   'Stage width': 'Largura da prévia',
   Mobile: 'Celular',
   Tablet: 'Tablet',

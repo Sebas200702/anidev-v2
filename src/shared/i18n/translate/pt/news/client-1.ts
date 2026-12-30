@@ -22,10 +22,10 @@ export const CLIENT_1_PT: Record<string, string> = {
   'Working…': 'Processando…',
   Failed: 'Falhou',
   'Showing {name}': 'Mostrando {name}',
-  'Nothing waiting': 'Nada na espera',
+  'Nothing waiting': 'Nada em espera',
   'Leave without saving?': 'Sair sem salvar?',
   'No model answered: plain template written':
-    'Nenhum modelo respondeu: foi escrito o modelo básico',
+    'Nenhum modelo respondeu: foi usado o template básico',
   Unpublished: 'Despublicada',
   Discarded: 'Descartada',
   Rewritten: 'Reescrita',
@@ -57,7 +57,7 @@ export const CLIENT_1_PT: Record<string, string> = {
   'Only English articles can be published.':
     'Só é possível publicar matérias em inglês.',
   'A story about an adult entry cannot be published.':
-    'Não é possível publicar uma matéria sobre uma entrada adulta.',
+    'Não é possível publicar uma matéria sobre uma entrada de conteúdo adulto.',
   'An article needs a headline and at least one paragraph.':
     'Uma matéria precisa de um título e pelo menos um parágrafo.',
   'No draft was written.': 'Nenhum rascunho foi escrito.',

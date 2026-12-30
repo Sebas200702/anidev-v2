@@ -56,7 +56,7 @@ export const DOCS_PT: Record<string, string> = {
   'No such resource; each kind has its own *_NOT_FOUND code.':
     'Recurso inexistente; cada tipo tem seu próprio código *_NOT_FOUND.',
   'Too many requests; wait for Retry-After seconds.':
-    'Requisições demais; aguarde os segundos de Retry-After.',
+    'Requisições demais; aguarde os segundos indicados em Retry-After.',
   'The database failed. Retry later.':
     'O banco de dados falhou. Tente mais tarde.',
   'An upstream service failed or timed out.':

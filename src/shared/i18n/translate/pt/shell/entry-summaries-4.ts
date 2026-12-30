@@ -26,7 +26,7 @@ export const ENTRY_SUMMARIES_4_PT: Record<string, string> = {
   'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.':
     'Barra de música acoplada sobre a ControlBar compartilhada: botão principal de play, tempos monoespaçados, linha do tempo, linha de dados com o resumo das configurações e os ícones da música (anterior, próxima, volume, letra, áudio/vídeo, fila) antes da engrenagem.',
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
-    'Fila lateral editável: controles de ordem aleatória, repetição e transição, o item atual, o que vem a seguir (alça para arrastar, tocar a seguir, remover) e o histórico, com linhas genéricas. A coluna real reordena arrastando e com Alt+Cima / Alt+Baixo.',
+    'Fila lateral editável: controles de ordem aleatória, repetição e transição, o item atual, o que vem a seguir (alça para arrastar, tocar a seguir, remover) e o histórico, com linhas genéricas. A coluna real é reordenada arrastando e com Alt+Cima / Alt+Baixo.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
     'Versão da base de áudio com foco na letra: alternância de idiomas, ajuste de sincronia, linha sincronizada (preenchimento opcional por palavra), texto puro, aviso de sincronização e estados vazio e de erro.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":
