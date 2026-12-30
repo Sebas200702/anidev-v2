@@ -29,5 +29,14 @@ export const bottomNavMessages = defineMessages(
       Calendar: 'Calendário',
       News: 'Notícias',
     },
+    fr: {
+      primary: 'Principal',
+      Home: 'Accueil',
+      Anime: 'Anime',
+      Manga: 'Manga',
+      Music: 'Musique',
+      Calendar: 'Calendrier',
+      News: 'Actualités',
+    },
   }
 )

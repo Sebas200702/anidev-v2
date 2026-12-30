@@ -9,8 +9,20 @@ import { dayKanji, dayTitle, groupByDay } from './util'
 
 const DAY_MS = 86_400_000
 const NEAR = [
-  { en: 'Today', 'es-419': 'Hoy', 'pt-BR': 'Hoje', kanji: '今日' },
-  { en: 'Yesterday', 'es-419': 'Ayer', 'pt-BR': 'Ontem', kanji: '昨日' },
+  {
+    en: 'Today',
+    'es-419': 'Hoy',
+    'pt-BR': 'Hoje',
+    fr: 'Aujourd’hui',
+    kanji: '今日',
+  },
+  {
+    en: 'Yesterday',
+    'es-419': 'Ayer',
+    'pt-BR': 'Ontem',
+    fr: 'Hier',
+    kanji: '昨日',
+  },
 ]
 
 export interface ViewerDay {

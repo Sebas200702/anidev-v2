@@ -51,8 +51,9 @@ it('follows the browser while nothing is chosen', () => {
 })
 
 it('takes the first browser language the site has', () => {
-  expect(boot('/', ['fr-FR', 'en-US', 'es'])).not.toHaveBeenCalled()
-  expect(boot('/', ['fr-FR', 'es-MX'])).toHaveBeenCalledWith('/es')
+  expect(boot('/', ['de-DE', 'en-US', 'es'])).not.toHaveBeenCalled()
+  expect(boot('/', ['de-DE', 'es-MX'])).toHaveBeenCalledWith('/es')
+  expect(boot('/', ['fr-CA'])).toHaveBeenCalledWith('/fr')
 })
 
 it('leaves a Spanish link alone for an English browser', () => {

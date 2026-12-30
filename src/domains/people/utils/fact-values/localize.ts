@@ -7,11 +7,13 @@
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 import FACTS_ALL_ES from './facts.es.json'
+import FACTS_ALL_FR from './facts.fr.json'
 import FACTS_ALL_PT from './facts.pt.json'
 
 const ALL_WORDS: Partial<Record<Locale, Record<string, string>>> = {
   'es-419': FACTS_ALL_ES,
   'pt-BR': FACTS_ALL_PT,
+  fr: FACTS_ALL_FR,
 }
 
 /** Never pass names: only kinds that hold common words. */

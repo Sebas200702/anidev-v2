@@ -8,4 +8,7 @@ export const toasterMessages = defineMessages(toasterEnglish, {
   'pt-BR': {
     dismiss: 'Dispensar: {title}',
   },
+  fr: {
+    dismiss: 'Fermer : {title}',
+  },
 })

@@ -12,10 +12,23 @@ import type { Locale } from '@shared/i18n/locales'
 // Only a whole numeric text matches, so names and dates pass untouched.
 const NUMERIC = /^(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?([KMB]?)(\+|×| [kKM]?B)?$/
 
-const COMPACT: Record<string, string> = {
-  K: '\u00a0mil',
-  M: '\u00a0mi',
-  B: '\u00a0bi',
+interface Style {
+  group: string
+  decimal: string
+  compact: Record<string, string>
+}
+
+const STYLES: Partial<Record<Locale, Style>> = {
+  'pt-BR': {
+    group: '.',
+    decimal: ',',
+    compact: { K: '\u00a0mil', M: '\u00a0mi', B: '\u00a0bi' },
+  },
+  fr: {
+    group: '\u202f',
+    decimal: ',',
+    compact: { K: '\u00a0k', M: '\u00a0M', B: '\u00a0Md' },
+  },
 }
 
 /**
@@ -30,15 +43,15 @@ export const localizeNumber = (
   value: string | number
 ): string => {
   const text = String(value)
-  if (locale !== 'pt-BR') return text
-  const match = NUMERIC.exec(text)
-  if (!match) return text
+  const style = locale && STYLES[locale]
+  const match = style && NUMERIC.exec(text)
+  if (!style || !match) return text
   const [, whole, decimals = '', compact, suffix = ''] = match
-  const fraction = decimals.replace('.', ',')
-  return `${whole.replaceAll(',', '.')}${fraction}${COMPACT[compact] ?? ''}${suffix}`
+  const fraction = decimals.replace('.', style.decimal)
+  return `${whole.replaceAll(',', style.group)}${fraction}${style.compact[compact] ?? ''}${suffix}`
 }
 
-/** A count with thousands separators: `29,826`, or `29.826` in pt-BR. */
+/** A count with thousands separators: `29,826`, `29.826` in pt-BR. */
 export const groupNumber = (
   locale: Locale | undefined,
   value: number

@@ -8,4 +8,7 @@ export const confirmMessages = defineMessages(confirmEnglish, {
   'pt-BR': {
     cancel: 'Cancelar',
   },
+  fr: {
+    cancel: 'Annuler',
+  },
 })

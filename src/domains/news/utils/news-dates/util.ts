@@ -90,17 +90,24 @@ const UNITS: Record<
     hour: ['h', 'hora', 'horas'],
     day: ['d', 'dia', 'dias'],
   },
+  fr: {
+    minute: ['min', 'minute', 'minutes'],
+    hour: ['h', 'heure', 'heures'],
+    day: ['j', 'jour', 'jours'],
+  },
 }
 
 const AGO: Record<Exclude<Locale, 'en'>, (span: string) => string> = {
   'es-419': (span) => `hace ${span}`,
   'pt-BR': (span) => `há ${span}`,
+  fr: (span) => `il y a ${span}`,
 }
 
 const STORIES: Record<Locale, [string, string]> = {
   en: ['story', 'stories'],
   'es-419': ['noticia', 'noticias'],
   'pt-BR': ['notícia', 'notícias'],
+  fr: ['actualité', 'actualités'],
 }
 
 export const storyCount = (count: number, locale: Locale = 'en'): string =>

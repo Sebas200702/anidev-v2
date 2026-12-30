@@ -25,6 +25,13 @@ const HEADINGS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     'anime openings': 'Aberturas de anime populares',
     'anime endings': 'Encerramentos de anime populares',
   },
+  fr: {
+    anime: 'Anime populaires',
+    manga: 'Mangas populaires',
+    'anime themes': 'Génériques d’anime populaires',
+    'anime openings': 'Openings d’anime populaires',
+    'anime endings': 'Endings d’anime populaires',
+  },
 }
 
 /** `Popular Action anime`, built by the home shelves. */
