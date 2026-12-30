@@ -17,6 +17,7 @@ import { Icon } from '@components/icon'
 import { IconTag } from '@components/icon/icons'
 import { getGenreHref } from './helpers'
 import type { GenreTagProps } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const { name, href, count } = Astro.props as GenreTagProps
 const label = catalogLabel(catalogDictionary(Astro.locals.locale), name)
@@ -30,5 +31,5 @@ const label = catalogLabel(catalogDictionary(Astro.locals.locale), name)
   <span class="font-label text-on-surface line-clamp-2 min-w-0 text-xs leading-tight tracking-[0.08em] uppercase">
     {label}
   </span>
-  {count ? <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">{count.toLocaleString('en-US')}</span> : null}
+  {count ? <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">{groupNumber(Astro.locals.locale, count)}</span> : null}
 </a>

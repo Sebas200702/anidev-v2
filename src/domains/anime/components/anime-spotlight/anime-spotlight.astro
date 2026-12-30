@@ -25,13 +25,14 @@ import { mediaWidthsUpTo } from '@utils/media-variant'
 import { SPOTLIGHT_HEADING } from './constants'
 import type { AnimeSpotlightProps as Props } from './types'
 import './spotlight.css'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { feature, headingId } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const view = buildAnimeFeatureView(feature, Astro.locals.locale)
 const kicker = [view.seasonLabel, view.formatLabel].filter(Boolean).join(' · ')
 const facts = [
-  feature.score ? `★ ${feature.score}` : '',
+  feature.score ? `★ ${localizeNumber(Astro.locals.locale, feature.score)}` : '',
   view.membersLabel
     ? t('{count} members', { count: view.membersLabel })
     : '',

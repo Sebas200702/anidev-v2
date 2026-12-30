@@ -30,6 +30,7 @@ import { getDecadeBars } from './facts'
 import { isVoiceActor } from './helpers'
 import type { PersonPageTab } from './types'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -132,7 +133,7 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
   isOverview && isVoiceActor(profile.counts) && bars.length > 0 && (
     <EntitySection id="decades" title={t('Anime by decade')} kanji="活動">
       <p slot="meta" class="plate-label">
-        {(stats?.voicedAnime ?? 0).toLocaleString('en-US')} {t('anime')}
+        {groupNumber(Astro.locals.locale, (stats?.voicedAnime ?? 0))} {t('anime')}
       </p>
       <DecadeChart bars={bars} unit={t('anime')} />
     </EntitySection>

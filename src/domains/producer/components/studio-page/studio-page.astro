@@ -45,6 +45,7 @@ import {
 import { buildEntityHref } from '@utils/entity-route'
 import type { StudioPageProps as Props } from './types'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 const { page, tab, tabs, animePage } = Astro.props as Props
@@ -65,7 +66,7 @@ const gallery = getMediaSectionProps(
 <EntityPage
   title={page.name}
   kicker={buildStudioKicker(page, Astro.locals.locale)}
-  subtitle={buildStudioSubtitle(page)}
+  subtitle={buildStudioSubtitle(page, Astro.locals.locale)}
   stat={buildStudioStat(page, Astro.locals.locale)}
   tabs={tabs}
   activeTab={tab}
@@ -83,7 +84,7 @@ const gallery = getMediaSectionProps(
         kanji="人気作品"
         defaultView="grid"
         viewAllHref={page.summary.anime > page.popular.length ? animePath : undefined}
-        viewAllLabel={t('View all {count}', { count: page.summary.anime.toLocaleString('en-US') })}
+        viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, page.summary.anime) })}
       >
         <div data-view="grid" class="@container">
           <ul class={ENTITY_CARD_GRID_WIDE}>

@@ -11,6 +11,7 @@
 import { getBarHeight, getColumnText, getShare, getShortLabel } from './scale'
 import DecadeLabel from './decade-label.astro'
 import type { DecadeBar } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props extends DecadeBar {
   index: number
@@ -35,7 +36,7 @@ const {
 const isPeak = value === peak && value > 0
 const isAccent = isPeak
 const Column = href ? 'a' : 'div'
-const format = (count: number) => count.toLocaleString('en-US')
+const format = (count: number) => groupNumber(Astro.locals.locale, count)
 const alignOf =
   index === 0 ? 'left-0' : isLast ? 'right-0' : 'left-1/2 -translate-x-1/2'
 const readOut = getColumnText(

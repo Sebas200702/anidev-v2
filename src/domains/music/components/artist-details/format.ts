@@ -4,10 +4,6 @@
  * @module domains/music/components/artist-details/format
  */
 
-/** Whole number with thousands separators (`1,204`). */
-export const formatNumber = (value: number): string =>
-  value.toLocaleString('en-US')
-
 /**
  * Joins the parts that are present.
  *

@@ -15,6 +15,7 @@ import { toLqipUrl } from '@utils/media-variant'
 import { formatPersonName } from '@utils/person-name'
 import { PULLED_COVER_SIZES, PULLED_COVER_WIDTHS } from './hero-image'
 import type { MangaLandingHeroProps as Props } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { total, featured, author, covers, searchHref } = Astro.props as Props
 const t = translator(Astro.locals.locale)
@@ -44,7 +45,7 @@ const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
           {featured.score != null && (
             <p class="font-label text-brand-300 flex items-center gap-1.5 text-lg font-bold">
               <Icon icon={IconStarFilled} aria-hidden="true" class="size-4" />
-              {featured.score.toFixed(2)}
+              {localizeNumber(Astro.locals.locale, featured.score.toFixed(2))}
             </p>
           )}
           <div class="flex flex-col gap-3 pt-1 sm:flex-row">

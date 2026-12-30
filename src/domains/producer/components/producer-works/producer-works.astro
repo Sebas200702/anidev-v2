@@ -25,6 +25,7 @@ import { SearchBookCard } from '@search/components/search-book-card'
 import { mapAnimeListRows, mapMangaListRows } from '@search/mappers/search-result-row'
 import ProducerPagination from './producer-pagination.astro'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -48,7 +49,7 @@ const listRows = kind === 'anime' ? mapAnimeListRows(anime) : rows
 ---
 
 <EntitySection id="works" title={title} kanji={kind === 'anime' ? 'アニメ' : '連載作品'} view="grid">
-  <p slot="meta" class="plate-label">{total.toLocaleString('en-US')} {kind === 'anime' ? t('anime') : t('series')}</p>
+  <p slot="meta" class="plate-label">{groupNumber(Astro.locals.locale, total)} {kind === 'anime' ? t('anime') : t('series')}</p>
   <div data-view="grid" class="@container">
     <ul class={ENTITY_CARD_GRID_WIDE}>
       {

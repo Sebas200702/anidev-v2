@@ -15,17 +15,19 @@ import { buildMadeByGroup } from './made-by-group'
 
 const PUBLISHED_ROWS = ['Published', 'Chapters', 'Volumes']
 
-const buildAudience = ({ full }: MangaPage): InfoGroup => ({
+const buildAudience = ({ full }: MangaPage, locale?: Locale): InfoGroup => ({
   title: 'Audience',
   blocks: [
     {
       kind: 'figure',
-      value: formatFigure(full.members),
+      value: formatFigure(full.members, locale),
       caption: 'members have it on a list',
     },
     {
       kind: 'stats',
-      stats: [{ label: 'Favorites', value: formatFigure(full.favorites) }],
+      stats: [
+        { label: 'Favorites', value: formatFigure(full.favorites, locale) },
+      ],
     },
   ],
 })
@@ -34,7 +36,7 @@ const buildDetails = (
   { full, publication }: MangaPage,
   locale?: Locale
 ): InfoGroup => {
-  const rows = buildMangaInfoRows(full)
+  const rows = buildMangaInfoRows(full, locale)
   const released = buildPublicationRows(publication, locale)
   const pick = (labels: string[]) =>
     rows.filter(({ label }) => labels.includes(label))
@@ -83,7 +85,7 @@ export const buildMangaInfoGroups = (
   locale?: Locale
 ): InfoGroup[] =>
   pruneGroups([
-    buildAudience(page),
+    buildAudience(page, locale),
     buildMadeByGroup(page, locale),
     buildAdaptedGroup(page),
     buildDetails(page, locale),

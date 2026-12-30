@@ -5,13 +5,14 @@
  * @module domains/people/components/decade-chart/decade-grid
  */
 import type { ChartTick } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props {
   ticks: ChartTick[]
 }
 
 const { ticks } = Astro.props as Props
-const format = (value: number) => value.toLocaleString('en-US')
+const format = (value: number) => groupNumber(Astro.locals.locale, value)
 ---
 
 <div aria-hidden="true" class="absolute inset-x-0 top-6 bottom-6">

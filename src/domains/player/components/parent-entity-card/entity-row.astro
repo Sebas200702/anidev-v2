@@ -24,6 +24,7 @@ type Props = EntityContent & {
   meta: readonly MetaItem[]
 }
 import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const {
   title,
@@ -41,7 +42,10 @@ const {
 } = Astro.props as Props
 const shownThumbs = thumbs.slice(0, MAX_ENTITY_THUMBS)
 const facts = [
-  ...meta.map(({ icon, label }) => (icon === 'star' ? `★ ${label}` : label)),
+  ...meta.map(({ icon, label }) => {
+    const drawn = localizeNumber(Astro.locals.locale, label)
+    return icon === 'star' ? `★ ${drawn}` : drawn
+  }),
   genres.join(', '),
 ]
   .filter(Boolean)

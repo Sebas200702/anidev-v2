@@ -25,13 +25,14 @@ import { FEATURE_BANNER_HEADING } from './constants'
 import type { AnimeFeatureBannerProps as Props } from './types'
 import './reco.css'
 import './reco-wide.css'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { feature, headingId } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const view = buildAnimeFeatureView(feature, Astro.locals.locale)
 const kicker = [t('Recommended'), view.genreLabel].filter(Boolean).join(' · ')
 const facts = [
-  feature.score ? `★ ${feature.score}` : '',
+  feature.score ? `★ ${localizeNumber(Astro.locals.locale, feature.score)}` : '',
   view.seasonLabel,
   view.formatLabel,
   view.membersLabel

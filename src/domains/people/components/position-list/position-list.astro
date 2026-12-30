@@ -34,6 +34,7 @@ const max = Math.max(0, ...positions.map(({ count }) => count))
 const total = positions.reduce((sum, { count }) => sum + count, 0)
 import { Icon } from '@components/icon'
 import { localizeRole } from '@shared/i18n/catalog'
+import { groupNumber } from '@shared/i18n/format/number'
 ---
 
 {
@@ -70,7 +71,7 @@ import { localizeRole } from '@shared/i18n/catalog'
                     isAccent ? 'text-brand-300' : 'text-on-surface',
                   ]}
                 >
-                  {count.toLocaleString('en-US')}
+                  {groupNumber(Astro.locals.locale, count)}
                 </span>
                 <span class="text-on-surface-subtle text-10 tracking-[0.12em]">
                   {share}%

@@ -50,6 +50,7 @@ import { mapMangaListRows } from '@search/mappers/search-result-row'
 import { buildEntityHref } from '@utils/entity-route'
 import type { MagazinePageProps as Props } from './types'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 const { page, tab, tabs, seriesPage } = Astro.props as Props
@@ -86,7 +87,7 @@ const gallery = getMediaSectionProps(
       tab === 'overview' && (
         <EntitySection id="status" title={t('Publication status')} kanji="連載状況">
           <p slot="meta" class="plate-label">
-            {t('{count} series', { count: page.series.toLocaleString('en-US') })}
+            {t('{count} series', { count: groupNumber(Astro.locals.locale, page.series) })}
           </p>
           <StatusStack segments={page.segments} />
         </EntitySection>
@@ -100,7 +101,7 @@ const gallery = getMediaSectionProps(
           kanji="人気作品"
           defaultView="grid"
           viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
-          viewAllLabel={t('View all {count}', { count: page.series.toLocaleString('en-US') })}
+          viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, page.series) })}
         >
           <div data-view="grid" class="@container">
             <ul class={ENTITY_CARD_GRID_WIDE}>

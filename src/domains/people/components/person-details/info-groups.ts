@@ -44,7 +44,7 @@ export const buildPersonInfoGroups = (
       blocks: [
         {
           kind: 'figure',
-          value: formatFigure(profile.favorites),
+          value: formatFigure(profile.favorites, locale),
           caption: translator(locale)('favorites on MyAnimeList'),
         },
       ],

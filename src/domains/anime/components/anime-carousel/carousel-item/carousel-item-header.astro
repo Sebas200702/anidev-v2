@@ -25,6 +25,7 @@ import CarouselKicker from './carousel-kicker.astro'
 import { pickHeroGenres } from './hero-genres'
 import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
 const season = item.season.charAt(0).toUpperCase() + item.season.slice(1)
@@ -80,9 +81,9 @@ const catalog = catalogDictionary(Astro.locals.locale)
   <div
     class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase"
   >
-    <span class="text-warning flex items-center gap-1" aria-label={t('Score: {score}', { score: item.score })}>
+    <span class="text-warning flex items-center gap-1" aria-label={t('Score: {score}', { score: localizeNumber(Astro.locals.locale, item.score) })}>
       <Icon icon={IconStarFilled} class="size-3.5" aria-hidden="true" />
-      <span>{item.score.toFixed(1)}</span>
+      <span>{localizeNumber(Astro.locals.locale, item.score.toFixed(1))}</span>
     </span>
     <span aria-hidden="true" class="max-md:hidden">·</span>
     <time datetime={String(item.year)}>{item.year}</time>

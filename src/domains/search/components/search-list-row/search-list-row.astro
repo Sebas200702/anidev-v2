@@ -86,7 +86,7 @@ const thumb = row.thumb === 'book' ? 'book' : isTall ? 'portrait' : 'square'
       <span slot="end" data-card-part="score" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
         <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
         <span class="sr-only">Score </span>
-        {row.score}
+        {words.number(row.score)}
       </span>
     )
   }

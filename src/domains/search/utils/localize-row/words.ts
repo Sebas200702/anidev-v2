@@ -11,6 +11,8 @@ export interface Words {
   text: (english: string, values?: Values) => string
   /** A closed catalog value; unknown values come back unchanged. */
   value: (stored: string) => string
+  /** A numeric text written as the page language does. */
+  number: (english: string) => string
 }
 
 /** A catalog value, or else a label of ours. */
@@ -23,4 +25,5 @@ export const translateLabel = (words: Words, label: string): string => {
 export const PLAIN_WORDS: Words = {
   text: (english, values = {}) => format(english, values),
   value: (stored) => stored,
+  number: (english) => english,
 }

@@ -94,7 +94,7 @@ export function ImageSearchResultRow({
               aria-hidden="true"
               className="text-editorial-ink size-3.5"
             />
-            {row.score}
+            {qsWords().number(row.score)}
           </span>
         ) : null}
         {!(row.score || action) && (

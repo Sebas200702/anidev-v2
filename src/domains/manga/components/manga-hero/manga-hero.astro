@@ -28,6 +28,7 @@ import { IconBook2 } from '@components/icon/icons'
 import MangaScoreBox from './manga-score-box.astro'
 import type { MangaFullDetails } from '@manga/types'
 import { Icon } from '@components/icon'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   details: MangaFullDetails
@@ -135,6 +136,6 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
         <slot name="actions" />
       </div>
     </div>
-    {score && <MangaScoreBox score={score} volumes={volumes && localizeValue(Astro.locals.locale, volumes)} />}
+    {score && <MangaScoreBox score={localizeNumber(Astro.locals.locale, score)} volumes={volumes && localizeValue(Astro.locals.locale, volumes)} />}
   </div>
 </header>

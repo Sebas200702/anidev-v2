@@ -36,7 +36,7 @@ export const UI_3_PT: Record<string, string> = {
   'border-strong + focus ring': 'border-strong + anel de foco',
   '{ratio} on surface': '{ratio} sobre surface',
   'Measured contrast, text on surface (WCAG AA body text: 4.5)':
-    'Contraste medido, texto sobre superfície (texto corrido WCAG AA: 4.5)',
+    'Contraste medido, texto sobre superfície (texto corrido WCAG AA: 4,5)',
   'on-brand on brand-700 (primary button)':
     'on-brand sobre brand-700 (botão principal)',
   'brand-300 on surface (links, Japanese word)':

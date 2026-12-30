@@ -34,7 +34,7 @@ export const makeTrail = (row: QuickSearchRow) => {
   score.append(
     makeIcon(ICON_PATHS.star, 'text-editorial-ink size-3.5', 'filled')
   )
-  score.append(row.score)
+  score.append(qsWords().number(row.score))
   trail.append(score)
   if (row.note)
     trail.append(

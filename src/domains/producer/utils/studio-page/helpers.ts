@@ -23,9 +23,10 @@ import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { localizeDateText } from '@people/utils/partial-date'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { localizeNumber, groupNumber } from '@shared/i18n/format/number'
 
-const formatCount = (value: number): string =>
-  value > 0 ? value.toLocaleString('en-US') : ''
+const formatCount = (value: number, locale?: Locale): string =>
+  value > 0 ? groupNumber(locale, value) : ''
 
 /** Tabs that have content: Anime with anime, Media with a stored logo. */
 export const getStudioTabs = (
@@ -62,13 +63,13 @@ export const buildStudioKicker = (
 }
 
 /** Line under the name: `サンライズ · 142 anime · 1991 – 2027`. */
-export const buildStudioSubtitle = ({
-  nameNative,
-  summary,
-}: StudioPage): string =>
+export const buildStudioSubtitle = (
+  { nameNative, summary }: StudioPage,
+  locale?: Locale
+): string =>
   [
     nameNative,
-    summary.anime > 0 && `${formatCount(summary.anime)} anime`,
+    summary.anime > 0 && `${formatCount(summary.anime, locale)} anime`,
     formatYearRange(summary.firstYear, summary.lastYear),
   ]
     .filter(Boolean)
@@ -82,10 +83,10 @@ export const buildStudioStat = (
   summary.anime > 0
     ? {
         label: translator(locale)('Anime'),
-        value: formatCount(summary.anime),
+        value: formatCount(summary.anime, locale),
         note: summary.avgScore
           ? translator(locale)('Avg score ★ {score}', {
-              score: summary.avgScore.toFixed(2),
+              score: localizeNumber(locale, summary.avgScore.toFixed(2)),
             })
           : undefined,
       }
@@ -115,8 +116,11 @@ export const buildStudioInfoRows = (
   { label: 'Founders', value: listValue(facts.founder, undefined, locale) },
   { label: 'Parent', value: listValue(facts.parent, undefined, locale) },
   { label: 'Owner', value: listValue(facts.owner, undefined, locale) },
-  { label: 'Anime', value: formatCount(summary.anime) },
-  { label: 'Avg. score', value: summary.avgScore?.toFixed(2) ?? '' },
+  { label: 'Anime', value: formatCount(summary.anime, locale) },
+  {
+    label: 'Avg. score',
+    value: localizeNumber(locale, summary.avgScore?.toFixed(2) ?? ''),
+  },
   {
     label: 'Active',
     value: formatYearRange(summary.firstYear, summary.lastYear) ?? '',

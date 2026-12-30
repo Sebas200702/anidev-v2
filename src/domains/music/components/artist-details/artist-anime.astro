@@ -17,6 +17,7 @@ import { mapAnimeListRows } from '@search/mappers/search-result-row'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -39,7 +40,7 @@ const hasMore = total > anime.length
   view={tabHref ? undefined : 'grid'}
   defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={t('View all {count}', { count: total.toLocaleString('en-US') })}
+  viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
 >
   <div data-view="grid" class="@container">
     <ul class:list={[tabHref ? 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-6' : ENTITY_CARD_GRID]}>

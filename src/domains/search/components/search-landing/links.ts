@@ -15,6 +15,7 @@ import {
 } from '@search/utils/search-url'
 import { COUNT_UNITS } from './constants'
 import type { LandingLink } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const buildBaseState = (type: SearchType): SearchUrlState => ({
   type,
@@ -53,17 +54,18 @@ export const toCatalogTiles = (
     count:
       total === null
         ? undefined
-        : `${total.toLocaleString('en-US')} ${translator(locale)(COUNT_UNITS[type])}`,
+        : `${groupNumber(locale, total)} ${translator(locale)(COUNT_UNITS[type])}`,
   }))
 
 /** Anime genre pages, with their title counts. */
 export const toGenreLinks = (
-  genres: readonly { name: string; count: number; imageUrl?: string }[]
+  genres: readonly { name: string; count: number; imageUrl?: string }[],
+  locale?: Locale
 ): LandingLink[] =>
   genres.map(({ name, count, imageUrl }) => ({
     imageUrl,
     label: name,
-    count: count.toLocaleString('en-US'),
+    count: groupNumber(locale, count),
     href: buildSearchPath({
       ...buildBaseState('anime'),
       genre: [slugify(name)],

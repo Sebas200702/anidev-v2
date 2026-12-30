@@ -22,6 +22,7 @@ import {
   toSizedMediaUrl,
 } from '@utils/media-variant'
 import type { AiringNextProps as Props } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { slots, now } = Astro.props as Props
 const t = translator(Astro.locals.locale)
@@ -43,7 +44,7 @@ const t = translator(Astro.locals.locale)
                   <time datetime={new Date(slot.at).toISOString()}>{formatClock(zonedParts(slot.at, JST_ZONE).minutes)}</time>
                   {' · '}
                   <span data-airing-day>{dayLabel(slot.at, now, JST_ZONE)}</span>
-                  {` · ${[slot.type && localizeValue(Astro.locals.locale, slot.type), slot.score?.toFixed(2)].filter(Boolean).join(' · ')}`}
+                  {` · ${[slot.type && localizeValue(Astro.locals.locale, slot.type), slot.score != null && localizeNumber(Astro.locals.locale, slot.score.toFixed(2))].filter(Boolean).join(' · ')}`}
                 </span>
               </CardRow>
             </li>

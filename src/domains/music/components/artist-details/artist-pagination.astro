@@ -10,6 +10,7 @@
 import { getPaginationItems } from '@search/utils/search-links'
 import { getPageCount } from '@music/utils/artist-page-tab'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -33,7 +34,7 @@ const linkClass =
   pageCount > 1 && (
     <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
       <p class="font-label text-on-surface-muted text-xs tracking-[0.1em] uppercase">
-        {t('Showing {first}–{last} of {total}', { first, last, total: total.toLocaleString('en-US') })}
+        {t('Showing {first}–{last} of {total}', { first, last, total: groupNumber(Astro.locals.locale, total) })}
       </p>
       <nav aria-label={label} class="flex flex-wrap items-center gap-2">
         {page > 1 && (

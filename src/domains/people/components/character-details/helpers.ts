@@ -20,11 +20,12 @@ import type { CharacterSections } from '@people/utils/load-character-sections'
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import { drawnFact } from './drawn-fact'
+import { groupNumber } from '@shared/i18n/format/number'
 
 type Tab = (typeof CHARACTER_PAGE_TABS)[number]
 
-const count = (value: number, unit: string) =>
-  value > 0 ? `${value.toLocaleString('en-US')} ${unit}` : ''
+const count = (value: number, unit: string, locale?: Locale) =>
+  value > 0 ? `${groupNumber(locale, value)} ${unit}` : ''
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
@@ -88,14 +89,14 @@ export const getCharacterStat = (
 ): EntityStat | undefined => {
   if (!favorites) return undefined
   const note = [
-    count(counts?.anime ?? 0, 'anime'),
-    count(counts?.manga ?? 0, 'manga'),
+    count(counts?.anime ?? 0, 'anime', locale),
+    count(counts?.manga ?? 0, 'manga', locale),
   ]
     .filter(Boolean)
     .join(' · ')
   return {
     label: translator(locale)('Favorites'),
-    value: favorites.toLocaleString('en-US'),
+    value: groupNumber(locale, favorites),
     note: note || undefined,
   }
 }
@@ -122,7 +123,7 @@ export const getCharacterInfoRows = (
   ...facts.map((fact) => ({ ...fact, value: drawnFact(fact, locale) })),
   {
     label: 'Favorites',
-    value: favorites ? favorites.toLocaleString('en-US') : '',
+    value: favorites ? groupNumber(locale, favorites) : '',
   },
   { label: 'Anime', value: counts?.anime ? String(counts.anime) : '' },
   { label: 'Manga', value: counts?.manga ? String(counts.manga) : '' },

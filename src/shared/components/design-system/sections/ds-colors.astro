@@ -16,6 +16,7 @@ import tokens from '@styles/tokens.css?raw'
 import { contrast, readRamp, readToken } from '@components/design-system/tokens'
 import DsContrast from './ds-contrast.astro'
 import DsRamp from './ds-ramp.astro'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const layers = readToken(tokens, 'color-surface-overlay')
 const successRatio = contrast(
@@ -58,6 +59,6 @@ const t = translator(Astro.locals.locale)
   </p>
   <p class="text-on-surface-muted text-13 w-full">
     danger {readToken(tokens, 'color-danger')} · warning {readToken(tokens, 'color-warning')} ·
-    success {readToken(tokens, 'color-success')} ({t('{ratio} on surface', { ratio: successRatio })})
+    success {readToken(tokens, 'color-success')} ({t('{ratio} on surface', { ratio: localizeNumber(Astro.locals.locale, successRatio) })})
   </p>
 </div>

@@ -6,6 +6,7 @@
 
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 export interface SearchSummaryInput {
   total: number
@@ -37,7 +38,7 @@ export const buildSearchSummary = ({
 }: SearchSummaryInput): string => {
   const t = translator(locale)
   if (total === 0) return t('No results')
-  const parts = [t('{count} results', { count: total.toLocaleString('en-US') })]
+  const parts = [t('{count} results', { count: groupNumber(locale, total) })]
   if (catalogs)
     parts.push(
       t('{count} catalogs', { count: catalogs }),

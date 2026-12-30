@@ -11,7 +11,7 @@ Second interface language (`pt-BR`, prefix `/pt`), on the base built for Spanish
 - [x] **T1** (S1) — Remove the Spanish-only checks so a language is data: registry, dictionaries, closed phrases, page titles, news dates
 - [x] **T2** (S1) — `pt-BR` interface, component dictionaries, closed catalogs, roles and person facts
 - [x] **T3** (S1) — Review sample: `docs/i18n/muestra-portugues.xlsx`; marking pending (user)
-- [ ] **T4** (S1) — Numbers in the page language: many places still format with `en-US` or `toFixed` (`29,826`, `8.40`)
+- [x] **T4** (S1) — Numbers in the page language (`@shared/i18n/format/number`), plus the party and news dates still fixed to Spanish
 
 ## Log
 

@@ -7,6 +7,8 @@ import { coalesceTokens } from '@components/api-docs/token-classes'
 import { tokenizeJson } from '@shared/content/api-docs/json-tokens'
 import { clientText } from '@shared/i18n/translate/client'
 import type { TryResult } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 /** Bodies larger than this render as plain text: coloring them costs more than it helps. */
 const COLOR_LIMIT = 100_000
@@ -20,7 +22,10 @@ const statusTone = ({ status, ok }: TryResult): string =>
   ok ? 'border-success text-success' : failureTone(status)
 
 const kilobytes = (bytes: number): string =>
-  bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`
+  localizeNumber(
+    pageLocale(),
+    bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`
+  )
 
 export const renderResult = (
   container: HTMLElement,

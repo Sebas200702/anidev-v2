@@ -22,6 +22,7 @@ import {
 } from '@shared/i18n/catalog'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 type Tab = (typeof PERSON_PAGE_TABS)[number]
 type Counts = PersonProfile['counts']
@@ -65,19 +66,19 @@ export const getPersonStat = (
   if (isVoiceActor(counts)) {
     return {
       label: t('Roles'),
-      value: counts.voices.toLocaleString('en-US'),
-      note: unit(stats?.voicedAnime ?? 0, 'anime') || undefined,
+      value: groupNumber(locale, counts.voices),
+      note: unit(stats?.voicedAnime ?? 0, 'anime', locale) || undefined,
     }
   }
   const total = getCreditCount(counts)
   if (total === 0) return undefined
   const note = [
-    unit(counts.animeCredits, 'anime'),
-    unit(counts.mangaCredits, 'manga'),
+    unit(counts.animeCredits, 'anime', locale),
+    unit(counts.mangaCredits, 'manga', locale),
   ]
   return {
     label: t('Credits'),
-    value: total.toLocaleString('en-US'),
+    value: groupNumber(locale, total),
     note: note.filter(Boolean).join(' · ') || undefined,
   }
 }

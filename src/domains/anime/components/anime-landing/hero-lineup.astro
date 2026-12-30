@@ -12,13 +12,14 @@ import { WEEKDAY_NAMES } from '@anime/utils/calendar-time/labels'
 import { buildCatalogHref } from '@utils/entity-route'
 import { heroPick } from './hero-pick'
 import type { AnimeLandingHeroProps as Props } from './types'
+import { localizeNumber, groupNumber } from '@shared/i18n/format/number'
 
 const { feature, leaders, totalCount, searchHref } = Astro.props as Props
 const { rank, score, others } = heroPick(feature, leaders)
 const href = feature ? buildCatalogHref('anime', feature.malId, feature.title) : undefined
 const t = translator(Astro.locals.locale)
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th']
-const tag = [t(rank ? ORDINALS[rank - 1] : 'Featured'), score === null ? null : `★ ${score.toFixed(2)}`]
+const tag = [t(rank ? ORDINALS[rank - 1] : 'Featured'), score === null ? null : `★ ${localizeNumber(Astro.locals.locale, score.toFixed(2))}`]
   .filter(Boolean)
   .join(' · ')
 const facts = feature
@@ -57,7 +58,7 @@ const facts = feature
             {anime.score != null && (
               <small class="font-label text-on-surface-muted flex items-center gap-1 text-xs font-bold">
                 <Icon icon={IconStarFilled} aria-hidden="true" class="size-3" />
-                {anime.score.toFixed(2)}
+                {localizeNumber(Astro.locals.locale, anime.score.toFixed(2))}
               </small>
             )}
           </a>
@@ -66,7 +67,7 @@ const facts = feature
     </ol>
     <a href={searchHref} class="button-rule mt-2 min-h-11 justify-center gap-2 self-stretch">
       <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
-      {t('Search {count} anime', { count: totalCount.toLocaleString('en-US') })}
+      {t('Search {count} anime', { count: groupNumber(Astro.locals.locale, totalCount) })}
     </a>
   </aside>
 </div>

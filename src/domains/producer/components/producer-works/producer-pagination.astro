@@ -11,6 +11,7 @@ import { buildPageHref } from '@producer/utils/producer-pagination'
 import { PRODUCER_WORKS_PAGE_SIZE } from '@producer/constants'
 import { getPaginationItems } from '@search/utils/search-links'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -31,7 +32,7 @@ const linkClass =
   pageCount > 1 && (
     <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
       <p class="plate-label">
-        {t('Showing {first}–{last} of {total}', { first, last, total: total.toLocaleString('en-US') })}
+        {t('Showing {first}–{last} of {total}', { first, last, total: groupNumber(Astro.locals.locale, total) })}
       </p>
       <nav aria-label={t('Pages')} class="flex flex-wrap items-center gap-2">
         {page > 1 && (

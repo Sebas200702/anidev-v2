@@ -12,6 +12,7 @@ import {
 import { localizeRole } from '@shared/i18n/catalog'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 /** Glyph of a position: the first keyword it contains, else a person. */
 export const getPositionIcon = (name: string): TablerIcon => {
@@ -38,7 +39,7 @@ export const getPositionLinkLabel = (
 ): string => {
   const t = translator(locale)
   const values = {
-    count: count.toLocaleString('en-US'),
+    count: groupNumber(locale, count),
     position: localizeRole(locale, name),
   }
   return count === 1

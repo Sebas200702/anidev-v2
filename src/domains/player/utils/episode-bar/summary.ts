@@ -5,6 +5,8 @@
  */
 
 import { clientText } from '@shared/i18n/translate/client'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 export interface EpisodeSummaryInput {
   /** The playing language option (`sub` / `hardsub` audio is the original). */
@@ -47,7 +49,7 @@ export const buildEpisodeSummary = ({
     audio,
     subtitles,
     quality === 'auto' ? clientText('Auto') : `${quality}p`,
-    `${rate}×`,
+    localizeNumber(pageLocale(), `${rate}×`),
   ]
     .filter(Boolean)
     .join(' / ')
