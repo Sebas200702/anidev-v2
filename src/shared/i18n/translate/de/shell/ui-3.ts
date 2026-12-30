@@ -14,7 +14,7 @@ export const UI_3_DE: Record<string, string> = {
     'Musikraster; die Scheibe schaut aus der Hülle.',
   'Person portrait.': 'Personenporträt.',
   'Characters, staff and voice actors: a rectangle, facts below it.':
-    'Charaktere, Stab und Synchronsprecher: ein Rechteck, die Infos darunter.',
+    'Charaktere, Staff und Synchronsprecher: ein Rechteck, die Infos darunter.',
   'Horizontal card.': 'Horizontale Karte.',
   'A neutral row: plain small art, a score, action or arrow at the end.':
     'Eine neutrale Zeile: kleines schlichtes Artwork, am Ende eine Wertung, Aktion oder ein Pfeil.',
@@ -56,7 +56,7 @@ export const UI_3_DE: Record<string, string> = {
   'Title line: 2px block fused into a 1px border-strong line.':
     'Titellinie: 2px-Block, verschmolzen mit einer 1px-Linie in border-strong.',
   'View all: .button-rule, underline on the line. Phones: below the cards, right aligned.':
-    'Alle anzeigen: .button-rule, Unterstrich auf der Linie. Handys: unter den Karten, rechtsbündig.',
+    'Alle ansehen: .button-rule, Unterstrich auf der Linie. Handys: unter den Karten, rechtsbündig.',
   'About: the room': 'Über uns: das Zimmer',
   'FAQ: the owl': 'FAQ: die Eule',
   'Privacy: the safe': 'Datenschutz: der Tresor',

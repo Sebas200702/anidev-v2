@@ -5,13 +5,13 @@
  */
 export const LOBBY_DE: Record<string, string> = {
   "You're invited to an AniParty: watch, listen or read together, on the same second.":
-    'Du bist zu einer AniParty eingeladen: zusammen schauen, hören oder lesen, auf dieselbe Sekunde.',
+    'Du bist zu einer AniParty eingeladen: zusammen schauen, hören oder lesen, sekundengenau synchron.',
   'No room has that code. Check it with whoever sent it.':
     'Kein Raum hat diesen Code. Frag bei der Person nach, die ihn geschickt hat.',
   'AniParty: watch anime together - AniDev':
     'AniParty: Anime zusammen schauen - AniDev',
   'Open a room, share the code and watch, listen or read together, all on the same second.':
-    'Öffne einen Raum, teile den Code und schaut, hört oder lest zusammen, alle auf dieselbe Sekunde.',
+    'Öffne einen Raum, teile den Code und schaut, hört oder lest zusammen, alle sekundengenau synchron.',
   'Room code {code}': 'Raumcode {code}',
   'Room code': 'Raumcode',
   Public: 'Öffentlich',
@@ -74,7 +74,7 @@ export const LOBBY_DE: Record<string, string> = {
   'Create a room': 'Raum erstellen',
   'Do I need an account?': 'Brauche ich ein Konto?',
   'Yes. Rooms are for people with an account, so everyone knows who is in. It is free, and you come back to the room after creating it.':
-    'Ja. Räume sind für Leute mit Konto, damit alle wissen, wer da ist. Es ist kostenlos, und nach dem Erstellen kommst du zurück zum Raum.',
+    'Ja. Räume sind für Leute mit Konto, damit alle wissen, wer da ist. Es ist kostenlos, und nach dem Erstellen des Kontos kommst du zurück zum Raum.',
   'Can I keep a room private?': 'Kann ich einen Raum privat halten?',
   'Yes. An invite room is reached by its code only, and a password room asks for the password as well. Public rooms are listed here.':
     'Ja. Einen Einladungsraum erreicht man nur über seinen Code, ein Passwortraum fragt zusätzlich nach dem Passwort. Öffentliche Räume sind hier gelistet.',
@@ -109,7 +109,7 @@ export const LOBBY_DE: Record<string, string> = {
   'Three to choose from.': 'Drei zur Auswahl.',
   "Friend's": 'Abschnitt für',
   stub: 'Freunde',
-  'Admit one': 'Ein Eintritt',
+  'Admit one': 'Für 1 Person',
   'Free account to go in': 'Kostenloses Konto zum Eintreten',
   'Add to the queue': 'Zur Warteschlange hinzufügen',
   Skip: 'Überspringen',
@@ -126,7 +126,7 @@ export const LOBBY_DE: Record<string, string> = {
   '{label} (asks first)': '{label} (fragt erst)',
   'Dashed: asks first': 'Gestrichelt: fragt erst',
   'Watch the episode on the same frame, subtitles your own.':
-    'Schaut die Episode Bild für Bild gleich, jeder mit eigenen Untertiteln.',
+    'Schaut die Episode bildgenau synchron, jeder mit eigenen Untertiteln.',
   'One queue of openings and endings, everyone hears the same beat.':
     'Eine Warteschlange aus Openings und Endings, alle hören denselben Takt.',
   'Read together: the room turns the page for everyone.':

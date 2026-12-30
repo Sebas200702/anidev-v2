@@ -14,7 +14,7 @@ export const CATALOG_PLAYBACK_ID: Record<string, string> = {
   'Playing something else': 'Saat memutar yang lain',
   'Keeps the queue': 'Pertahankan antrean',
   'Replaces the queue': 'Ganti antrean',
-  'Asks me': 'Tanyakan saya',
+  'Asks me': 'Tanya saya',
   'Allow repeats': 'Izinkan duplikat',
   'Continuing by itself': 'Lanjut otomatis',
   'Go on to the next': 'Lanjut ke berikutnya',

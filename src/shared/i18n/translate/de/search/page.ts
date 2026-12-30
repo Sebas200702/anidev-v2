@@ -5,7 +5,7 @@ export const PAGE_DE: Record<string, string> = {
   'Search anime, manga, music and people - AniDev':
     'Anime, Manga, Musik und Personen suchen - AniDev',
   'Search and filter every AniDev catalog: anime, manga, music, characters, artists, staff, studios and magazines.':
-    'Durchsuche und filtere alle Kataloge von AniDev: Anime, Manga, Musik, Charaktere, Künstler, Stab, Studios und Magazine.',
+    'Durchsuche und filtere alle Kataloge von AniDev: Anime, Manga, Musik, Charaktere, Künstler, Staff, Studios und Magazine.',
   '{records} records · {count} catalogs · type 3 letters to start':
     '{records} Einträge · {count} Kataloge · tippe 3 Buchstaben, um zu starten',
   'Browse {catalog}': '{catalog} durchsuchen',

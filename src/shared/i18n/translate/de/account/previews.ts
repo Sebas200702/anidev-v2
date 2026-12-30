@@ -2,7 +2,7 @@
 export const PREVIEWS_DE: Record<string, string> = {
   Preview: 'Vorschau',
   'Episodes, songs and chapters in one line':
-    'Episoden, Songs und Kapitel in einer Reihe',
+    'Episoden, Songs und Kapitel in einer Warteschlange',
   'Then something similar': 'Danach etwas Ähnliches',
   'The artwork shows alone': 'Nur das Bild wird gezeigt',
   'Equalizer response': 'Equalizer-Kurve',

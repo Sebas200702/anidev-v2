@@ -13,7 +13,7 @@ export const ENTRY_CONTROLS_5_DE: Record<string, string> = {
   'Duration (s)': 'Dauer (s)',
   'YouTube id': 'YouTube-ID',
   'Faded out': 'Ausgeblendet',
-  'Has next': 'Hat Nächstes',
+  'Has next': 'Hat Nachfolger',
   'Pasted link': 'Eingefügter Link',
   'Episodes listed': 'Gelistete Episoden',
   'Episodes in series': 'Episoden der Serie',

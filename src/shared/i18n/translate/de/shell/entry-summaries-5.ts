@@ -45,15 +45,15 @@ export const ENTRY_SUMMARIES_5_DE: Record<string, string> = {
   'Song tile: record behind the cover, play, queue and ⋮ store menu; title and artist below.':
     'Song-Kachel: Platte hinter dem Cover, Abspielen, Warteschlange und ⋮-Shopmenü; darunter Titel und Künstler.',
   'Artist or staff hit as a portrait card with its kind.':
-    'Treffer für Künstler oder Stab als Porträtkarte mit seiner Art.',
+    'Treffer für Künstler oder Stabmitglieder als Porträtkarte mit seiner Art.',
   'Studio or magazine row: monogram, tag, facts, link.':
     'Studio- oder Magazinzeile: Monogramm, Tag, Infos, Link.',
   'Results count and range, sort menu of links, grid/list switch.':
     'Ergebnisanzahl und Bereich, Sortiermenü aus Links, Umschalter Raster/Liste.',
   'Home category rail: kanji heading, era chip, prev/next, View all and a whole number of real cards per page.':
-    'Kategorieleiste der Startseite: Kanji-Überschrift, Epochen-Chip, vor/zurück, Alle anzeigen und eine ganze Zahl echter Karten pro Seite.',
+    'Kategorieleiste der Startseite: Kanji-Überschrift, Epochen-Chip, vor/zurück, Alle ansehen und eine ganze Zahl echter Karten pro Seite.',
   'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.':
-    'Die Startseite unter dem Hero: Regale, Spotlight, Empfohlen, Discord und Gerade im Trend in fester Reihenfolge.',
+    'Die Startseite unter dem Hero: Regale, Rampenlicht, Empfohlen, Discord und Gerade im Trend in fester Reihenfolge.',
   'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.':
     'Gerade im Trend: die Nr. 1 aus acht Katalogen, eine offen auf ihrem Artwork, die anderen sieben als schmale Streifen zum Umschalten.',
   'Home closing CTA: find by name or by screenshot, beside one featured anime.':

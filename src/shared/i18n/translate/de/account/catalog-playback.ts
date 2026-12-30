@@ -63,7 +63,7 @@ export const CATALOG_PLAYBACK_DE: Record<string, string> = {
     'Songs, Episoden und Filme klingen gleich laut.',
   Equalizer: 'Equalizer',
   'Moving a band makes it Custom, and Custom is kept.':
-    'Ein verschobenes Band wird zu „Eigene“, und diese Einstellung bleibt erhalten.',
+    'Wenn du ein Band verschiebst, wird daraus „Benutzerdefiniert“, und diese Einstellung bleibt erhalten.',
   Flat: 'Neutral',
   'Bass boost': 'Mehr Bass',
   'Treble boost': 'Mehr Höhen',

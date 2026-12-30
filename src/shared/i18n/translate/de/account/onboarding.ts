@@ -28,7 +28,7 @@ export const ONBOARDING_DE: Record<string, string> = {
   'Your profile is ready. Where do you want to start?':
     'Dein Profil ist fertig. Wo möchtest du anfangen?',
   'Go to home': 'Zur Startseite',
-  'Back to where you were': 'Zurück, wo du warst',
+  'Back to where you were': 'Zurück dahin, wo du warst',
   'What do you like?': 'Was magst du?',
   'Tell us what you come for and the genres you enjoy.':
     'Sag uns, wofür du kommst und welche Genres du magst.',
@@ -39,7 +39,7 @@ export const ONBOARDING_DE: Record<string, string> = {
   'None yet': 'Noch keine',
   'Check your email': 'Prüfe deine E-Mails',
   'Enter the {count}-digit code we sent to':
-    'Gib den {count}-stelligen Code ein, den wir gesendet haben an',
+    'Gib den {count}-stelligen Code ein, gesendet an',
   'Verify email': 'E-Mail bestätigen',
   Checking: 'Wird geprüft',
   'Send a new code': 'Neuen Code senden',

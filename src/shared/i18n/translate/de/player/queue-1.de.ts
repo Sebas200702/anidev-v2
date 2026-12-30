@@ -36,7 +36,7 @@ export const QUEUE_1_DE: Record<string, string> = {
   song: 'Song',
   'Repeat: off': 'Wiederholen: aus',
   'Repeat: whole queue': 'Wiederholen: alle',
-  'Repeat: this item': 'Wiederholen: dieses',
+  'Repeat: this item': 'Wiederholen: dieses Element',
   Shuffle: 'Zufall',
   Crossfade: 'Überblendung',
   'No crossfade': 'Ohne Überblendung',

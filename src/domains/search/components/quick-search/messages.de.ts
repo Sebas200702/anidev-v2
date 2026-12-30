@@ -8,7 +8,7 @@ export const quickSearchGerman: Translation<typeof quickSearchEnglish> = {
   Music: 'Musik',
   Characters: 'Figuren',
   Artists: 'Künstler',
-  Staff: 'Stab',
+  Staff: 'Staff',
   Studios: 'Studios',
   Magazines: 'Magazine',
   Publishing: 'Erscheint derzeit',

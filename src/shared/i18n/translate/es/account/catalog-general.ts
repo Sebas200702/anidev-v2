@@ -65,8 +65,7 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
   'Cards and search': 'Tarjetas y búsqueda',
   'How titles are drawn on cards and how results are laid out.':
     'Cómo se muestran los títulos en tarjetas y cómo se ordenan los resultados.',
-  Cards:
-    'Cómo se muestran los títulos en tarjetas y cómo se disponen los resultados.',
+  Cards: 'Tarjetas',
   Small: 'Pequeñas',
   Large: 'Grandes',
   'They show': 'Muestran',

@@ -2,7 +2,7 @@
 export const ENTRY_CONTROLS_4_DE: Record<string, string> = {
   'Video backdrop URL': 'URL des Hintergrundvideos',
   'Limit (tiles)': 'Limit (Kacheln)',
-  'View all href': 'Link „Alle anzeigen“',
+  'View all href': 'Link „Alle ansehen“',
   'Related (JSON)': 'Verwandte Werke (JSON)',
   'Tabs (JSON)': 'Tabs (JSON)',
   'Limit (Overview summary)': 'Limit (Übersicht)',

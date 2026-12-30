@@ -50,7 +50,7 @@ export const PANEL_DE: Record<string, string> = {
   'Write in the chat': 'Im Chat schreiben',
   '{name} can write in the chat': '{name} darf im Chat schreiben',
   'Pick a role, then fine-tune it. Only {name} is affected.':
-    'Wähle eine Rolle und stimme sie ab. Betrifft nur {name}.',
+    'Wähle eine Rolle und passe sie an. Betrifft nur {name}.',
   'Make host': 'Zum Host machen',
   'Remove from room': 'Aus dem Raum entfernen',
   Host: 'Host',

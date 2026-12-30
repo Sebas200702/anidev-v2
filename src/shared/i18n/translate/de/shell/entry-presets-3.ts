@@ -18,7 +18,7 @@ export const ENTRY_PRESETS_3_DE: Record<string, string> = {
   'unknown rating': 'unbekannte Freigabe',
   'images only': 'nur Bilder',
   'overview (limit 9)': 'Übersicht (Limit 9)',
-  'staff tab active': 'Stab-Tab aktiv',
+  'staff tab active': 'Staff-Tab aktiv',
   'one line': 'eine Zeile',
   'overview summary': 'Übersicht',
   'all listed': 'alle gelistet',

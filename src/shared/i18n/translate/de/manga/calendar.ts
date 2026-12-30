@@ -13,7 +13,7 @@ export const CALENDAR: Record<string, string> = {
     'Wann die nächsten Episoden und Kapitel erscheinen.',
   Week: 'Woche',
   'Calendar view': 'Kalenderansicht',
-  'Next on air': 'Als Nächstes im TV',
+  'Next on air': 'Nächste Ausstrahlung',
   'No title of this season matches these filters.':
     'Kein Titel dieser Season passt zu diesen Filtern.',
   Format: 'Format',

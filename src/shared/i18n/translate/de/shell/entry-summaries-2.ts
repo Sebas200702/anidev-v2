@@ -35,9 +35,9 @@ export const ENTRY_SUMMARIES_2_DE: Record<string, string> = {
   'Grid/List switch; its container reads the choice with :has().':
     'Umschalter Raster/Liste; sein Container liest die Wahl mit :has().',
   'Uppercase title with its small Japanese word and the stepped title line, with an optional View all link.':
-    'Titel in Großbuchstaben mit kleinem japanischem Wort und gestufter Titellinie, optional mit Link „Alle anzeigen“.',
+    'Titel in Großbuchstaben mit kleinem japanischem Wort und gestufter Titellinie, optional mit Link „Alle ansehen“.',
   'The rule-style View all link of a section, header or phone row.':
-    'Der Link „Alle anzeigen“ im Linienstil eines Abschnitts, Kopfes oder einer Handyzeile.',
+    'Der Link „Alle ansehen“ im Linienstil eines Abschnitts, Kopfes oder einer Handyzeile.',
   '16x16 pixel emblem in brand and neutral tones; no heading draws it now.':
     '16x16-Pixel-Emblem in Marken- und Neutraltönen; keine Überschrift zeichnet es mehr.',
   'Pixel illustration inlined so it follows the page tokens.':

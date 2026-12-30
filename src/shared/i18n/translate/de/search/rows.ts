@@ -25,7 +25,7 @@ export const ROWS_DE: Record<string, string> = {
   Authors: 'Autoren',
   Length: 'Länge',
   Dubs: 'Synchros',
-  'Staff credits': 'Stab-Credits',
+  'Staff credits': 'Staff-Credits',
   Jan: 'Jan.',
   Feb: 'Feb.',
   Mar: 'März',

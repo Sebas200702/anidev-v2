@@ -12,7 +12,7 @@ export const SHOWCASE: Record<string, string> = {
   'catalog only': 'nur Katalog',
   'no chapters found': 'keine Kapitel gefunden',
   'Newer / older links of the 100-per-page chapter list.':
-    'Neuere/Ältere-Links der Kapitelliste mit 100 pro Seite.',
+    'Links „Neuere“/„Ältere“ der Kapitelliste mit 100 pro Seite.',
   'Every title of a manga chain on the watch order timeline.':
     'Alle Titel einer Manga-Kette auf der Zeitleiste der Reihenfolge.',
   'Entries (JSON)': 'Einträge (JSON)',

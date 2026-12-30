@@ -29,7 +29,7 @@ export const PEOPLE_DE: Record<string, string> = {
   'Notable works': 'Bekannte Werke',
   'Also known for': 'Auch bekannt für',
   'Page {page} of {pages}': 'Seite {page} von {pages}',
-  'Voiced anime': 'Vertonte Anime',
+  'Voiced anime': 'Anime mit Sprechrolle',
   Credits: 'Credits',
   'Nothing credited here.': 'Hier ist nichts aufgeführt.',
   'Voice actor': 'Synchronsprecher',

@@ -26,7 +26,7 @@ export const ENHANCE_DE: Record<string, string> = {
     'Dein Browser kann die Grafikkarte nicht nutzen (oder die Hardwarebeschleunigung ist aus). Das Video läuft unverarbeitet.',
   'Filters paused.': 'Filter pausiert.',
   'Unavailable while you cast to another screen. They return when you stop.':
-    'Beim Übertragen auf einen anderen Bildschirm nicht verfügbar. Sie kehren zurück, wenn du sie beendest.',
+    'Beim Übertragen auf einen anderen Bildschirm nicht verfügbar. Sie kehren zurück, wenn du die Übertragung beendest.',
   'Your device is struggling with enhancement. If the video stutters, try a lighter preset or turn it off.':
     'Dein Gerät tut sich mit der Verbesserung schwer. Wenn das Video ruckelt, nimm ein leichteres Preset oder schalte sie aus.',
   'We turned enhancement off because the video was dropping frames. You can turn it back on anytime.':

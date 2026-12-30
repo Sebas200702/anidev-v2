@@ -4,7 +4,7 @@ export const CATALOG_GENERAL_ID: Record<string, string> = {
   'Lists and progress': 'Daftar dan progres',
   'How AniDev keeps count for you.': 'Cara AniDev mencatat progres untuk Anda.',
   'New titles go to': 'Judul baru masuk ke',
-  'Ask me': 'Tanyakan saya',
+  'Ask me': 'Tanya saya',
   'Move them as I watch or read': 'Pindahkan saat saya menonton atau membaca',
   'To Watching when you start, to Completed when you finish.':
     'Ke Sedang ditonton saat Anda mulai, ke Selesai saat Anda menamatkannya.',

@@ -4,7 +4,7 @@ export const CATALOG_GENERAL_DE: Record<string, string> = {
     'Dein Bild, dein Banner und wer du bist.',
   'Lists and progress': 'Listen und Fortschritt',
   'How AniDev keeps count for you.': 'Wie AniDev für dich mitzählt.',
-  'New titles go to': 'Neue Titel kommen nach',
+  'New titles go to': 'Neue Titel landen in',
   'Ask me': 'Mich fragen',
   'Move them as I watch or read': 'Beim Ansehen oder Lesen verschieben',
   'To Watching when you start, to Completed when you finish.':

@@ -42,7 +42,7 @@ export const MANGA_1_DE: Record<string, string> = {
   'Webtoon · Vertical': 'Webtoon · Vertikal',
   'No sources found for this chapter. Try again in a moment.':
     'Keine Quellen für dieses Kapitel gefunden. Versuche es gleich noch einmal.',
-  '← Prev. ch.': '← Vor. Kap.',
+  '← Prev. ch.': '← Vorh. Kap.',
   'Next ch. →': 'Nächst. Kap. →',
   'Exit immersive mode': 'Immersiven Modus beenden',
   'Manga reader': 'Manga-Reader',

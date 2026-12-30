@@ -35,7 +35,7 @@ export const ENTRY_CONTROLS_2_DE: Record<string, string> = {
   'Link (defaults to the genre search)': 'Link (standardmäßig die Genre-Suche)',
   Note: 'Notiz',
   Count: 'Anzahl',
-  'View all label': 'Text für „Alle anzeigen“',
+  'View all label': 'Text für „Alle ansehen“',
   Placement: 'Platzierung',
   Emblem: 'Emblem',
   Scene: 'Szene',

@@ -1,7 +1,7 @@
 /** Staff credits, lowercased. */
 export const ROLES_DE: Record<string, string> = {
   producer: 'Produzent',
-  'assistant producer': 'Produktionsassistent',
+  'assistant producer': 'Assistenzproduzent',
   'chief producer': 'Chefproduzent',
   'executive producer': 'Ausführender Produzent',
   director: 'Regisseur',

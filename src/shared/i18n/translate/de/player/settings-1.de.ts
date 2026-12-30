@@ -42,7 +42,7 @@ export const SETTINGS_1_DE: Record<string, string> = {
   Direction: 'Leserichtung',
   'Continuous only': 'Nur fortlaufend',
   'Tap zones': 'Tippzonen',
-  'Where a tap turns the page': 'Wo ein Tipp umblättert',
+  'Where a tap turns the page': 'Wo Antippen umblättert',
   'Reset zoom to 100%': 'Zoom auf 100 % zurücksetzen',
   'Now {percent}%': 'Jetzt {percent} %',
   'Chapter · {number}': 'Kapitel · {number}',

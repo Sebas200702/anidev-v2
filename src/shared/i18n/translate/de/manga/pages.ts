@@ -64,7 +64,7 @@ export const PAGES: Record<string, string> = {
   'publication order': 'Veröffentlichungsreihenfolge',
   'This manga has no readable chapters yet. Check back later.':
     'Dieser Manga hat noch keine lesbaren Kapitel. Schau später wieder vorbei.',
-  'Now reading': 'Gerade am Lesen',
+  'Now reading': 'Liest du gerade',
   'Full reading order · {count}': 'Komplette Lesereihenfolge · {count}',
   '{count} titles, in publication order':
     '{count} Titel in Veröffentlichungsreihenfolge',

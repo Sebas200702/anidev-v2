@@ -1,8 +1,8 @@
 /** Queue, playlists, rooms and the add-to-queue picker. */
 export const QUEUE_2_DE: Record<string, string> = {
-  ', {count} waiting for you': ', {count} warten auf dich',
+  ', {count} waiting for you': ', für dich wartend: {count}',
   'Back to the room {code}{asking}': 'Zurück zum Raum {code}{asking}',
-  waiting: 'wartet',
+  waiting: 'wartend',
   ' for you': ' auf dich',
   'Watch together': 'Zusammen ansehen',
   'Turns this player into a room. Your queue comes along and nothing restarts.':

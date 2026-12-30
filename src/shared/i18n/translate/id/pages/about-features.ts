@@ -17,7 +17,7 @@ export const ABOUT_FEATURES_ID: Record<string, string> = {
   'Pick something to watch': 'Pilih tontonan',
   'Read it in the chapter reader': 'Baca di pembaca chapter',
   'Follow a series from its page to its chapters and read them right here.':
-    'Ikuti sebuah seri dari halamannya ke chapter-babnya dan baca langsung di sini.',
+    'Ikuti sebuah seri dari halamannya ke chapter-chapternya dan baca langsung di sini.',
   'Chapter list and a focused reader': 'Daftar chapter dan pembaca yang fokus',
   'Switch language when a series has more than one':
     'Ganti bahasa bila sebuah seri tersedia dalam beberapa bahasa',

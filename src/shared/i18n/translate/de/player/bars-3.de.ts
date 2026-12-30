@@ -10,7 +10,7 @@ export const BARS_3_DE: Record<string, string> = {
     'Wähle, in welcher du diese Episode ansehen willst.',
   'A better language arrived': 'Eine bessere Sprache ist da',
   'Switch to it, or keep the one that is playing.':
-    'Wechsle dorthin oder behalte die laufende.',
+    'Wechsle zu ihr oder behalte die laufende.',
   'Started from the beginning': 'Von Anfang an gestartet',
   'You were at {time}': 'Du warst bei {time}',
   'Could not go back': 'Zurückkehren nicht möglich',

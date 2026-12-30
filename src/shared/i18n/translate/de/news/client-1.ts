@@ -1,6 +1,6 @@
 /** News texts drawn by browser scripts. */
 export const CLIENT_1_DE: Record<string, string> = {
-  'Readers see it right away.': 'Leser sehen es sofort.',
+  'Readers see it right away.': 'Leser sehen ihn sofort.',
   '1 doubt is still open. Publishing says you checked them.':
     '1 Zweifel ist noch offen. Mit dem Veröffentlichen bestätigst du die Prüfung.',
   '{count} doubts are still open. Publishing says you checked them.':

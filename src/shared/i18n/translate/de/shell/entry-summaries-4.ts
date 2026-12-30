@@ -62,7 +62,7 @@ export const ENTRY_SUMMARIES_4_DE: Record<string, string> = {
   'Chapter-end card, thumbnail tray and the settings sheet (page animation, background, brightness, margin crop, night filter) over the reading surface.':
     'Karte am Kapitelende, Miniaturenleiste und Einstellungsblatt (Seitenanimation, Hintergrund, Helligkeit, Randbeschnitt, Nachtfilter) über der Lesefläche.',
   'Reader card of the mini-player (mockup FIG. 28): grip strip, current page, title with chapter and page counter, previous and next page, open reader and close, and a flush page line. No play/pause: a chapter is read, not played.':
-    'Lesekarte des Miniplayers (Mockup FIG. 28): Griffleiste, aktuelle Seite, Titel mit Kapitel und Seitenzähler, vorherige und nächste Seite, Reader öffnen und schließen und eine bündige Seitenlinie. Kein Abspielen/Pause: Ein Kapitel wird gelesen, nicht abgespielt.',
+    'Lesekarte des Miniplayers (Mockup FIG. 28): Griffleiste, aktuelle Seite, Titel mit Kapitel und Seitenzähler, vorherige und nächste Seite, Reader öffnen und schließen und eine bündige Seitenlinie. Ohne Abspielen/Pause: Ein Kapitel wird gelesen, nicht abgespielt.',
   'Dock of an episode page: the persistent player plays the episode over the frame, the bar sits below and navigating away keeps it in the mini-player.':
     'Dock einer Episodenseite: Der dauerhafte Player spielt die Episode über dem Rahmen, die Leiste liegt darunter, und beim Verlassen bleibt sie im Miniplayer.',
   'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / QUALITY / ENHANCE / SPEED tickets.':
@@ -72,7 +72,7 @@ export const ENTRY_SUMMARIES_4_DE: Record<string, string> = {
   'Compact control row over the picture while fullscreen; menus open upward and the row hides after three idle seconds.':
     'Kompakte Steuerzeile über dem Bild im Vollbild; Menüs öffnen nach oben, und die Zeile blendet sich nach drei Sekunden ohne Aktivität aus.',
   'Fullscreen controls for touch screens: transport at the center, timeline at the bottom, exit and panels at the top. A tap shows or hides them, a double tap on a side seeks 10 s.':
-    'Vollbildsteuerung für Touchscreens: Wiedergabe in der Mitte, Zeitleiste unten, Beenden und Panels oben. Ein Tipp blendet sie ein oder aus, ein Doppeltipp an der Seite springt 10 s.',
+    'Vollbildsteuerung für Touchscreens: Wiedergabe in der Mitte, Zeitleiste unten, Beenden und Panels oben. Einmaliges Tippen blendet sie ein oder aus, zweimaliges Tippen an der Seite springt 10 s.',
   'Quiet "Cast" icon of the episode and music-video bars. Hidden when no device is reachable, pulses while connecting and shows the brand ink while a TV plays.':
     'Dezentes „Übertragen“-Icon der Episoden- und Musikvideoleisten. Ausgeblendet, wenn kein Gerät erreichbar ist, pulsiert beim Verbinden und trägt die Markenfarbe, während ein Fernseher spielt.',
   'What the picture area shows while a TV plays the media: the artwork behind a dark scrim, the destination and the way back. The local video and the image filters stay off.':

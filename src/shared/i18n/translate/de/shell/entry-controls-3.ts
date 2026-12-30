@@ -37,7 +37,7 @@ export const ENTRY_CONTROLS_3_DE: Record<string, string> = {
   Pool: 'Optionspool',
   'Wide cover': 'Breites Cover',
   'Characters (JSON)': 'Charaktere (JSON)',
-  'Staff (JSON)': 'Stab (JSON)',
+  'Staff (JSON)': 'Staff (JSON)',
   'Aired from (ISO)': 'Ausgestrahlt ab (ISO)',
   'Aired to (ISO)': 'Ausgestrahlt bis (ISO)',
   Source: 'Quelle',

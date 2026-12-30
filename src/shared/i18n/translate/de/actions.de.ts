@@ -26,7 +26,7 @@ export const ACTIONS_DE: Record<string, string> = {
   'Saved to your list.': 'In deiner Liste gespeichert.',
   'Removed from your list': 'Aus deiner Liste entfernt',
   'Removed from your list.': 'Aus deiner Liste entfernt.',
-  Watching: 'Am Schauen',
+  Watching: 'Schaue ich',
   Completed: 'Abgeschlossen',
   'Plan to watch': 'Geplant',
   'On hold': 'Pausiert',

@@ -25,7 +25,7 @@ export const WELCOME_DE: Record<string, string> = {
   'Find it, even if you forgot the name.':
     'Finde es, auch wenn du den Namen vergessen hast.',
   'A name or a screenshot is enough.': 'Ein Name oder ein Screenshot reicht.',
-  'A name, or drop a screenshot': 'Name oder Screenshot ablegen',
+  'A name, or drop a screenshot': 'Name – oder Screenshot ablegen',
   'Watch, read and sing in your language.':
     'Schauen, lesen und singen in deiner Sprache.',
   'Audio, subtitles, chapters and lyrics, where available.':
@@ -41,7 +41,7 @@ export const WELCOME_DE: Record<string, string> = {
   'Five statuses for your anime, with a free account.':
     'Fünf Status für deine Anime, mit einem kostenlosen Konto.',
   'Announcements · Trailers · Release dates · Cast and staff · Music · Manga · Industry':
-    'Ankündigungen · Trailer · Starttermine · Cast und Stab · Musik · Manga · Branche',
+    'Ankündigungen · Trailer · Starttermine · Cast und Staff · Musik · Manga · Branche',
   'The news behind what you watch.': 'Die News hinter dem, was du schaust.',
   '{song} by {artist}': '{song} von {artist}',
   'Previous work': 'Vorheriges Werk',

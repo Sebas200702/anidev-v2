@@ -9,7 +9,7 @@ export const MUSIC_LANDING_DE: Record<string, string> = {
   'Not quite.': 'Nicht ganz.',
   'Your pick': 'Deine Wahl',
   'Press play, then pick the anime it opens.':
-    'Drück auf Play und wähle dann den Anime, zu dem es das Opening ist.',
+    'Drück auf Play und wähle dann den Anime, zu dem das Opening gehört.',
   'Pick an anime to see its themes.':
     'Wähle einen Anime, um seine Titelsongs zu sehen.',
   'It was {song} by {artists}, opening of {anime}.':

@@ -15,7 +15,7 @@ export const ROOM_DE: Record<string, string> = {
   'In sync': 'Synchron',
   'Catching up': 'Holt auf',
   'Paused here': 'Hier pausiert',
-  Reconnecting: 'Neu verbinden',
+  Reconnecting: 'Verbindet neu',
   'From the anime': 'Aus dem Anime',
   'View anime': 'Anime ansehen',
   'Added by {name}': 'Hinzugefügt von {name}',
@@ -87,7 +87,7 @@ export const ROOM_DE: Record<string, string> = {
   '{kind} · From your player': '{kind} · Aus deinem Player',
   'Your queue of {count} comes along':
     'Deine Warteschlange mit {count} kommt mit',
-  'Everyone lands where you are': 'Alle landen an deiner Stelle',
+  'Everyone lands where you are': 'Alle landen genau da, wo du bist',
   'Give the room a name': 'Gib dem Raum einen Namen',
   'Use at least {count} characters': 'Verwende mindestens {count} Zeichen',
   'You already have {count} rooms open. Close one first.':

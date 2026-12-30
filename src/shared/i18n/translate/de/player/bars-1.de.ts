@@ -5,10 +5,10 @@ export const BARS_1_DE: Record<string, string> = {
     'Der Fernseher konnte dieses Video nicht abspielen',
   connected: 'verbunden',
   'Playing on {device}': 'Wiedergabe über: {device}',
-  'Connecting to {device}…': 'Verbinde: {device}…',
+  'Connecting to {device}…': 'Verbindung mit {device} wird hergestellt…',
   'Could not connect to the TV': 'Keine Verbindung zum Fernseher',
   'Casting to {device}': 'Übertragung an: {device}',
-  'Connecting to your TV': 'Verbinde mit deinem Fernseher',
+  'Connecting to your TV': 'Verbindung zum Fernseher wird hergestellt',
   Cast: 'Übertragen',
   'Image filters are off while you cast. The device decides the quality.':
     'Beim Übertragen sind die Bildfilter aus. Das Gerät bestimmt die Qualität.',

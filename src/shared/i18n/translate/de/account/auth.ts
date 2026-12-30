@@ -12,7 +12,7 @@ export const AUTH_DE: Record<string, string> = {
   'Confirm password': 'Passwort bestätigen',
   'Type it again': 'Noch einmal eingeben',
   'or continue with': 'oder weiter mit',
-  'AniDev home': 'AniDev Startseite',
+  'AniDev home': 'AniDev-Startseite',
   'Account access': 'Kontozugang',
   'Signing in': 'Anmeldung läuft',
   'Creating account': 'Konto wird erstellt',

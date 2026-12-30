@@ -8,7 +8,7 @@ export const PRIVACY_RETENTION_DE: Record<string, string> = {
   'How long data is kept and how to remove it':
     'Wie lange Daten gespeichert werden und wie du sie entfernst',
   'How long': 'Wie lange',
-  'How to remove it': 'Wie entfernen',
+  'How to remove it': 'So entfernst du sie',
   'Account data': 'Kontodaten',
   'While your account exists.': 'Solange dein Konto besteht.',
   [`Write to ${MAIL} from the address of the account.`]: `Schreib von der Adresse des Kontos an ${MAIL}.`,

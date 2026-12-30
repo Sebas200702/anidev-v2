@@ -41,7 +41,7 @@ export const SETTINGS_2_DE: Record<string, string> = {
   Denoising: 'Entrauschen',
   'Removes film grain. Too much erases texture.':
     'Entfernt Filmkorn. Zu viel löscht Texturen.',
-  Deblocking: 'Entblocken',
+  Deblocking: 'Deblocking',
   'Hides compression squares.': 'Kaschiert Kompressionsblöcke.',
   Debanding: 'Debanding',
   'Smooths the steps in skies and gradients.':

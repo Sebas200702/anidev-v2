@@ -56,7 +56,7 @@ export const ENTRY_SUMMARIES_3_DE: Record<string, string> = {
   'Person rows with credited positions.':
     'Personenzeilen mit den genannten Funktionen.',
   'Openings & endings; Overview links "View all" to the Music tab.':
-    'Openings und Endings; in der Übersicht führt „Alle anzeigen“ zum Tab „Musik“.',
+    'Openings und Endings; in der Übersicht führt „Alle ansehen“ zum Tab „Musik“.',
   'Franchise seasons/parts/movies in airing order, labeled by premiere; the watch page draws them as an OrderPath.':
     'Staffeln/Teile/Filme des Franchise in Ausstrahlungsreihenfolge, nach Premiere benannt; die Wiedergabeseite zeichnet sie als OrderPath.',
   'Watch order under the episode player: numbered posters, Now watching and Full watch order.':
