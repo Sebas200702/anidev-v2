@@ -49,7 +49,7 @@ export const SETTINGS_1_FR: Record<string, string> = {
   Language: 'Langue',
   'Reading::now': 'En lecture',
   'Black::weight': 'Black',
-  'Published::one': 'Publiée',
+  'Published::one': 'Publié',
   Reading: 'Lecture',
   'Mode and direction': 'Mode et sens',
   'Page display': 'Affichage de la page',

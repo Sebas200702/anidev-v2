@@ -91,7 +91,7 @@ export const LOBBY_FR: Record<string, string> = {
   'Got a code?': 'Vous avez un code ?',
   Join: 'Rejoindre',
   'that opening, again!': 'cet opening, encore !',
-  'wait, go back a bit': 'attends, reviens un peu',
+  'wait, go back a bit': 'attends, reviens un peu en arrière',
   'here for the fight': 'là pour la baston',
   Print: 'Imprimez',
   the: 'le',
@@ -118,7 +118,7 @@ export const LOBBY_FR: Record<string, string> = {
   'Runs playback and the queue. The host can switch off any part of it.':
     'Gère la lecture et la file. L’hôte peut désactiver n’importe quelle partie.',
   'Follows along, can add to the queue and ask for play or skip.':
-    'Suit la séance, peut ajouter à la file et demander à lire ou à passer.',
+    'Suit la séance, peut ajouter à la file et demander qu’on lance la lecture ou qu’on passe au suivant.',
   'Who does what': 'Qui fait quoi',
   'Set by the host': 'Défini par l’hôte',
   '{label} (asks first)': '{label} (demande d’abord)',

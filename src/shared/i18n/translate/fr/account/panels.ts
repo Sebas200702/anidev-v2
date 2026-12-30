@@ -10,7 +10,7 @@ export const PANELS_FR: Record<string, string> = {
   'Find a preference': 'Trouver une préférence',
   'Needs an account': 'Nécessite un compte',
   'No preference with that name.': 'Aucune préférence à ce nom.',
-  '{label}: back to default': '{label} : valeur par défaut',
+  '{label}: back to default': '{label} : rétablir la valeur par défaut',
   'Show {name}': 'Afficher {name}',
   'Always last': 'Toujours en dernier',
   'Move {name} up': 'Monter {name}',

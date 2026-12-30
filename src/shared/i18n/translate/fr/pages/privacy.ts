@@ -54,9 +54,9 @@ export const PRIVACY_FR: Record<string, string> = {
   'To show your search history.':
     'Pour afficher votre historique de recherche.',
   'AniParty rooms you create or join':
-    'Salons AniParty que vous créez ou rejoignez',
+    'Salles AniParty que vous créez ou rejoignez',
   'To run the room and its member list.':
-    'Pour faire fonctionner le salon et sa liste de membres.',
+    'Pour faire fonctionner la salle et sa liste de membres.',
   'Avatar and banner images you upload':
     'Images d’avatar et de bannière que vous envoyez',
   'To display them on your profile.': 'Pour les afficher sur votre profil.',

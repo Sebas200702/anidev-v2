@@ -80,12 +80,12 @@ export const CATALOG_GENERAL_FR: Record<string, string> = {
     'Par défaut conserve la disposition de chaque liste. Le sélecteur d’une liste la change aussi.',
   Grid: 'Grille',
   'The order of a search without words, such as a genre. Pick another order on the page to leave it.':
-    'L’ordre d’une recherche sans mots, comme un genre. Choisissez un autre tri sur la page pour le quitter.',
+    'L’ordre d’une recherche sans mots, comme un genre. Choisissez un autre tri sur la page pour en changer.',
   Newest: 'Plus récents',
   'Title A–Z': 'Titre A–Z',
   Spoilers: 'Spoilers',
   'Cover what gives away a story until you press it.':
-    'Masque ce qui dévoile l’histoire jusqu’à ce que vous appuyiez dessus.',
+    'Masquez ce qui dévoile l’histoire jusqu’à ce que vous appuyiez dessus.',
   'In episodes, cover': 'Dans les épisodes, masquer',
   'The episode number always shows.': 'Le numéro d’épisode reste visible.',
   Thumbnail: 'Vignette',

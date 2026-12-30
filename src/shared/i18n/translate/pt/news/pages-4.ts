@@ -21,7 +21,8 @@ export const PAGES_4_PT: Record<string, string> = {
     'Este tipo de notícia sempre espera por uma pessoa',
   'No catalog entry is surely the subject':
     'Nenhuma entrada do catálogo é com certeza o assunto',
-  'The story links an adult entry': 'A matéria vincula uma entrada adulta',
+  'The story links an adult entry':
+    'A matéria vincula uma entrada para adultos',
   'The article is not in English': 'A matéria não está em inglês',
   'The headline or the text is missing': 'Falta a manchete ou o texto',
   'There is no artwork to open the article':

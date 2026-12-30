@@ -9,14 +9,14 @@ export const PREVIEWS_FR: Record<string, string> = {
   'Where the Road Ends': 'Là où finit la route',
   'The Last Letter': 'La dernière lettre',
   'A long-kept promise is answered at the worst moment.':
-    'Une promesse gardée depuis longtemps se rappelle au pire moment.',
+    'Une promesse longtemps gardée est tenue au pire moment.',
   'Someone returns who was never meant to.':
     'Quelqu’un revient, qui n’aurait jamais dû revenir.',
   'Every letter carries something': 'Chaque lettre porte quelque chose',
   'we could not say out loud.': 'que nous n’avons pas su dire à voix haute.',
   'Continues at 12:40': 'Reprend à 12:40',
   'Starts from the beginning': 'Reprend depuis le début',
-  'Asks where to start': 'Demande où commencer',
+  'Asks where to start': 'Commence depuis le début',
   Highest: 'Maximale',
   'Opening skipped': 'Opening passé',
   'Skip opening': 'Passer l’opening',

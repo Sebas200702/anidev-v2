@@ -27,7 +27,7 @@ export const UI_3_PT: Record<string, string> = {
   'Card over video.': 'Cartão sobre o vídeo.',
   'Resume, next episode and next season: solid ground, plain small art, its buttons, the countdown at its foot.':
     'Retomar, próximo episódio e próxima temporada: fundo sólido, imagem pequena, seus botões e a contagem regressiva no rodapé.',
-  'Work under the player.': 'Obra abaixo do reprodutor.',
+  'Work under the player.': 'Obra abaixo do player.',
   'No box: large art with pixel corners (a book for a manga), one line of facts and one button.':
     'Sem caixa: imagem grande com cantos pixelados (um livro para um mangá), uma linha de dados e um botão.',
   'Pick card.': 'Cartão de seleção.',

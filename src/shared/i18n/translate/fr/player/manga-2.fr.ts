@@ -24,7 +24,7 @@ export const MANGA_2_FR: Record<string, string> = {
   'Zoom fit': 'Ajustement du zoom',
   'Page animation': 'Animation des pages',
   "With the system 'reduce motion' setting, 'None' is forced.":
-    'Avec le réglage système « réduire les animations », « Aucune » est imposé.',
+    'Avec le réglage système « réduire les animations », « Aucun » est imposé.',
   'Trim margins': 'Couper les marges',
   'Warmer tone and less blue light.':
     'Ton plus chaud et moins de lumière bleue.',

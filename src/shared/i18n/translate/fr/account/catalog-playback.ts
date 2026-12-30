@@ -11,7 +11,7 @@ export const CATALOG_PLAYBACK_FR: Record<string, string> = {
   Adding: 'Ajout',
   'What I add goes': 'Ce que j’ajoute va',
   Last: 'À la fin',
-  'Playing something else': 'Lire autre chose',
+  'Playing something else': 'Quand je lance autre chose',
   'Keeps the queue': 'Garde la file',
   'Replaces the queue': 'Remplace la file',
   'Asks me': 'Me demande',

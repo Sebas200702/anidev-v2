@@ -40,6 +40,6 @@ export const ENTRY_PRESETS_1_FR: Record<string, string> = {
   'unresolved (all external)': 'non résolus (tous externes)',
   'xss attempts': 'tentatives XSS',
   'with text': 'avec texte',
-  'anime hero': 'une d’anime',
+  'anime hero': 'en-tête d’anime',
   'song row': 'ligne de chanson',
 }

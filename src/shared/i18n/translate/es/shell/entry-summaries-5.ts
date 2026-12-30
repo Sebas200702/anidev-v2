@@ -53,7 +53,7 @@ export const ENTRY_SUMMARIES_5_ES: Record<string, string> = {
   'Home category rail: kanji heading, era chip, prev/next, View all and a whole number of real cards per page.':
     'Riel de categoría del inicio: encabezado con kanji, etiqueta de época, anterior/siguiente, «Ver todo» y un número entero de tarjetas reales por página.',
   'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.':
-    'El inicio debajo del carrusel: estantes, Spotlight, Recomendados, Discord y Tendencias en su orden fijo.',
+    'El inicio debajo del carrusel: estantes, Destacado, Recomendados, Discord y Tendencias en su orden fijo.',
   'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.':
     'Tendencias: el número 1 de ocho catálogos, uno abierto sobre su imagen y los otros siete como franjas que lo cambian.',
   'Home closing CTA: find by name or by screenshot, beside one featured anime.':

@@ -23,7 +23,7 @@ export const MANGA_1_FR: Record<string, string> = {
   'Ch. {number}': 'Ch. {number}',
   Slide: 'Glissement',
   Fade: 'Fondu',
-  'Page turn': 'Page tournée',
+  'Page turn': 'Tourner la page',
   'End of chapter {number}': 'Fin du chapitre {number}',
   'Chapter complete': 'Chapitre terminé',
   'Progress saved ·': 'Progression enregistrée ·',

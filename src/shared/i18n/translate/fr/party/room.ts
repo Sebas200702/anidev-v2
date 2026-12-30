@@ -20,7 +20,7 @@ export const ROOM_FR: Record<string, string> = {
   'View anime': 'Voir l’anime',
   'Added by {name}': 'Ajouté par {name}',
   '{count} min': '{count} min',
-  'Rank #{rank}': 'Rang n°{rank}',
+  'Rank #{rank}': 'Rang n° {rank}',
   'Nothing up next': 'Rien à suivre',
   'Nothing played before': 'Rien n’a été lu avant',
   'Next in queue: {title}': 'Suivant dans la file : {title}',
@@ -73,7 +73,7 @@ export const ROOM_FR: Record<string, string> = {
     'La lecture démarre pour tous en même temps, dès le chargement.',
   'The room is playing': 'La salle est en lecture',
   'You stopped on this device. Come back to where everyone is.':
-    'Vous avez arrêté sur cet appareil. Revenez là où en sont les autres.',
+    'Vous avez arrêté la lecture sur cet appareil. Revenez là où en sont les autres.',
   'Play with the room': 'Lire avec la salle',
   'This room just closed.': 'Cette salle vient de fermer.',
   'Sign in to go in.': 'Connectez-vous pour entrer.',

@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_3_PT: Record<string, string> = {
   'Studio logos.': 'Logotipos de estúdios.',
   'One title per decade.': 'Um título por década.',
   'Closing CTA of /anime: turn over one of three cards.':
-    'Chamada final de /anime: vire um de três cartões.',
+    'Chamada final de /anime: vire uma de três cartas.',
   'Cover card of a slot, a chapter or a premiere.':
     'Cartão de capa de um horário, um capítulo ou uma estreia.',
   "Today's date, the next episode and the wall calendar.":
@@ -61,7 +61,7 @@ export const ENTRY_SUMMARIES_3_PT: Record<string, string> = {
   'Franchise seasons/parts/movies in airing order, labeled by premiere; the watch page draws them as an OrderPath.':
     'Temporadas, partes e filmes da franquia em ordem de exibição, rotulados pela estreia; a página de reprodução os desenha como um OrderPath.',
   'Watch order under the episode player: numbered posters, Now watching and Full watch order.':
-    'Ordem para assistir abaixo do reprodutor de episódios: pôsteres numerados, “Assistindo agora” e a ordem completa.',
+    'Ordem para assistir abaixo do player de episódios: pôsteres numerados, “Assistindo agora” e a ordem completa.',
   'Overview block: progress bar, three rows around the current title, branches and a link to the Timeline tab.':
     'Bloco da visão geral: barra de progresso, três linhas ao redor do título atual, ramificações e um link para a aba de linha do tempo.',
   'Timeline tab: vertical rail of the main path with side stories (solid) and alternatives (dashed) attached to their anchor.':
@@ -69,11 +69,11 @@ export const ENTRY_SUMMARIES_3_PT: Record<string, string> = {
   'Episode list of the detail page, with a link to the rest.':
     'Lista de episódios da página de detalhes, com um link para o restante.',
   'Trailer section: a docked player on the banner; nothing reaches YouTube before play.':
-    'Seção de trailer: um reprodutor acoplado sobre o banner; nada chega ao YouTube antes da reprodução.',
+    'Seção de trailer: um player acoplado sobre o banner; nada chega ao YouTube antes da reprodução.',
   'Titled section wrapper of the detail tabs, with an optional link.':
     'Contêiner de seção com título das abas de detalhes, com um link opcional.',
   'Play button of an opening/ending card; it queues the track in the player.':
-    'Botão de reprodução de um cartão de abertura/encerramento; coloca a faixa na fila do reprodutor.',
+    'Botão de reprodução de um cartão de abertura/encerramento; coloca a faixa na fila do player.',
   'Tag, date and countdown of an unaired episode; the date follows the viewer zone when the hour is known.':
     'Etiqueta, data e contagem regressiva de um episódio não exibido; a data segue seu fuso horário quando a hora é conhecida.',
   'Title, date and lead story of the landing.':

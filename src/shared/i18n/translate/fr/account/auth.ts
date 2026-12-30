@@ -7,7 +7,7 @@ export const AUTH_FR: Record<string, string> = {
   'Next artwork': 'Illustration suivante',
   'Play artwork rotation': 'Relancer le défilement des illustrations',
   'Pause artwork rotation': 'Mettre en pause le défilement des illustrations',
-  'How we should call you': 'Comment devons-nous vous appeler',
+  'How we should call you': 'Comment vous appeler',
   'you@example.com': 'vous@exemple.com',
   'Your password': 'Votre mot de passe',
   'Confirm password': 'Confirmer le mot de passe',

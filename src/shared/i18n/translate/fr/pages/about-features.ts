@@ -31,11 +31,11 @@ export const ABOUT_FEATURES_FR: Record<string, string> = {
     'Des playlists et une file qui vous suit',
   'Watch together, in sync': 'Regardez ensemble, en synchronisation',
   'Create a room and invite friends: playback and the queue stay in sync for everyone in it.':
-    'Créez un salon et invitez vos amis : la lecture et la file restent synchronisées pour tous.',
+    'Créez une salle et invitez vos amis : la lecture et la file restent synchronisées pour tous.',
   'One play button for the whole room':
-    'Un seul bouton de lecture pour tout le salon',
+    'Un seul bouton de lecture pour toute la salle',
   'A shared queue anyone can add to':
-    'Une file partagée où chacun peut ajouter',
+    'Une file partagée à laquelle chacun peut ajouter du contenu',
   Lists: 'Listes',
   'Keep your lists, bring your history':
     'Gardez vos listes, apportez votre historique',

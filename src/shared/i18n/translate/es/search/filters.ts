@@ -28,7 +28,7 @@ export const FILTERS_ES: Record<string, string> = {
   'Year range': 'Rango de años',
   From: 'Desde',
   To: 'Hasta',
-  'Most favorited': 'Más favoritos',
+  'Most favorited': 'Más añadidos a favoritos',
   'Name A–Z': 'Nombre A–Z',
   'Most songs': 'Más canciones',
   'Most titles': 'Más títulos',

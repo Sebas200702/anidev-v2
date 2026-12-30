@@ -38,5 +38,5 @@ export const PRIVACY_RETENTION_FR: Record<string, string> = {
   'You can use AniDev without an account, block cookies (you will not be able to sign in), and ask for a copy, correction or deletion of your data by email. The preference fields on your profile are optional.':
     'Vous pouvez utiliser AniDev sans compte, bloquer les cookies (vous ne pourrez pas vous connecter) et demander par e-mail une copie, la rectification ou la suppression de vos données. Les champs de préférences de votre profil sont facultatifs.',
   'Changes and contact': 'Modifications et contact',
-  [`When this policy changes, the date at the top changes with it. Questions about it go to the [contact page](/contact) or ${MAIL}.`]: `Lorsque cette politique change, la date en haut de page change aussi. Les questions à son sujet vont à la [page de contact](/contact) ou à ${MAIL}.`,
+  [`When this policy changes, the date at the top changes with it. Questions about it go to the [contact page](/contact) or ${MAIL}.`]: `Lorsque cette politique change, la date en haut de page change aussi. Pour toute question à son sujet, consultez la [page de contact](/contact) ou écrivez à ${MAIL}.`,
 }

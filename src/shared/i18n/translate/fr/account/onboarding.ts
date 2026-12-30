@@ -128,7 +128,7 @@ export const ONBOARDING_FR: Record<string, string> = {
   'Edit banner': 'Modifier la bannière',
   'Edit picture': 'Modifier la photo',
   'Your name': 'Votre nom',
-  'Joined {date}': 'Membre depuis le {date}',
+  'Joined {date}': 'Membre depuis {date}',
   Saving: 'Enregistrement',
   'Use a JPG, PNG, WebP, AVIF or GIF under 5 MB.':
     'Utilisez un JPG, PNG, WebP, AVIF ou GIF de moins de 5 Mo.',

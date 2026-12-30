@@ -24,10 +24,10 @@ export const ABOUT_FR: Record<string, string> = {
   'Import MyAnimeList / AniList': 'Importer MyAnimeList / AniList',
   Synced: 'Synchronisé',
   Sub: 'VOST',
-  Dub: 'VF',
+  Dub: 'Dub',
   'Sample card {number}': 'Carte d’exemple {number}',
   'Open source': 'Open source',
-  'Built in the open.': 'Développé à découvert.',
+  'Built in the open.': 'Développé au grand jour.',
   'Found a bug? Tell us.': 'Vous avez trouvé un bug ? Dites-le-nous.',
   'Read the code, follow the work or send a pull request. Bugs and ideas go to the issue tracker.':
     'Lisez le code, suivez le travail ou envoyez une pull request. Les bugs et les idées vont dans le suivi des tickets.',

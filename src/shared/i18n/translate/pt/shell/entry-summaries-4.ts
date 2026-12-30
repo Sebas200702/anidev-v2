@@ -20,13 +20,13 @@ export const ENTRY_SUMMARIES_4_PT: Record<string, string> = {
   'Closing CTA of /news: watch, read or play.':
     'Chamada final de /news: assistir, ler ou ouvir.',
   'Dock a page offers to the persistent player: artwork frame, audio bar slot and queue column. Press play, navigate away and the mini-player takes over.':
-    'Base que uma página oferece ao reprodutor persistente: quadro da imagem, espaço da barra de áudio e coluna da fila. Aperte o play, saia da página e o minirreprodutor assume.',
+    'Base que uma página oferece ao player persistente: quadro da imagem, espaço da barra de áudio e coluna da fila. Aperte o play, saia da página e o miniplayer assume.',
   'Floating card: clean artwork, title row and transport row. The live card is draggable, resizable from its corner (double click on the media toggles small / large) and snaps per preference.':
     'Cartão flutuante: imagem limpa, linha de título e linha de controles. O cartão real pode ser arrastado, redimensionado pelo canto (clique duplo na mídia alterna pequeno/grande) e se encaixa conforme a preferência.',
   'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.':
     'Barra de música acoplada sobre a ControlBar compartilhada: botão principal de play, tempos monoespaçados, linha do tempo, linha de dados com o resumo das configurações e os ícones da música (anterior, próxima, volume, letra, áudio/vídeo, fila) antes da engrenagem.',
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
-    'Fila lateral editável: controles de ordem aleatória, repetição e transição, o item atual, o que vem a seguir (alça para arrastar, tocar a seguir, remover) e o histórico, com linhas genéricas. A coluna real é reordenada arrastando e com Alt+Cima / Alt+Baixo.',
+    'Fila lateral editável: controles de ordem aleatória, repetição e crossfade, o item atual, o que vem a seguir (alça para arrastar, tocar a seguir, remover) e o histórico, com linhas genéricas. A coluna real é reordenada arrastando e com Alt+Cima / Alt+Baixo.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
     'Versão da base de áudio com foco na letra: alternância de idiomas, ajuste de sincronia, linha sincronizada (preenchimento opcional por palavra), texto puro, aviso de sincronização e estados vazio e de erro.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":
@@ -52,9 +52,9 @@ export const ENTRY_SUMMARIES_4_PT: Record<string, string> = {
   'Frame of the queue on pages without a dock: a non-modal 400 px panel from md up, a bottom sheet below. It wraps the same queue list as the side column.':
     'Moldura da fila em páginas sem base: um painel não modal de 400 px a partir de md, painel inferior abaixo disso. Envolve a mesma lista da fila da coluna lateral.',
   'Bottom bar of the player below md: thumbnail by kind, title, 44 px buttons and a progress line. Swipe down closes it, swipe up opens the item page.':
-    'Barra inferior do reprodutor abaixo de md: miniatura conforme o tipo, título, botões de 44 px e linha de progresso. Deslizar para baixo fecha, deslizar para cima abre a página do item.',
+    'Barra inferior do player abaixo de md: miniatura conforme o tipo, título, botões de 44 px e linha de progresso. Deslizar para baixo fecha, deslizar para cima abre a página do item.',
   'Docked manga reader: tall reading frame plus the page bar. Open a chapter, turn pages, switch language; navigate away and the cover with the current page floats in the mini-player.':
-    'Leitor de mangá acoplado: quadro de leitura alto mais a barra de páginas. Abra um capítulo, vire páginas, troque de idioma; ao sair, a capa com a página atual flutua no minirreprodutor.',
+    'Leitor de mangá acoplado: quadro de leitura alto mais a barra de páginas. Abra um capítulo, vire páginas, troque de idioma; ao sair, a capa com a página atual flutua no miniplayer.',
   'Docked reader bar on the shared ControlBar, as the manga figure draws it: next-page hero, page numbers around the sectioned track, previous page and thumbnails, the gear and the immersive view; meta line below.':
     'Barra do leitor acoplada sobre a ControlBar compartilhada, como na figura do mangá: botão principal de próxima página, números de página ao redor da trilha dividida em seções, página anterior e miniaturas, a engrenagem e a visualização imersiva; linha de dados abaixo.',
   'Chapter drawer of the reader: number and title per row, read and current state, listbox with arrow keys, opens on the current chapter. Never names a source.':
@@ -62,9 +62,9 @@ export const ENTRY_SUMMARIES_4_PT: Record<string, string> = {
   'Chapter-end card, thumbnail tray and the settings sheet (page animation, background, brightness, margin crop, night filter) over the reading surface.':
     'Cartão de fim de capítulo, bandeja de miniaturas e painel de configurações (animação de página, fundo, brilho, corte de margens, filtro noturno) sobre a área de leitura.',
   'Reader card of the mini-player (mockup FIG. 28): grip strip, current page, title with chapter and page counter, previous and next page, open reader and close, and a flush page line. No play/pause: a chapter is read, not played.':
-    'Cartão do leitor no minirreprodutor (mockup FIG. 28): faixa para arrastar, página atual, título com capítulo e contador de páginas, página anterior e próxima, abrir o leitor e fechar, e uma linha de página rente à borda. Sem play/pausa: um capítulo se lê, não se reproduz.',
+    'Cartão do leitor no miniplayer (mockup FIG. 28): faixa para arrastar, página atual, título com capítulo e contador de páginas, página anterior e próxima, abrir o leitor e fechar, e uma linha de página rente à borda. Sem play/pausa: um capítulo se lê, não se reproduz.',
   'Dock of an episode page: the persistent player plays the episode over the frame, the bar sits below and navigating away keeps it in the mini-player.':
-    'Base de uma página de episódio: o reprodutor persistente exibe o episódio sobre o quadro, a barra fica abaixo e, ao sair da página, ele continua no minirreprodutor.',
+    'Base de uma página de episódio: o player persistente exibe o episódio sobre o quadro, a barra fica abaixo e, ao sair da página, ele continua no miniplayer.',
   'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / QUALITY / ENHANCE / SPEED tickets.':
     'Barra de episódio acoplada: botão principal de play, linha do tempo dividida em seções com a abertura colorida, linha de metadados e os bilhetes SUB · ES / QUALIDADE / APRIMORAR / VELOCIDADE.',
   'Tickets and cards over the video: skip opening, automatic resume ticket, ask-to-resume card and the next-episode card.':

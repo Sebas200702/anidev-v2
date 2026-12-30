@@ -84,7 +84,7 @@ export const LOBBY_ES: Record<string, string> = {
     'La persona que lleva más tiempo en la sala pasa a ser anfitrión. Cuando no queda nadie, la sala se cierra.',
   Questions: 'Preguntas',
   'Before you start': 'Antes de empezar',
-  'Same frame,': 'La misma escena,',
+  'Same frame,': 'El mismo cuadro,',
   'same second.': 'el mismo segundo.',
   'Open a room, send the code and watch, listen or read with your friends. One queue, one play button.':
     'Abre una sala, envía el código y mira, escucha o lee con tus amigos. Una cola, un botón de reproducir.',
@@ -124,7 +124,7 @@ export const LOBBY_ES: Record<string, string> = {
   '{label} (asks first)': '{label} (pregunta primero)',
   'Dashed: asks first': 'Línea punteada: pregunta primero',
   'Watch the episode on the same frame, subtitles your own.':
-    'Miren el episodio en la misma escena, cada quien con sus subtítulos.',
+    'Miren el episodio en el mismo cuadro, cada quien con sus subtítulos.',
   'One queue of openings and endings, everyone hears the same beat.':
     'Una cola de openings y endings; todos oyen el mismo compás.',
   'Read together: the room turns the page for everyone.':

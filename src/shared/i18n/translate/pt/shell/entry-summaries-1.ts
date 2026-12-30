@@ -51,7 +51,7 @@ export const ENTRY_SUMMARIES_1_PT: Record<string, string> = {
   'Closing call to action: repository, issues and browse links.':
     'Chamada para ação final: repositório, issues e links para explorar.',
   'Decorative still of the player over a title poster.':
-    'Imagem decorativa do reprodutor sobre o pôster de um título.',
+    'Imagem decorativa do player sobre o pôster de um título.',
   'Decorative still of an AniParty room.':
     'Imagem decorativa de uma sala do AniParty.',
   'Decorative still of a watch list with real titles.':

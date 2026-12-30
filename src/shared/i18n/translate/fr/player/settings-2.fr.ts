@@ -3,7 +3,7 @@ export const SETTINGS_2_FR: Record<string, string> = {
   '1 hour': '1 heure',
   '{minutes} min': '{minutes} min',
   'Turn off in': 'Arrêter dans',
-  'When it reaches': 'Au moment d’atteindre',
+  'When it reaches': 'Quand la lecture atteint',
   'End of track': 'Fin de la piste',
   'End of queue': 'Fin de la file',
   'Turn the timer off': 'Désactiver la minuterie',

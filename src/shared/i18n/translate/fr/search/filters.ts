@@ -19,7 +19,7 @@ export const FILTERS_FR: Record<string, string> = {
   Sings: 'Chante en',
   'Voiced in': 'Double en',
   'Dub language': 'Langue du doublage',
-  'Born in': 'Lieu et date de naissance',
+  'Born in': 'Naissance',
   'Credited as': 'Crédité comme',
   'Founded in': 'Fondation',
   'Running series': 'Séries en cours',

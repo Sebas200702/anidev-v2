@@ -33,7 +33,7 @@ export const PAGES_5_FR: Record<string, string> = {
   'Also by the author': 'Du même auteur',
   'Television channel': 'Chaîne de télévision',
   Started: 'Commencé',
-  'Last volume': 'Dernier tome',
+  'Last volume': 'Dernier volume',
   'Last chapter': 'Dernier chapitre',
   'What ends': 'Ce qui se termine',
 }

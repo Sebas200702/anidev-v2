@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_3_ES: Record<string, string> = {
   'Studio logos.': 'Logotipos de estudios.',
   'One title per decade.': 'Un título por década.',
   'Closing CTA of /anime: turn over one of three cards.':
-    'Llamado final de /anime: voltea una de tres tarjetas.',
+    'Llamado final de /anime: voltea una de tres cartas.',
   'Cover card of a slot, a chapter or a premiere.':
     'Tarjeta de portada de un horario, un capítulo o un estreno.',
   "Today's date, the next episode and the wall calendar.":

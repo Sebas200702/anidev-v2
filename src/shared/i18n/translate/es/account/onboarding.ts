@@ -91,7 +91,7 @@ export const ONBOARDING_ES: Record<string, string> = {
   'And {count} more': 'Y {count} más',
   'Remove {title}': 'Quitar {title}',
   '{count} picked': 'Elegidos: {count}',
-  Popular: 'Popular',
+  Popular: 'Populares',
   'Openings everyone knows': 'Openings que todos conocen',
   'Endings everyone knows': 'Endings que todos conocen',
   Special: 'Especial',

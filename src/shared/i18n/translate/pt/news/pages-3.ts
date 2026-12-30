@@ -38,7 +38,7 @@ export const PAGES_3_PT: Record<string, string> = {
   'Only one source': 'Só uma fonte',
   'Check the text': 'Verifique o texto',
   'Remove a contact': 'Remova um contato',
-  'Adult entry': 'Entrada adulta',
+  'Adult entry': 'Entrada para adultos',
   'Sources changed': 'As fontes mudaram',
   'Pick a catalog entry': 'Escolha uma entrada do catálogo',
   'Plain template': 'Modelo básico',

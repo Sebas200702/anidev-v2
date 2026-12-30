@@ -56,13 +56,13 @@ export const WELCOME_FR: Record<string, string> = {
   'A free, open source site for anime, manga and their music.':
     'Un site gratuit et open source consacré aux anime, aux mangas et à leur musique.',
   'Illustration of an AniParty room playing {title} on three screens with chat':
-    'Illustration d’un salon AniParty qui diffuse {title} sur trois écrans avec un chat',
+    'Illustration d’une salle AniParty qui diffuse {title} sur trois écrans avec un chat',
   'that face': 'cette tête',
   'wait, go back': 'attends, reviens',
   'back ten seconds': 'recule de dix secondes',
   'AniParty ticket': 'Billet AniParty',
   'episode {number}': 'épisode {number}',
-  'Friday room · Public': 'Salon du vendredi · Public',
+  'Friday room · Public': 'Salle du vendredi · Publique',
   Admit: 'Entrée',
   you: 'vous',
   'Watch with your friends, wherever they are.':
@@ -70,7 +70,7 @@ export const WELCOME_FR: Record<string, string> = {
   'Everyone sees the same second, with chat and requests.':
     'Tout le monde voit la même seconde, avec chat et demandes.',
   'Public, invite only or password rooms. Free account needed.':
-    'Salons publics, sur invitation ou avec mot de passe. Compte gratuit requis.',
+    'Salles publiques, sur invitation ou avec mot de passe. Compte gratuit requis.',
   'Read the story behind the anime.': 'Lisez l’histoire derrière l’anime.',
   'One page, two pages or one long strip.':
     'Une page, deux pages ou une longue bande.',

@@ -18,7 +18,7 @@ export const FAQ_FR: Record<string, string> = {
   'Contact us': 'Nous contacter',
   'Using AniDev': 'Utiliser AniDev',
   'No. You can browse the catalog and watch without one, and the player keeps your position in your own browser. An account adds lists, playlists, AniParty rooms and progress that follows you across devices. You can sign up with email and password or with Google.':
-    'Non. Vous pouvez parcourir le catalogue et regarder sans compte, et le lecteur garde votre position dans votre propre navigateur. Un compte ajoute des listes, des playlists, des salons AniParty et une progression qui vous suit d’un appareil à l’autre. Vous pouvez vous inscrire avec une adresse e-mail et un mot de passe ou avec Google.',
+    'Non. Vous pouvez parcourir le catalogue et regarder sans compte, et le lecteur garde votre position dans votre propre navigateur. Un compte ajoute des listes, des playlists, des salles AniParty et une progression qui vous suit d’un appareil à l’autre. Vous pouvez vous inscrire avec une adresse e-mail et un mot de passe ou avec Google.',
   'Does it cost anything?': 'Est-ce payant ?',
   'No. AniDev is free and shows no ads. It is an open source project: the code is public on [GitHub](https://github.com/Sebas200702/anidev-v2).':
     'Non. AniDev est gratuit et n’affiche aucune publicité. C’est un projet open source : le code est public sur [GitHub](https://github.com/Sebas200702/anidev-v2).',
@@ -28,7 +28,7 @@ export const FAQ_FR: Record<string, string> = {
     'Oui, si vous avez un compte. L’importation lit une liste **publique** MyAnimeList ou AniList à partir du nom d’utilisateur et ajoute les anime correspondants à votre liste (jusqu’aux 5000 entrées les plus récemment mises à jour). Réimporter est sans risque : les entrées sont mises à jour au lieu d’être dupliquées, et vos favoris ne sont jamais modifiés. Une liste privée ne peut pas être importée.',
   'What is AniParty?': 'Qu’est-ce qu’AniParty ?',
   'AniParty rooms let signed-in users watch together: playback and the queue stay synchronized for everyone in the room. See [About](/about) for a look. A room can be public, invite-only (by code) or protected by a password.':
-    'Les salons AniParty permettent aux utilisateurs connectés de regarder ensemble : la lecture et la file restent synchronisées pour toutes les personnes du salon. Voyez [À propos](/about) pour un aperçu. Un salon peut être public, sur invitation (avec un code) ou protégé par un mot de passe.',
+    'Les salles AniParty permettent aux utilisateurs connectés de regarder ensemble : la lecture et la file restent synchronisées pour toutes les personnes de la salle. Voyez [À propos](/about) pour un aperçu. Une salle peut être publique, sur invitation (avec un code) ou protégée par un mot de passe.',
   'Playback and sources': 'Lecture et sources',
   'Why does an episode not play?': 'Pourquoi un épisode ne se lit-il pas ?',
   'AniDev does not host video. Episodes come from third-party providers, and a provider can be slow, change its files or go offline. The player tries the other available sources when one fails and remembers failing sources for everyone. If an episode still does not play, try again later or [report it](/contact).':

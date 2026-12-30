@@ -9,7 +9,7 @@ export const BARS_1_FR: Record<string, string> = {
   'Could not connect to the TV': 'Impossible de se connecter au téléviseur',
   'Casting to {device}': 'Diffusion sur {device}',
   'Connecting to your TV': 'Connexion à votre téléviseur',
-  Cast: 'Caster',
+  Cast: 'Diffuser',
   'Image filters are off while you cast. The device decides the quality.':
     'Les filtres d’image sont désactivés pendant la diffusion. L’appareil décide de la qualité.',
   'Stop casting': 'Arrêter la diffusion',
@@ -25,7 +25,7 @@ export const BARS_1_FR: Record<string, string> = {
   "Couldn't play": 'Lecture impossible',
   Lyrics: 'Paroles',
   'Pausing in {seconds} s': 'Pause dans {seconds} s',
-  'Play next': 'Lire ensuite',
+  'Play next': 'Lire le suivant',
   'Keep watching': 'Continuer à regarder',
   'Still there?': 'Toujours là ?',
   'Continue playback': 'Poursuivre la lecture',

@@ -4,7 +4,7 @@ export const BARS_2_FR: Record<string, string> = {
   'Mini player': 'Mini-lecteur',
   'Open reader': 'Ouvrir la liseuse',
   'Chapter progress': 'Progression du chapitre',
-  'Leave the party': 'Quitter le salon',
+  'Leave the party': 'Quitter la salle',
   Seek: 'Position de lecture',
   Resize: 'Redimensionner',
   'Expand player': 'Agrandir le lecteur',

@@ -20,7 +20,7 @@ export const ENTRY_SUMMARIES_4_ES: Record<string, string> = {
   'Links to the original stories, web links only.':
     'Enlaces a las notas originales, solo enlaces web.',
   'Closing CTA of /news: watch, read or play.':
-    'Llamado final de /news: ver, leer o reproducir.',
+    'Llamado final de /news: ver, leer o escuchar.',
   'Dock a page offers to the persistent player: artwork frame, audio bar slot and queue column. Press play, navigate away and the mini-player takes over.':
     'Base que una página ofrece al reproductor persistente: marco de imagen, espacio de la barra de audio y columna de cola. Presiona reproducir, cambia de página y el minirreproductor toma el control.',
   'Floating card: clean artwork, title row and transport row. The live card is draggable, resizable from its corner (double click on the media toggles small / large) and snaps per preference.':
@@ -28,7 +28,7 @@ export const ENTRY_SUMMARIES_4_ES: Record<string, string> = {
   'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.':
     'Barra de música acoplada sobre la ControlBar compartida: botón principal de reproducción, tiempos, línea de tiempo, línea de datos con el resumen de ajustes y los iconos de la canción (anterior, siguiente, volumen, letra, audio/video, cola) antes del engranaje.',
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
-    'Cola lateral editable: controles de aleatorio, repetición y transición, el elemento actual, lo que sigue (arrastrar, reproducir a continuación, quitar) y el historial, con filas genéricas. La columna real se reordena arrastrando y con Alt+Arriba / Alt+Abajo.',
+    'Cola lateral editable: controles de aleatorio, repetición y fundido, el elemento actual, lo que sigue (arrastrar, reproducir a continuación, quitar) y el historial, con filas genéricas. La columna real se reordena arrastrando y con Alt+Arriba / Alt+Abajo.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
     'Vista de la base de audio centrada en la letra: cambios de idioma, ajuste de sincronía, línea sincronizada (relleno opcional por palabra), texto plano, nota de alineación y estados vacío y de error.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":

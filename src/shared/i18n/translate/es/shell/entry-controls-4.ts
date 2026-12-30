@@ -36,7 +36,7 @@ export const ENTRY_CONTROLS_4_ES: Record<string, string> = {
   Switching: 'Cambiando',
   Muted: 'Silenciado',
   Repeat: 'Repetir',
-  'Crossfade (s)': 'Transición (s)',
+  'Crossfade (s)': 'Fundido (s)',
   'Has music': 'Tiene música',
   Aligning: 'Alineando',
   'Active line': 'Línea activa',

@@ -9,7 +9,7 @@ export const PREVIEWS_PT: Record<string, string> = {
   'Where the Road Ends': 'Onde a estrada termina',
   'The Last Letter': 'A última carta',
   'A long-kept promise is answered at the worst moment.':
-    'Uma promessa guardada há muito tempo é cobrada na pior hora.',
+    'Uma promessa guardada há muito tempo é cumprida na pior hora.',
   'Someone returns who was never meant to.':
     'Volta alguém que nunca deveria voltar.',
   'Every letter carries something': 'Toda carta leva algo',

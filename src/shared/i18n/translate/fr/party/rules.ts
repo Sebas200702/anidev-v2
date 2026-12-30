@@ -35,7 +35,7 @@ export const RULES_FR: Record<string, string> = {
   'Anything goes, once you say yes.': 'Tout est permis, avec votre accord.',
   'Bring something': 'Apportez quelque chose',
   'Everyone adds. They ask to pause or skip.':
-    'Tout le monde ajoute. Il faut demander pour mettre en pause ou passer.',
+    'Tout le monde ajoute. Pour mettre en pause ou passer, il faut demander.',
   'Open floor': 'Accès libre',
   'Everyone controls everything.': 'Tout le monde contrôle tout.',
   'Quick setup for listeners': 'Réglage rapide pour les auditeurs',

@@ -75,7 +75,7 @@ export const TIME: Record<string, string> = {
   '{count} night': '{count} soirée',
   '{count} nights': '{count} soirées',
   'Tap a cover. It drops on its day.':
-    'Touchez une couverture. Elle tombe sur son jour.',
+    'Touchez une couverture. Elle se pose sur son jour.',
   'Could not save {shows}. Try again.':
     'Impossible d’enregistrer {shows}. Réessayez.',
   'Saved {shows} to your list': 'Enregistré dans votre liste : {shows}',

@@ -43,7 +43,7 @@ export const ENTRY_SUMMARIES_4_FR: Record<string, string> = {
   'Docked trailer bar on the shared ControlBar: hero play, timeline, meta line with the settings summary, volume and "Open in YouTube" before the gear.':
     'Barre de bande-annonce ancrée sur la ControlBar partagée : grand bouton de lecture, barre de progression, ligne d’informations avec le résumé des réglages, volume et « Ouvrir dans YouTube » avant l’engrenage.',
   'Compact control row over a fullscreen trailer: play, mute, time, "Open on YouTube" and leaving fullscreen. It fades after 3 s without movement while playing.':
-    'Ligne de commandes compacte sur une bande-annonce en plein écran : lecture, muet, temps, « Ouvrir sur YouTube » et sortie du plein écran. Elle s’estompe après 3 s sans mouvement pendant la lecture.',
+    'Ligne de commandes compacte sur une bande-annonce en plein écran : lecture, couper le son, temps, « Ouvrir sur YouTube » et sortie du plein écran. Elle s’estompe après 3 s sans mouvement pendant la lecture.',
   'Poster facade over the hidden YouTube frame: ready, loading, end of trailer and embed error, always over our own artwork.':
     'Façade avec affiche sur le cadre YouTube masqué : prêt, chargement, fin de la bande-annonce et erreur d’intégration, toujours sur notre propre illustration.',
   'Field that accepts any YouTube link (youtu.be, watch, Shorts, start time) with inline feedback and play or queue actions.':
@@ -51,7 +51,7 @@ export const ENTRY_SUMMARIES_4_FR: Record<string, string> = {
   'Asks which episodes or chapters of an anime or manga to queue: all, unwatched (locked until there is a watch history) or a checklist with shift-click ranges. A modal dialog from md up, a bottom sheet below; the shared toaster confirms each add.':
     'Demande quels épisodes ou chapitres d’un anime ou d’un manga mettre en file : tous, les non vus (verrouillé tant qu’il n’y a pas d’historique) ou une liste à cocher avec des plages par Maj+clic. Une boîte de dialogue modale à partir de md, un panneau inférieur en dessous ; la notification partagée confirme chaque ajout.',
   'Frame of the queue on pages without a dock: a non-modal 400 px panel from md up, a bottom sheet below. It wraps the same queue list as the side column.':
-    'Cadre de la file sur les pages sans station : un panneau non modal de 400 px à partir de md, un panneau inférieur en dessous. Il entoure la même liste de file que la colonne latérale.',
+    'Cadre de la file sur les pages sans station : un panneau non modal de 400 px à partir de md, un panneau inférieur en dessous. Il entoure la même liste d’attente que la colonne latérale.',
   'Bottom bar of the player below md: thumbnail by kind, title, 44 px buttons and a progress line. Swipe down closes it, swipe up opens the item page.':
     'Barre inférieure du lecteur sous md : miniature selon le type, titre, boutons de 44 px et ligne de progression. Balayer vers le bas la ferme, balayer vers le haut ouvre la page de l’élément.',
   'Docked manga reader: tall reading frame plus the page bar. Open a chapter, turn pages, switch language; navigate away and the cover with the current page floats in the mini-player.':
@@ -63,7 +63,7 @@ export const ENTRY_SUMMARIES_4_FR: Record<string, string> = {
   'Chapter-end card, thumbnail tray and the settings sheet (page animation, background, brightness, margin crop, night filter) over the reading surface.':
     'Carte de fin de chapitre, plateau de miniatures et panneau des réglages (animation de page, arrière-plan, luminosité, rognage des marges, filtre de nuit) sur la surface de lecture.',
   'Reader card of the mini-player (mockup FIG. 28): grip strip, current page, title with chapter and page counter, previous and next page, open reader and close, and a flush page line. No play/pause: a chapter is read, not played.':
-    'Carte de lecture du mini-lecteur (maquette FIG. 28) : bande de préhension, page actuelle, titre avec chapitre et compteur de pages, pages précédente et suivante, ouvrir le lecteur et fermer, et une ligne de page à fleur du bord. Pas de lecture/pause : un chapitre se lit, il ne se diffuse pas.',
+    'Carte de lecture du mini-lecteur (maquette FIG. 28) : bande de préhension, page actuelle, titre avec chapitre et compteur de pages, pages précédente et suivante, ouvrir le lecteur et fermer, et une ligne de page à fleur du bord. Pas de lecture/pause : un chapitre se lit, il ne se joue pas.',
   'Dock of an episode page: the persistent player plays the episode over the frame, the bar sits below and navigating away keeps it in the mini-player.':
     'Station d’une page d’épisode : le lecteur persistant diffuse l’épisode sur le cadre, la barre se trouve en dessous et, si vous quittez la page, il reste dans le mini-lecteur.',
   'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / QUALITY / ENHANCE / SPEED tickets.':

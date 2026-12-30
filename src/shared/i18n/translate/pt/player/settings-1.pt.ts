@@ -31,10 +31,10 @@ export const SETTINGS_1_PT: Record<string, string> = {
   Languages: 'Idiomas',
   'Word-by-word': 'Palavra por palavra',
   'Fills each word as it is sung, when the timing allows it.':
-    'Preenche cada palavra conforme é cantada, quando o tempo permite.',
-  Offset: 'Atraso',
+    'Preenche cada palavra conforme é cantada, quando a sincronização permite.',
+  Offset: 'Defasagem',
   'Moves the lyrics earlier or later. Remembered per song. [ and ] keys.':
-    'Adianta ou atrasa a letra. Salvo por música. Teclas [ e ].',
+    'Adianta ou atrasa a letra. O ajuste é salvo para cada música. Teclas [ e ].',
   'Chapter language': 'Idioma do capítulo',
   'Only language of this chapter.': 'Único idioma deste capítulo.',
   Mode: 'Modo',

@@ -1,6 +1,6 @@
 /** Texts only server templates draw. */
 export const SERVER_FR: Record<string, string> = {
-  'From the manga': 'Depuis le manga',
+  'From the manga': 'Tiré du manga',
   'View manga': 'Voir le manga',
   'From the artist': 'De l’artiste',
   'View artist': 'Voir l’artiste',

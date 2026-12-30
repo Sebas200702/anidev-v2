@@ -1,7 +1,7 @@
 /** Showcase entry summaries. */
 export const ENTRY_SUMMARIES_5_FR: Record<string, string> = {
   'Mute button with a volume slider that expands on hover or keyboard focus. Touch devices keep Mute only. Used by the docked and fullscreen episode bars, the docked audio bar and the music fullscreen bar.':
-    'Bouton muet avec un curseur de volume qui se déploie au survol ou au focus clavier. Les appareils tactiles ne gardent que Muet. Utilisé par les barres d’épisode ancrée et plein écran, la barre audio ancrée et la barre de musique plein écran.',
+    'Bouton « Couper le son » avec un curseur de volume qui se déploie au survol ou au focus clavier. Les appareils tactiles ne gardent que « Couper le son ». Utilisé par les barres d’épisode ancrée et plein écran, la barre audio ancrée et la barre de musique plein écran.',
   'The "this episode / song / chapter" block under the player: artwork by aspect, section header, title, icon meta row and a two-line description.':
     'Le bloc « cet épisode / cette chanson / ce chapitre » sous le lecteur : illustration selon le format, en-tête de section, titre, ligne d’informations avec icônes et une description de deux lignes.',
   'The anime, manga or artist an item belongs to, without a box: large art (a book for a manga), one line of facts, the synopsis and a button.':
@@ -27,7 +27,7 @@ export const ENTRY_SUMMARIES_5_FR: Record<string, string> = {
   'Numbered links with gaps; the current page is aria-current.':
     'Liens numérotés avec des intervalles ; la page actuelle est en aria-current.',
   'Illustrated no-results state with the ways out, links only.':
-    'État illustré « aucun résultat » avec des issues, uniquement des liens.',
+    'État illustré « aucun résultat » avec des pistes pour continuer, uniquement des liens.',
   'Leading result as a horizontal card on its art in brand-blue duotone.':
     'Résultat en tête sous forme de carte horizontale sur son illustration en bichromie bleue de la marque.',
   'The /search page before a query: trending, recents, catalogs.':
@@ -53,7 +53,7 @@ export const ENTRY_SUMMARIES_5_FR: Record<string, string> = {
   'Home category rail: kanji heading, era chip, prev/next, View all and a whole number of real cards per page.':
     'Rail de catégorie de l’accueil : titre avec kanji, puce d’époque, précédent/suivant, Tout voir et un nombre entier de vraies cartes par page.',
   'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.':
-    'L’accueil sous l’en-tête principal : étagères, Spotlight, Recommandés, Discord et Tendances du moment dans leur ordre fixe.',
+    'L’accueil sous l’en-tête principal : étagères, Coup de projecteur, Recommandés, Discord et Tendances du moment dans leur ordre fixe.',
   'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.':
     'Tendances du moment : le nº 1 de huit catalogues, l’un ouvert sur son illustration et les sept autres en bandes étroites qui permettent d’en changer.',
   'Home closing CTA: find by name or by screenshot, beside one featured anime.':

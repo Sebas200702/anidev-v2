@@ -41,5 +41,5 @@ export const COMPONENTS_FR: Record<string, string> = {
   'Zoom {level}': 'Zoom {level}',
   'Image saved': 'Image enregistrée',
   'Image opened in a new tab': 'Image ouverte dans un nouvel onglet',
-  'Save it from there': 'Enregistrez-la depuis celui-ci',
+  'Save it from there': 'Enregistrez-la depuis cet onglet',
 }

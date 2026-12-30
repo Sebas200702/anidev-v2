@@ -51,5 +51,5 @@ export const TERMS_FR: Record<string, string> = {
   [`The source code is public on [GitHub](${REPO_URL}) and is governed by the license in that repository, not by these terms. Report problems in the [issue tracker](${ISSUES_URL}).`]: `Le code source est public sur [GitHub](${REPO_URL}) et régi par la licence de ce dépôt, et non par ces conditions. Signalez les problèmes dans le [suivi des tickets](${ISSUES_URL}).`,
   Changes: 'Modifications',
   'We may update these terms. The date at the top shows the latest version; using the site after a change means you accept it. Questions go to the [contact page](/contact).':
-    'Nous pouvons mettre à jour ces conditions. La date en haut de page indique la dernière version ; utiliser le site après une modification vaut acceptation. Les questions vont à la [page de contact](/contact).',
+    'Nous pouvons mettre à jour ces conditions. La date en haut de page indique la dernière version ; utiliser le site après une modification vaut acceptation. Pour toute question, consultez la [page de contact](/contact).',
 }

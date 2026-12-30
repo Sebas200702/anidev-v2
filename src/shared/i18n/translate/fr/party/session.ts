@@ -30,7 +30,7 @@ export const SESSION_FR: Record<string, string> = {
   'That could not be asked': 'Impossible d’envoyer la demande',
   'Too late for that one.': 'Trop tard pour celle-ci.',
   'said yes': 'a dit oui',
-  'said not now': 'a dit pas maintenant',
+  'said not now': 'a dit « pas maintenant »',
   'Too late: the room moved on.':
     'Trop tard : la salle est passée à autre chose.',
   // Activity.

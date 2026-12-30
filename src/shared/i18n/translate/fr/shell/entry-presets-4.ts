@@ -1,6 +1,6 @@
 /** Showcase preset labels. */
 export const ENTRY_PRESETS_4_FR: Record<string, string> = {
-  landing: 'page d’accueil',
+  landing: 'page de présentation',
   rows: 'lignes',
   first: 'premier',
   last: 'dernier',

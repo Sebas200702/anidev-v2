@@ -54,7 +54,7 @@ export const UI_2_FR: Record<string, string> = {
   'Deletes or resets something.': 'Supprime ou réinitialise quelque chose.',
   'Utility actions around code.': 'Actions utilitaires autour du code.',
   'Links in a section header.': 'Liens dans un en-tête de section.',
-  'Landing calls to action.': 'Appels à l’action de la page d’accueil.',
+  'Landing calls to action.': 'Appels à l’action de la page de présentation.',
   'Add new': 'Ajouter',
   'Reset to default': 'Rétablir la valeur par défaut',
 }

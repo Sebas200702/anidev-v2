@@ -43,8 +43,8 @@ export const HOME_ES: Record<string, string> = {
   'What are you': '¿Qué estás',
   'looking for?': 'buscando?',
   'Week {week} of {total} · {count} anime':
-    'Semana {week} de {total} · {count} animes',
-  'Search {count} anime': 'Buscar entre {count} animes',
+    'Semana {week} de {total} · {count} anime',
+  'Search {count} anime': 'Buscar entre {count} anime',
   '{count} episodes': '{count} episodios',
   Featured: 'Destacado',
   '1st': 'Primero',

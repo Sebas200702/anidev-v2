@@ -40,6 +40,6 @@ export const COMPONENTS_PT: Record<string, string> = {
     '{title}, imagem {position} de {total}',
   'Zoom {level}': 'Zoom {level}',
   'Image saved': 'Imagem salva',
-  'Image opened in a new tab': 'A imagem foi aberta em uma nova guia',
+  'Image opened in a new tab': 'A imagem foi aberta em uma nova aba',
   'Save it from there': 'Salve-a por lá',
 }

@@ -53,7 +53,7 @@ export const ENTRY_SUMMARIES_1_FR: Record<string, string> = {
   'Decorative still of the player over a title poster.':
     'Image fixe décorative du lecteur sur l’affiche d’un titre.',
   'Decorative still of an AniParty room.':
-    'Image fixe décorative d’un salon AniParty.',
+    'Image fixe décorative d’une salle AniParty.',
   'Decorative still of a watch list with real titles.':
     'Image fixe décorative d’une liste de visionnage avec de vrais titres.',
   "Full-width ground of a page's last section, with its pixel edge. Each CTA brings its heading and content.":

@@ -13,7 +13,7 @@ export const ENTRY_SUMMARIES_2_PT: Record<string, string> = {
   'Icon-only share: native share sheet, else copies the link and says so.':
     'Compartilhar só com ícone: menu nativo de compartilhamento; caso contrário, copia o link e avisa.',
   'Add to queue for a song, anime, manga, episode or chapter. Songs, episodes and chapters are added at once; anime and manga open the player picker. Looks: hero (beside Watch / Read now), overlay (poster corner, shown on hover with a mouse) and row (icon).':
-    'Adicionar à fila uma música, anime, mangá, episódio ou capítulo. Músicas, episódios e capítulos são adicionados na hora; anime e mangá abrem o seletor do reprodutor. Estilos: hero (ao lado de Assistir / Ler agora), overlay (canto do pôster, visível ao passar o mouse) e row (ícone).',
+    'Adicionar à fila uma música, anime, mangá, episódio ou capítulo. Músicas, episódios e capítulos são adicionados na hora; anime e mangá abrem o seletor do player. Estilos: hero (ao lado de Assistir / Ler agora), overlay (canto do pôster, visível ao passar o mouse) e row (ícone).',
   '"Add to" button of the anime hero: a native details menu with Queue (opens the episode picker) and the List control the page slots in. Closes on an outside press, Escape or the queue pick.':
     'Botão “Adicionar a” do destaque do anime: um menu nativo details com a fila (abre o seletor de episódios) e o controle de lista que a página insere. Fecha com um toque fora, Escape ou ao escolher a fila.',
   'Normalised anime/manga status: dot, hollow ring (hiatus) or cross (discontinued) plus a label.':
