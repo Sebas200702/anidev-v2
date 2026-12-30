@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.94.1](https://github.com/Sebas200702/anidev-v2/compare/v0.94.0...v0.94.1) (2026-12-30)
+
+### Bug Fixes
+
+- **player:** stop reporting battery pause as casting ([d9d5437](https://github.com/Sebas200702/anidev-v2/commit/d9d5437c83a39101181696c5fb5176a26d3b76cd))
+
 ## [0.94.0](https://github.com/Sebas200702/anidev-v2/compare/v0.93.0...v0.94.0) (2026-12-30)
 
 ### Features
