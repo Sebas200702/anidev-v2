@@ -27,6 +27,8 @@ import {
 } from '@player/components/SettingsAside/pieces'
 import { heightLabel } from './labels'
 import { OptionGroup } from './OptionGroup'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 const choose = (props: LanguageMenuProps, entry: MatrixEntry) => {
   if (entry.isOff) return props.onSelectSubtitle(null)
@@ -129,7 +131,11 @@ export function RateView({
       {rates.map((option) => (
         <SettingsOption
           key={option}
-          label={option === 1 ? clientText('1× Normal') : `${option}×`}
+          label={
+            option === 1
+              ? clientText('1× Normal')
+              : localizeNumber(pageLocale(), `${option}×`)
+          }
           isChosen={rate === option}
           onPick={() => onSelect(option)}
         />

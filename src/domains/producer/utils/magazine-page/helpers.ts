@@ -13,6 +13,7 @@ import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { localizeDateText } from '@people/utils/partial-date'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 export * from './hero'
 
@@ -24,8 +25,8 @@ const INFO_STATUS_ORDER = [
   'discontinued',
 ] as const
 
-const formatCount = (value: number): string =>
-  value > 0 ? value.toLocaleString('en-US') : ''
+const formatCount = (value: number, locale?: Locale): string =>
+  value > 0 ? groupNumber(locale, value) : ''
 
 const countOf = (segments: StatusSegment[], key: StatusSegment['key']) =>
   segments.find((segment) => segment.key === key)?.count ?? 0
@@ -55,7 +56,7 @@ const formatPublishingNow = (
   const publishing = countOf(segments, 'publishing')
   return publishing > 0
     ? translator(locale)('{count} publishing now', {
-        count: formatCount(publishing),
+        count: formatCount(publishing, locale),
       })
     : ''
 }
@@ -67,7 +68,9 @@ export const buildMagazineSubtitle = (
 ): string =>
   [
     page.nativeName,
-    translator(locale)('{count} series', { count: formatCount(page.series) }),
+    translator(locale)('{count} series', {
+      count: formatCount(page.series, locale),
+    }),
     formatPublishingNow(page, locale),
   ]
     .filter(Boolean)
@@ -79,7 +82,7 @@ export const buildMagazineStat = (
   locale?: Locale
 ): EntityStat => ({
   label: translator(locale)('Series'),
-  value: formatCount(page.series),
+  value: formatCount(page.series, locale),
   note: formatPublishingNow(page, locale) || undefined,
 })
 
@@ -104,10 +107,10 @@ export const buildMagazineInfoRows = (
       label: 'Established',
       value: localizeDateText(locale, page.established ?? ''),
     },
-    { label: 'Series', value: formatCount(page.series) },
+    { label: 'Series', value: formatCount(page.series, locale) },
     ...INFO_STATUS_ORDER.map((key) => ({
       label: page.segments.find((segment) => segment.key === key)?.label ?? '',
-      value: formatCount(countOf(page.segments, key)),
+      value: formatCount(countOf(page.segments, key), locale),
     })),
     {
       label: 'Top series',

@@ -30,7 +30,7 @@ export const ROLES_ES: Record<string, string> = {
   'original character design': 'Diseño original de personajes',
   'color design': 'Diseño de color',
   'background art': 'Fondos',
-  coloring: 'Color',
+  coloring: 'Coloreado',
   'line art': 'Entintado',
   illustration: 'Ilustración',
   'cover illustration': 'Ilustración de portada',

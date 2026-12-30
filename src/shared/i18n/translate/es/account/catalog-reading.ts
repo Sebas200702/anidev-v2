@@ -60,7 +60,7 @@ export const CATALOG_READING_ES: Record<string, string> = {
     'Cómo entras y dónde tienes sesión abierta.',
   'What AniDev remembers about you.': 'Lo que AniDev recuerda de ti.',
   'While you watch, your browser computes small frame fingerprints that help image search find episodes. No images or personal data are sent.':
-    'Mientras ves, tu navegador calcula pequeñas huellas de fotogramas que ayudan a la búsqueda por imagen a encontrar episodios. No se envían imágenes ni datos personales.',
+    'Mientras ves anime, tu navegador calcula pequeñas huellas de fotogramas que ayudan a la búsqueda por imagen a encontrar episodios. No se envían imágenes ni datos personales.',
   'Your preferences': 'Tus preferencias',
   'Where this page is kept.': 'Dónde se guarda esta página.',
 }

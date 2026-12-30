@@ -20,7 +20,7 @@ export const UI_3_ES: Record<string, string> = {
     'Una fila neutra: imagen pequeña simple y puntuación, acción o flecha al final.',
   'Current row.': 'Fila actual.',
   'An accent line at the left; episode, chapter, related and review rows share it.':
-    'Una línea de acento a la izquierda; la comparten las filas de episodios, capítulos, relacionados y revisión.',
+    'Una línea de acento a la izquierda; la comparten las filas de episodios, capítulos, relacionados y reseñas.',
   'Song row.': 'Fila de canción.',
   'Track lists on anime, artist and search pages; second row playing.':
     'Listas de pistas en páginas de anime, artista y búsqueda; la segunda fila está sonando.',

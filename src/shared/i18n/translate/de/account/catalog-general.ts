@@ -1,0 +1,98 @@
+/** Settings catalog: account, look, language and discovery. */
+export const CATALOG_GENERAL_DE: Record<string, string> = {
+  'Your picture, banner and who you are.':
+    'Dein Bild, dein Banner und wer du bist.',
+  'Lists and progress': 'Listen und Fortschritt',
+  'How AniDev keeps count for you.': 'Wie AniDev für dich mitzählt.',
+  'New titles go to': 'Neue Titel landen in',
+  'Ask me': 'Mich fragen',
+  'Move them as I watch or read': 'Beim Ansehen oder Lesen verschieben',
+  'To Watching when you start, to Completed when you finish.':
+    'Beim Start nach „Am Schauen“, am Ende nach „Abgeschlossen“.',
+  'An episode counts from': 'Eine Episode zählt ab',
+  'New playlists are': 'Neue Playlists sind',
+  Private: 'Privat',
+  'With link': 'Per Link',
+  'The colors of the whole site.': 'Die Farben der ganzen Website.',
+  'Tint each page with its artwork': 'Jede Seite in den Farben ihres Bildes',
+  'Text and motion': 'Text und Bewegung',
+  'Easier to read, calmer to look at.': 'Leichter zu lesen, ruhiger fürs Auge.',
+  'Text size': 'Textgröße',
+  'Space between things': 'Abstände',
+  Compact: 'Kompakt',
+  Normal: 'Normal',
+  Roomy: 'Luftig',
+  'High contrast': 'Hoher Kontrast',
+  Animations: 'Animationen',
+  Reduced: 'Reduziert',
+  'Artwork behind pages': 'Bild hinter den Seiten',
+  'Anime titles as': 'Anime-Titel als',
+  Logo: 'Logo',
+  'Choose once for everything.': 'Einmal wählen, gilt für alles.',
+  'Site language': 'Sprache der Website',
+  "Menus and texts. Automatic follows your preferred language, or your browser's.":
+    'Menüs und Texte. „Automatisch“ folgt deiner bevorzugten Sprache oder der deines Browsers.',
+  'Preferred language': 'Bevorzugte Sprache',
+  'Anime titles, episodes, manga and lyrics.':
+    'Anime-Titel, Episoden, Manga und Songtexte.',
+  'If it is not available': 'Wenn sie nicht verfügbar ist',
+  'I watch episodes': 'Ich schaue Episoden',
+  'What plays first when both exist.': 'Was zuerst läuft, wenn es beides gibt.',
+  'Another language only for': 'Andere Sprache nur für',
+  Titles: 'Titel',
+  'Same as preferred': 'Wie bevorzugt',
+  Home: 'Startseite',
+  'Which sections the home page shows and in what order.':
+    'Welche Bereiche die Startseite zeigt und in welcher Reihenfolge.',
+  'Order and visibility of each section':
+    'Reihenfolge und Sichtbarkeit jedes Bereichs',
+  'Move a section to fix every place; while the order is untouched, the home keeps its own order and only which shelf takes each place changes.':
+    'Verschiebe einen Bereich, um alle Plätze festzulegen; solange die Reihenfolge unverändert ist, behält die Startseite ihre eigene, und nur die Reihe auf jedem Platz wechselt.',
+  'First anime shelf': 'Erste Anime-Reihe',
+  'Clear-art spotlight': 'Clear-Art-Highlight',
+  'Manga shelf': 'Manga-Reihe',
+  'Feature banner': 'Highlight-Banner',
+  'Second anime shelf': 'Zweite Anime-Reihe',
+  'Music shelf': 'Musik-Reihe',
+  'Search the catalog': 'Katalog durchsuchen',
+  'Anime and manga you started': 'Begonnene Anime und Manga',
+  'What the continue section lists. Off: the section is not drawn and nothing is read for it.':
+    'Was der Bereich „Fortsetzen“ auflistet. Aus: Der Bereich wird nicht angezeigt und nichts dafür geladen.',
+  Together: 'Zusammen',
+  Separately: 'Getrennt',
+  'Only anime': 'Nur Anime',
+  'Only manga': 'Nur Manga',
+  'Cards and search': 'Karten und Suche',
+  'How titles are drawn on cards and how results are laid out.':
+    'Wie Titel auf Karten erscheinen und Ergebnisse angeordnet sind.',
+  Cards: 'Karten',
+  Small: 'Klein',
+  Large: 'Groß',
+  'They show': 'Sie zeigen',
+  'Format and season': 'Format und Season',
+  'Rank badge': 'Rang-Abzeichen',
+  'Show lists as': 'Listen anzeigen als',
+  'Default keeps the layout of each list. The switch on a list changes this too.':
+    '„Standard“ behält das Layout jeder Liste. Der Schalter an einer Liste ändert dies ebenfalls.',
+  Grid: 'Raster',
+  'The order of a search without words, such as a genre. Pick another order on the page to leave it.':
+    'Die Reihenfolge einer Suche ohne Wörter, etwa nach Genre. Wähle auf der Seite eine andere Sortierung, um sie zu ändern.',
+  Newest: 'Neueste',
+  'Title A–Z': 'Titel A–Z',
+  Spoilers: 'Spoiler',
+  'Cover what gives away a story until you press it.':
+    'Verdeckt, was die Handlung verrät, bis du darauf tippst.',
+  'In episodes, cover': 'In Episoden verdecken',
+  'The episode number always shows.': 'Die Episodennummer bleibt sichtbar.',
+  Thumbnail: 'Vorschaubild',
+  'Cover who is who in the cast': 'Verdecken, wer wer in der Besetzung ist',
+  'Characters stay hidden until you press them.':
+    'Charaktere bleiben verdeckt, bis du darauf tippst.',
+  'Hidden titles': 'Ausgeblendete Titel',
+  'Leave out the kinds of anime you do not want to see on cards.':
+    'Blende die Anime-Arten aus, die du nicht auf Karten sehen willst.',
+  Formats: 'Formate',
+  'Hidden on lists, shelves and search. The page of a title itself still opens.':
+    'Ausgeblendet in Listen, Reihen und Suche. Die Seite eines Titels lässt sich weiterhin öffnen.',
+  Discover: 'Entdecken',
+}

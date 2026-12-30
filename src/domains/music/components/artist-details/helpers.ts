@@ -11,8 +11,9 @@ import { buildLinksGroup } from '@people/components/entity-links'
 import { localizeFactWords } from '@people/utils/fact-values'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
-import { formatNumber, joinParts } from './format'
+import { joinParts } from './format'
 import { buildProfileRows } from './profile-rows'
+import { groupNumber } from '@shared/i18n/format/number'
 
 export * from './hero'
 
@@ -40,16 +41,17 @@ export const buildArtistInfoRows = (
     rows.push({
       label: 'Themes',
       value: split
-        ? `${formatNumber(themes)} (${split})`
-        : formatNumber(themes),
+        ? `${groupNumber(locale, themes)} (${split})`
+        : groupNumber(locale, themes),
     })
   }
-  if (anime > 0) rows.push({ label: 'Anime', value: formatNumber(anime) })
+  if (anime > 0)
+    rows.push({ label: 'Anime', value: groupNumber(locale, anime) })
   if (voiceRoles > 0) {
     rows.push({
       label: 'Voice roles',
       value: translator(locale)('{count} characters', {
-        count: formatNumber(voiceRoles),
+        count: groupNumber(locale, voiceRoles),
       }),
       href: voicesHref,
     })

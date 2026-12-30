@@ -13,6 +13,7 @@ import {
   buildSearchPath,
   type SearchUrlState,
 } from '@search/utils/search-url'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props {
   state: SearchUrlState
@@ -39,7 +40,7 @@ const linkClass =
       <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">
         {t('Showing {range} of {total}', {
           range: `${first}–${last}`,
-          total: total.toLocaleString('en-US'),
+          total: groupNumber(Astro.locals.locale, total),
         })}
         {isLastPage && <span class="text-on-surface-subtle"> · {t('End of results')}</span>}
       </p>

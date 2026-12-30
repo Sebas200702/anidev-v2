@@ -11,6 +11,30 @@ const messages = defineMessages(
       hello: 'Hola {name}',
       titles: { one: '{count} título', other: '{count} títulos' },
     },
+    'pt-BR': {
+      hello: 'Olá {name}',
+      titles: { one: '{count} título', other: '{count} títulos' },
+    },
+    fr: {
+      hello: 'Bonjour {name}',
+      titles: { one: '{count} titre', other: '{count} titres' },
+    },
+    id: {
+      hello: 'Halo {name}',
+      titles: { one: '{count} judul', other: '{count} judul' },
+    },
+    de: {
+      hello: 'Hallo {name}',
+      titles: { one: '{count} Titel', other: '{count} Titel' },
+    },
+    it: {
+      hello: 'Ciao {name}',
+      titles: { one: '{count} titolo', other: '{count} titoli' },
+    },
+    ja: {
+      hello: 'こんにちは{name}',
+      titles: { one: '{count}作品', other: '{count}作品' },
+    },
   }
 )
 

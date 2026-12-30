@@ -9,6 +9,7 @@ import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { LandingView } from '@search/services/search-page'
 import { buildSearchSummary } from '@search/utils/search-metadata'
 import type { SearchUrlState } from '@search/utils/search-url'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface SummaryInput {
   landing?: LandingView
@@ -44,7 +45,7 @@ export const buildSummary = ({
     return translator(locale)(
       '{records} records · {count} catalogs · type 3 letters to start',
       {
-        records: records.toLocaleString('en-US'),
+        records: groupNumber(locale, records),
         count: landing.counts.length,
       }
     )

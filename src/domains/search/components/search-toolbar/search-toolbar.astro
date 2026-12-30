@@ -13,6 +13,7 @@ import type { SearchUrlState } from '@search/utils/search-url'
 import { buildToolbarView } from './view'
 import { LinkMenu } from '@components/link-menu'
 import { ViewSwitch } from '@components/view-switch'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props {
   state: SearchUrlState
@@ -40,7 +41,7 @@ const { range, sorts } = buildToolbarView(
   class="border-border flex flex-wrap items-center gap-3 border-b pb-3"
 >
   <p class="font-label text-on-surface flex-1 text-11 tracking-[0.14em] uppercase">
-    {t('{count} results', { count: total.toLocaleString('en-US') })}
+    {t('{count} results', { count: groupNumber(Astro.locals.locale, total) })}
     <span class="text-on-surface-subtle">· {range}</span>
   </p>
   <LinkMenu

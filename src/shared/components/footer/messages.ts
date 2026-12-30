@@ -1,4 +1,7 @@
 import { defineMessages } from '@shared/i18n/messages'
+import { footerGerman } from './messages.de'
+import { footerItalian } from './messages.it'
+import { footerJapanese } from './messages.ja'
 
 export const footerMessages = defineMessages(
   {
@@ -56,5 +59,89 @@ export const footerMessages = defineMessages(
       disclaimer:
         'Este sitio web no guarda ningún archivo en su servidor. Solo ofrece enlaces a contenido multimedia alojado por servicios de terceros.',
     },
+    'pt-BR': {
+      Browse: 'Explorar',
+      Project: 'Projeto',
+      Legal: 'Jurídico',
+      Anime: 'Anime',
+      Manga: 'Mangá',
+      Music: 'Música',
+      Calendar: 'Calendário',
+      News: 'Notícias',
+      Preferences: 'Preferências',
+      'What is AniDev?': 'O que é o AniDev?',
+      About: 'Sobre',
+      FAQ: 'Perguntas frequentes',
+      Docs: 'Documentação',
+      Contact: 'Contato',
+      Privacy: 'Privacidade',
+      Terms: 'Termos',
+      home: 'AniDev — início',
+      tagline: 'Streaming web de animanga',
+      pitch:
+        'Um catálogo aberto para descobrir anime, mangá e a música em torno deles.',
+      social: 'Redes sociais',
+      madeBy: 'Feito por Santy e Sebas',
+      language: 'Idioma',
+      disclaimer:
+        'Este site não mantém nenhum arquivo em seu servidor. Ele apenas fornece links para conteúdo de mídia hospedado por serviços de terceiros.',
+    },
+    fr: {
+      Browse: 'Explorer',
+      Project: 'Projet',
+      Legal: 'Mentions légales',
+      Anime: 'Anime',
+      Manga: 'Manga',
+      Music: 'Musique',
+      Calendar: 'Calendrier',
+      News: 'Actualités',
+      Preferences: 'Préférences',
+      'What is AniDev?': 'Qu’est-ce qu’AniDev ?',
+      About: 'À propos',
+      FAQ: 'FAQ',
+      Docs: 'Documentation',
+      Contact: 'Contact',
+      Privacy: 'Confidentialité',
+      Terms: 'Conditions',
+      home: 'AniDev — accueil',
+      tagline: 'Streaming web d’animanga',
+      pitch:
+        'Un catalogue ouvert pour découvrir les anime, les mangas et la musique qui les entoure.',
+      social: 'Réseaux sociaux',
+      madeBy: 'Réalisé par Santy et Sebas',
+      language: 'Langue',
+      disclaimer:
+        'Ce site ne conserve aucun fichier sur son serveur. Il fournit uniquement des liens vers des contenus multimédias hébergés par des services tiers.',
+    },
+    id: {
+      Browse: 'Jelajahi',
+      Project: 'Proyek',
+      Legal: 'Hukum',
+      Anime: 'Anime',
+      Manga: 'Manga',
+      Music: 'Musik',
+      Calendar: 'Kalender',
+      News: 'Berita',
+      Preferences: 'Preferensi',
+      'What is AniDev?': 'Apa itu AniDev?',
+      About: 'Tentang',
+      FAQ: 'Tanya Jawab',
+      Docs: 'Dokumentasi',
+      Contact: 'Kontak',
+      Privacy: 'Privasi',
+      Terms: 'Ketentuan',
+      home: 'AniDev — beranda',
+      tagline: 'Streaming Web Animanga',
+      pitch:
+        'Katalog terbuka untuk menemukan anime, manga, dan musik di sekitarnya.',
+      social: 'Media sosial',
+      madeBy: 'Dibuat oleh Santy dan Sebas',
+      language: 'Bahasa',
+      disclaimer:
+        'Situs web ini tidak menyimpan file apa pun di servernya. Situs ini hanya menyediakan tautan ke konten media yang dihosting oleh layanan pihak ketiga.',
+    },
+    de: footerGerman,
+    it: footerItalian,
+    ja: footerJapanese,
   }
 )

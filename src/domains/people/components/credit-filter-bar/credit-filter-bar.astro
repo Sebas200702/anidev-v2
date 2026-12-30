@@ -1,4 +1,5 @@
 ---
+import { isTranslated } from '@shared/i18n/locales'
 /**
  * CreditFilterBar — header of a Credits / Roles tab narrowed to a decade or a
  * position.
@@ -18,6 +19,7 @@
  */
 import { DecadeLabel } from '@people/components/decade-chart'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -51,12 +53,12 @@ const focus =
     aria-live="polite"
     class="font-label text-editorial-ink text-xs tracking-[0.18em] uppercase"
   >
-    {`${total.toLocaleString('en-US')} ${noun}`}
+    {`${groupNumber(Astro.locals.locale, total)} ${noun}`}
   </p>
   <a
     href={clearHref}
     class={`font-label text-on-surface-muted hover:text-on-surface ml-auto text-11 tracking-[0.18em] uppercase ${focus}`}
   >
-    {Astro.locals.locale === 'es-419' ? t('Remove') : 'Clear'}
+    {isTranslated(Astro.locals.locale) ? t('Remove') : 'Clear'}
   </a>
 </div>

@@ -15,6 +15,7 @@ import Picture from '@components/picture/picture.astro'
 import { PixelEmblem } from '@components/pixel-emblem'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   anime: AnimeCard
@@ -49,7 +50,7 @@ const t = translator(Astro.locals.locale)
     <p class="plate-label text-brand-200!">{t('Card')} <span data-cta-slot>{(index % 3) + 1}</span> · {t('tonight')}</p>
     <h3 title={anime.title} class="font-heading line-clamp-2 text-2xl leading-tight font-bold wrap-anywhere lg:text-4xl">{anime.title}</h3>
     <p class="flex flex-wrap items-center gap-x-3 text-13">
-      {anime.score != null && <b class="flex items-center gap-1"><Icon icon={IconStarFilled} aria-hidden="true" class="size-4" /><span class="sr-only">{t('Score')} </span>{anime.score}</b>}
+      {anime.score != null && <b class="flex items-center gap-1"><Icon icon={IconStarFilled} aria-hidden="true" class="size-4" /><span class="sr-only">{t('Score')} </span>{localizeNumber(Astro.locals.locale, anime.score)}</b>}
       <span>{localizeValue(Astro.locals.locale, details)}</span>
     </p>
     {fact && (

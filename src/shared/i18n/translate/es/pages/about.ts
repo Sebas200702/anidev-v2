@@ -55,5 +55,5 @@ export const ABOUT_ES: Record<string, string> = {
   'Opening and ending theme media.': 'Archivos de openings y endings.',
   'Magazine logos.': 'Logos de revistas.',
   'AniDev does not host video. Episodes come from third-party providers through our own proxy; see the':
-    'AniDev no aloja video. Los episodios vienen de proveedores externos a través de nuestro propio proxy; consulta las',
+    'AniDev no aloja video. Los episodios vienen de proveedores externos a través de nuestro propio proxy; consulta los',
 }

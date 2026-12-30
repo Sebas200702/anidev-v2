@@ -49,7 +49,7 @@ export function NoLyrics(
       />
       <output className="max-w-[32ch] text-base text-neutral-200 max-sm:text-sm">
         {clientText('We don’t have the lyrics for')} {song}
-        {clientText('yet.') === '.' ? '.' : ' yet.'}
+        {clientText('yet.') === 'yet.' ? ' yet.' : clientText('yet.')}
       </output>
       <button type="button" onClick={props.onRetry} className={RETRY}>
         {clientText('Retry')}

@@ -27,7 +27,7 @@ const localizeAired = (label: string, aired?: string | null): string => {
   const date = new Date(aired ?? '')
   return pageLocale() === 'en' || Number.isNaN(date.getTime())
     ? label
-    : date.toLocaleDateString('es-419', {
+    : date.toLocaleDateString(pageLocale(), {
         day: 'numeric',
         month: 'short',
         year: 'numeric',

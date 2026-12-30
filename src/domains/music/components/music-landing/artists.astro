@@ -10,6 +10,7 @@ import { SectionViewAll } from '@components/section-view-all'
 import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { LandingArtistsProps as Props } from './types'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 const { artists, allHref } = Astro.props as Props
@@ -27,7 +28,7 @@ const { artists, allHref } = Astro.props as Props
               href={buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' })}
               imageUrl={artist.imageUrl}
               meta={t('Artist')}
-              detail={artist.songs ? (artist.songs === 1 ? t('1 song') : t('{count} songs', { count: artist.songs.toLocaleString('en-US') })) : undefined}
+              detail={artist.songs ? (artist.songs === 1 ? t('1 song') : t('{count} songs', { count: groupNumber(Astro.locals.locale, artist.songs) })) : undefined}
             />
           </li>
         ))}

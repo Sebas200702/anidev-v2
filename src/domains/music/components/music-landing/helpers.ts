@@ -6,6 +6,7 @@
 import type { ThemeYear } from '@music/types'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 /** What a sleeve writes; lines without data are absent. */
 export interface SleeveView {
@@ -27,7 +28,7 @@ export const describeSleeve = (
   const count =
     total === 1
       ? t('1 theme')
-      : t('{count} themes', { count: total.toLocaleString('en-US') })
+      : t('{count} themes', { count: groupNumber(locale, total) })
   const label = `${year}, ${count}`
   if (!lead) return { label, count }
 

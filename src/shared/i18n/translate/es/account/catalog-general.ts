@@ -10,7 +10,7 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
     'A Viendo cuando empiezas y a Completado cuando terminas.',
   'An episode counts from': 'Un episodio cuenta desde',
   'New playlists are': 'Las playlists nuevas son',
-  Private: 'Privada',
+  Private: 'Privadas',
   'With link': 'Con enlace',
   'The colors of the whole site.': 'Los colores de todo el sitio.',
   'Tint each page with its artwork': 'Teñir cada página con su ilustración',

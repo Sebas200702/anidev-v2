@@ -1,0 +1,67 @@
+/** Queue, playlists, rooms and the add-to-queue picker. */
+export const QUEUE_1_DE: Record<string, string> = {
+  'Asked to add {title}': 'Hinzufügen angefragt: {title}',
+  'You cannot add to this room’s queue':
+    'Du kannst nichts zur Warteschlange dieses Raums hinzufügen',
+  'Already in the queue': 'Schon in der Warteschlange',
+  'Clear Up next?': '„Als Nächstes“ leeren?',
+  'Queue cleared': 'Warteschlange geleert',
+  'Clear history?': 'Verlauf löschen?',
+  'History cleared': 'Verlauf gelöscht',
+  'Your history will be cleared.': 'Dein Verlauf wird gelöscht.',
+  'Close the player?': 'Player schließen?',
+  'Player closed': 'Player geschlossen',
+  'Replace your queue with this?': 'Warteschlange hierdurch ersetzen?',
+  'Something is already in your queue.':
+    'Es ist schon etwas in deiner Warteschlange.',
+  'Could not restore the queue':
+    'Warteschlange konnte nicht wiederhergestellt werden',
+  'Queue, {count}': 'Warteschlange, {count}',
+  'Close queue': 'Warteschlange schließen',
+  'Open the queue': 'Warteschlange öffnen',
+  'View queue': 'Warteschlange ansehen',
+  'Up next · {value}': 'Als Nächstes · {value}',
+  'History · {count}': 'Verlauf · {count}',
+  'What you play shows up here.': 'Was du abspielst, erscheint hier.',
+  'Playing from ·': 'Wiedergabe aus ·',
+  'The queue is empty. Add songs to listen to them next.':
+    'Die Warteschlange ist leer. Füge Songs hinzu, um sie als Nächstes zu hören.',
+  'Loading more as you watch · {count} more {noun}':
+    'Lädt beim Ansehen nach · {count} weitere {noun}',
+  episodes: 'Episoden',
+  chapters: 'Kapitel',
+  episode: 'Episode',
+  chapter: 'Kapitel',
+  songs: 'Songs',
+  song: 'Song',
+  'Repeat: off': 'Wiederholen: aus',
+  'Repeat: whole queue': 'Wiederholen: alle',
+  'Repeat: this item': 'Wiederholen: dieses Element',
+  Shuffle: 'Zufall',
+  Crossfade: 'Überblendung',
+  'No crossfade': 'Ohne Überblendung',
+  'Save as playlist': 'Als Playlist speichern',
+  'Reorder {title}': '{title} verschieben',
+  'Play {title}': '{title} abspielen',
+  'Play {title} next': '{title} als Nächstes abspielen',
+  'Remove {title} from queue': '{title} aus der Warteschlange entfernen',
+  'Queue · {date}': 'Warteschlange · {date}',
+  SONG: 'SONG',
+  'EP {number}': 'EP {number}',
+  TRAILER: 'TRAILER',
+  MANGA: 'MANGA',
+  'Playlist deleted': 'Playlist gelöscht',
+  'Could not delete the playlist': 'Playlist konnte nicht gelöscht werden',
+  'Saving {count} {noun} to a playlist':
+    'Wird als Playlist gespeichert: {count} {noun}',
+  'Queue saved as a playlist': 'Warteschlange als Playlist gespeichert',
+  'Could not save the playlist': 'Playlist konnte nicht gespeichert werden',
+  'There are no songs in the queue to save.':
+    'Es sind keine Songs zum Speichern in der Warteschlange.',
+  'The playlist was created, but some songs could not be added.':
+    'Die Playlist wurde erstellt, aber einige Songs konnten nicht hinzugefügt werden.',
+  'Next season': 'Nächste Staffel',
+  'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
+    'Nächste Staffel: {title}. Startet in {seconds} Sekunden. Zum Abbrechen Escape drücken.',
+  'Play now · {seconds} s': 'Jetzt abspielen · {seconds} s',
+}

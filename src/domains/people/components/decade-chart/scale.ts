@@ -3,9 +3,10 @@
  *
  * @module domains/people/components/decade-chart/scale
  */
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import type { ChartTick, DecadeBar } from './types'
-import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
 /** Shortest height (percent) a non-zero bar gets, so it never vanishes. */
@@ -62,7 +63,7 @@ const capitalize = (text: string) =>
 /** Text equivalent of the whole chart, for screen readers. */
 /** `2010s`, which Spanish writes without the suffix (`2010`). */
 export const getDecadeName = (label: string, locale?: Locale): string =>
-  locale === 'es-419' ? splitDecadeLabel(label).year : label
+  isTranslated(locale) ? splitDecadeLabel(label).year : label
 
 export const getDecadeSummary = (
   bars: DecadeBar[],
@@ -79,8 +80,8 @@ export const getDecadeSummary = (
   )
   return t('{title}: {total} in total, peak {peak} in the {decade}', {
     title,
-    total: total.toLocaleString('en-US'),
-    peak: peak.value.toLocaleString('en-US'),
+    total: groupNumber(locale, total),
+    peak: groupNumber(locale, peak.value),
     decade: getDecadeName(peak.label, locale),
   })
 }
@@ -98,7 +99,7 @@ export const getColumnText = (
 ): string => {
   const t = translator(locale)
   const decade = getDecadeName(label, locale)
-  const count = value.toLocaleString('en-US')
+  const count = groupNumber(locale, value)
   const lead =
     hasLink && value > 0
       ? t('Show {count} {unit} from the {decade}', { count, unit, decade })

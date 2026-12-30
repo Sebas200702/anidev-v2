@@ -72,7 +72,7 @@ export const LOBBY_ES: Record<string, string> = {
   'Create a room': 'Crear una sala',
   'Do I need an account?': '¿Necesito una cuenta?',
   'Yes. Rooms are for people with an account, so everyone knows who is in. It is free, and you come back to the room after creating it.':
-    'Sí. Las salas son para personas con cuenta, así todos saben quién está. Es gratis y vuelves a la sala después de crearla.',
+    'Sí. Las salas son para personas con cuenta, así todos saben quién está. Es gratis y vuelves a la sala después de crear la cuenta.',
   'Can I keep a room private?': '¿Puedo tener una sala privada?',
   'Yes. An invite room is reached by its code only, and a password room asks for the password as well. Public rooms are listed here.':
     'Sí. A una sala por invitación se llega solo con su código, y una con contraseña además la pide. Las salas públicas aparecen aquí.',
@@ -84,7 +84,7 @@ export const LOBBY_ES: Record<string, string> = {
     'La persona que lleva más tiempo en la sala pasa a ser anfitrión. Cuando no queda nadie, la sala se cierra.',
   Questions: 'Preguntas',
   'Before you start': 'Antes de empezar',
-  'Same frame,': 'La misma escena,',
+  'Same frame,': 'El mismo cuadro,',
   'same second.': 'el mismo segundo.',
   'Open a room, send the code and watch, listen or read with your friends. One queue, one play button.':
     'Abre una sala, envía el código y mira, escucha o lee con tus amigos. Una cola, un botón de reproducir.',
@@ -124,7 +124,7 @@ export const LOBBY_ES: Record<string, string> = {
   '{label} (asks first)': '{label} (pregunta primero)',
   'Dashed: asks first': 'Línea punteada: pregunta primero',
   'Watch the episode on the same frame, subtitles your own.':
-    'Miren el episodio en la misma escena, cada quien con sus subtítulos.',
+    'Miren el episodio en el mismo cuadro, cada quien con sus subtítulos.',
   'One queue of openings and endings, everyone hears the same beat.':
     'Una cola de openings y endings; todos oyen el mismo compás.',
   'Read together: the room turns the page for everyone.':
@@ -133,5 +133,5 @@ export const LOBBY_ES: Record<string, string> = {
   'Anime, music or manga': 'Anime, música o manga',
   'Open a room': 'Abrir una sala',
   'Picking what to play': 'Eligiendo qué poner',
-  'Playing right now': 'Sonando ahora',
+  'Playing right now': 'Reproduciendo ahora',
 }

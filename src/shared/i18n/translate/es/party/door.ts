@@ -27,7 +27,7 @@ export const DOOR_ES: Record<string, string> = {
     'Esta sala está cerrada. Abre otra o busca una sala abierta.',
   'The host took you out of this room, so you cannot go back in.':
     'El anfitrión te sacó de esta sala, así que no puedes volver a entrar.',
-  'Nothing playing yet': 'Todavía no suena nada',
+  'Nothing playing yet': 'Todavía no se reproduce nada',
   'Ask {name} for it': 'Pídesela a {name}',
   'Your stub': 'Tu talón',
   'Old ticket': 'Boleto viejo',

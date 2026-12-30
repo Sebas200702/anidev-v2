@@ -5,12 +5,15 @@
  */
 import { clientText } from '@shared/i18n/translate/client'
 import type { CaptionsState } from '@player/types'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 /** Heights from which YouTube calls a quality "HD". */
 const HD_HEIGHT = 1080
 
 /** `1.5` → `1.5×`. */
-export const getSpeedLabel = (rate: number): string => `${rate}×`
+export const getSpeedLabel = (rate: number): string =>
+  localizeNumber(pageLocale(), `${rate}×`)
 
 /** `Subs · ES`, `Subs · off`, or plain `Subs` when YouTube offers none. */
 export const getCaptionsLabel = (captions?: CaptionsState): string => {

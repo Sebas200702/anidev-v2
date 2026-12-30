@@ -6,6 +6,7 @@
 import type { StatusSegment } from '@producer/mappers/producer-page'
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import type { Locale } from '@shared/i18n/locales'
+import { groupNumber } from '@shared/i18n/format/number'
 
 /**
  * `1,061 finished, 63 publishing` for the accessible name of the bar.
@@ -21,7 +22,7 @@ export const getStatusSummary = (
     .filter(({ count }) => count > 0)
     .map(
       ({ count, label }) =>
-        `${count.toLocaleString('en-US')} ${catalogLabel(
+        `${groupNumber(locale, count)} ${catalogLabel(
           catalogDictionary(locale),
           label
         ).toLowerCase()}`

@@ -15,6 +15,7 @@ export const LANGUAGES = [
   { tag: 'fr', label: 'Français' },
   { tag: 'de', label: 'Deutsch' },
   { tag: 'it', label: 'Italiano' },
+  { tag: 'id', label: 'Bahasa Indonesia' },
 ] as const
 
 export const LANGUAGE_TAGS: readonly string[] = LANGUAGES.map(({ tag }) => tag)

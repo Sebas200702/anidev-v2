@@ -1,6 +1,6 @@
 /** The settings panel of the player. */
 export const SETTINGS_1_ES: Record<string, string> = {
-  'Close settings': 'Cerrar preferencias',
+  'Close settings': 'Cerrar ajustes',
   close: 'cerrar',
   back: 'atrás',
   Shortcuts: 'Atajos',
@@ -61,5 +61,5 @@ export const SETTINGS_1_ES: Record<string, string> = {
   'Crossfade between tracks': 'Fundido entre pistas',
   'Level the volume': 'Nivelar el volumen',
   'Every track plays about as loud':
-    'Todas las pistas suenan parecido de fuerte',
+    'Todas las pistas suenan más o menos igual de fuerte',
 }

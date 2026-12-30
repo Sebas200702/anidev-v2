@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_3_ES: Record<string, string> = {
   'Studio logos.': 'Logotipos de estudios.',
   'One title per decade.': 'Un título por década.',
   'Closing CTA of /anime: turn over one of three cards.':
-    'Llamado final de /anime: voltea una de tres tarjetas.',
+    'Llamado final de /anime: voltea una de tres cartas.',
   'Cover card of a slot, a chapter or a premiere.':
     'Tarjeta de portada de un horario, un capítulo o un estreno.',
   "Today's date, the next episode and the wall calendar.":
@@ -49,7 +49,7 @@ export const ENTRY_SUMMARIES_3_ES: Record<string, string> = {
   'Anime cards for related works, each tagged with its relation.':
     'Tarjetas de anime para obras relacionadas, cada una marcada con su relación.',
   'Tab bar: links to tab URLs, swapped lazily from partials.':
-    'Barra de pestañas: enlaces a las URL de cada pestaña, cargadas de forma diferida.',
+    'Barra de pestañas: enlaces a las URL de las pestañas, cargadas de forma diferida desde parciales.',
   'Overview section; measure capped near 72ch.':
     'Sección de resumen; ancho de lectura limitado a unos 72ch.',
   'Character cards with their Japanese voice actor.':

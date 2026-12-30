@@ -64,7 +64,7 @@ export const CALENDAR: Record<string, string> = {
     'Cuándo salen los próximos episodios de anime y capítulos de manga, día a día en tu zona horaria, y todos los estrenos de cada temporada.',
   'Save to my list': 'Guardar en mi lista',
   'Now {time}': 'Ahora {time}',
-  '· now': '· hoy',
+  '· now': '· ahora',
   Day: 'Día',
-  'Expected {day}': 'Previsto {day}',
+  'Expected {day}': 'Previsto: {day}',
 }

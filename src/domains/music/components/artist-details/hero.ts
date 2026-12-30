@@ -8,7 +8,8 @@ import type { ArtistDetail } from '@music/types'
 import { localizeDateText } from '@people/utils/partial-date'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
-import { formatNumber, joinParts } from './format'
+import { joinParts } from './format'
+import { groupNumber } from '@shared/i18n/format/number'
 
 /** Portrait of the hero: the staff poster; without one the initials stand. */
 export const getArtistPortrait = ({
@@ -66,11 +67,11 @@ export const buildArtistStat = (
   if (themes <= 0) return undefined
   return {
     label: translator(locale)('Themes'),
-    value: formatNumber(themes),
+    value: groupNumber(locale, themes),
     note: joinParts([
-      openings > 0 && `${formatNumber(openings)} OP`,
-      endings > 0 && `${formatNumber(endings)} ED`,
-      anime > 0 && `${formatNumber(anime)} anime`,
+      openings > 0 && `${groupNumber(locale, openings)} OP`,
+      endings > 0 && `${groupNumber(locale, endings)} ED`,
+      anime > 0 && `${groupNumber(locale, anime)} anime`,
     ]),
   }
 }

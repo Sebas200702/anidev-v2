@@ -60,8 +60,12 @@ export const getHeroNotes = (
     row.note && makeHeroAccentNote(localizeNote(qsWords(), row.note)),
     manga?.popularityRank &&
       makeHeroNote(format(qsText().popularity, { rank: manga.popularityRank })),
-    votes && makeHeroNote(format(qsText().votes, { count: votes })),
-    members && makeHeroNote(format(qsText().members, { count: members })),
+    votes &&
+      makeHeroNote(format(qsText().votes, { count: qsWords().number(votes) })),
+    members &&
+      makeHeroNote(
+        format(qsText().members, { count: qsWords().number(members) })
+      ),
     row.type === 'characters' &&
       makeHeroNote(
         format(qsText().animeCount, { count: Number(others ?? 0) + 1 })

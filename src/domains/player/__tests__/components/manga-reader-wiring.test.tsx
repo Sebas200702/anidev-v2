@@ -273,7 +273,7 @@ describe('language', () => {
     await mount()
     const before = state().pages[0]?.url
     await openView('language')
-    await press(radio('Spanish'))
+    await press(radio('Español'))
     await vi.waitFor(() => expect(state().language).toBe('es'))
     expect(state().pages[0]?.url).not.toBe(before)
     expect(state().languageNotice).toBeNull()
@@ -283,7 +283,7 @@ describe('language', () => {
   it('says why when the language lacks the chapter', async () => {
     await mount()
     await openView('language')
-    await press(radio('French'))
+    await press(radio('Français'))
     await vi.waitFor(() => expect(state().languageNotice).not.toBeNull())
     expect(state().language).toBe('en')
     expect(

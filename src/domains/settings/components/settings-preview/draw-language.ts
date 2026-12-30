@@ -26,6 +26,7 @@ const SUBTITLES: Record<string, string> = {
   fr: "L'aventure est terminée.",
   de: 'Das Abenteuer ist vorbei.',
   it: "L'avventura è finita.",
+  id: 'Petualangan telah berakhir.',
 }
 
 export const drawLanguage = (find: Find) => {

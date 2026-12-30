@@ -6,9 +6,13 @@
 import { formatAiredRange } from '@anime/components/anime-info-aside/helpers'
 import type { MangaFullDetails } from '@manga/types'
 import { getStatusLabel, normalizeStatus } from '@utils/status'
+import { groupNumber } from '@shared/i18n/format/number'
+import { type Locale } from '@shared/i18n/locales'
 
-export const formatCount = (value: number | null | undefined): string =>
-  value && value > 0 ? value.toLocaleString('en-US') : ''
+export const formatCount = (
+  value: number | null | undefined,
+  locale?: Locale
+): string => (value && value > 0 ? groupNumber(locale, value) : '')
 
 /**
  * Sentence-case label of a work type (`light_novel` becomes `Light novel`).

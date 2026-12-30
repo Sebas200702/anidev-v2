@@ -6,7 +6,7 @@
  * Those texts may be cached, so they are translated when drawn. A text that is
  * not one of the known date shapes comes back unchanged.
  */
-import type { Locale } from '@shared/i18n/locales'
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
 const DATE = /^([A-Za-z]{3,9})\.? (?:(\d{1,2})(?:, (\d{4}))?|(\d{4}))$/
@@ -25,7 +25,7 @@ export const localizeDateText = (
   locale: Locale | undefined,
   text: string
 ): string => {
-  if (locale !== 'es-419') return text
+  if (!isTranslated(locale)) return text
   const range = OPEN_RANGE.exec(text)
   if (range) {
     const t = translator(locale)

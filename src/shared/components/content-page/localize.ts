@@ -6,8 +6,8 @@
  * The content stays in English in `@shared/content` and each string is its own
  * dictionary key; URLs, ids, icons and code samples are left alone.
  */
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import type { ContentBlock, ContentSection } from '@components/prose/types'
-import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
 type Translate = (text: string) => string
@@ -85,8 +85,8 @@ export const localizeDate = (
   date: string
 ): string => {
   const time = Date.parse(`${date} UTC`)
-  if (locale !== 'es-419' || Number.isNaN(time)) return date
-  return new Date(time).toLocaleDateString('es-419', {
+  if (!isTranslated(locale) || Number.isNaN(time)) return date
+  return new Date(time).toLocaleDateString(locale, {
     dateStyle: 'long',
     timeZone: 'UTC',
   })

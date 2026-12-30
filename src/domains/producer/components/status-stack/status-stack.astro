@@ -17,6 +17,7 @@ import type { StatusSegment } from '@producer/mappers/producer-page'
 import { STATUS_FILL } from './constants'
 import { getStatusSummary } from './helpers'
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props {
   segments: StatusSegment[]
@@ -44,7 +45,7 @@ const visible = segments.filter(({ count }) => count > 0)
             <span aria-hidden="true" class:list={['size-2.5 rounded-full', STATUS_FILL[key]]} />
             {catalogLabel(catalogDictionary(Astro.locals.locale), label)}
             <span class="font-label text-on-surface text-xs tabular-nums">
-              {count.toLocaleString('en-US')}
+              {groupNumber(Astro.locals.locale, count)}
             </span>
           </li>
         ))}

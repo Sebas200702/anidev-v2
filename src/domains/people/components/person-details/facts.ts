@@ -14,6 +14,7 @@ import { isKnownValue } from '@people/utils/profile-facts'
 import { getCareerRows } from './career'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const FACT_ORDER = [
   'Birthplace',
@@ -29,7 +30,7 @@ const FACT_ORDER = [
 export const unit = (value: number, noun: string, locale?: Locale) => {
   if (value <= 0) return ''
   const word = value === 1 ? noun.replace(/s$/, '') : noun
-  return `${value.toLocaleString('en-US')} ${translator(locale)(word)}`
+  return `${groupNumber(locale, value)} ${translator(locale)(word)}`
 }
 
 /** Rows the stored columns give, with the biography labels they replace. */
@@ -104,7 +105,7 @@ export const getPersonInfoRows = (
     },
     {
       label: 'Songs',
-      value: counts.music > 0 ? counts.music.toLocaleString('en-US') : '',
+      value: counts.music > 0 ? groupNumber(locale, counts.music) : '',
     },
   ]
 }

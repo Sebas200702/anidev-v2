@@ -1,5 +1,11 @@
 import { defineMessages } from '@shared/i18n/messages'
+import { fieldsGerman } from './messages.de'
+import { fieldsFrench } from './messages.fr'
+import { fieldsIndonesian } from './messages.id'
+import { fieldsItalian } from './messages.it'
+import { fieldsJapanese } from './messages.ja'
 import { fieldsSpanish } from './messages.es'
+import { fieldsPortuguese } from './messages.pt'
 
 /** Titles and field labels of the Information panel. */
 export const fieldMessages = defineMessages(
@@ -49,5 +55,13 @@ export const fieldMessages = defineMessages(
     Role: 'Role',
     'Show all {count}': 'Show all {count}',
   },
-  { 'es-419': fieldsSpanish }
+  {
+    'es-419': fieldsSpanish,
+    'pt-BR': fieldsPortuguese,
+    fr: fieldsFrench,
+    id: fieldsIndonesian,
+    de: fieldsGerman,
+    it: fieldsItalian,
+    ja: fieldsJapanese,
+  }
 )

@@ -7,10 +7,10 @@
  * entry shows English. A test fails when a text used with `t` has no Spanish.
  * Browser scripts use `@shared/i18n/translate/client`.
  */
-import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
-import type { Locale } from '@shared/i18n/locales'
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import { format, stripSense } from '@shared/i18n/messages'
-import { CLIENT_TEXTS, spanishTexts } from './es'
+import { CLIENT_TEXTS } from './es'
+import { TEXTS } from './texts'
 
 export type Values = Record<string, string | number>
 
@@ -18,7 +18,7 @@ export const translator =
   (locale: Locale | undefined) =>
   (english: string, values: Values = {}): string =>
     format(
-      (locale === 'es-419' && spanishTexts[english]) || stripSense(english),
+      (isTranslated(locale) && TEXTS[locale][english]) || stripSense(english),
       values
     )
 
@@ -26,33 +26,8 @@ export const translator =
 export const clientDictionary = (
   locale: Locale | undefined
 ): Record<string, string> =>
-  locale === 'es-419'
+  isTranslated(locale)
     ? Object.fromEntries(
-        CLIENT_TEXTS.map((english) => [english, spanishTexts[english]])
+        CLIENT_TEXTS.map((english) => [english, TEXTS[locale][english]])
       )
     : {}
-
-const SHELF =
-  /^Popular (?:(.+) )?(anime openings|anime endings|anime themes|anime|manga)$/
-const SHELF_NOUNS: Record<string, [string, string]> = {
-  anime: ['Anime', 'popular'],
-  manga: ['Manga', 'popular'],
-  'anime themes': ['Temas de anime', 'populares'],
-  'anime openings': ['Openings de anime', 'populares'],
-  'anime endings': ['Endings de anime', 'populares'],
-}
-
-/** `Popular Action anime`, built by the home shelves. */
-export const localizeShelfTitle = (
-  locale: Locale | undefined,
-  title: string
-): string => {
-  const match = locale === 'es-419' ? SHELF.exec(title) : null
-  if (!match) return translator(locale)(title)
-  const [noun, adjective] = SHELF_NOUNS[match[2]]
-  const genre = match[1]
-  const heading = `${noun} ${adjective}`
-  return genre
-    ? `${heading}: ${catalogLabel(catalogDictionary(locale), genre)}`
-    : heading
-}

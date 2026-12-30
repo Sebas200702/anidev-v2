@@ -8,6 +8,7 @@ import { buildEntityMeta } from '@seo/utils/tab-meta'
 import { buildEntityHref } from '@utils/entity-route'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface StudioInput {
   malId: number
@@ -41,7 +42,7 @@ export const buildMagazineDescription = (
   return buildMetaDescription(
     t('{name}: {count} manga series serialized in the magazine.', {
       name: magazine.name,
-      count: magazine.series.toLocaleString('en-US'),
+      count: groupNumber(locale, magazine.series),
     }),
     t('{name}: manga series serialized in the magazine, on AniDev.', {
       name: magazine.name,

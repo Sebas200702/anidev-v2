@@ -31,7 +31,8 @@ const upperValue = (words: Words, part: string): string => {
 
 const localizePart = (words: Words, part: string): string => {
   const count = COUNT.exec(part)
-  if (count) return words.text(COUNTS[count[2]], { count: count[1] })
+  if (count)
+    return words.text(COUNTS[count[2]], { count: words.number(count[1]) })
   const season = SEASON.exec(part)
   if (season) return `${upperValue(words, season[1])} ${season[2]}`
   if (part.startsWith('EST. '))

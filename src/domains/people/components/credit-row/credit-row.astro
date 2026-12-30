@@ -24,6 +24,7 @@ import { getWorkHref } from '@people/components/work-card'
 import { getCreditLines } from './helpers'
 import { localizeRole } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
+import { localizeNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -61,7 +62,7 @@ const score = credit.score ? credit.score.toFixed(2) : undefined
         <span slot="end" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs tabular-nums">
           <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
           <span class="sr-only">{t('Score')} </span>
-          {score}
+          {localizeNumber(Astro.locals.locale, score)}
         </span>
       )
     }

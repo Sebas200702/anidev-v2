@@ -9,7 +9,7 @@ export const SHOWCASE_ES: Record<string, string> = {
   'Public rooms, newest first; streamed into the lobby.':
     'Salas públicas, las más nuevas primero; se cargan por streaming en la página de AniParty.',
   'An open room: what plays, how far in, and who is inside.':
-    'Una sala abierta: qué suena, por dónde va y quién está dentro.',
+    'Una sala abierta: qué se reproduce, por dónde va y quién está dentro.',
   'An open room as a row, the phone view of the card.':
     'Una sala abierta como fila, la vista de teléfono de la tarjeta.',
   'What an invited person sees before going in.':
@@ -21,7 +21,7 @@ export const SHOWCASE_ES: Record<string, string> = {
   'Create, share, play.': 'Crear, compartir, reproducir.',
   'Questions before the first room.': 'Preguntas antes de la primera sala.',
   'Name of the room, how close this device is to its second, who is inside and the way out.':
-    'Nombre de la sala, qué tan cerca está este dispositivo de su segundo, quién está dentro y la salida.',
+    'Nombre de la sala, qué tan cerca está este dispositivo del segundo actual de la sala, quién está dentro y la salida.',
   'Allow, ask first or block each action, for DJs and for listeners.':
     'Permitir, pedir permiso o bloquear cada acción, para DJ y para oyentes.',
   'What a person may do in the room and what they have to ask for.':
@@ -50,5 +50,5 @@ export const SHOWCASE_ES: Record<string, string> = {
   Typed: 'Escrito',
   Picks: 'Opciones',
   'Position (s)': 'Posición (s)',
-  Playing: 'Sonando',
+  Playing: 'Reproduciendo',
 }

@@ -17,6 +17,7 @@ import { buildTabHref } from './tab-links'
 import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
 import { Icon } from '@components/icon'
 import { formatTabCount } from '@search/utils/format-count'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   /** Current search state; its `type` marks the active tab. */
@@ -65,7 +66,7 @@ const t = translator(Astro.locals.locale)
                     isActive ? 'bg-brand-900 text-editorial-ink' : 'bg-surface-overlay text-neutral-300',
                   ]}
                 >
-                  {formatTabCount(count)}
+                  {localizeNumber(Astro.locals.locale, formatTabCount(count))}
                 </span>
               )}
             </Tag>

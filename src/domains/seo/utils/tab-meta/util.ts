@@ -3,7 +3,7 @@
  *
  * @module domains/seo/utils/tab-meta/util
  */
-import type { Locale } from '@shared/i18n/locales'
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 import { OG_SECTION_LABELS, type OgSection } from '@seo/constants/og-image'
 import { buildMetaDescription } from '@seo/utils/meta-description'
@@ -72,7 +72,7 @@ export const buildEntityMeta = ({
   const label = getOgTabLabel(section, tab)
   const tabId = label ? tab : undefined
   const intro = () =>
-    locale === 'es-419'
+    isTranslated(locale)
       ? t('{name} on AniDev: {section}.', { name, section: t(label ?? '') })
       : `Explore the ${label?.toLowerCase()} of ${name} on AniDev.`
   return {

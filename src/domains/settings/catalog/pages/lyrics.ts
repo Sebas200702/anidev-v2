@@ -56,7 +56,7 @@ const CONTENT: Setting[] = [
     control: list(
       option('original', 'Original', IconLanguageHiragana),
       option('romaji', 'Romaji', IconLetterCase),
-      option('es', 'Spanish', IconLanguage),
+      option('es', 'Español', IconLanguage),
       option('en', 'English', IconLanguage)
     ),
     fallback: [...DEFAULT_LAYERS],

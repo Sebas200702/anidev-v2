@@ -20,15 +20,15 @@ export const ENTRY_SUMMARIES_4_ES: Record<string, string> = {
   'Links to the original stories, web links only.':
     'Enlaces a las notas originales, solo enlaces web.',
   'Closing CTA of /news: watch, read or play.':
-    'Llamado final de /news: ver, leer o reproducir.',
+    'Llamado final de /news: ver, leer o escuchar.',
   'Dock a page offers to the persistent player: artwork frame, audio bar slot and queue column. Press play, navigate away and the mini-player takes over.':
     'Base que una página ofrece al reproductor persistente: marco de imagen, espacio de la barra de audio y columna de cola. Presiona reproducir, cambia de página y el minirreproductor toma el control.',
   'Floating card: clean artwork, title row and transport row. The live card is draggable, resizable from its corner (double click on the media toggles small / large) and snaps per preference.':
-    'Tarjeta flotante: imagen limpia, fila de título y fila de controles. La tarjeta real se puede arrastrar, redimensionar desde su esquina (doble clic en el video alterna pequeño/grande) y se ajusta según tu preferencia.',
+    'Tarjeta flotante: imagen limpia, fila de título y fila de controles. La tarjeta real se puede arrastrar, redimensionar desde su esquina (doble clic en el área multimedia alterna pequeño/grande) y se ajusta según tu preferencia.',
   'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.':
     'Barra de música acoplada sobre la ControlBar compartida: botón principal de reproducción, tiempos, línea de tiempo, línea de datos con el resumen de ajustes y los iconos de la canción (anterior, siguiente, volumen, letra, audio/video, cola) antes del engranaje.',
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
-    'Cola lateral editable: controles de aleatorio, repetición y transición, el elemento actual, lo que sigue (arrastrar, reproducir a continuación, quitar) y el historial, con filas genéricas. La columna real se reordena arrastrando y con Alt+Arriba / Alt+Abajo.',
+    'Cola lateral editable: controles de aleatorio, repetición y fundido, el elemento actual, lo que sigue (arrastrar, reproducir a continuación, quitar) y el historial, con filas genéricas. La columna real se reordena arrastrando y con Alt+Arriba / Alt+Abajo.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
     'Vista de la base de audio centrada en la letra: cambios de idioma, ajuste de sincronía, línea sincronizada (relleno opcional por palabra), texto plano, nota de alineación y estados vacío y de error.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":
@@ -80,5 +80,5 @@ export const ENTRY_SUMMARIES_4_ES: Record<string, string> = {
   'What the picture area shows while a TV plays the media: the artwork behind a dark scrim, the destination and the way back. The local video and the image filters stay off.':
     'Lo que muestra el área de imagen mientras una TV reproduce el contenido: la imagen detrás de un degradado oscuro, el destino y la forma de volver. El video local y los filtros de imagen quedan apagados.',
   'Bubble over the episode timeline while hovering or scrubbing: a 160 px storyboard frame (here a rectangle of the artwork), the time and the chapter title. Without a storyboard it falls back to a hidden low-quality video, and without that to the time alone.':
-    'Burbuja sobre la línea de tiempo del episodio al pasar el cursor o arrastrar: un fotograma de 160 px (aquí un rectángulo de la imagen), el tiempo y el título del capítulo. Sin fotogramas usa un video oculto de baja calidad y, sin eso, solo el tiempo.',
+    'Burbuja sobre la línea de tiempo del episodio al pasar el cursor o arrastrar: un fotograma de storyboard de 160 px (aquí un rectángulo de la imagen), el tiempo y el título del capítulo. Sin storyboard usa un video oculto de baja calidad y, sin eso, solo el tiempo.',
 }

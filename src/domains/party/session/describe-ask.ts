@@ -7,6 +7,8 @@ import type { PartyAskAbout } from '@party/schemas'
 import { formatClock } from '@player/utils/format-time'
 import { localizeItemName } from '@party/utils/localize-item-name'
 import { clientText } from '@shared/i18n/translate/client'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 /** "skip ahead", to follow "wants to" or "You asked to". */
 export const describeAsk = ({
@@ -40,6 +42,8 @@ export const describeAsk = ({
     case 'seek':
       return clientText('jump to {time}', { time: formatClock(position) })
     case 'rate':
-      return clientText('set the speed to {rate}×', { rate })
+      return clientText('set the speed to {rate}×', {
+        rate: localizeNumber(pageLocale(), rate ?? ''),
+      })
   }
 }

@@ -22,6 +22,7 @@ import { DOSSIER_KINDS, DOSSIER_MAX_FIELDS } from './constants'
 import { getDossierTopHref } from './helpers'
 import { dossierFact } from './localize'
 import type { DossierEntryProps as Props } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { entry } = Astro.props as Props
 const { label } = DOSSIER_KINDS[entry.kind]
@@ -56,7 +57,7 @@ const t = translator(Astro.locals.locale)
     </div>
     {entry.altTitle && <p class="text-on-surface-muted text-sm max-lg:hidden">{entry.altTitle}</p>}
     <p class="trend-metric font-label text-on-surface-muted text-11 font-bold tracking-[0.2em] uppercase">
-      <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">{entry.metric.value}</b>{t(entry.metric.label)}
+      <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">{localizeNumber(Astro.locals.locale, entry.metric.value)}</b>{t(entry.metric.label)}
     </p>
     {entry.synopsis && <p class="trend-wide text-on-surface font-body line-clamp-2 text-13 leading-relaxed lg:line-clamp-3 lg:text-sm">{entry.synopsis}</p>}
     <dl class="trend-wide grid w-full grid-cols-2 gap-x-3.5 gap-y-1.5 text-13 lg:gap-x-4.5">

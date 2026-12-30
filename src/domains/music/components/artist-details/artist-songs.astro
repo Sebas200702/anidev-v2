@@ -18,6 +18,7 @@ import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -42,7 +43,7 @@ const hasMore = total > rows.length
       view={tabHref ? undefined : 'list'}
       defaultView="list"
       viewAllHref={tabHref && hasMore ? tabHref : undefined}
-      viewAllLabel={t('View all {count}', { count: total.toLocaleString('en-US') })}
+      viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
     >
       <ul data-view="list" class="divide-y divide-neutral-800">
         {

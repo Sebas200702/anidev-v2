@@ -20,6 +20,7 @@ import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
 import { GROUP_KANJI } from './constants'
+import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props {
   q: string
@@ -49,7 +50,7 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
       const heading = {
         href: buildCatalogPath(group.type),
         label: t('All {total} {catalog}', {
-          total: group.total.toLocaleString('en-US'),
+          total: groupNumber(Astro.locals.locale, group.total),
           catalog: label.toLowerCase(),
         }),
       }

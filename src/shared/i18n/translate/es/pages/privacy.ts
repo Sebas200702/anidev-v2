@@ -11,7 +11,7 @@ export const PRIVACY_ES: Record<string, string> = {
     'Se ofrece por transparencia y en lenguaje sencillo. No es asesoría legal de un abogado. Esta es una traducción: en caso de discrepancia, prevalece la versión en inglés.',
   'In short': 'En resumen',
   'You can browse and watch without an account.':
-    'Puedes explorar y ver sin una cuenta.',
+    'Puedes explorar y ver contenido sin una cuenta.',
   'What an account stores': 'Qué guarda una cuenta',
   'With an account we store what its features need: your profile, lists, progress, recent searches and uploaded images.':
     'Con una cuenta guardamos lo que sus funciones necesitan: tu perfil, listas, progreso, búsquedas recientes e imágenes subidas.',

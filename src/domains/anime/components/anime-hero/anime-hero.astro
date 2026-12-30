@@ -35,6 +35,7 @@ import {
   pickEnglishTitle,
   pickJapaneseTitle,
 } from './helpers'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   details: AnimeDetails
@@ -120,6 +121,6 @@ const score = formatScore(full.score)
         <slot name="actions" />
       </div>
     </div>
-    {score && <AnimeHeroScore score={score} rank={full.rank} />}
+    {score && <AnimeHeroScore score={localizeNumber(Astro.locals.locale, score)} rank={full.rank} />}
   </div>
 </header>

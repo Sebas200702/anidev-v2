@@ -33,7 +33,7 @@ export const ABOUT_FEATURES_ES: Record<string, string> = {
   'One play button for the whole room':
     'Un solo botón de play para toda la sala',
   'A shared queue anyone can add to':
-    'Una cola compartida a la que cualquiera puede añadir',
+    'Una cola compartida a la que cualquiera puede añadir contenido',
   Lists: 'Listas',
   'Keep your lists, bring your history': 'Guarda tus listas, trae tu historial',
   'Track what you watch and read with a free account, or import a public MyAnimeList or AniList list.':

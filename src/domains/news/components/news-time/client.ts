@@ -4,8 +4,8 @@
  *
  * @module domains/news/components/news-time/client
  */
+import { LOCALES, type Locale } from '@shared/i18n/locales'
 import { clientText } from '@shared/i18n/translate/client'
-import type { Locale } from '@shared/i18n/locales'
 import { viewerZone } from '@anime/components/calendar-zone/zone'
 import {
   agoParts,
@@ -72,7 +72,7 @@ export const paintNewsTimes = (
 
 const paint = () => {
   const { lang } = document.documentElement
-  const locale = lang === 'es-419' ? lang : undefined
+  const locale = LOCALES.find(({ tag }) => tag === lang)?.tag
   paintNewsTimes(document, Date.now(), viewerZone(), locale)
 }
 

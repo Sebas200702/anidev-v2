@@ -1,0 +1,67 @@
+/** Player bars, overlays, mini player, cast and trailer texts. */
+export const BARS_2_PT: Record<string, string> = {
+  "Couldn't switch": 'Não foi possível trocar',
+  'Mini player': 'Miniplayer',
+  'Open reader': 'Abrir leitor',
+  'Chapter progress': 'Progresso do capítulo',
+  'Leave the party': 'Sair da sala',
+  Seek: 'Posição de reprodução',
+  Resize: 'Redimensionar',
+  'Expand player': 'Expandir player',
+  'This item has no page to expand to yet':
+    'Este item ainda não tem uma página para expandir o player',
+  'Previous page': 'Página anterior',
+  'Next page': 'Próxima página',
+  'The player stopped working': 'O player parou de funcionar',
+  'Retry to start it again, or reload the page.':
+    'Tente novamente para reiniciá-lo ou recarregue a página.',
+  'Reload page': 'Recarregar página',
+  'This episode has not aired yet': 'Este episódio ainda não foi exibido',
+  'Open in YouTube': 'Abrir no YouTube',
+  Subs: 'Leg.',
+  'Subs · {language}': 'Leg. · {language}',
+  'Subs · off': 'Leg. · desativada',
+  'Sub {language}': 'Leg. {language}',
+  'Sub off': 'Sem leg.',
+  'Private: no connection to YouTube until you press play':
+    'Privado: não há conexão com o YouTube até você apertar o play',
+  'Paste a YouTube link. Shorts links and links with a start time work too.':
+    'Cole um link do YouTube. Links de Shorts e com tempo inicial também funcionam.',
+  "That doesn't look like a YouTube link.":
+    'Isso não parece um link do YouTube.',
+  'Try the link shown when you share the video on YouTube.':
+    'Tente o link exibido ao compartilhar o vídeo no YouTube.',
+  ' · Starts at {time}': ' · Começa em {time}',
+  'This is a vertical video': 'Este é um vídeo vertical',
+  'It will show with bars on the sides.':
+    'Ele será exibido com barras nas laterais.',
+  'This video is part of a playlist': 'Este vídeo faz parte de uma playlist',
+  'Only the linked video is added.': 'Somente o vídeo do link é adicionado.',
+  'YouTube link': 'Link do YouTube',
+  'Paste a YouTube link…': 'Cole um link do YouTube…',
+  'Play now': 'Reproduzir agora',
+  "This video can't be played here": 'Este vídeo não pode ser reproduzido aqui',
+  "The owner doesn't allow viewing it outside YouTube.":
+    'O proprietário não permite assisti-lo fora do YouTube.',
+  'Skip to next': 'Pular para o próximo',
+  'End of trailer': 'Fim do trailer',
+  'Watch again': 'Assistir de novo',
+  'Next in queue': 'Próximo da fila',
+  'Play trailer': 'Reproduzir trailer',
+  "This trailer can't be played right now.":
+    'Este trailer não pode ser reproduzido agora.',
+  'YouTube video': 'Vídeo do YouTube',
+  'Rewind 10 seconds': 'Voltar 10 segundos',
+  'Forward 10 seconds': 'Avançar 10 segundos',
+  'Back to the page': 'Voltar à página',
+  'Next episode': 'Próximo episódio',
+  'Skip {segment}': 'Pular {segment}',
+  'Part {number}': 'Parte {number}',
+  Opening: 'Abertura',
+  Ending: 'Encerramento',
+  Recap: 'Recapitulação',
+  opening: 'abertura',
+  ending: 'encerramento',
+  recap: 'recapitulação',
+  AUTO: 'AUTO',
+}

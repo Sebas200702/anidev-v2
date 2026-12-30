@@ -19,6 +19,7 @@ import HeroRecord from './hero-record.astro'
 import { toSongRows } from './rows'
 import type { MusicLandingHeroProps as Props } from './types'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 const { song, total, searchHref } = Astro.props as Props
@@ -71,7 +72,7 @@ const isLong = (song?.title.length ?? 0) > 22
       }
       <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
         <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
-        {t('Search {count} songs', { count: total.toLocaleString('en-US') })}
+        {t('Search {count} songs', { count: groupNumber(Astro.locals.locale, total) })}
       </a>
     </div>
   </div>

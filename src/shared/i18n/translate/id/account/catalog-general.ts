@@ -1,0 +1,98 @@
+/** Settings catalog: account, look, language and discovery. */
+export const CATALOG_GENERAL_ID: Record<string, string> = {
+  'Your picture, banner and who you are.': 'Foto, banner, dan identitas Anda.',
+  'Lists and progress': 'Daftar dan progres',
+  'How AniDev keeps count for you.': 'Cara AniDev mencatat progres untuk Anda.',
+  'New titles go to': 'Judul baru masuk ke',
+  'Ask me': 'Tanya saya',
+  'Move them as I watch or read': 'Pindahkan saat saya menonton atau membaca',
+  'To Watching when you start, to Completed when you finish.':
+    'Ke Sedang ditonton saat Anda mulai, ke Selesai saat Anda menamatkannya.',
+  'An episode counts from': 'Episode dihitung mulai dari',
+  'New playlists are': 'Playlist baru bersifat',
+  Private: 'Pribadi',
+  'With link': 'Dengan tautan',
+  'The colors of the whole site.': 'Warna seluruh situs.',
+  'Tint each page with its artwork': 'Warnai tiap halaman sesuai ilustrasinya',
+  'Text and motion': 'Teks dan gerakan',
+  'Easier to read, calmer to look at.':
+    'Lebih mudah dibaca, lebih nyaman dilihat.',
+  'Text size': 'Ukuran teks',
+  'Space between things': 'Jarak antarelemen',
+  Compact: 'Rapat',
+  Normal: 'Normal',
+  Roomy: 'Longgar',
+  'High contrast': 'Kontras tinggi',
+  Animations: 'Animasi',
+  Reduced: 'Dikurangi',
+  'Artwork behind pages': 'Ilustrasi di belakang halaman',
+  'Anime titles as': 'Judul anime sebagai',
+  Logo: 'Logo',
+  'Choose once for everything.': 'Pilih sekali untuk semuanya.',
+  'Site language': 'Bahasa situs',
+  "Menus and texts. Automatic follows your preferred language, or your browser's.":
+    'Menu dan teks. Otomatis mengikuti bahasa pilihan Anda, atau bahasa browser Anda.',
+  'Preferred language': 'Bahasa pilihan',
+  'Anime titles, episodes, manga and lyrics.':
+    'Judul anime, episode, manga, dan lirik.',
+  'If it is not available': 'Jika tidak tersedia',
+  'I watch episodes': 'Saya menonton episode',
+  'What plays first when both exist.':
+    'Yang diputar lebih dulu bila keduanya tersedia.',
+  'Another language only for': 'Bahasa lain hanya untuk',
+  Titles: 'Judul',
+  'Same as preferred': 'Sama dengan bahasa pilihan',
+  Home: 'Beranda',
+  'Which sections the home page shows and in what order.':
+    'Bagian yang tampil di beranda dan urutannya.',
+  'Order and visibility of each section': 'Urutan dan visibilitas tiap bagian',
+  'Move a section to fix every place; while the order is untouched, the home keeps its own order and only which shelf takes each place changes.':
+    'Pindahkan satu bagian untuk mengunci semua posisi; selama urutan belum diubah, beranda memakai urutannya sendiri dan hanya rak pengisi tiap posisi yang berganti.',
+  'First anime shelf': 'Rak anime pertama',
+  'Clear-art spotlight': 'Sorotan clear art',
+  'Manga shelf': 'Rak manga',
+  'Feature banner': 'Banner unggulan',
+  'Second anime shelf': 'Rak anime kedua',
+  'Music shelf': 'Rak musik',
+  'Search the catalog': 'Cari di katalog',
+  'Anime and manga you started': 'Anime dan manga yang sudah Anda mulai',
+  'What the continue section lists. Off: the section is not drawn and nothing is read for it.':
+    'Isi bagian Lanjutkan. Nonaktif: bagian ini tidak ditampilkan dan tidak ada data yang dibaca untuknya.',
+  Together: 'Digabung',
+  Separately: 'Terpisah',
+  'Only anime': 'Hanya anime',
+  'Only manga': 'Hanya manga',
+  'Cards and search': 'Kartu dan pencarian',
+  'How titles are drawn on cards and how results are laid out.':
+    'Tampilan judul pada kartu dan tata letak hasil.',
+  Cards: 'Kartu',
+  Small: 'Kecil',
+  Large: 'Besar',
+  'They show': 'Yang ditampilkan',
+  'Format and season': 'Format dan musim',
+  'Rank badge': 'Lencana peringkat',
+  'Show lists as': 'Tampilkan daftar sebagai',
+  'Default keeps the layout of each list. The switch on a list changes this too.':
+    'Bawaan mempertahankan tata letak tiap daftar. Tombol alih pada daftar juga mengubah ini.',
+  Grid: 'Kisi',
+  'The order of a search without words, such as a genre. Pick another order on the page to leave it.':
+    'Urutan pencarian tanpa kata, misalnya genre. Pilih urutan lain di halaman untuk mengubahnya.',
+  Newest: 'Terbaru',
+  'Title A–Z': 'Judul A–Z',
+  Spoilers: 'Spoiler',
+  'Cover what gives away a story until you press it.':
+    'Tutupi hal yang membocorkan cerita sampai Anda menekannya.',
+  'In episodes, cover': 'Pada episode, tutupi',
+  'The episode number always shows.': 'Nomor episode selalu ditampilkan.',
+  Thumbnail: 'Gambar mini',
+  'Cover who is who in the cast': 'Tutupi siapa memerankan siapa',
+  'Characters stay hidden until you press them.':
+    'Karakter tetap tersembunyi sampai Anda menekannya.',
+  'Hidden titles': 'Judul tersembunyi',
+  'Leave out the kinds of anime you do not want to see on cards.':
+    'Kecualikan jenis anime yang tidak ingin Anda lihat pada kartu.',
+  Formats: 'Format',
+  'Hidden on lists, shelves and search. The page of a title itself still opens.':
+    'Disembunyikan dari daftar, rak, dan pencarian. Halaman judulnya sendiri tetap dapat dibuka.',
+  Discover: 'Temukan',
+}

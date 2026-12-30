@@ -6,13 +6,14 @@
 import type { SettingControl } from '@settings/catalog'
 import { LANGUAGES } from '@settings/utils/languages'
 import { localizeValue } from '@shared/i18n/format'
-import type { Locale } from '@shared/i18n/locales'
+import { LOCALES, type Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 /** A language is named in itself, so those options stay as written. */
 const isAutonym = (path: string, label: string) =>
-  path.includes('.language') &&
-  LANGUAGES.some((language) => language.label === label)
+  (path.includes('.language') || path === 'lyrics.layers') &&
+  [...LANGUAGES, ...LOCALES].some((language) => language.label === label)
 
 /**
  * Translates the options of a control; values stay as stored.
@@ -31,7 +32,13 @@ export const localizeControl = (
     options: control.options.map((option) =>
       isAutonym(path, option.label)
         ? option
-        : { ...option, label: localizeValue(locale, t(option.label)) }
+        : {
+            ...option,
+            label: localizeNumber(
+              locale,
+              localizeValue(locale, t(option.label))
+            ),
+          }
     ),
   }
 }

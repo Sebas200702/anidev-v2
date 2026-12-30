@@ -15,6 +15,7 @@ import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
 import VoiceRoleCard from './voice-role-card.astro'
 import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 interface Props {
@@ -37,7 +38,7 @@ const hasMore = total > voices.length
   view={tabHref ? undefined : 'grid'}
   defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={t('View all {count}', { count: total.toLocaleString('en-US') })}
+  viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
 >
   <div data-view="grid" class="@container">
     <ul class={ENTITY_CARD_GRID}>

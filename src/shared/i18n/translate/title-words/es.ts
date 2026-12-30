@@ -1,0 +1,36 @@
+import type { TitleWords } from './types'
+
+export const TITLE_WORDS_ES: TitleWords = {
+  home: 'AniDev - Descubre anime, manga y música de anime',
+  imageOf: 'Imagen de ',
+  imageOfEpisode: 'Imagen del episodio ',
+  kinds: {
+    Character: 'Personaje',
+    'Anime Staff': 'Staff de anime',
+    'Anime Studio': 'Estudio de anime',
+    'Manga Magazine': 'Revista de manga',
+    'Anime Music Artist': 'Artista de música de anime',
+  },
+  tabs: {
+    'Watch order': 'Orden para ver',
+    Episodes: 'Episodios',
+    'Characters & Voice Actors': 'Personajes y actores de voz',
+    'Staff & Crew': 'Staff y equipo',
+    'Openings & Endings': 'Openings y endings',
+    'Trailers & Media': 'Tráileres y multimedia',
+    'Related Anime': 'Anime relacionado',
+    'Reading order': 'Orden de lectura',
+    Chapters: 'Capítulos',
+    Media: 'Multimedia',
+    Characters: 'Personajes',
+    'Authors & Staff': 'Autores y staff',
+    'Related Works': 'Obras relacionadas',
+    Appearances: 'Apariciones',
+    'Voice Actors': 'Actores de voz',
+    Credits: 'Créditos',
+    'Voice Roles': 'Papeles de voz',
+    'Anime Productions': 'Producciones de anime',
+    Series: 'Series',
+    Songs: 'Canciones',
+  },
+}

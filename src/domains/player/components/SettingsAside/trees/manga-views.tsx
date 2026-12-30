@@ -13,26 +13,21 @@ import {
 } from '@tabler/icons-react'
 import {
   DIRECTION_LABELS,
-  LANGUAGE_NAMES,
   MODE_LABELS,
 } from '@player/components/MangaDockBar/constants'
 import { ReaderSection } from '@player/components/PrefsPanel/ReaderSection'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import { SettingsOption } from '@player/components/SettingsAside/pieces'
+import { getLanguageLabel } from '@streaming/languages'
 import type { MangaSettingsInput } from './manga-types'
 import { OptionGroup } from './OptionGroup'
 
 type Props = Readonly<{ input: MangaSettingsInput }>
 
-/** English name of a language code; the code itself when nobody knows it. */
+/** A language named in itself; the code when nobody knows it. */
 export const languageName = (code: string) => {
-  if (LANGUAGE_NAMES[code]) return clientText(LANGUAGE_NAMES[code])
-  try {
-    const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(code)
-    return name && name !== code ? name : code.toUpperCase()
-  } catch {
-    return code.toUpperCase()
-  }
+  const name = getLanguageLabel(code)
+  return name === code ? code.toUpperCase() : name
 }
 
 /** Languages this chapter exists in. */

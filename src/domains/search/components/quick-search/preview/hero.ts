@@ -118,7 +118,11 @@ const decorate = (
   const notes = getHeroNotes(row, preview)
   if (row.score || notes.length)
     hero.append(
-      corner('br', ...(row.score ? [makeScore(row.score)] : []), ...notes)
+      corner(
+        'br',
+        ...(row.score ? [makeScore(qsWords().number(row.score))] : []),
+        ...notes
+      )
     )
   return hero
 }

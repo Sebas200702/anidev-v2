@@ -1,10 +1,12 @@
 /** Anime landing page. */
 export const LANDING_ES: Record<string, string> = {
+  'Read::welcome': 'Leer',
   'We could not load anime right now':
     'No pudimos cargar el anime en este momento',
   'Airing next': 'Próximas emisiones',
   'Full calendar': 'Calendario completo',
-  'No upcoming episode is known.': 'No hay próximos episodios conocidos.',
+  'No upcoming episode is known.':
+    'No hay información sobre próximos episodios.',
   'Browse by decade': 'Explorar por década',
   'By genre': 'Por género',
   'All genres': 'Todos los géneros',

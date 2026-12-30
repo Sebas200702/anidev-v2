@@ -3,8 +3,8 @@
  *
  * @module shared/components/entity-page/helpers
  */
+import { intlTag, type Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
-import type { Locale } from '@shared/i18n/locales'
 import type { TablerIcon } from '@tabler/icons-react'
 import { ENTITY_INFO_FALLBACK_ICON, ENTITY_INFO_ICONS } from './constants'
 import type { EntityBar } from './types'
@@ -51,7 +51,7 @@ export const getChartSummary = (
   const peak = bars.find(({ value }) => value === max)
   if (!peak || max <= 0) return ''
   const t = translator(locale)
-  const count = max.toLocaleString(locale === 'es-419' ? locale : 'en-US')
+  const count = max.toLocaleString(intlTag(locale))
   return t('Peak {count} {unit} in {label}', {
     count,
     unit: t(unit),

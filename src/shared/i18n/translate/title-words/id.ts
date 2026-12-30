@@ -1,0 +1,36 @@
+import type { TitleWords } from './types'
+
+export const TITLE_WORDS_ID: TitleWords = {
+  home: 'AniDev - Temukan anime, manga, dan musik anime',
+  imageOf: 'Gambar ',
+  imageOfEpisode: 'Gambar episode ',
+  kinds: {
+    Character: 'Karakter',
+    'Anime Staff': 'Staf anime',
+    'Anime Studio': 'Studio anime',
+    'Manga Magazine': 'Majalah manga',
+    'Anime Music Artist': 'Artis musik anime',
+  },
+  tabs: {
+    'Watch order': 'Urutan menonton',
+    Episodes: 'Episode',
+    'Characters & Voice Actors': 'Karakter dan pengisi suara',
+    'Staff & Crew': 'Staf dan kru',
+    'Openings & Endings': 'Lagu pembuka dan penutup',
+    'Trailers & Media': 'Trailer dan media',
+    'Related Anime': 'Anime terkait',
+    'Reading order': 'Urutan membaca',
+    Chapters: 'Chapter',
+    Media: 'Media',
+    Characters: 'Karakter',
+    'Authors & Staff': 'Penulis dan staf',
+    'Related Works': 'Karya terkait',
+    Appearances: 'Penampilan',
+    'Voice Actors': 'Pengisi suara',
+    Credits: 'Kredit',
+    'Voice Roles': 'Peran suara',
+    'Anime Productions': 'Produksi anime',
+    Series: 'Serial',
+    Songs: 'Lagu',
+  },
+}

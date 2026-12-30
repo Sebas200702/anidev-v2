@@ -1,7 +1,7 @@
 /** Player bars, overlays, mini player, cast and trailer texts. */
 export const BARS_2_ES: Record<string, string> = {
   "Couldn't switch": 'No se pudo cambiar',
-  'Mini player': 'Minireproductor',
+  'Mini player': 'Minirreproductor',
   'Open reader': 'Abrir lector',
   'Chapter progress': 'Progreso del capítulo',
   'Leave the party': 'Salir de la sala',
@@ -9,7 +9,7 @@ export const BARS_2_ES: Record<string, string> = {
   Resize: 'Cambiar tamaño',
   'Expand player': 'Ampliar reproductor',
   'This item has no page to expand to yet':
-    'Este elemento todavía no tiene página para ampliar',
+    'Este elemento todavía no tiene página para ampliar el reproductor',
   'Previous page': 'Página anterior',
   'Next page': 'Página siguiente',
   'The player stopped working': 'El reproductor dejó de funcionar',

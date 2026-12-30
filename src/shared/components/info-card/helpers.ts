@@ -6,6 +6,8 @@
  * leaves empty.
  */
 import type { InfoBlock, InfoGroup, InfoWord } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
+import type { Locale } from '@shared/i18n/locales'
 
 const hasText = (value: string) => value.trim() !== ''
 
@@ -40,5 +42,7 @@ export const toWords = (names: string[] = []): InfoWord[] =>
   [...new Set(names.filter(hasText))].map((name) => ({ name }))
 
 /** A count with separators; empty when unknown or zero. */
-export const formatFigure = (value: number | null | undefined): string =>
-  value && value > 0 ? value.toLocaleString('en-US') : ''
+export const formatFigure = (
+  value: number | null | undefined,
+  locale?: Locale
+): string => (value && value > 0 ? groupNumber(locale, value) : '')

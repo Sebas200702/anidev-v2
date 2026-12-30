@@ -9,6 +9,7 @@ import { IconUpload } from '@tabler/icons-react'
 import type { ChangeEvent, RefObject } from 'react'
 import { formatFileSize } from './format'
 import type { DropHandlers } from './use-image-drop'
+import { qsWords } from '@search/components/quick-search/text'
 
 type Props = {
   file: File | null
@@ -65,7 +66,9 @@ export function ImageSearchDropzone({
               <p className="font-heading text-on-surface truncate text-sm font-semibold">
                 {file.name}
               </p>
-              <p className="plate-label text-10">{formatFileSize(file.size)}</p>
+              <p className="plate-label text-10">
+                {qsWords().number(formatFileSize(file.size))}
+              </p>
             </div>
             <button
               type="button"

@@ -5,7 +5,7 @@ export const ENTRY_SUMMARIES_6_ES: Record<string, string> = {
   'Genre to like: the artwork of an anime with its name below.':
     'Género para marcar como favorito: la imagen de un anime con su nombre debajo.',
   'Anime, manga or song to mark: a vertical card as a toggle.':
-    'Anime, manga o canción para marcar: una tarjeta vertical que se activa.',
+    'Anime, manga o canción para marcar: una tarjeta vertical que se activa y desactiva.',
   'Profile shown beside the last onboarding step.':
     'Perfil que se muestra junto al último paso de la bienvenida.',
   'Theme to choose, with its background and accent.':

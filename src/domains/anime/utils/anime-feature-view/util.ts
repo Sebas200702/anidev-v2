@@ -11,6 +11,7 @@ import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 import { SYNOPSIS_CREDIT_PATTERN } from './constants'
 import type { AnimeFeatureView } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
@@ -31,6 +32,11 @@ const formatLabel = ({ type, episodes }: AnimeFeature, locale?: Locale) =>
         .join(' · ')
     : undefined
 
+const localizeMembers = (members: number | null, locale?: Locale) => {
+  const compact = formatCompact(members)
+  return compact && localizeNumber(locale, compact)
+}
+
 /**
  * Derives the printed facts of a featured anime.
  *
@@ -48,7 +54,7 @@ export const buildAnimeFeatureView = (
 ): AnimeFeatureView => ({
   seasonLabel: formatSeasonLabel(feature, locale),
   formatLabel: formatLabel(feature, locale),
-  membersLabel: formatCompact(feature.members),
+  membersLabel: localizeMembers(feature.members, locale),
   synopsis: feature.description.replace(SYNOPSIS_CREDIT_PATTERN, '').trim(),
   genreLabel: feature.genres
     .map(({ name }) => catalogLabel(catalogDictionary(locale), name ?? ''))

@@ -68,5 +68,5 @@ export const localizeFact = (
   [label, value]: [string, string]
 ): [string, string] => [
   words.text(label),
-  VALUES[label]?.(words, value) ?? value,
+  words.number(VALUES[label]?.(words, value) ?? value),
 ]

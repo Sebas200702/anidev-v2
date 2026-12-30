@@ -29,7 +29,7 @@ export const EXTRA_ES: Record<string, string> = {
   '{count} of {total} chosen': '{count} de {total} elegidos',
   '{done} / {total} pages': '{done} / {total} páginas',
   '{count} waiting': '{count} esperando',
-  '{count} waiting for you': 'Te esperan: {count}',
+  '{count} waiting for you': '{count} esperándote',
   'at the top left': 'arriba a la izquierda',
   'at the top right': 'arriba a la derecha',
   'at the bottom left': 'abajo a la izquierda',
@@ -39,6 +39,6 @@ export const EXTRA_ES: Record<string, string> = {
   'on the left': 'a la izquierda',
   'on the right': 'a la derecha',
   'in the middle': 'en el centro',
-  'Mini player {position}': 'Minireproductor {position}',
+  'Mini player {position}': 'Minirreproductor {position}',
   'show / hide': 'mostrar / ocultar',
 }

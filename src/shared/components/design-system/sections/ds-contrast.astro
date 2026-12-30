@@ -7,6 +7,7 @@
 import { translator } from '@shared/i18n/translate'
 import tokens from '@styles/tokens.css?raw'
 import { contrast, readToken } from '@components/design-system/tokens'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const hex = (name: string) => readToken(tokens, name)
 const surfaces = [
@@ -47,7 +48,7 @@ const t = translator(Astro.locals.locale)
           {surfaces.map((surface) => (
             <td class:list={['border-border border-b px-2 py-2.5', surface.bg, text.color]}>
               <b class="font-body mr-1 text-lg">Aa</b>
-              {contrast(text.hex, surface.hex)}
+              {localizeNumber(Astro.locals.locale, contrast(text.hex, surface.hex))}
             </td>
           ))}
         </tr>
@@ -58,7 +59,7 @@ const t = translator(Astro.locals.locale)
     {pairs.map((pair) => (
       <li class="flex items-center gap-2.5">
         <span class:list={['rounded-editorial px-2.5 py-1 font-bold', pair.sample]} aria-hidden="true">Aa</span>
-        <span>{t(pair.text)}: <b>{pair.ratio}</b></span>
+        <span>{t(pair.text)}: <b>{localizeNumber(Astro.locals.locale, pair.ratio)}</b></span>
       </li>
     ))}
   </ul>

@@ -9,6 +9,7 @@
 import { localizeValue } from '@shared/i18n/format'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const CLOSED = new Set(['Type', 'Season', 'Source', 'Status', 'Role', 'Kind'])
 
@@ -20,6 +21,8 @@ export const dossierFact = (
   return {
     // `From` elsewhere means a date; here it is the anime of the song.
     label: t(key === 'From' ? 'Song from' : key),
-    text: CLOSED.has(key) ? localizeValue(locale, t(value)) : value,
+    text: CLOSED.has(key)
+      ? localizeValue(locale, t(value))
+      : localizeNumber(locale, value),
   }
 }

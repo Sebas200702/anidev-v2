@@ -1,6 +1,6 @@
 /** News texts drawn by browser scripts. */
 export const CLIENT_1_ES: Record<string, string> = {
-  'Readers see it right away.': 'Los lectores lo ven de inmediato.',
+  'Readers see it right away.': 'Los lectores la ven de inmediato.',
   '1 doubt is still open. Publishing says you checked them.':
     'Queda 1 duda abierta. Al publicar confirmas que la revisaste.',
   '{count} doubts are still open. Publishing says you checked them.':
@@ -30,7 +30,7 @@ export const CLIENT_1_ES: Record<string, string> = {
   Rewritten: 'Reescrita',
   Restored: 'Restaurada',
   'Readers may see the old page for up to 15 minutes.':
-    'Los lectores podrían ver la página anterior hasta 15 minutos.',
+    'Los lectores podrían ver la página anterior hasta por 15 minutos.',
   'You are not signed in as an editor any more.':
     'Ya no tienes una sesión de editor.',
   'Too many AI requests. Wait a minute.':

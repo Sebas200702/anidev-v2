@@ -9,6 +9,8 @@ import type { CommandData, MembersData, RoomEvent } from './event-types'
 import { nameOf } from './selectors'
 import type { PartySessionState } from './types'
 import { clientText } from '@shared/i18n/translate/client'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 const describeAdded = ({ payload }: CommandData): string | undefined => {
   const items = payload?.items ?? []
@@ -81,7 +83,7 @@ const describeCommand = (
         : undefined
     case 'rate':
       return clientText('set the speed to {speed}', {
-        speed: `${data.playback?.rate ?? 1}×`,
+        speed: localizeNumber(pageLocale(), `${data.playback?.rate ?? 1}×`),
       })
   }
 }

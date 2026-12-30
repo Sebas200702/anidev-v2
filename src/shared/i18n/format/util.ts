@@ -11,6 +11,7 @@ import { localizeValueWith } from './value'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
+export * from './number'
 export { formatMonthYear, localizeValueWith } from './value'
 
 /** A status, format, season, date range or a ` · ` list of them. */
