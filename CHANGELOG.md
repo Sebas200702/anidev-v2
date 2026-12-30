@@ -3,6 +3,61 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.94.0](https://github.com/Sebas200702/anidev-v2/compare/v0.93.0...v0.94.0) (2026-12-30)
+
+### Features
+
+- **i18n:** add a language picker to the header ([ec06c99](https://github.com/Sebas200702/anidev-v2/commit/ec06c99c6d39b57bee3dab7b6c36174ef0c7e38c))
+- **i18n:** add closed catalog dictionaries for Spanish ([8615a1b](https://github.com/Sebas200702/anidev-v2/commit/8615a1b1e4aac9804ccc0bf083ca2d1b327f9d95))
+- **i18n:** add staff roles, relations and other catalog values ([1b3321b](https://github.com/Sebas200702/anidev-v2/commit/1b3321b422ba280bb5151ffda102589916b09e78))
+- **i18n:** open the site in the preferred or browser language ([e29f4a1](https://github.com/Sebas200702/anidev-v2/commit/e29f4a1fe353d30bbb5846a642065858c4f5fe74))
+- **i18n:** serve pages under a language prefix and add typed dictionaries ([bab0e87](https://github.com/Sebas200702/anidev-v2/commit/bab0e87cb068eb423ee7a74ddfec8c812ae742ba))
+- **i18n:** split Spanish texts by area and translate islands on the server ([5274db7](https://github.com/Sebas200702/anidev-v2/commit/5274db7f58a7377a963349b26fe60ef80cad544a))
+- **i18n:** translate catalog values and dates on detail pages ([40d8054](https://github.com/Sebas200702/anidev-v2/commit/40d8054462f601ea7955058a12fdf2b651275f84))
+- **i18n:** translate every closed catalog value and fix meaning in context ([a0c34ce](https://github.com/Sebas200702/anidev-v2/commit/a0c34cee78f38b98e287249a53e3399fca5912b3))
+- **i18n:** translate the account menu and quick search into Spanish ([3e62b1c](https://github.com/Sebas200702/anidev-v2/commit/3e62b1cfb7b25f745a2f42d164717f2ff4732cbd))
+- **i18n:** translate the header, footer and tab bar into Spanish ([2627b1b](https://github.com/Sebas200702/anidev-v2/commit/2627b1b74a89a6fcb6b50eaa5755dcfe92b16959))
+- **i18n:** translate the home page and the anime pages into Spanish ([6ecf4d2](https://github.com/Sebas200702/anidev-v2/commit/6ecf4d2bed801c169297c2a6783a80e317f1f429))
+- **i18n:** translate the rest of the interface and long pages into Spanish ([13fda40](https://github.com/Sebas200702/anidev-v2/commit/13fda403ff2246dad0b53ddc32666d842e7033f3))
+- **i18n:** translate the toaster and confirmation defaults ([153b182](https://github.com/Sebas200702/anidev-v2/commit/153b18298bc497fa041fcd9cde11f1073792a739))
+
+### Bug Fixes
+
+- **i18n:** apply the second review of the Spanish translations ([c7f9d21](https://github.com/Sebas200702/anidev-v2/commit/c7f9d21282b9a7ebe68f252699ca778338b97b99))
+- **i18n:** finish merging the shared party lobby ([e55e78a](https://github.com/Sebas200702/anidev-v2/commit/e55e78adf1479de31c7ddc7f0dee2748744d05d1))
+- **i18n:** keep the language on rewritten pages and translate the home title ([6cdb376](https://github.com/Sebas200702/anidev-v2/commit/6cdb376eb0cebcdde0672255a16aefb992e25e90))
+- **i18n:** keep the server dictionaries out of the client bundle ([0206b5e](https://github.com/Sebas200702/anidev-v2/commit/0206b5ef830880d90c5e3be4aa78655a78b20eb4))
+- **i18n:** merge a duplicate quick search import ([14eacb5](https://github.com/Sebas200702/anidev-v2/commit/14eacb51a6a2f363c8d0edae8b0c9e46f565aa48))
+- **i18n:** spell the first place as a word ([1993abb](https://github.com/Sebas200702/anidev-v2/commit/1993abb6e85d34f423b2cf76c550453e009ccbcc))
+- **i18n:** translate alt text and counted labels ([ca48559](https://github.com/Sebas200702/anidev-v2/commit/ca4855980277de1fe45d1cc7aad45e4c635c9611))
+- **i18n:** translate cut credit lines and the month of May ([1ee3935](https://github.com/Sebas200702/anidev-v2/commit/1ee3935f97eb019c35d10d13262df0244584e1f4))
+- **i18n:** translate shared leftovers and unify wording ([b1aa280](https://github.com/Sebas200702/anidev-v2/commit/b1aa280c6dbbb3e912b7cedc0e67fdd44fe70683))
+- **i18n:** translate text composed in code across the Spanish pages ([2700a99](https://github.com/Sebas200702/anidev-v2/commit/2700a9910c2b1b31bb68121c549c7c1c840d1049))
+- **i18n:** translate the discover group and chapter counts ([6c77d66](https://github.com/Sebas200702/anidev-v2/commit/6c77d6690deba83b41a39c68383c58f911d0e06f))
+
+### Performance Improvements
+
+- **build:** merge the small helpers of the smaller domains ([65aa63a](https://github.com/Sebas200702/anidev-v2/commit/65aa63a05cfdf935426c9d24745c037e8755357a))
+- **build:** shorten client chunk names and drop shader padding ([be855c4](https://github.com/Sebas200702/anidev-v2/commit/be855c407f8365a393e06fc35b6bb29dab5c5740))
+- **build:** use base36 hashes and drop leading zeros in shaders ([75f42a0](https://github.com/Sebas200702/anidev-v2/commit/75f42a00051abd08bc7d7319e9a01604ff54a15f))
+
+### Code Refactoring
+
+- **build:** use replaceAll for the shader padding ([ca5437d](https://github.com/Sebas200702/anidev-v2/commit/ca5437d8864192162631b74bb633e5d3989ffbb9))
+- **i18n:** clear the style findings on the translation code ([d1acf5f](https://github.com/Sebas200702/anidev-v2/commit/d1acf5fe6827d7521609d84610eed60659ad876f))
+
+### Tests
+
+- **i18n:** give the source scan time to finish ([b725b28](https://github.com/Sebas200702/anidev-v2/commit/b725b284a3172114fa63543e1f7f9fd274521243))
+
+### Documentation
+
+- **i18n:** add a catalog translation sample for review ([7d54937](https://github.com/Sebas200702/anidev-v2/commit/7d54937080b3167b175ca0f9b84e8592ac76e6cb))
+- **i18n:** add the Spanish review sample and update the task log ([d0c39fe](https://github.com/Sebas200702/anidev-v2/commit/d0c39fe7c3f4e8fadef44607f15a99d55fd945eb))
+- **i18n:** record the manual check and the catalogs left ([0fbc9b0](https://github.com/Sebas200702/anidev-v2/commit/0fbc9b09f80c7c4ca472dbe645c5fb2b8439d5e8))
+- **i18n:** record the repeated end-to-end run ([5aae3dd](https://github.com/Sebas200702/anidev-v2/commit/5aae3dd0402c37e067b8de2acd1db8cc2992383f))
+- **i18n:** refresh the catalog translation sample ([85d5568](https://github.com/Sebas200702/anidev-v2/commit/85d5568b69ea0dfb69a3ad8d2584104aefbc12a3))
+
 ## [0.93.0](https://github.com/Sebas200702/anidev-v2/compare/v0.92.0...v0.93.0) (2026-12-29)
 
 ### Features
