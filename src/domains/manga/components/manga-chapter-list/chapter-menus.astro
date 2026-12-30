@@ -7,6 +7,7 @@
  * Both are real links (`?lang=`, `?order=`), so they work without JavaScript;
  * `script.ts` remembers the chosen language in a cookie.
  */
+import { translator } from '@shared/i18n/translate'
 import { LinkMenu } from '@components/link-menu'
 import type { ChapterOrder } from '@manga/utils/manga-chapter-volumes'
 import { getLanguageLabel } from '@streaming/languages'
@@ -20,9 +21,10 @@ interface Props {
 }
 
 const { languages, active, order, basePath } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const orders = [
-  { id: 'newest', label: 'Newest first' },
-  { id: 'oldest', label: 'Oldest first' },
+  { id: 'newest', label: t('Newest first') },
+  { id: 'oldest', label: t('Oldest first') },
 ] as const
 ---
 
@@ -30,7 +32,7 @@ const orders = [
   {
     languages.length > 1 && (
       <LinkMenu
-        label="Language"
+        label={t('Language')}
         items={languages.map(({ language, count }) => ({
           label: `${getLanguageLabel(language)} (${count})`,
           summary: getLanguageLabel(language),
@@ -42,7 +44,7 @@ const orders = [
     )
   }
   <LinkMenu
-    label="Sort"
+    label={t('Sort')}
     items={orders.map(({ id, label }) => ({
       label,
       href: buildListHref(basePath, active, id),

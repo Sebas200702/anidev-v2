@@ -18,6 +18,7 @@ import {
 } from '@party/utils/permission-copy'
 import { IconCheck } from '@tabler/icons-react'
 import { PERMISSION_ICONS } from './icons'
+import { clientText } from '@shared/i18n/translate/client'
 
 type Role = keyof PartyRolePermissions
 
@@ -46,7 +47,7 @@ export function PermissionTable({
     <td key={role} className="max-sm:pb-3 sm:py-2 sm:pl-3 sm:text-center">
       <LevelPicker
         name={`${role}.${name}`}
-        label={`${PERMISSION_COPY[name].title}, ${label}`}
+        label={`${clientText(PERMISSION_COPY[name].title)}, ${clientText(label)}`}
         {...(onChange
           ? {
               value: levels[role][name],
@@ -65,13 +66,13 @@ export function PermissionTable({
               scope="col"
               className={`${HEAD} text-editorial-ink col-span-2 font-bold sm:w-[46%]`}
             >
-              {group.title}
+              {clientText(group.title)}
             </th>
             <th
               scope="col"
               className={`${HEAD} text-on-surface-subtle w-[10%] text-center font-normal max-sm:hidden`}
             >
-              Host
+              {clientText('Host')}
             </th>
             {ROLES.map(({ role, label }) => (
               <th
@@ -79,7 +80,7 @@ export function PermissionTable({
                 scope="col"
                 className={`${HEAD} text-on-surface-subtle font-normal max-sm:pt-0 sm:text-center`}
               >
-                {label}
+                {clientText(label)}
               </th>
             ))}
           </tr>
@@ -95,21 +96,21 @@ export function PermissionTable({
                     />
                     <span>
                       <span className="block text-sm leading-tight font-bold">
-                        {PERMISSION_COPY[name].title}
+                        {clientText(PERMISSION_COPY[name].title)}
                       </span>
                       <span className="text-on-surface-muted text-xs max-sm:hidden">
-                        {PERMISSION_COPY[name].hint}
+                        {clientText(PERMISSION_COPY[name].hint)}
                       </span>
                     </span>
                   </span>
                 </th>
                 <td
-                  title="Always on for the host"
+                  title={clientText('Always on for the host')}
                   className="text-editorial-ink max-sm:hidden"
                 >
                   <IconCheck
                     role="img"
-                    aria-label="Always on for the host"
+                    aria-label={clientText('Always on for the host')}
                     className="mx-auto size-5"
                   />
                 </td>

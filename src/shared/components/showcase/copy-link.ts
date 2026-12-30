@@ -7,6 +7,7 @@
  * the clipboard. It ships `hidden` and is revealed when the Clipboard API
  * exists.
  */
+import { clientText } from '@shared/i18n/translate/client'
 
 interface CopyLinkHandle {
   destroy: () => void
@@ -29,12 +30,12 @@ export const initCopyLink = (): CopyLinkHandle | undefined => {
     const label = button.querySelector('[data-copy-label]')
     void navigator.clipboard.writeText(location.href).then(() => {
       if (!label) return
-      label.textContent = 'Link copied'
+      label.textContent = clientText('Link copied')
       clearTimeout(timers.get(button))
       timers.set(
         button,
         setTimeout(() => {
-          label.textContent = 'Copy link'
+          label.textContent = clientText('Copy link')
         }, 1800)
       )
     })

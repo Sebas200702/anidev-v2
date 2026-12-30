@@ -7,6 +7,7 @@
  * `./script` redraws it with each change. On tall screens it stays in sight
  * while the settings scroll.
  */
+import { translator } from '@shared/i18n/translate'
 import type { SettingsPreviewKind } from '@settings/catalog'
 import CardsPreview from './cards-preview.astro'
 import CrossfadePreview from './crossfade-preview.astro'
@@ -22,6 +23,8 @@ import SitePreview from './site-preview.astro'
 import SoundPreview from './sound-preview.astro'
 import SpoilersPreview from './spoilers-preview.astro'
 import SubtitlesPreview from './subtitles-preview.astro'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   kind: SettingsPreviewKind
@@ -48,7 +51,7 @@ const Preview = PREVIEWS[Astro.props.kind]
 
 <div
   data-settings-preview
-  aria-label="Preview"
+  aria-label={t('Preview')}
   role="group"
   class="bg-surface-raised border-border relative mb-8 h-[clamp(14.5rem,40vw,25rem)] overflow-hidden rounded-lg border max-md:-mx-4 max-md:rounded-none max-md:border-x-0 [@media(min-height:62rem)]:sticky [@media(min-height:62rem)]:top-18 [@media(min-height:62rem)]:z-1"
 >

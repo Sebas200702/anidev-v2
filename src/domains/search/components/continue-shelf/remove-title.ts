@@ -6,6 +6,7 @@
  * The page and the device change first; the account follows, one request at a
  * time per title, and a refusal rolls both back.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { resetAccountCache } from './account'
 import { dismissInAccount, restoreInAccount } from './account-removal'
@@ -51,9 +52,9 @@ const fail = (
   toast({
     id: `continue:${key}`,
     kind: 'error',
-    title: `Could not ${verb} ${target.title}`,
+    title: clientText(`Could not ${verb} {title}`, { title: target.title }),
     image: target.image,
-    action: { label: 'Retry', run },
+    action: { label: clientText('Retry'), run },
   })
 
 const redraw = async (cards: TakenCards, { rehydrate }: RemovalContext) => {
@@ -115,10 +116,10 @@ export const removeTitle = (
   toast({
     id: `continue:${key}`,
     kind: 'removed',
-    title: `${title} removed from the list`,
-    detail: 'Your place is kept',
+    title: clientText('{title} removed from the list', { title }),
+    detail: clientText('Your place is kept'),
     image,
-    action: { label: 'Undo', run: () => undo(removal, cards) },
+    action: { label: clientText('Undo'), run: () => undo(removal, cards) },
   })
   if (!context.sync) return
   enqueue(key, async () => {

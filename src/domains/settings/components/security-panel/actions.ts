@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/security-panel/actions
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ConfirmOptions } from '@components/confirm'
 
 interface SecurityAction {
@@ -16,33 +17,40 @@ export const describeAction = (button: HTMLElement): SecurityAction => {
   if (securityAction.includes('/link/')) {
     return {
       ask: {
-        title: `Unlink ${securityName}?`,
-        body: `You can no longer sign in with ${securityName} until you link it again.`,
-        confirmLabel: 'Unlink',
+        title: clientText('Unlink {name}?', { name: securityName }),
+        body: clientText(
+          'You can no longer sign in with {name} until you link it again.',
+          { name: securityName }
+        ),
+        confirmLabel: clientText('Unlink'),
         tone: 'default',
       },
-      done: `${securityName} unlinked`,
-      failed: `Could not unlink ${securityName}`,
+      done: clientText('{name} unlinked', { name: securityName }),
+      failed: clientText('Could not unlink {name}', { name: securityName }),
     }
   }
   const isOne = /\/sessions\/./.test(securityAction)
   return {
     ask: isOne
       ? {
-          title: 'Sign out of this device?',
-          body: `${securityName} will have to sign in again.`,
-          confirmLabel: 'Sign out',
+          title: clientText('Sign out of this device?'),
+          body: clientText('{name} will have to sign in again.', {
+            name: securityName,
+          }),
+          confirmLabel: clientText('Sign out'),
           tone: 'danger',
         }
       : {
-          title: 'Sign out everywhere else?',
-          body: 'Every other device will have to sign in again. This one stays signed in.',
-          confirmLabel: 'Sign out',
+          title: clientText('Sign out everywhere else?'),
+          body: clientText(
+            'Every other device will have to sign in again. This one stays signed in.'
+          ),
+          confirmLabel: clientText('Sign out'),
           tone: 'danger',
         },
     done: isOne
-      ? 'Signed out of that device'
-      : 'Signed out of the other devices',
-    failed: 'Could not sign out',
+      ? clientText('Signed out of that device')
+      : clientText('Signed out of the other devices'),
+    failed: clientText('Could not sign out'),
   }
 }

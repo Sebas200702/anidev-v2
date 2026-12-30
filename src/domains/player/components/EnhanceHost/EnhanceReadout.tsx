@@ -6,6 +6,7 @@
  * Presentational and hidden from assistive technology: it changes twice a
  * second. Load over 100 % means a frame takes longer than the video gives it.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EnhanceStats } from '@player/services/enhance'
 
 /** Props of {@link EnhanceReadout}. */
@@ -18,11 +19,11 @@ export function EnhanceReadout({ stats }: Readonly<EnhanceReadoutProps>) {
   const rows = [
     ['FPS', `${Math.round(stats.fps)} / ${Math.round(stats.videoFps)} video`],
     [
-      'Latency',
+      clientText('Latency'),
       `${stats.latencyMs.toFixed(1)} ms · max ${stats.worstMs.toFixed(1)}`,
     ],
-    ['Load', `${Math.round(stats.load)} %`],
-    ['Size', `${stats.source} → ${stats.output}`],
+    [clientText('Load'), `${Math.round(stats.load)} %`],
+    [clientText('Size'), `${stats.source} → ${stats.output}`],
   ]
   return (
     <div

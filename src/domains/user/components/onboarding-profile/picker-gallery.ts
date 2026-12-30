@@ -8,6 +8,7 @@
  * here from the cacheable `GET /api/profile-gallery` the first time a picker
  * opens, with the same markup and data attributes as `picker-option.astro`.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { GalleryGroup } from '@user/mappers/profile-gallery'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import { toSizedMediaUrl } from '@utils/media-variant'
@@ -76,7 +77,7 @@ const buildOption = ({
   frame.append(image, badge)
   button.append(frame)
   if (isAvatar) button.append(el('span', NAME, name))
-  if (role) button.append(el('span', ROLE, role))
+  if (role) button.append(el('span', ROLE, clientText(role)))
   return button
 }
 
@@ -105,7 +106,7 @@ export const renderGallery = (
             imageKey: `anime:${animeId}:${variant}`,
             src: imageUrl,
             name: title,
-            from: `Banner ${variant}`,
+            from: clientText('Banner {number}', { number: variant }),
           })
         )
     if (options.length === 0) continue

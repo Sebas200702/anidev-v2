@@ -13,6 +13,7 @@ import {
   IconPlaylistAdd,
   IconUsers,
 } from '@tabler/icons-react'
+import { clientText } from '@shared/i18n/translate/client'
 
 const ICONS = {
   watch: IconEye,
@@ -29,7 +30,9 @@ export interface PresetCardsProps {
 export function PresetCards({ current, onChange }: Readonly<PresetCardsProps>) {
   return (
     <fieldset>
-      <legend className="plate-label mb-2.5">Quick setup for listeners</legend>
+      <legend className="plate-label mb-2.5">
+        {clientText('Quick setup for listeners')}
+      </legend>
       <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {LISTENER_PRESETS.map(({ id, title, hint }) => {
           const PresetIcon = ICONS[id]
@@ -48,10 +51,10 @@ export function PresetCards({ current, onChange }: Readonly<PresetCardsProps>) {
               />
               <span className="font-heading group-has-checked/preset:text-editorial-ink flex items-center gap-2.5 text-sm font-bold">
                 <PresetIcon aria-hidden="true" className="size-5 shrink-0" />
-                {title}
+                {clientText(title)}
               </span>
               <span className="text-on-surface-muted text-xs leading-snug">
-                {hint}
+                {clientText(hint)}
               </span>
             </label>
           )

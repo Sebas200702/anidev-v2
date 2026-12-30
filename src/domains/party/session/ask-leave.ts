@@ -10,6 +10,7 @@ import { confirmAction, type ConfirmOptions } from '@components/confirm'
 import { closeRoom } from './manage'
 import { selectHeir, selectMe } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 type Question = Omit<ConfirmOptions, 'anchor'>
 
@@ -17,26 +18,32 @@ const hostQuestion = (): Question => {
   const state = partySessionStore.getState()
   const heir = selectHeir(state)
   return {
-    title: 'Leave the room?',
+    title: clientText('Leave the room?'),
     body: heir
-      ? `${heir.name} becomes host and the party goes on. Closing ends it for all ${state.members.length}.`
-      : 'Nobody else is here, so the room closes when you go.',
-    confirmLabel: heir ? `Leave, ${heir.name} hosts` : 'Leave and close it',
-    cancelLabel: 'Stay',
+      ? clientText(
+          '{name} becomes host and the party goes on. Closing ends it for all {count}.',
+          { name: heir.name, count: state.members.length }
+        )
+      : clientText('Nobody else is here, so the room closes when you go.'),
+    confirmLabel: heir
+      ? clientText('Leave, {name} hosts', { name: heir.name })
+      : clientText('Leave and close it'),
+    cancelLabel: clientText('Stay'),
     tone: heir ? 'default' : 'danger',
     alternatives: heir
-      ? [{ id: 'close', label: 'Close for everyone' }]
+      ? [{ id: 'close', label: clientText('Close for everyone') }]
       : undefined,
   }
 }
 
-const GUEST_QUESTION: Question = {
-  title: 'Leave the room?',
-  body: 'The party goes on without you.',
-  confirmLabel: 'Leave',
-  cancelLabel: 'Stay',
+// Built on demand: the texts are read in the page's language.
+const guestQuestion = (): Question => ({
+  title: clientText('Leave the room?'),
+  body: clientText('The party goes on without you.'),
+  confirmLabel: clientText('Leave'),
+  cancelLabel: clientText('Stay'),
   tone: 'default',
-}
+})
 
 /** @returns How they want out, or `null` to stay */
 export const askToDepart = async (
@@ -44,7 +51,7 @@ export const askToDepart = async (
 ): Promise<'leave' | 'close' | null> => {
   const state = partySessionStore.getState()
   const question =
-    selectMe(state)?.role === 'host' ? hostQuestion() : GUEST_QUESTION
+    selectMe(state)?.role === 'host' ? hostQuestion() : guestQuestion()
   const answer = await confirmAction({ anchor, ...question })
   // The room may have ended while the question was open.
   if (!answer || partySessionStore.getState().code !== state.code) return null

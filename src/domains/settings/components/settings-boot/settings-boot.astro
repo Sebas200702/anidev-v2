@@ -17,6 +17,7 @@ import type { AccountSettings } from '@settings/schemas'
 import { SETTINGS_BOOT_NAMES as names } from './boot-names'
 import DiscoverMarks from './discover-marks.astro'
 import DisplayMarks from './display-marks.astro'
+import LanguageMarks from './language-marks.astro'
 
 interface Props {
   account?: { userId: string; hasLook: boolean; settings: AccountSettings | null } | null
@@ -131,6 +132,8 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
     document.addEventListener('astro:after-swap', () => run(apply))
   })()
 </script>
+
+<LanguageMarks />
 
 <script>
   import { initViewPreference } from './save-view'

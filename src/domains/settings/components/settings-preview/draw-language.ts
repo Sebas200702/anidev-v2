@@ -6,6 +6,7 @@
  * The title is the one the cards show: `SettingsBoot` has already put it on
  * `<html>` as `data-title-lang`.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { readPrefs } from '@player/services/persistence'
 import { LANGUAGES } from '@settings/utils/languages'
 import { readSetting } from '@settings/utils/settings-store'
@@ -46,9 +47,17 @@ export const drawLanguage = (find: Find) => {
   setText(find('sub-text'), SUBTITLES[spoken] ?? SUBTITLES.en ?? '')
   setText(
     find('audio'),
-    isDub ? `Audio in ${name}` : `Japanese audio, subtitles in ${name}`
+    isDub
+      ? clientText('Audio in {language}', { language: name })
+      : clientText('Japanese audio, subtitles in {language}', {
+          language: name,
+        })
   )
   const { quality } = readPrefs().video
-  const names = { auto: 'Auto', max: 'Highest', fixed: `${quality.height}p` }
+  const names = {
+    auto: clientText('Auto'),
+    max: clientText('Highest'),
+    fixed: `${quality.height}p`,
+  }
   setText(find('quality'), names[quality.mode])
 }

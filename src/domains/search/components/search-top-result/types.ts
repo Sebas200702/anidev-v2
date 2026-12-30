@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-top-result/types
  */
+import type { Words } from '@search/utils/localize-row'
 import type { PreviewOf, QuickSearchPreview } from '@search/utils/preview-facts'
 import type {
   QuickSearchRow,
@@ -82,6 +83,7 @@ export type PartsOf = {
   [Type in QuickSearchPreview['type']]: (
     row: QuickSearchRow,
     preview: PreviewOf<Type> | undefined,
-    card: Record<string, unknown>
+    card: Record<string, unknown>,
+    words?: Words
   ) => TopResultParts
 }

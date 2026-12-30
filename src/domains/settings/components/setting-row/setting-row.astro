@@ -8,8 +8,10 @@
  * `./script` fills them. `data-*` carries what it needs: the path, the value
  * that applies when nothing is stored and the setting it depends on.
  */
+import { translator } from '@shared/i18n/translate'
 import type { Setting } from '@settings/catalog'
 import { IconLock, IconRestore } from '@components/icon/icons'
+import { localizeControl } from './localize'
 import ListControl from './list-control.astro'
 import OrderControl from './order-control.astro'
 import RangeControl from './range-control.astro'
@@ -19,6 +21,8 @@ import SwatchesControl from './swatches-control.astro'
 import SwitchControl from './switch-control.astro'
 import { Icon } from '@components/icon'
 
+const t = translator(Astro.locals.locale)
+
 interface Props {
   setting: Setting
   /** Without it, a row that needs an account shows locked. */
@@ -26,7 +30,8 @@ interface Props {
 }
 
 const { setting, isSignedIn = false } = Astro.props
-const { path, label, hint, icon: RowIcon, control, fallback, needs, account } = setting
+const { path, label, hint, icon: RowIcon, fallback, needs, account } = setting
+const control = localizeControl(setting.control, path, Astro.locals.locale)
 const isLocked = account === true && !isSignedIn
 const name = `${path}-${label}`.toLowerCase().replace(/[^a-z]+/g, '-')
 const isList = control.kind === 'list' || control.kind === 'order'
@@ -48,19 +53,19 @@ const isList = control.kind === 'list' || control.kind === 'order'
     <Icon icon={RowIcon} aria-hidden="true" class="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
     <div class="min-w-0">
       <p class="flex items-center gap-2 font-semibold">
-        <span id={`${name}-label`}>{label}</span>
+        <span id={`${name}-label`}>{t(label)}</span>
         <button
           type="button"
           data-setting-reset
           hidden
-          aria-label={`${label}: back to default`}
-          title="Back to default"
+          aria-label={t('{label}: back to default', { label: t(label) })}
+          title={t('Reset to default')}
           class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus -my-2 grid size-9 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
         >
           <Icon icon={IconRestore} aria-hidden="true" class="size-4.5" />
         </button>
       </p>
-      {hint && <p class="text-on-surface-muted mt-0.5 text-sm">{hint}</p>}
+      {hint && <p class="text-on-surface-muted mt-0.5 text-sm">{t(hint)}</p>}
     </div>
   </div>
   <div class:list={[isList ? 'sm:pl-9' : 'max-sm:has-[[role=radiogroup],select,[type=range]]:w-full']}>
@@ -76,7 +81,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
     isLocked && (
       <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
         <Icon icon={IconLock} aria-hidden="true" class="size-4.5" />
-        Needs an account
+        {t('Needs an account')}
       </span>
     )
   }

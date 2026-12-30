@@ -4,6 +4,8 @@
  *
  * @module domains/search/components/search-person-card/search-person-row
  */
+import { localizeRowMeta } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { MediaRow } from '@components/media-row'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { getPersonFacts } from './helpers'
@@ -13,7 +15,10 @@ interface Props {
 }
 
 const { row } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const { kind, count } = getPersonFacts(row)
+const label = words.text(kind)
+const total = count && localizeRowMeta(words, count)
 ---
 
-<MediaRow title={row.title} href={row.href ?? ''} imageUrl={row.imageUrl} badge={kind} meta={count} />
+<MediaRow title={row.title} href={row.href ?? ''} imageUrl={row.imageUrl} badge={label} meta={total} />

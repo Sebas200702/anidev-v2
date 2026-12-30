@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/SettingsAside/views/enhance-views
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
 import { pushSettingsView } from '@player/services/settings-aside'
 import type { SettingsViewSpec } from '@player/components/SettingsAside/types'
@@ -14,7 +15,7 @@ export const buildEnhanceViews = (
   enhance: Pick<EnhanceTicketProps, 'menu' | 'notice' | 'onChoose'>
 ): Record<'enhance' | 'enhance-tune', SettingsViewSpec> => ({
   enhance: {
-    title: 'Image enhancement',
+    title: clientText('Image enhancement'),
     render: () => (
       <EnhanceView
         menu={enhance.menu}
@@ -25,7 +26,7 @@ export const buildEnhanceViews = (
     ),
   },
   'enhance-tune': {
-    title: 'Fine-tune image',
+    title: clientText('Fine-tune image'),
     render: () => <EnhanceTune />,
   },
 })

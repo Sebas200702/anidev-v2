@@ -5,6 +5,7 @@
  * @module domains/anime/components/anime-media-gallery/media-credits
  * @remarks Renders nothing when no image carries a credit.
  */
+import { translator } from '@shared/i18n/translate'
 import { getGalleryCredits } from './helpers'
 import type { GalleryItem } from './types'
 
@@ -15,6 +16,10 @@ interface Props {
 const { media } = Astro.props as Props
 const credits = getGalleryCredits(media)
 const link = 'underline hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2'
+const t = translator(Astro.locals.locale)
+/** `Poster 2` with the kind in the page language. */
+const localizeName = (name: string) =>
+  name.replace(/^\D+(?= \d+$)/, (kind) => t(kind))
 ---
 
 {
@@ -22,7 +27,7 @@ const link = 'underline hover:text-on-surface focus-visible:outline-focus focus-
     <ul class="text-on-surface-muted mt-3 flex flex-col gap-1 text-xs" data-media-credits>
       {credits.map(({ name, author, license, licenseUrl, fileUrl }) => (
         <li>
-          {name && <span class="font-semibold">{name}: </span>}
+          {name && <span class="font-semibold">{localizeName(name)}: </span>}
           {author && <span>{author} · </span>}
           {licenseUrl ? (
             <a class={link} href={licenseUrl} target="_blank" rel="noopener noreferrer license">{license}</a>
@@ -32,7 +37,7 @@ const link = 'underline hover:text-on-surface focus-visible:outline-focus focus-
           {fileUrl && (
             <>
               {' · '}
-              <a class={link} href={fileUrl} target="_blank" rel="noopener noreferrer">File page</a>
+              <a class={link} href={fileUrl} target="_blank" rel="noopener noreferrer">{t('File page')}</a>
             </>
           )}
         </li>

@@ -15,6 +15,7 @@ import type {
   PartyPermissionLevels,
   PartyRolePermissions,
 } from '@party/types'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface NewRoom {
   name: string
@@ -62,9 +63,11 @@ export const findProblems = ({
   accessType,
   password = '',
 }: NewRoom): Partial<Record<'name' | 'password', string>> => ({
-  ...(!name && { name: 'Give the room a name' }),
+  ...(!name && { name: clientText('Give the room a name') }),
   ...(accessType === 'password' &&
     password.length < ROOM_PASSWORD_MIN_LENGTH && {
-      password: `Use at least ${ROOM_PASSWORD_MIN_LENGTH} characters`,
+      password: clientText('Use at least {count} characters', {
+        count: ROOM_PASSWORD_MIN_LENGTH,
+      }),
     }),
 })

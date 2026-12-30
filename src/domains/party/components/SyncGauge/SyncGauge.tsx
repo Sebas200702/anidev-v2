@@ -3,6 +3,8 @@
  *
  * @module domains/party/components/SyncGauge/SyncGauge
  */
+import { clientText } from '@shared/i18n/translate/client'
+
 export type SyncStatus =
   'connecting' | 'synced' | 'catching' | 'held' | 'reconnecting'
 
@@ -22,7 +24,7 @@ export function SyncGauge({ status }: Readonly<{ status: SyncStatus }>) {
   return (
     <output className="font-label inline-flex items-center gap-2.5 text-11 tracking-[0.14em] whitespace-nowrap uppercase">
       <span aria-hidden="true" className={`party-gauge ${tone}`} />
-      {text}
+      {clientText(text)}
     </output>
   )
 }

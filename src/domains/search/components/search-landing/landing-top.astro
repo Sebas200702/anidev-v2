@@ -5,6 +5,7 @@
  *
  * @module domains/search/components/search-landing/landing-top
  */
+import { translator } from '@shared/i18n/translate'
 import { AnimeCard } from '@anime/components/anime-card'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
 import { SectionHeading } from '@components/section-heading'
@@ -15,8 +16,9 @@ interface Props {
 }
 
 const { anime } = Astro.props as Props
-const all = { href: '/search/anime', label: 'View all' }
-const title = 'Top rated anime'
+const t = translator(Astro.locals.locale)
+const all = { href: '/search/anime', label: t('View all') }
+const title = t('Top rated anime')
 ---
 
 <section aria-labelledby="search-top" class="flex min-w-0 flex-col gap-4">

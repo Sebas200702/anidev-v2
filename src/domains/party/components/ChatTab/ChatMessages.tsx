@@ -10,6 +10,7 @@ import type { PartyChatMessage } from '@party/schemas'
 import type { PartyMember, PartyMoment } from '@party/session'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { ChatLine, mergeEntries } from './ChatLine'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface ChatMessagesProps {
   messages: readonly PartyChatMessage[]
@@ -47,14 +48,14 @@ export function ChatMessages({
   if (entries.length === 0)
     return (
       <p className="text-on-surface-muted m-auto text-center text-sm">
-        Nobody has said anything yet.
+        {clientText('Nobody has said anything yet.')}
       </p>
     )
   return (
     <ol
       ref={listRef}
       onScroll={onScroll}
-      aria-label="Messages"
+      aria-label={clientText('Messages')}
       aria-live="polite"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
       tabIndex={0} // NOSONAR: same reason

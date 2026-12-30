@@ -7,6 +7,8 @@
  * the modal preview always agree; {@link PARTS} adds what only the card
  * shows (context strip, headline number, extra actions).
  */
+import { serverWords } from '@search/utils/server-words'
+import type { Locale } from '@shared/i18n/locales'
 import { getPersonName } from '@search/utils/person-row'
 import type { FeaturedResult } from '@search/services/search-page'
 import {
@@ -28,15 +30,17 @@ import { getVoiceLine } from './voice-line'
 export const buildTopResultView = (
   { type, card, preview }: FeaturedResult,
   label: string,
-  why: string
+  why: string,
+  locale?: Locale
 ): TopResultView | undefined => {
+  const words = serverWords(locale)
   const [row] = toQuickRows(type, [card])
   if (!row) return undefined
   const extras = preview as QuickSearchPreview | undefined
   const ownPreview = extras?.type === type ? extras : undefined
   const parts = (
     PARTS[type] as (...args: unknown[]) => ReturnType<(typeof PARTS)['anime']>
-  )(row, ownPreview, card as Record<string, unknown>)
+  )(row, ownPreview, card as Record<string, unknown>, words)
   const previewImage =
     ownPreview && 'imageUrl' in ownPreview ? ownPreview.imageUrl : undefined
   const imageUrl = previewImage ?? row.imageUrl
@@ -69,6 +73,9 @@ export const buildTopResultView = (
     tags: parts.tags ?? [],
     context: parts.context,
     metric: parts.metric,
-    actions: [{ label: 'Open', href: row.href }, ...(parts.actions ?? [])],
+    actions: [
+      { label: words.text('Open'), href: row.href },
+      ...(parts.actions ?? []),
+    ],
   }
 }

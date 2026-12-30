@@ -7,6 +7,7 @@
  */
 import { Icon } from '@components/icon'
 import { IconCheck } from '@components/icon/icons'
+import { localizeValue } from '@shared/i18n/format'
 import type { GenreOption } from './types'
 import Picture from '@components/picture/picture.astro'
 import '@styles/onboarding.css'
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { genre, isChecked = false } = Astro.props
+const name = localizeValue(Astro.locals.locale, genre.name)
 ---
 
 <label class="pick-card pick-genre flex min-w-0 cursor-pointer flex-col gap-2">
@@ -25,7 +27,7 @@ const { genre, isChecked = false } = Astro.props
     name="genre"
     value={genre.id}
     checked={isChecked}
-    data-name={genre.name}
+    data-name={name}
     class="sr-only"
   />
   <span class="pick-line">
@@ -38,5 +40,5 @@ const { genre, isChecked = false } = Astro.props
       </span>
     </span>
   </span>
-  <span class="card-title">{genre.name}</span>
+  <span class="card-title">{name}</span>
 </label>

@@ -7,6 +7,7 @@
  * does not exist and the viewer said "Ask me", the in-app chooser offers what
  * the episode has (never `window.confirm`).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { askChoice } from '@player/services/ask-choice'
 import { readSetting } from '@settings/utils/settings-store'
 import type { EpisodeContext } from './context'
@@ -38,7 +39,7 @@ export const needsLanguageChoice = (
 
 /** Chooser label of an option, e.g. `Dubbed: Español`. */
 export const dubLabel = (option: PlaybackLanguageOption): string =>
-  `${option.kind === 'dub' ? 'Dubbed' : 'Subtitled'}: ${optionLabel(option)}`
+  `${option.kind === 'dub' ? clientText('Dubbed') : clientText('Subtitled')}: ${optionLabel(option)}`
 
 /** Asks which language to use; a dismissed question keeps the start option. */
 export const askLanguage = async (
@@ -56,8 +57,8 @@ export const askLanguage = async (
   if (offered.length < 2) return
   const current = ctx.option ? languageKey(ctx.option) : undefined
   const answer = await askChoice({
-    title: 'Your language is not available',
-    description: 'Pick the one to watch this episode in.',
+    title: clientText('Your language is not available'),
+    description: clientText('Pick the one to watch this episode in.'),
     choices: offered.map((option) => ({
       id: languageKey(option),
       label: dubLabel(option),

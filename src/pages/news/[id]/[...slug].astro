@@ -5,6 +5,7 @@
  *
  * @module pages/news/[id]/[...slug]
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { ShareButton } from '@components/share-button'
@@ -23,6 +24,7 @@ import { buildNewsArticleMeta } from '@seo/utils/news-metadata'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 import { resolveEntityPage } from '@utils/entity-route'
 
+const t = translator(Astro.locals.locale)
 const resolved = await resolveEntityPage({
   section: 'news',
   malId: Astro.params.id,
@@ -73,21 +75,21 @@ const moreTitle = view?.related.some(
               <ArticleBody body={view.article.body} images={view.artwork.inline} subjectName={subjectName ?? view.article.title} artworkUrl={view.artwork.hero ?? view.subject?.coverUrl} />
               {bodyNotes(view.article.body).map((note) => (
                 <aside class="border-border-strong rounded-editorial flex max-w-[40rem] flex-col gap-2 border p-4">
-                  <p class="kicker">Editor's note</p>
+                  <p class="kicker">{t("Editor's note")}</p>
                   <p class="text-on-surface text-sm">{note}</p>
                 </aside>
               ))}
             </div>
-            <aside aria-label="Story information" class="border-border flex min-w-0 flex-col gap-8 lg:self-start lg:border-l lg:pl-8 lg:[@media(min-height:44rem)]:sticky lg:[@media(min-height:44rem)]:top-24">
+            <aside aria-label={t('Story information')} class="border-border flex min-w-0 flex-col gap-8 lg:self-start lg:border-l lg:pl-8 lg:[@media(min-height:44rem)]:sticky lg:[@media(min-height:44rem)]:top-24">
               {view.subject && <ArticleCard subject={view.subject} />}
               <ArticleSources sources={view.article.sources} />
               <div class="flex items-center gap-3">
                 <ShareButton url={meta.url} title={view.article.title} />
-                <span aria-hidden="true" class="plate-label">Share this story</span>
+                <span aria-hidden="true" class="plate-label">{t('Share this story')}</span>
               </div>
               {isLatestAside && view.related.length > 0 && (
                 <section aria-labelledby="news-related" class="flex flex-col gap-3">
-                  <SectionHeading headingId="news-related" title="Latest news" kanji="速報" />
+                  <SectionHeading headingId="news-related" title={t('Latest news')} kanji="速報" />
                   <ul class="grid gap-3 md:max-lg:grid-cols-2">
                     {view.related.map((story) => (
                       <li class="flex min-w-0"><NewsCard story={story} isCompact /></li>
@@ -99,7 +101,7 @@ const moreTitle = view?.related.some(
           </div>
           {!isLatestAside && view.related.length > 0 && (
             <section aria-labelledby="news-related" class="flex flex-col gap-4">
-              <SectionHeading headingId="news-related" title={moreTitle} kanji="関連" />
+              <SectionHeading headingId="news-related" title={t(moreTitle)} kanji="関連" />
               <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5">
                 {view.related.map((story) => (
                   <li class="flex min-w-0"><NewsCard story={story} /></li>
@@ -111,10 +113,10 @@ const moreTitle = view?.related.some(
       </article>
     </Base>
   ) : (
-    <Base title="News - AniDev" description="News is temporarily unavailable." url={Astro.url.pathname} imageUrl={config.baseImage} noIndex>
+    <Base title={`${t('News')} - AniDev`} description={t('News is temporarily unavailable.')} url={Astro.url.pathname} imageUrl={config.baseImage} noIndex>
       <ServiceUnavailable
-        title="We could not load this story right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load this story right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     </Base>

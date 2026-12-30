@@ -4,9 +4,12 @@
  *
  * @module shared/components/confirm/confirm
  */
+import { MessagesData } from '@components/messages-data'
+import { confirmMessages } from './messages'
 import * as css from './styles'
 ---
 
+<MessagesData id="confirm" messages={confirmMessages(Astro.locals.locale)} />
 <dialog
   data-confirm-dialog
   aria-labelledby="confirm-title"

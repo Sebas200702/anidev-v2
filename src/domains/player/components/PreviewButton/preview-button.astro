@@ -9,6 +9,7 @@
  * to `previewStore` and handles click and intent-priming events. A card
  * without `audioUrl` renders nothing.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
 export interface Props {
@@ -21,6 +22,7 @@ export interface Props {
   class?: string
 }
 
+const t = translator(Astro.locals.locale)
 const { musicId, audioUrl, duration, class: className = 'size-9' } = Astro.props as Props
 import '@styles/preview.css'
 ---
@@ -33,7 +35,7 @@ import '@styles/preview.css'
       data-preview-id={String(musicId)}
       data-preview-url={audioUrl}
       data-preview-duration={duration != null ? String(duration) : undefined}
-      aria-label="Play 30-second preview"
+      aria-label={t('Play 30-second preview')}
       aria-pressed="false"
       aria-busy="false"
       class:list={[

@@ -24,8 +24,8 @@ const { year, suffix } = splitDecadeLabel(label)
 ---
 
 {
-  suffix === '' ? (
-    label
+  suffix === '' || Astro.locals.locale === 'es-419' ? (
+    suffix === '' ? label : year
   ) : (
     <>
       {year}

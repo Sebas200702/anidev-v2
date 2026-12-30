@@ -16,6 +16,7 @@
  * sharing a source (grid and list views) all mirror that state. One
  * delegated listener covers lists swapped in later by the lazy detail tabs.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { playMusic, queueMusicFollowing } from '@player/commands'
 import { getFollowingThemes } from './list-following'
 import { selectTrackStatus } from '@player/stores/use-player-store/selectors'
@@ -48,7 +49,7 @@ const render = () => {
     if (track === 'error') {
       if (button instanceof HTMLButtonElement) button.disabled = true
       button.setAttribute('aria-disabled', 'true')
-      button.setAttribute('aria-label', 'Playback unavailable')
+      button.setAttribute('aria-label', clientText('Playback unavailable'))
     }
     if (track === 'playing' || track === 'paused')
       showProgress(

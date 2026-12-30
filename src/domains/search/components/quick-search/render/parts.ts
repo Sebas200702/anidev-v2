@@ -6,6 +6,8 @@
  * Every Tailwind class is written out in full here so the scanner emits it.
  * SVG markup is constant (never API text).
  */
+import { qsCatalog, qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page/constants'
 import {
   getStatusChipParts,
@@ -69,7 +71,10 @@ export const makeStatusChip = (raw?: string) => {
     parts.mark === 'cross' ? STATUS_CROSS_GLYPH : ''
   )
   mark.setAttribute('aria-hidden', 'true')
-  chip.append(mark, make('span', STATUS_CHIP_CLASSES.label, parts.label))
+  chip.append(
+    mark,
+    make('span', STATUS_CHIP_CLASSES.label, qsCatalog(parts.label))
+  )
   return chip
 }
 
@@ -91,7 +96,10 @@ export const makeMusicTrail = (
     link.setAttribute('href', url)
     link.setAttribute('target', '_blank')
     link.setAttribute('rel', 'noopener noreferrer')
-    link.setAttribute('aria-label', `${title} on ${store.name}`)
+    link.setAttribute(
+      'aria-label',
+      format(qsText().onStore, { title, store: store.name })
+    )
     link.setAttribute('title', store.name)
     link.append(makeIcon(store.path, 'size-4.5'))
     trail.append(link)
@@ -102,7 +110,7 @@ export const makeMusicTrail = (
       'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus ml-0.5 grid size-8 cursor-pointer place-items-center rounded-full text-on-brand transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40'
     )
     play.setAttribute('type', 'button')
-    play.setAttribute('aria-label', `Play ${title}`)
+    play.setAttribute('aria-label', format(qsText().play, { title }))
     play.setAttribute('aria-pressed', 'false')
     play.dataset.qsPlay = audioUrl
     play.dataset.qsTitle = title

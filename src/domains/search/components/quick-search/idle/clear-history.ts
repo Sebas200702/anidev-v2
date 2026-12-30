@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/quick-search/idle/clear-history
  */
+import { qsText } from '@search/components/quick-search/text'
 import { confirmAction } from '@components/confirm'
 import { toast } from '@components/toaster'
 import type { QuickSearchParts } from '@search/components/quick-search/dom'
@@ -22,20 +23,21 @@ export const clearHistory = async (
   { history, historyList }: QuickSearchParts,
   anchor: HTMLElement
 ) => {
+  const t = qsText()
   const answer = await confirmAction({
     anchor,
-    title: 'Clear recent searches?',
-    body: 'They are removed from your account. This cannot be undone.',
-    confirmLabel: 'Clear',
+    title: t.clearTitle,
+    body: t.clearBody,
+    confirmLabel: t.clear,
     tone: 'danger',
   })
   if (!answer) return
   if (!(await remove())) {
-    toast({ id: ID, kind: 'error', title: 'Could not clear your searches' })
+    toast({ id: ID, kind: 'error', title: t.clearFailed })
     return
   }
   invalidateHistoryCache()
   historyList?.replaceChildren()
   if (history) history.hidden = true
-  toast({ id: ID, kind: 'success', title: 'Recent searches cleared' })
+  toast({ id: ID, kind: 'success', title: t.cleared })
 }

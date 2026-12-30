@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/QueueColumn/use-save-as-playlist
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   queueMusicIds,
   saveQueueWithFeedback,
@@ -13,7 +14,8 @@ import { useCallback, useMemo, useState } from 'react'
 type Status = 'idle' | 'saving' | 'saved' | 'failed'
 
 /** The playlist is named after the day it was saved. */
-const nameOf = (): string => `Queue · ${new Date().toISOString().slice(0, 10)}`
+const nameOf = (): string =>
+  clientText('Queue · {date}', { date: new Date().toISOString().slice(0, 10) })
 
 export interface SaveAsPlaylist {
   /** The queue has songs to save. */

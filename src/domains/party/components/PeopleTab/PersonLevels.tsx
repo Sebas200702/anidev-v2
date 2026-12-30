@@ -15,6 +15,7 @@ import {
 } from '@party/session'
 import type { PartyPermission } from '@party/types'
 import { PERMISSION_COPY } from '@party/utils/permission-copy'
+import { clientText } from '@shared/i18n/translate/client'
 
 export function PersonLevels({
   member,
@@ -35,16 +36,16 @@ export function PersonLevels({
                 className="text-on-surface-muted size-5 shrink-0"
               />
               <span className="min-w-0 flex-1 text-sm leading-tight">
-                {PERMISSION_COPY[name].title}
+                {clientText(PERMISSION_COPY[name].title)}
               </span>
               {changed.includes(name) ? (
                 <span className="font-label text-editorial-ink text-10 tracking-[0.08em] uppercase">
-                  Changed
+                  {clientText('Changed')}
                 </span>
               ) : null}
               <LevelPicker
                 name={`person-${name}`}
-                label={`${PERMISSION_COPY[name].title}, ${member.name}`}
+                label={`${clientText(PERMISSION_COPY[name].title)}, ${member.name}`}
                 value={levels[name]}
                 onChange={(level) => void setMemberLevel(member, name, level)}
               />

@@ -26,6 +26,8 @@
  * @see {@link AnimeCard}
  * @see {@link mapAnimeCard}
  */
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
 import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { ScoreCorner } from '@components/score-corner'
@@ -50,17 +52,18 @@ const { anime, sizes } = Astro.props as Props
 const status = anime.status ?? ''
 const meta = getAnimeCardMeta(anime)
 const rankLabel = getAnimeCardRankLabel(anime.rank)
+const t = translator(Astro.locals.locale)
 ---
 
 <CardTile
   class="anime-card"
   data-format={anime.type || undefined}
   href={buildCatalogHref('anime', anime.malId, anime.title)}
-  label={status ? `${anime.title} (${status})` : anime.title}
+  label={status ? `${anime.title} (${localizeValue(Astro.locals.locale, status)})` : anime.title}
   title={anime.title}
   titleEnglish={anime.titleEnglish}
   titleJapanese={anime.titleJapanese}
-  meta={meta}
+  meta={localizeValue(Astro.locals.locale, meta)}
 >
   {
     anime.imageUrl ? (
@@ -81,7 +84,7 @@ const rankLabel = getAnimeCardRankLabel(anime.rank)
   </span>
   {
     rankLabel && (
-      <span data-card-part="rank" class="card-chip top-2 right-2 inline-flex" title="MyAnimeList rank">
+      <span data-card-part="rank" class="card-chip top-2 right-2 inline-flex" title={t('MyAnimeList rank')}>
         {rankLabel}
       </span>
     )

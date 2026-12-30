@@ -8,6 +8,7 @@
  * queue component the side column uses. The container that mounts it closes
  * it on Escape (`useElementKeys` on `panelRef`).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconX } from '@tabler/icons-react'
 import type { ReactNode, Ref } from 'react'
 
@@ -28,14 +29,14 @@ export function QueueDrawerView({
     <aside
       ref={panelRef}
       tabIndex={-1}
-      aria-label="Queue"
+      aria-label={clientText('Queue')}
       data-queue-drawer
       className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col border-t-2 focus-visible:outline-2 max-md:landscape:top-0 max-md:landscape:left-auto max-md:landscape:h-auto max-md:landscape:w-85 max-md:landscape:border-t-0 max-md:landscape:border-l-2 md:inset-x-auto md:top-16 md:right-0 md:h-auto md:w-90 md:border-t-0 md:border-l-2"
     >
       <div className="absolute top-1.5 right-2 z-20">
         <button
           type="button"
-          aria-label="Close queue"
+          aria-label={clientText('Close queue')}
           onClick={onClose}
           className="focus-visible:outline-focus tap-target grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
         >

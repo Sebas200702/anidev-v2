@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/PreviewButton/button-state
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   isPreviewUnavailable,
   type PreviewSource,
@@ -21,9 +22,10 @@ export const isSlotActive = (status: PreviewState['status']): boolean =>
   status === 'playing' || status === 'loading'
 
 const getLabel = (status: PreviewState['status'] | 'unavailable'): string => {
-  if (status === 'unavailable') return 'No preview'
-  if (status === 'playing' || status === 'loading') return 'Stop preview'
-  return 'Play 30-second preview'
+  if (status === 'unavailable') return clientText('No preview')
+  if (status === 'playing' || status === 'loading')
+    return clientText('Stop preview')
+  return clientText('Play 30-second preview')
 }
 
 export const readMeta = (button: HTMLButtonElement): ButtonMeta | null => {
@@ -69,7 +71,7 @@ export const applyButtonState = (
   button.disabled = status === 'unavailable'
 
   if (status === 'error') {
-    button.title = 'Preview unavailable'
+    button.title = clientText('Preview unavailable')
     button.dataset.previewError = ''
   } else {
     button.removeAttribute('title')

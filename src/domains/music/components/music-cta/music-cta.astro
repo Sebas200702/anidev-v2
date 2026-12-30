@@ -17,6 +17,8 @@ import type { MusicCard } from '@music/types'
 import QuizDeck from './quiz-deck.astro'
 import QuizRound from './quiz-round.astro'
 import { buildQuizRounds } from './rounds'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   openings: MusicCard[]
@@ -30,13 +32,13 @@ const rounds = buildQuizRounds(Astro.props.openings)
     <ClosingCta headingId="music-quiz-heading">
       <div data-music-quiz class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12">
         <div class="lg:col-start-2">
-          <CtaHeading id="music-quiz-heading" kanji="当てる" kicker="A 30 second clip, four anime" title={['Name that opening']} />
+          <CtaHeading id="music-quiz-heading" kanji="当てる" kicker={t('A 30 second clip, four anime')} title={[t('Name that opening')]} />
         </div>
         <div class="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <QuizDeck />
         </div>
         <div class="min-w-0 lg:col-start-2">
-          <p data-quiz-error hidden role="alert" class="pb-2 text-sm">This clip did not load. Try again.</p>
+          <p data-quiz-error hidden role="alert" class="pb-2 text-sm">{t('This clip did not load. Try again.')}</p>
           <div data-quiz-rounds class="contents">
             {rounds.map((round, index) => <QuizRound round={round} isHidden={index > 0} hasNext={rounds.length > 1} />)}
           </div>

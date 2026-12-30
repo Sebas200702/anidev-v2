@@ -5,11 +5,14 @@
  * @module shared/components/about/showcase-demo
  * @remarks The feature takes its visual as slot children, which the playground cannot pass, so this wrapper fills the slot with poster placeholders.
  */
+import { translator } from '@shared/i18n/translate'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import AboutFeature from './about-feature.astro'
 import type { AboutFeatureProps } from './types'
 
 const props = Astro.props as AboutFeatureProps
+
+const t = translator(Astro.locals.locale)
 ---
 
 <AboutFeature {...props}>
@@ -17,7 +20,7 @@ const props = Astro.props as AboutFeatureProps
     {[1, 2, 3, 4].map((n) => (
       <li class="border-border rounded-editorial relative aspect-2/3 overflow-hidden border">
         <MediaPlaceholder kind="anime-poster" />
-        <span class="sr-only">Sample card {n}</span>
+        <span class="sr-only">{t('Sample card {number}', { number: n })}</span>
       </li>
     ))}
   </ul>

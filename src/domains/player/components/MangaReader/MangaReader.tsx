@@ -9,6 +9,7 @@
  * dark scrim); a chapter with nothing to read says so quietly over the
  * cover. In immersive mode a copy of the bar appears over the pages.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   useCurrentItem,
   usePlaybackStatus,
@@ -69,7 +70,7 @@ export function MangaReader() {
       data-manga-reader
       ref={readerRef}
       role="application"
-      aria-label="Manga reader"
+      aria-label={clientText('Manga reader')}
       className={`focus-visible:outline-focus relative size-full select-none focus-visible:outline-2 focus-visible:-outline-offset-2 ${hasPages ? BACKGROUNDS[state.visual.background] : ''}`}
     >
       {hasPages ? (

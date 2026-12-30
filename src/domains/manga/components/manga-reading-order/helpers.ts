@@ -3,6 +3,8 @@
  *
  * @module domains/manga/components/manga-reading-order/helpers
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { OrderListEntry } from '@components/order-list'
 import type { ReadingOrderEntry } from '@manga/mappers/reading-order'
 
@@ -38,11 +40,14 @@ export const toOrderListEntry = ({
  */
 export const getReadingOrderLink = (
   href: string | undefined,
-  entries: readonly ReadingOrderEntry[]
+  entries: readonly ReadingOrderEntry[],
+  locale?: Locale
 ) =>
   href
     ? {
         viewAllHref: href,
-        viewAllLabel: `Full reading order · ${entries.length}`,
+        viewAllLabel: translator(locale)('Full reading order · {count}', {
+          count: entries.length,
+        }),
       }
     : {}

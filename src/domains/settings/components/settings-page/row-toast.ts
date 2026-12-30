@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/settings-page/row-toast
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { getStoredPath } from '@settings/components/setting-row/audio-rows'
 import { toastChange } from '@settings/utils/change-toast'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
@@ -25,7 +26,7 @@ export const captureRow = (row: HTMLElement): RowSnapshot => {
 export const toastRow = (
   row: HTMLElement,
   { path, value }: RowSnapshot,
-  title = 'Saved'
+  title = clientText('Saved')
 ): void =>
   toastChange({
     id: `setting:${row.dataset.setting}`,

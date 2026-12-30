@@ -13,6 +13,7 @@
  * one wraps to its own row. An anime whose episode 1 has not aired shows
  * "Coming soon" with the date instead of Watch Now.
  */
+import { translator } from '@shared/i18n/translate'
 import { ComingSoon } from '@anime/components/coming-soon'
 import { isReleased } from '@anime/utils/episode-release'
 import { Icon } from '@components/icon'
@@ -23,11 +24,12 @@ import type { CarouselItemProps as Props } from './types'
 const { item } = Astro.props as Props
 const release = item.release ?? null
 const isLocked = !isReleased(release, Date.now())
+const t = translator(Astro.locals.locale)
 ---
 
 <ul
   class="mt-1 flex w-full flex-wrap items-center gap-3 sm:w-auto"
-  aria-label="Actions"
+  aria-label={t('Actions')}
 >
   <li class="flex flex-[1_1_9rem] sm:flex-none">
     {isLocked ? (
@@ -38,7 +40,7 @@ const isLocked = !isReleased(release, Date.now())
         class="button-primary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
       >
         <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-        <span>Watch Now</span>
+        <span>{t('Watch Now')}</span>
       </a>
     )}
   </li>
@@ -48,7 +50,7 @@ const isLocked = !isReleased(release, Date.now())
       class="button-secondary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
     >
       <Icon icon={IconListDetails} class="size-5" strokeWidth={2} aria-hidden="true" />
-      <span>More info</span>
+      <span>{t('More info')}</span>
     </a>
   </li>
 </ul>

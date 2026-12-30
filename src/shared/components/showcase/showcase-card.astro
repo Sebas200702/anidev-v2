@@ -5,6 +5,7 @@
  *
  * @module shared/components/showcase/showcase-card
  */
+import { translator } from '@shared/i18n/translate'
 import { SHOWCASE_PATH } from './constants'
 import { SHOWCASE_PREVIEWS } from './previews'
 import ShowcasePreview from './showcase-preview.astro'
@@ -18,6 +19,7 @@ interface Props {
   compact?: boolean
 }
 
+const t = translator(Astro.locals.locale)
 const { entry, extra = false, compact = false } = Astro.props as Props
 // The previous/next pair is drawn with a preview whatever the component is.
 const spec =
@@ -25,9 +27,15 @@ const spec =
   (compact ? { width: 380, scale: 0.75 } : undefined)
 const Component = entry.component
 const presets = entry.presets?.length ?? 0
-const count = (value: number, noun: string) =>
-  `${value || 'No'} ${value === 1 ? noun : `${noun}s`}`
-const tally = `${count(entry.controls.length, 'prop')} · ${count(presets, 'preset')}`
+const count = (value: number, [none, one, many]: string[]) =>
+  t(value === 0 ? none : value === 1 ? one : many, { count: value })
+const props = count(entry.controls.length, [
+  'No props',
+  '1 prop',
+  '{count} props',
+])
+const tally = `${props} · ${count(presets, ['No presets', '1 preset', '{count} presets'])}`
+const summary = t(entry.summary)
 ---
 
 <article
@@ -35,7 +43,7 @@ const tally = `${count(entry.controls.length, 'prop')} · ${count(presets, 'pres
     'border-border bg-surface-raised rounded-editorial hover:border-border-strong has-focus-visible:outline-focus relative flex min-w-0 flex-col overflow-hidden border transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
     !compact && spec?.wide && 'col-span-2',
   ]}
-  data-filter-text={compact ? undefined : `${entry.title} ${entry.owner} ${entry.summary}`}
+  data-filter-text={compact ? undefined : `${entry.title} ${entry.owner} ${summary}`}
   data-filter-extra={extra ? 'true' : undefined}
   data-desktop-only={!compact && spec?.desktopOnly ? '' : undefined}
   hidden={extra}
@@ -57,12 +65,12 @@ const tally = `${count(entry.controls.length, 'prop')} · ${count(presets, 'pres
         {entry.title}
       </a>
     </h3>
-    <p class="text-on-surface-muted text-13 line-clamp-1 max-md:hidden">{entry.summary}</p>
+    <p class="text-on-surface-muted text-13 line-clamp-1 max-md:hidden">{summary}</p>
     <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
       {!entry.renderedByShell && <p class="plate-label">{tally}</p>}
       {
         entry.renderedByShell && (
-          <span class="font-label border-border-strong text-on-surface-muted rounded-editorial text-10 ml-auto border px-1.5 py-1 leading-none tracking-[0.14em] uppercase">In shell</span>
+          <span class="font-label border-border-strong text-on-surface-muted rounded-editorial text-10 ml-auto border px-1.5 py-1 leading-none tracking-[0.14em] uppercase">{t('In shell')}</span>
         )
       }
     </div>

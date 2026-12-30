@@ -45,7 +45,9 @@ describe('related rows', () => {
   it('files the relation as the one line under each poster', () => {
     const grid = read('anime-related/anime-related.astro')
 
-    expect(grid).toContain('<p class="card-meta">{relation}</p>')
+    expect(grid).toContain(
+      '<p class="card-meta">{catalogLabel(catalog, relation)}</p>'
+    )
     expect(grid).toContain('[&_[data-card-part=meta]]:hidden')
   })
 })

@@ -6,6 +6,7 @@
 import type { CharacterProfile } from '@people/types'
 import { type AboutFact, parseAbout } from '@people/utils/about-facts'
 import { formatAge, isKnownValue } from '@people/utils/profile-facts'
+import type { Locale } from '@shared/i18n/locales'
 import { pickBirthday } from './birthday'
 import { getCharacterFactRows } from './fact-rows'
 
@@ -21,7 +22,8 @@ const clean = ({ label, value }: AboutFact): AboutFact => {
  * @returns The known facts and the remaining prose of the `about` text
  */
 export const getCharacterProfile = (
-  profile: CharacterProfile
+  profile: CharacterProfile,
+  locale?: Locale
 ): { facts: AboutFact[]; prose: string } => {
   const parsed = parseAbout(profile.about)
   const columns = [
@@ -35,7 +37,7 @@ export const getCharacterProfile = (
     .map(clean)
     .filter(({ value }) => value !== '')
   const { facts, prose } = parsed
-  const added = getCharacterFactRows(profile)
+  const added = getCharacterFactRows(profile, locale)
   const known = new Set(
     [...columns, ...added].flatMap(({ label }) => label.toLowerCase())
   )

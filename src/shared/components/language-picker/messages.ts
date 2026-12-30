@@ -1,0 +1,6 @@
+import { defineMessages } from '@shared/i18n/messages'
+
+export const languagePickerMessages = defineMessages(
+  { title: 'Language', button: 'Language: {language}' },
+  { 'es-419': { title: 'Idioma', button: 'Idioma: {language}' } }
+)

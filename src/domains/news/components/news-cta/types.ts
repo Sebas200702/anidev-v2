@@ -3,6 +3,7 @@
  *
  * @module domains/news/components/news-cta/types
  */
+import type { Locale } from '@shared/i18n/locales'
 
 export interface NewsPick {
   /** `Title · Episode 13`. */
@@ -35,6 +36,8 @@ interface Dated {
 }
 
 export interface NewsPickSources {
+  /** Language of the lines; English without one. */
+  locale?: Locale
   /** `YYYY-MM-DD`; later dates have not come out yet. */
   today: string
   episodes: readonly (Dated & { episode: number | null; artUrl: string })[]

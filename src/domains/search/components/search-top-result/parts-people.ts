@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-top-result/parts-people
  */
+import { PLAIN_WORDS } from '@search/utils/localize-row'
 import { buildCharacterHref } from '@people/utils/people-href'
 import {
   mapSongs,
@@ -21,7 +22,7 @@ const buildStaffMetric = (preview: { voiceRoles: number; credits: number }) => {
 
 /** Top result parts of characters, artists, staff. */
 export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
-  characters: (_row, preview, card) => {
+  characters: (_row, preview, card, words = PLAIN_WORDS) => {
     const voice =
       preview?.voiceCast.find(({ language }) => language === 'Japanese') ??
       preview?.voiceCast[0]
@@ -29,35 +30,43 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
       metric: buildCountMetric(Number(card.animeCount ?? 0), 'Anime'),
       context: preview?.appearances.length
         ? {
-            label: 'Appears in',
+            label: words.text('Appears in'),
             items: mapWorks(preview.appearances, 'anime'),
           }
         : undefined,
       actions: voice
-        ? [{ label: 'Voice actor', href: buildSearchHref('staff', voice.name) }]
+        ? [
+            {
+              label: words.text('Voice actor'),
+              href: buildSearchHref('staff', voice.name),
+            },
+          ]
         : [],
     }
   },
-  artists: (row, preview) => ({
+  artists: (row, preview, _card, words = PLAIN_WORDS) => ({
     backdropUrl: preview?.topSongs[0]?.coverUrl,
     metric: preview
       ? buildCountMetric(preview.opCount + preview.edCount, 'Songs')
       : undefined,
     context: preview?.topSongs.length
       ? {
-          label: 'Top songs',
+          label: words.text('Top songs'),
           items: mapSongs(preview.topSongs),
         }
       : undefined,
     actions: [
-      { label: 'All songs', href: buildSearchHref('music', row.title) },
+      {
+        label: words.text('All songs'),
+        href: buildSearchHref('music', row.title),
+      },
     ],
   }),
-  staff: (_row, preview) => ({
+  staff: (_row, preview, _card, words = PLAIN_WORDS) => ({
     metric: preview ? buildStaffMetric(preview) : undefined,
     context: preview?.knownFor.length
       ? {
-          label: 'Known for',
+          label: words.text('Known for'),
           items: preview.knownFor.map(
             ({ characterId, character, imageUrl, animeTitle }) => ({
               title: animeTitle ? `${character} · ${animeTitle}` : character,

@@ -6,6 +6,7 @@
  * @remarks
  * Public: a visitor keeps the settings in the browser.
  */
+import { translator } from '@shared/i18n/translate'
 import { isRealUser } from '@auth/utils/is-real-user'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
@@ -19,6 +20,8 @@ import { SettingsPage } from '@settings/components/settings-page'
 import { ShortcutsPanel } from '@settings/components/shortcuts-panel'
 import { ThemePanel } from '@settings/components/theme-panel'
 import { loadPanel } from '@settings/services/settings-panel'
+
+const t = translator(Astro.locals.locale)
 
 const { page: slug } = Astro.params
 const { user } = Astro.locals
@@ -35,8 +38,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 ---
 
 <Base
-  title={`${page.title} · Preferences - AniDev`}
-  description="Make AniDev look, sound and play the way you like."
+  title={t('{page} · Preferences - AniDev', { page: t(page.title) })}
+  description={t('Make AniDev look, sound and play the way you like.')}
   imageUrl={config.baseImage}
   url={Astro.url.pathname}
   noIndex

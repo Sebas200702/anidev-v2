@@ -10,6 +10,9 @@ const MIN_IMPORTERS = 8
  * otherwise yield extra `*react*` chunks that the client budget counts as
  * duplicate runtimes.
  *
+ * `domain-rest` does the same for the helpers of the smaller domains and of
+ * `lib` and `config`.
+ *
  * `shell` and `shared` merge the modules that many entries import, instead of
  * a hundred chunks of a few hundred bytes each with their own import and
  * export boilerplate. `shell` holds the DOM-only ones, which pages without the
@@ -80,6 +83,12 @@ export const CLIENT_CHUNK_GROUPS = [
     name: 'onboarding',
     test: /[\\/]src[\\/]domains[\\/]user[\\/]components[\\/].*\.ts$/,
     priority: 1.6,
+    minShareCount: 2,
+  },
+  {
+    name: 'domain-rest',
+    test: /[\\/]src[\\/](lib|config|domains[\\/](auth|people|producer|seo|media|ai|streaming))[\\/].*\.ts$/,
+    priority: 1.5,
     minShareCount: 2,
   },
   {

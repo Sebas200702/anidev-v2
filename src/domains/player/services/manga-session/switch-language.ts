@@ -3,6 +3,7 @@
  *
  * @module domains/player/services/manga-session/switch-language
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MangaReaderEngine } from '@player/engines/manga'
 import { saveLanguage } from './prefs'
 import type { SessionStore } from './store'
@@ -30,6 +31,9 @@ export const switchSessionLanguage = async (
     return
   }
   store.setState({
-    languageNotice: `Chapter ${chapterNumber ?? ''} is not available in ${language.toUpperCase()}.`,
+    languageNotice: clientText(
+      'Chapter {number} is not available in {language}.',
+      { number: chapterNumber ?? '', language: language.toUpperCase() }
+    ),
   })
 }

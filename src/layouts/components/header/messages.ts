@@ -1,0 +1,30 @@
+import { defineMessages } from '@shared/i18n/messages'
+
+export const headerMessages = defineMessages(
+  {
+    home: 'AniDev — home',
+    main: 'Main',
+    search: 'Search',
+    searchShortcut: 'Search (/)',
+    Anime: 'Anime',
+    Manga: 'Manga',
+    Music: 'Music',
+    Calendar: 'Calendar',
+    News: 'News',
+    AniParty: 'AniParty',
+  },
+  {
+    'es-419': {
+      home: 'AniDev — inicio',
+      main: 'Principal',
+      search: 'Buscar',
+      searchShortcut: 'Buscar (/)',
+      Anime: 'Anime',
+      Manga: 'Manga',
+      Music: 'Música',
+      Calendar: 'Calendario',
+      News: 'Noticias',
+      AniParty: 'AniParty',
+    },
+  }
+)

@@ -4,6 +4,8 @@
  * @module domains/player/utils/music-summary/util
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 export interface MusicSummaryInput {
   mode: 'audio' | 'video'
   /** Theme label such as `OP` or `ED 1`. */
@@ -24,7 +26,7 @@ export const buildMusicSummary = (input: MusicSummaryInput): string => {
   const theme = [input.themeLabel, input.animeTitle].filter(Boolean).join(' · ')
   const lead =
     input.mode === 'video'
-      ? ['Video', input.resolution].filter(Boolean).join(' · ')
+      ? [clientText('Video'), input.resolution].filter(Boolean).join(' · ')
       : theme
   const version =
     input.mode === 'video' &&

@@ -26,11 +26,14 @@ import { PixelSceneFile } from '@components/pixel-scene'
 import QuickSearchPreview from './quick-search-preview.astro'
 import QuickSearchTabs from './quick-search-tabs.astro'
 import { Icon } from '@components/icon'
+import { MessagesData } from '@components/messages-data'
+import { quickSearchMessages } from './messages'
+const t = quickSearchMessages(Astro.locals.locale)
 ---
 
 <Modal
   id="quick-search"
-  label="Quick search"
+  label={t.quickSearch}
   placement="free"
   class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none sm:inset-x-0 sm:top-[5dvh] sm:mx-auto sm:h-[min(90dvh,58rem)] [@media(max-height:820px)]:sm:top-[3dvh] [@media(max-height:820px)]:sm:h-[94dvh] sm:max-w-[min(92vw,72rem)]"
 >
@@ -39,7 +42,7 @@ import { Icon } from '@components/icon'
   >
     <div class="border-border has-focus-visible:outline-focus relative flex items-center gap-3.5 border-b px-5 py-4 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2">
       <Icon icon={IconSearch} class="text-focus size-5.5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
-      <label for="quick-search-input" class="sr-only">Search</label>
+      <label for="quick-search-input" class="sr-only">{t.search}</label>
       <input
         id="quick-search-input"
         data-qs-input
@@ -50,7 +53,7 @@ import { Icon } from '@components/icon'
         aria-autocomplete="list"
         autocomplete="off"
         maxlength="100"
-        placeholder="Search anime, manga, music, people, studios…"
+        placeholder={t.placeholder}
         class="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-lg focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden sm:text-xl"
       />
       <kbd
@@ -59,7 +62,7 @@ import { Icon } from '@components/icon'
       <button
         type="button"
         data-modal-close
-        aria-label="Close search"
+        aria-label={t.close}
         class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus -mr-1 grid size-11 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
       >
         <Icon icon={IconX} class="size-5" aria-hidden="true" />
@@ -77,7 +80,7 @@ import { Icon } from '@components/icon'
           <ul
             id="quick-search-results"
             role="listbox"
-            aria-label="Results"
+            aria-label={t.results}
             data-qs-results
             class="flex flex-col gap-1.5 px-4 py-3 transition-opacity duration-150 aria-busy:pointer-events-none aria-busy:opacity-50"
           ></ul>
@@ -95,13 +98,14 @@ import { Icon } from '@components/icon'
         <PixelSceneFile name="no-results" class="w-64 max-w-full" />
         <p data-qs-status-title class="font-heading text-on-surface max-w-full text-base font-semibold break-words"></p>
         <p data-qs-status-text class="text-on-surface-muted max-w-xs text-sm"></p>
-        <a href="/search/anime" data-qs-status-link class="button-terminal mt-2">Advanced search →</a>
+        <a href="/search/anime" data-qs-status-link class="button-terminal mt-2">{t.advanced} →</a>
       </section>
     </div>
 
     <QuickSearchFooter />
   </div>
 </Modal>
+<MessagesData id="quick-search" messages={t} />
 
 <script>
   import { bootQuickSearch } from './boot'

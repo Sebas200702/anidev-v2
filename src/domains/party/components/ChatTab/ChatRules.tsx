@@ -8,6 +8,7 @@ import { PartySwitch } from '@party/components/PartySwitch'
 import { Segmented } from '@party/components/Segmented'
 import { canWrite } from '@party/policies/chat'
 import { setChatMode, setMemberChat, usePartySession } from '@party/session'
+import { clientText } from '@shared/i18n/translate/client'
 
 const MODES = [
   { value: 'everyone', label: 'Everyone' },
@@ -22,12 +23,15 @@ export function ChatRules() {
   return (
     <div className="flex shrink-0 flex-col gap-2">
       <p aria-hidden="true" className="plate-label">
-        Who can write
+        {clientText('Who can write')}
       </p>
       <Segmented
         name="chat-mode"
-        label="Who can write"
-        options={MODES}
+        label={clientText('Who can write')}
+        options={MODES.map(({ value, label }) => ({
+          value,
+          label: clientText(label),
+        }))}
         value={mode}
         onChange={(next) => void setChatMode(next)}
       />
@@ -35,8 +39,10 @@ export function ChatRules() {
         <>
           <p className="text-on-surface-muted text-13">
             {others.length > 0
-              ? 'You always can. Everyone else reads along.'
-              : 'You always can. Whoever comes in reads along until you pick them.'}
+              ? clientText('You always can. Everyone else reads along.')
+              : clientText(
+                  'You always can. Whoever comes in reads along until you pick them.'
+                )}
           </p>
           <ul className="scrollbar-plain divide-border/60 max-h-48 divide-y overflow-y-auto">
             {others.map((member) => (
@@ -49,7 +55,7 @@ export function ChatRules() {
                   {member.name}
                 </span>
                 <PartySwitch
-                  label={`${member.name} can write`}
+                  label={clientText('{name} can write', { name: member.name })}
                   isOn={canWrite(member, mode)}
                   onChange={(isOn) => void setMemberChat(member.userId, isOn)}
                 />

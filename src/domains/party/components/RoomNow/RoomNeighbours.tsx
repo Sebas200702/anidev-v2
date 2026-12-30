@@ -7,6 +7,7 @@ import { Picture } from '@components/picture/Picture'
 import { act } from '@party/session'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import type { Neighbour } from './neighbours'
+import { clientText } from '@shared/i18n/translate/client'
 
 const BOX =
   'border-border-strong rounded-editorial flex min-h-16 min-w-0 items-center gap-2 border p-2 text-left'
@@ -25,7 +26,9 @@ function Card({ side, card }: Readonly<CardProps>) {
       <span className={`${BOX} opacity-45`}>
         {isNext ? null : chevron}
         <span className="text-13 flex-1 font-semibold">
-          {isNext ? 'Nothing up next' : 'Nothing played before'}
+          {isNext
+            ? clientText('Nothing up next')
+            : clientText('Nothing played before')}
         </span>
         {isNext ? chevron : null}
       </span>
@@ -33,7 +36,10 @@ function Card({ side, card }: Readonly<CardProps>) {
   return (
     <button
       type="button"
-      aria-label={`${isNext ? 'Next' : 'Previous'} in queue: ${card.title}`}
+      aria-label={clientText(
+        isNext ? 'Next in queue: {title}' : 'Previous in queue: {title}',
+        { title: card.title }
+      )}
       onClick={() =>
         void act('pick', { type: 'setCurrent', payload: { uid: card.uid } })
       }
@@ -68,7 +74,7 @@ export function RoomNeighbours({
 }: Readonly<{ previous?: Neighbour; next?: Neighbour }>) {
   return (
     <nav
-      aria-label="Neighbour items"
+      aria-label={clientText('Neighbour items')}
       className="grid max-w-180 gap-2.5 sm:grid-cols-2"
     >
       <Card side="previous" card={previous} />

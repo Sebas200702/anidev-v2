@@ -58,17 +58,17 @@ describe('buildLanguageMatrix', () => {
     expect(dub).toMatchObject({ isEnabled: false, reason: 'Requires DUB mode' })
   })
 
-  it('lists soft subtitles with Desactivados and checks the selected one', () => {
+  it('lists soft subtitles with Off and checks the selected one', () => {
     const { subtitles } = build(FULL, 'sub:es')
     expect(subtitles.map((s) => [s.label, s.isChecked])).toEqual([
-      ['Desactivados', false],
+      ['Off', false],
       ['Español', true],
       ['English', false],
     ])
     expect(subtitles[2]?.key).toBe('sub:en')
   })
 
-  it('checks Desactivados when the viewer turned the track off', () => {
+  it('checks Off when the viewer turned the track off', () => {
     const { subtitles } = build(FULL, 'sub:es', true)
     expect(subtitles[0]).toMatchObject({ isChecked: true, isOff: true })
     expect(subtitles[1]?.isChecked).toBe(false)

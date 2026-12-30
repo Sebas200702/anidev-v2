@@ -6,6 +6,7 @@
  * Presentational. Empty hint, valid summary (id, start time) with toast-style
  * notes for vertical videos and list links, and the invalid-link error.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react'
 import type { TrailerLinkFeedback as Feedback } from '@player/utils/trailer-item'
 import { formatClock } from '@player/utils/format-time'
@@ -48,18 +49,21 @@ export function TrailerLinkFeedback({
     <div id={id} aria-live="polite" className="text-xs text-neutral-400">
       {feedback.status === 'empty' ? (
         <p>
-          Paste a YouTube link. Shorts links and links with a start time work
-          too.
+          {clientText(
+            'Paste a YouTube link. Shorts links and links with a start time work too.'
+          )}
         </p>
       ) : null}
       {feedback.status === 'invalid' ? (
         <>
           <p className="text-danger flex items-center gap-1.5 text-13">
             <IconAlertTriangle aria-hidden="true" className="size-4" />
-            That doesn't look like a YouTube link.
+            {clientText("That doesn't look like a YouTube link.")}
           </p>
           <p className="mt-1.5">
-            Try the link shown when you share the video on YouTube.
+            {clientText(
+              'Try the link shown when you share the video on YouTube.'
+            )}
           </p>
         </>
       ) : null}
@@ -70,22 +74,24 @@ export function TrailerLinkFeedback({
               ID {feedback.ref.id}
             </span>
             {feedback.ref.startSeconds > 0
-              ? ` · Starts at ${formatClock(feedback.ref.startSeconds)}`
+              ? clientText(' · Starts at {time}', {
+                  time: formatClock(feedback.ref.startSeconds),
+                })
               : null}
           </p>
           {feedback.ref.isShort || feedback.isList ? (
             <ul className="mt-2.5 flex flex-col gap-2">
               {feedback.ref.isShort ? (
                 <Note
-                  title="This is a vertical video"
-                  body="It will show with bars on the sides."
+                  title={clientText('This is a vertical video')}
+                  body={clientText('It will show with bars on the sides.')}
                 />
               ) : null}
               {feedback.isList ? (
                 <Note
                   isWarning
-                  title="This video is part of a playlist"
-                  body="Only the linked video is added."
+                  title={clientText('This video is part of a playlist')}
+                  body={clientText('Only the linked video is added.')}
                 />
               ) : null}
             </ul>

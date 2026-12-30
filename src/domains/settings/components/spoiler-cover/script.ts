@@ -13,6 +13,7 @@
  * (and that is not a heading) becomes a button; the rest keeps its own
  * semantics and stays readable for screen readers, since the cover is visual.
  */
+import { clientText } from '@shared/i18n/translate/client'
 export const SPOILER_LABEL = 'Hidden to avoid spoilers, press to show'
 
 const SELECTOR = '[data-spoiler]'
@@ -65,8 +66,8 @@ export const markSpoilers = (scope: ParentNode = document) => {
     if (isCovered(element, kinds) && canBeButton(element)) {
       element.setAttribute('role', 'button')
       element.tabIndex = 0
-      element.setAttribute('aria-label', SPOILER_LABEL)
-      element.title = SPOILER_LABEL
+      element.setAttribute('aria-label', clientText(SPOILER_LABEL))
+      element.title = clientText(SPOILER_LABEL)
       element.dataset.spoilerArmed = ''
     } else if (element.dataset.spoilerArmed !== undefined) {
       element.removeAttribute('role')

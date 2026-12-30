@@ -3,6 +3,7 @@
  *
  * @module domains/news/components/news-cta/picks
  */
+import { translator } from '@shared/i18n/translate'
 import { getMusicRoute } from '@player/utils/music-item'
 import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 import type { NewsPicks, NewsPickSources } from './types'
@@ -24,11 +25,15 @@ export const buildNewsPicks = ({
   episodes,
   chapters,
   songs,
+  locale,
 }: NewsPickSources): NewsPicks => {
+  const t = translator(locale)
   const picks: NewsPicks = {}
   const episode = latest(episodes, today)
   if (episode) {
-    const number = episode.episode ? ` · Episode ${episode.episode}` : ''
+    const number = episode.episode
+      ? ` · ${t('Episode {number}', { number: episode.episode })}`
+      : ''
     picks.watch = {
       line: `${episode.title}${number}`,
       href: buildCatalogHref('anime', episode.malId, episode.title),
@@ -38,7 +43,7 @@ export const buildNewsPicks = ({
   const chapter = latest(chapters, today)
   if (chapter) {
     picks.read = {
-      line: `${chapter.title} · new chapter`,
+      line: `${chapter.title} · ${t('new chapter')}`,
       spine: chapter.title,
       href: buildCatalogHref('manga', chapter.malId, chapter.title),
       imageUrl: chapter.posterUrl,
@@ -47,7 +52,9 @@ export const buildNewsPicks = ({
   const song = songs.find((item) => item.isPlayable && item.audioUrl)
   if (song) {
     const artist = song.artists.map(({ name }) => name).join(', ')
-    const theme = song.anime ? `${song.anime.title} opening` : song.title
+    const theme = song.anime
+      ? t('{title} opening', { title: song.anime.title })
+      : song.title
     picks.play = {
       line: [artist, theme].filter(Boolean).join(' · '),
       href: getMusicRoute(song.id, song.title),

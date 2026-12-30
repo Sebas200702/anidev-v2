@@ -7,6 +7,7 @@
  * docked bar so both stay in step. Popovers open away from the screen edge.
  * Hidden chrome leaves only the progress hairline (FIG. 10).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useMangaBarProps } from '@player/components/MangaDockBar/use-bar-props'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { QueueColumn } from '@player/components/QueueColumn'
@@ -38,7 +39,9 @@ export function ImmersiveBars() {
     <>
       <ImmersiveTopBar
         title={item.title}
-        chapterLabel={`Ch. ${state.chapterNumber ?? ''}`}
+        chapterLabel={clientText('Ch. {number}', {
+          number: state.chapterNumber ?? '',
+        })}
         isSettingsOpen={isSettingsOpen}
         onExit={toggleImmersive}
         onSettings={toggleSettings}

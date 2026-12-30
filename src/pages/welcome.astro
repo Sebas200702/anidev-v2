@@ -8,20 +8,23 @@
  * (see `@middleware/html-cache`): the order of the works is drawn each time it
  * is rebuilt. A part that cannot be loaded drops its section.
  */
+import { translator } from '@shared/i18n/translate'
 import { parseSeasonPage } from '@anime/utils/calendar-url'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { WelcomePreload, WelcomeSections } from '@search/components/welcome'
 import { welcomeService } from '@search/services/welcome'
 
+const t = translator(Astro.locals.locale)
 const now = Date.now()
 const { season, year } = parseSeasonPage(new URLSearchParams(), now)
 const page = await welcomeService.getPage({ season, year, now })
 
 const metadata = {
-  title: 'What is AniDev? - AniDev',
-  description:
-    'A free, open source site for anime, manga and their music: watch, read, listen, follow the calendar and watch together.',
+  title: t('What is AniDev? - AniDev'),
+  description: t(
+    'A free, open source site for anime, manga and their music: watch, read, listen, follow the calendar and watch together.'
+  ),
   imageUrl: config.baseImage,
   url: `${config.baseUrl}/welcome`,
 }

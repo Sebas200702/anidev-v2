@@ -10,6 +10,8 @@ import { IconArrowRight } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import { getInitials } from '@utils/initials'
 import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
+import { localizeValue } from '@shared/i18n/format'
+import { infoText } from './text'
 import type { InfoItem } from './types'
 
 interface Props {
@@ -18,6 +20,9 @@ interface Props {
 
 const { title, meta, href, imageUrl, isLogo } = (Astro.props as Props).item
 const Tag = href ? 'a' : 'div'
+const { locale } = Astro.locals
+const kind =
+  meta && localizeValue(locale, meta).split(' · ').map(infoText(locale).label).join(' · ')
 ---
 
 <li>
@@ -35,7 +40,7 @@ const Tag = href ? 'a' : 'div'
     </span>
     <span class="info-item-text">
       <b>{title}</b>
-      {meta && <small>{meta}</small>}
+      {kind && <small>{kind}</small>}
     </span>
     {href && <Icon icon={IconArrowRight} aria-hidden="true" class="info-icon info-arrow" />}
   </Tag>

@@ -12,6 +12,9 @@ import type {
 import type { MetaItem } from '@player/components/meta-list/types'
 import type { ArtistDetail } from '@music/types'
 import { THEME_TYPE_ORDER } from './constants'
+import { localizeDateText } from '@people/utils/partial-date'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 const typeRank = ({ type }: AnimeThemeWithCredits) =>
   THEME_TYPE_ORDER[type as keyof typeof THEME_TYPE_ORDER] ?? 2
@@ -37,13 +40,15 @@ export const themeCode = ({
 const toCard = (
   theme: AnimeThemeWithCredits,
   coverFor: (musicId: number) => string,
-  isNext: boolean
+  isNext: boolean,
+  locale?: Locale
 ): ItemNavCard => {
+  const t = translator(locale)
   const code = themeCode(theme)
   const artists = theme.artists.map(({ name }) => name).join(', ')
-  const title = theme.title?.trim() || 'Untitled'
+  const title = theme.title?.trim() || t('Untitled')
   return {
-    label: isNext ? `${code} · Next` : code,
+    label: isNext ? `${code} · ${t('Next')}` : code,
     title: artists ? `${title} — ${artists}` : title,
     href: buildCatalogHref('music', theme.id, theme.title),
     imageUrl: coverFor(theme.id),
@@ -54,7 +59,8 @@ const toCard = (
 export const buildThemeNav = (
   musicId: number,
   themes: readonly AnimeThemeWithCredits[],
-  coverFor: (musicId: number) => string
+  coverFor: (musicId: number) => string,
+  locale?: Locale
 ): ItemNav => {
   const ordered = orderThemes(themes)
   const index = ordered.findIndex(({ id }) => id === musicId)
@@ -62,19 +68,26 @@ export const buildThemeNav = (
   const previous = ordered[index - 1]
   const next = ordered[index + 1]
   return {
-    previous: previous ? toCard(previous, coverFor, false) : undefined,
-    next: next ? toCard(next, coverFor, true) : undefined,
+    previous: previous ? toCard(previous, coverFor, false, locale) : undefined,
+    next: next ? toCard(next, coverFor, true, locale) : undefined,
   }
 }
 
 /** Formation / birth date, song and anime counts of an artist. */
-export const buildArtistMeta = ({
-  birthday,
-  themes,
-  anime,
-}: ArtistDetail): MetaItem[] =>
-  [
-    { icon: 'calendar', label: birthday ? `Since ${birthday}` : '' },
-    { icon: 'music', label: themes > 0 ? `${themes} songs` : '' },
+export const buildArtistMeta = (
+  { birthday, themes, anime }: ArtistDetail,
+  locale?: Locale
+): MetaItem[] => {
+  const t = translator(locale)
+  const since = birthday
+    ? t('Since {year}', { year: localizeDateText(locale, birthday) })
+    : ''
+  return [
+    { icon: 'calendar', label: since },
+    {
+      icon: 'music',
+      label: themes > 0 ? t('{count} songs', { count: themes }) : '',
+    },
     { icon: 'tv', label: anime > 0 ? `${anime} anime` : '' },
   ].filter(({ label }) => label !== '') as MetaItem[]
+}

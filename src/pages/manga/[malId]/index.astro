@@ -7,12 +7,15 @@
  * A missing manga is a 404; a failing source answers 503 with `Retry-After`
  * and `noindex`, so crawlers retry instead of dropping the URL.
  */
+import { translator } from '@shared/i18n/translate'
 import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 import { mangaFullService } from '@manga/services/manga-full'
 import { resolveBareManga } from '@manga/utils/manga-page/resolve-bare-manga'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
+
+const t = translator(Astro.locals.locale)
 
 const resolved = await resolveBareManga({
   malId: Astro.params.malId,
@@ -30,15 +33,15 @@ Astro.response.headers.set('Retry-After', String(INFRA_RETRY_AFTER_SECONDS))
 ---
 
 <Base
-  title="Service unavailable - AniDev"
-  description="AniDev is temporarily unavailable. Please retry shortly."
+  title={t('Service unavailable - AniDev')}
+  description={t('AniDev is temporarily unavailable. Please retry shortly.')}
   imageUrl=""
   url={Astro.url.pathname}
   noIndex
 >
   <ServiceUnavailable
-    title="We could not load this manga right now"
-    message="Something went wrong on our side. Please retry in a moment."
+    title={t('We could not load this manga right now')}
+    message={t('Something went wrong on our side. Please retry in a moment.')}
     retryHref={Astro.url.pathname}
   />
 </Base>

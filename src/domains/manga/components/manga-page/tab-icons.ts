@@ -6,6 +6,7 @@
  * Same Tabler set and glyphs as the anime detail tabs where a tab exists in
  * both (overview, media, characters, related).
  */
+import type { EntityTab } from '@components/entity-page'
 import {
   IconHierarchy,
   IconList,
@@ -27,3 +28,14 @@ export const MANGA_TAB_ICONS: Record<string, TablerIcon> = {
   staff: IconPencil,
   related: IconHierarchy,
 }
+
+/** The tabs with their icon and their label in the page language. */
+export const toTabCopy = (
+  tabs: readonly EntityTab[],
+  t: (label: string) => string
+) =>
+  tabs.map((tab) => ({
+    ...tab,
+    label: t(tab.label),
+    Icon: MANGA_TAB_ICONS[tab.id],
+  }))

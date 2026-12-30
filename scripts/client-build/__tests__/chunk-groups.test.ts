@@ -25,6 +25,7 @@ describe('chunk groups', () => {
       'anime-pages',
       'catalog-pages',
       'onboarding',
+      'domain-rest',
       'shell',
       'shared',
     ])
@@ -42,6 +43,8 @@ describe('chunk groups', () => {
     ['/app/src/domains/music/components/music-cta/save.ts', 'catalog-pages'],
     ['/app/src/domains/user/components/onboarding-theme/x.ts', 'onboarding'],
     ['/app/src/domains/music/utils/music-item.ts', 'shared'],
+    ['/app/src/domains/people/utils/fact-values/util.ts', 'domain-rest'],
+    ['/app/src/lib/ws/index.ts', 'domain-rest'],
     ['\0vite/preload-helper.js', 'preload-helper'],
     ['/app/src/shared/components/toaster/store.ts', 'shell'],
     ['/app/src/domains/settings/utils/sync-mode/util.ts', 'shell'],
@@ -64,6 +67,7 @@ describe('chunk groups', () => {
       ['anime-pages', 2],
       ['catalog-pages', 2],
       ['onboarding', 2],
+      ['domain-rest', 2],
       ['shell', 8],
       ['shared', 8],
     ])

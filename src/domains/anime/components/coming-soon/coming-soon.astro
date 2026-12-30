@@ -29,6 +29,7 @@ const { release, countdown = false, class: className } = Astro.props as Props
 const { status, date } = comingSoonLabel(release, {
   timeZone: RELEASE_HOME_ZONE,
   now: Date.now(),
+  locale: Astro.locals.locale,
 })
 const isHourShown =
   !!release?.isTimeKnown && release.isDayKnown && !release.isEstimated

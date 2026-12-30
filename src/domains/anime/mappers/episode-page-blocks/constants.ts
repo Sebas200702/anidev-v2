@@ -4,10 +4,18 @@
  * @module domains/anime/mappers/episode-page-blocks/constants
  */
 
+import type { Locale } from '@shared/i18n/locales'
+
 /** `20 Oct 2023`, in UTC so the server and the date column agree. */
-export const AIRED_DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const airedDateFormat = (language: string): Intl.DateTimeFormat =>
+  new Intl.DateTimeFormat(language, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+export const AIRED_DATE_FORMATS: Record<Locale, Intl.DateTimeFormat> = {
+  en: airedDateFormat('en-GB'),
+  'es-419': airedDateFormat('es-419'),
+}

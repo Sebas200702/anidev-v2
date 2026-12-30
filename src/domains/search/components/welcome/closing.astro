@@ -4,6 +4,7 @@
  *
  * @module domains/search/components/welcome/closing
  */
+import { translator } from '@shared/i18n/translate'
 import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import type { WelcomeWork } from '@search/types'
 import WelcomeArt from './art.astro'
@@ -13,6 +14,7 @@ interface Props {
   work?: WelcomeWork
 }
 
+const t = translator(Astro.locals.locale)
 const { work } = Astro.props as Props
 const DEV = 'focus-visible:outline-focus inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2'
 ---
@@ -21,15 +23,15 @@ const DEV = 'focus-visible:outline-focus inline-flex min-h-11 items-center under
   <span aria-hidden="true" class="cta-plane"></span>
   <div class="relative mx-auto grid w-full max-w-[90rem] items-center gap-8 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
     <div class="flex min-w-0 flex-col items-start gap-4 max-lg:order-last">
-      <CtaHeading id="welcome-closing-heading" title={['Your', 'turn.']} size="lg" />
-      <p class="text-lg">Watching needs no account.</p>
+      <CtaHeading id="welcome-closing-heading" title={[t('Your'), t('turn.')]} size="lg" />
+      <p class="text-lg">{t('Watching needs no account.')}</p>
       <div class="flex flex-wrap gap-3">
-        <a href="/anime" class="button-primary min-h-11">Start watching</a>
-        <a href="/register" class="button-secondary min-h-11">Create account</a>
+        <a href="/anime" class="button-primary min-h-11">{t('Start watching')}</a>
+        <a href="/register" class="button-secondary min-h-11">{t('Create account')}</a>
       </div>
       <p class="flex flex-wrap gap-x-4 text-sm">
-        <a href="/docs" class={DEV}>API docs</a>
-        <a href="https://github.com/Sebas200702/anidev-v2" class={DEV}>Open source on GitHub</a>
+        <a href="/docs" class={DEV}>{t('API docs')}</a>
+        <a href="https://github.com/Sebas200702/anidev-v2" class={DEV}>{t('Open source on GitHub')}</a>
       </p>
     </div>
     {work && (

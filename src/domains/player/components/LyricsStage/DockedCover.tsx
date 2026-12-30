@@ -10,6 +10,7 @@
  * title dissolve out over the incoming ones for `dissolveMs` (music.html
  * FIG. 07, "Saliendo / Entrando").
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { withArtworkWidth } from '@player/utils/artwork-width'
 import { useEffect, useRef } from 'react'
@@ -36,7 +37,7 @@ function CoverFace({ face }: Readonly<{ face: Face }>) {
       {face.artworkUrl ? (
         <Picture
           imageUrl={withArtworkWidth(face.artworkUrl, 640) ?? ''}
-          alt={`Cover of ${face.title}`}
+          alt={clientText('Cover of {title}', { title: face.title })}
           loading="eager"
           fetchPriority="auto"
           imageStyles="rounded-editorial shadow-lift aspect-square w-full"

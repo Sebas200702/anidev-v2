@@ -7,6 +7,7 @@
  * Pure view of the URL state: the chips come from {@link buildSearchChips}
  * (every facet of every catalog), and "Clear all" keeps only the query.
  */
+import { translator } from '@shared/i18n/translate'
 import type { ResolvedFacets } from '@search/services/search-facets'
 import { buildSearchChips } from '@search/utils/search-links'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
@@ -18,7 +19,8 @@ interface Props {
 }
 
 const { state, labels } = Astro.props as Props
-const chips = buildSearchChips(state, labels)
+const t = translator(Astro.locals.locale)
+const chips = buildSearchChips(state, labels, Astro.locals.locale)
 const clearHref = buildSearchPath({
   type: state.type,
   q: state.q,
@@ -39,7 +41,7 @@ import { Icon } from '@components/icon'
         <li>
           <a
             href={chip.href}
-            aria-label={`Remove filter ${chip.label}`}
+            aria-label={t('Remove filter {label}', { label: chip.label })}
             class="border-brand-700 bg-brand-950 hover:border-brand-300 focus-visible:outline-focus inline-flex h-7.5 items-center gap-2 rounded-editorial border pr-1.5 pl-2.5 text-xs text-neutral-200 transition-colors focus-visible:outline-2"
           >
             <em class="font-label text-editorial-ink text-10 tracking-[0.14em] not-italic uppercase">{chip.facet}</em>
@@ -51,7 +53,7 @@ import { Icon } from '@components/icon'
       {chips.length > 1 && (
         <li>
           <a href={clearHref} class="font-label hover:text-on-surface focus-visible:outline-focus ml-1 text-11 tracking-[0.16em] text-neutral-300 uppercase focus-visible:outline-2">
-            Clear all
+            {t('Clear all')}
           </a>
         </li>
       )}

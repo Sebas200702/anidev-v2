@@ -14,6 +14,7 @@ import { askRoom } from './asks'
 import { type PartyCommandBody, sendCommand } from './commands'
 import { can, levelOf } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 export type RequestOutcome = 'done' | 'asked' | 'blocked' | 'failed'
 
@@ -104,11 +105,11 @@ const send = async (
   toast({
     id: REACH_ID,
     kind: 'error',
-    title: 'Could not reach the room',
+    title: clientText('Could not reach the room'),
     action: isOnce
       ? undefined
       : {
-          label: 'Retry',
+          label: clientText('Retry'),
           run: () => {
             if (!isSuperseded() && !hasMovedOn())
               return request(permissions, body)

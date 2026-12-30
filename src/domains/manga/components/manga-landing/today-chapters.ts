@@ -3,13 +3,15 @@
  *
  * @module domains/manga/components/manga-landing/today-chapters
  */
+import { pageLocale } from '@shared/i18n/client'
+import { clientText } from '@shared/i18n/translate/client'
 import { viewerZone } from '@anime/components/calendar-zone/zone'
 import { addDays, monthName, zonedParts } from '@anime/utils/calendar-time'
 
 /** @returns `Today`, `Yesterday` or `20 Dec` */
 export const dateName = (date: string, today: string): string => {
-  if (date === today) return 'Today'
-  if (date === addDays(today, -1)) return 'Yesterday'
+  if (date === today) return clientText('Today')
+  if (date === addDays(today, -1)) return clientText('Yesterday')
   return `${Number(date.slice(8, 10))} ${monthName(date).slice(0, 3)}`
 }
 
@@ -33,11 +35,14 @@ export const showTodayChapters = (now: number): void => {
   }
   root.hidden = !picked
   const count = root.querySelector('.section-tally')
-  if (count) count.textContent = `${total.toLocaleString('en-US')} manga`
+  if (count) count.textContent = `${total.toLocaleString(pageLocale())} manga`
   const heading = root.querySelector('h2')
   const title = heading?.querySelector('.section-text') ?? heading?.firstChild
   if (title) {
-    title.textContent = `${picked === today ? 'Today’s' : 'Latest'} chapters`
+    title.textContent =
+      picked === today
+        ? clientText('Today’s chapters')
+        : clientText('Latest chapters')
   }
   // The rail dims its arrows on scroll, and its length has just changed.
   root.querySelector('[data-rail-track]')?.dispatchEvent(new Event('scroll'))

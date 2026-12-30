@@ -5,6 +5,7 @@
  *
  * @module domains/manga/components/manga-landing/top-piece
  */
+import { translator } from '@shared/i18n/translate'
 import '@styles/landing.css'
 import Picture from '@components/picture/picture.astro'
 import { buildCatalogHref } from '@utils/entity-route'
@@ -13,10 +14,11 @@ import { MANGA_FORMATS } from './constants'
 import type { RankedMangaProps } from './types'
 
 const { items } = Astro.props as Pick<RankedMangaProps, 'items'>
+const t = translator(Astro.locals.locale)
 const [first, ...rest] = items
 const href = first ? buildCatalogHref('manga', first.malId, first.title) : undefined
 const facts = first
-  ? ['1st', MANGA_FORMATS[first.type]?.label ?? first.type, first.year, first.score == null ? null : `★ ${first.score.toFixed(2)}`].filter(Boolean)
+  ? [t('1st'), t(MANGA_FORMATS[first.type]?.label ?? first.type), first.year, first.score == null ? null : `★ ${first.score.toFixed(2)}`].filter(Boolean)
   : []
 // A long title is set smaller, so it stays within two lines.
 const size = Math.min(196, Math.max(56, Math.round(1050 / (first?.title.length || 1))))
@@ -36,7 +38,7 @@ const HEIGHTS = [252, 226, 260, 236, 214, 252, 230]
           </h3>
           <div class="flex flex-wrap items-center gap-3 min-[43.75rem]:gap-4">
             <p class="bg-surface text-on-surface font-label rounded-editorial px-3.5 py-2.5 text-11 font-bold tracking-[0.18em] uppercase md:text-sm">{facts.join(' · ')}</p>
-            <a href={href} class="button-secondary bg-on-surface text-surface min-h-11" aria-label={`More info: ${first.title}`}>More info</a>
+            <a href={href} class="button-secondary bg-on-surface text-surface min-h-11" aria-label={t('More info: {title}', { title: first.title })}>{t('More info')}</a>
           </div>
         </div>
         <div aria-hidden="true" class="page-gutter relative z-1 mt-auto pb-7 max-[68.74rem]:hidden">

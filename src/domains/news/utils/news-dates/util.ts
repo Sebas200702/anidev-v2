@@ -4,27 +4,34 @@
  *
  * @module domains/news/utils/news-dates/util
  */
+import type { Locale } from '@shared/i18n/locales'
+
 const WEEKDAY_KANJI = ['日', '月', '火', '水', '木', '金', '土']
 
-const format = (options: Intl.DateTimeFormatOptions, iso: string) =>
-  new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options }).format(
-    new Date(iso)
-  )
+const format = (
+  options: Intl.DateTimeFormatOptions,
+  iso: string,
+  locale?: Locale
+) =>
+  new Intl.DateTimeFormat(locale === 'es-419' ? 'es-419' : 'en-US', {
+    timeZone: 'UTC',
+    ...options,
+  }).format(new Date(iso))
 
-export const dayTitle = (day: string): string =>
-  format({ weekday: 'short', month: 'short', day: 'numeric' }, day)
+export const dayTitle = (day: string, locale?: Locale): string =>
+  format({ weekday: 'short', month: 'short', day: 'numeric' }, day, locale)
 
 export const dayKanji = (day: string): string =>
   `${WEEKDAY_KANJI[new Date(day).getUTCDay()]}曜`
 
-export const weekdayName = (day: string): string =>
-  format({ weekday: 'long' }, day)
+export const weekdayName = (day: string, locale?: Locale): string =>
+  format({ weekday: 'long' }, day, locale)
 
-export const monthShort = (iso: string): string =>
-  format({ month: 'short' }, iso)
+export const monthShort = (iso: string, locale?: Locale): string =>
+  format({ month: 'short' }, iso, locale)
 
-export const longDate = (iso: string): string =>
-  format({ month: 'long', day: 'numeric', year: 'numeric' }, iso)
+export const longDate = (iso: string, locale?: Locale): string =>
+  format({ month: 'long', day: 'numeric', year: 'numeric' }, iso, locale)
 
 export interface NewsDay<T> {
   day: string
@@ -46,7 +53,11 @@ export const groupByDay = <T extends { publishedAt: string }>(
 }
 
 /** @returns Short and long "ago", or `null` when the date reads better */
-export const agoParts = (iso: string, now: number): [string, string] | null => {
+export const agoParts = (
+  iso: string,
+  now: number,
+  locale?: Locale
+): [string, string] | null => {
   const minutes = Math.max(1, Math.floor((now - Date.parse(iso)) / 60_000))
   const hours = Math.floor(minutes / 60)
   const days = Math.floor(hours / 24)
@@ -54,11 +65,25 @@ export const agoParts = (iso: string, now: number): [string, string] | null => {
   let [count, unit] = [minutes, 'minute']
   if (days) [count, unit] = [days, 'day']
   else if (hours) [count, unit] = [hours, 'hour']
+  if (locale === 'es-419') {
+    const [short, one, many] = SPANISH_UNITS[unit]
+    return [`${count}${short}`, `hace ${count} ${count > 1 ? many : one}`]
+  }
   return [
     `${count}${unit.charAt(0)}`,
     `${count} ${unit}${count > 1 ? 's' : ''} ago`,
   ]
 }
 
-export const storyCount = (count: number): string =>
-  `${count} ${count === 1 ? 'story' : 'stories'}`
+const SPANISH_UNITS: Record<string, [string, string, string]> = {
+  minute: ['min', 'minuto', 'minutos'],
+  hour: ['h', 'hora', 'horas'],
+  day: ['d', 'día', 'días'],
+}
+
+export const storyCount = (count: number, locale?: Locale): string => {
+  if (locale === 'es-419') {
+    return `${count} ${count === 1 ? 'noticia' : 'noticias'}`
+  }
+  return `${count} ${count === 1 ? 'story' : 'stories'}`
+}

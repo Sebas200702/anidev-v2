@@ -8,6 +8,7 @@
  * over-video tickets read it. Position, status and volume stay in the player
  * store.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import type { CueLike } from '@player/utils/subtitle-cues'
@@ -90,7 +91,7 @@ const createEmptySession = (): EpisodeSession => ({
   subtitles: [],
   subtitleLanguage: null,
   isSubtitleOff: false,
-  originalLabel: 'Japanese',
+  originalLabel: clientText('Japanese'),
   chapters: [],
   preview: { kind: 'none' },
   cues: [],

@@ -5,6 +5,7 @@
  * @module domains/search/components/welcome/yours
  * @remarks Three drawn home screens: an illustration of the preferences.
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomePoster } from '@search/types'
 import HomeMock from './home-mock.astro'
 import WelcomeHead from './head.astro'
@@ -13,6 +14,7 @@ interface Props {
   posters: WelcomePoster[]
 }
 
+const t = translator(Astro.locals.locale)
 const { posters } = Astro.props as Props
 const take = (from: number) => Array.from({ length: 7 }, (_, index) => posters[(from + index) % posters.length])
 const KEY = 'bg-surface-raised border-on-surface font-heading absolute z-2 grid h-12 place-items-center border-2 border-b-8 px-4 text-xl font-bold lg:h-16'
@@ -20,14 +22,14 @@ const KEY = 'bg-surface-raised border-on-surface font-heading absolute z-2 grid 
 
 <section aria-labelledby="welcome-yours-heading" class="mx-auto flex w-full max-w-[90rem] flex-col gap-6">
   <div class="page-gutter grid items-end gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-    <WelcomeHead id="welcome-yours-heading" kicker="Yours" title="Customize your own experience." />
-    <p class="text-lg">Colors, home order and keyboard shortcuts. Cover spoilers, hide formats, size the text.</p>
+    <WelcomeHead id="welcome-yours-heading" kicker={t('Yours')} title={t('Customize your own experience.')} />
+    <p class="text-lg">{t('Colors, home order and keyboard shortcuts. Cover spoilers, hide formats, size the text.')}</p>
   </div>
-  <div role="img" aria-label="Illustration of home screens in different colors and orders, with keyboard shortcuts" class="relative aspect-[1/1] w-full overflow-hidden lg:aspect-[144/50]">
+  <div role="img" aria-label={t('Illustration of home screens in different colors and orders, with keyboard shortcuts')} class="relative aspect-[1/1] w-full overflow-hidden lg:aspect-[144/50]">
     <HomeMock title="Anime" posters={take(3)} class="absolute top-[14%] -left-[16%] w-[46%] -rotate-6 lg:-left-[4%] lg:w-[32%] border-t-brand-500" />
-    <HomeMock title="Music" posters={take(10)} class="absolute top-[14%] -right-[16%] w-[46%] rotate-6 lg:-right-[4%] lg:w-[32%] border-t-neutral-400" />
+    <HomeMock title={t('Music')} posters={take(10)} class="absolute top-[14%] -right-[16%] w-[46%] rotate-6 lg:-right-[4%] lg:w-[32%] border-t-neutral-400" />
     <HomeMock title="Manga" posters={take(17)} class="absolute top-[3%] left-[20%] z-1 w-[60%] rotate-1 lg:left-[32%] lg:w-[36%] border-t-brand-300" />
-    <span aria-hidden="true" class:list={[KEY, 'bottom-[6%] left-[8%] w-[30%] -rotate-6 lg:left-[24%] lg:w-[10%]']}>Space</span>
+    <span aria-hidden="true" class:list={[KEY, 'bottom-[6%] left-[8%] w-[30%] -rotate-6 lg:left-[24%] lg:w-[10%]']}>{t('Space')}</span>
     <span aria-hidden="true" class:list={[KEY, 'bottom-[5%] right-[22%] rotate-6 lg:right-[29%]']}>J</span>
     <span aria-hidden="true" class:list={[KEY, 'bottom-[7%] right-[5%] -rotate-3 lg:right-[23%]']}>L</span>
   </div>

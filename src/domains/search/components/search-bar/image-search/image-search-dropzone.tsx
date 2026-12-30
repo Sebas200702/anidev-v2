@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-dropzone
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { IconUpload } from '@tabler/icons-react'
 import type { ChangeEvent, RefObject } from 'react'
@@ -31,7 +32,7 @@ export function ImageSearchDropzone({
 }: Props) {
   return (
     <section
-      aria-label="Image upload dropzone"
+      aria-label={clientText('Image upload dropzone')}
       {...dropHandlers}
       data-dragging={isDragging ? 'true' : 'false'}
       className={`rounded-editorial border-2 border-dashed p-3 transition-colors motion-reduce:transition-none ${
@@ -46,7 +47,7 @@ export function ImageSearchDropzone({
         accept="image/jpeg,image/png,image/webp"
         onChange={onFileChange}
         className="sr-only"
-        aria-label="Upload anime screenshot or character image"
+        aria-label={clientText('Upload anime screenshot or character image')}
       />
 
       {file && previewUrl ? (
@@ -71,7 +72,7 @@ export function ImageSearchDropzone({
               onClick={onClear}
               className="button-ghost px-3! py-1.5!"
             >
-              Remove
+              {clientText('Remove')}
             </button>
           </div>
         </div>
@@ -84,22 +85,24 @@ export function ImageSearchDropzone({
           />
           {isDragging ? (
             <p className="text-on-surface text-sm font-semibold">
-              Release to search this image
+              {clientText('Release to search this image')}
             </p>
           ) : (
             <p className="text-on-surface text-sm">
-              Drag an image here, or{' '}
+              {clientText('Drag an image here, or')}{' '}
               <button
                 type="button"
                 data-panel-focus
                 onClick={() => inputRef.current?.click()}
                 className="text-editorial-ink focus-visible:outline-focus font-semibold underline underline-offset-4 hover:cursor-pointer focus-visible:outline-2"
               >
-                browse files
+                {clientText('browse files')}
               </button>
             </p>
           )}
-          <p className="plate-label text-10">JPEG, PNG, or WebP</p>
+          <p className="plate-label text-10">
+            {clientText('JPEG, PNG, or WebP')}
+          </p>
         </div>
       )}
     </section>

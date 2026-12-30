@@ -7,6 +7,8 @@
  * page reads without JavaScript.
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 /** Horizontal travel that counts as a swipe, in pixels. */
 const SWIPE = 48
 
@@ -39,7 +41,10 @@ export const initWelcomeOpening = (root: HTMLElement, titles: string[]) => {
     show(index)
     const announce = root.querySelector('[data-announce]')
     if (announce) {
-      announce.textContent = `${current + 1} of ${count}: ${titles[current]}`
+      announce.textContent = `${clientText('{index} of {total}', {
+        index: current + 1,
+        total: count,
+      })}: ${titles[current]}`
     }
   }
 

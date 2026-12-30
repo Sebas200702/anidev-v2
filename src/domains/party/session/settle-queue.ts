@@ -11,14 +11,15 @@ import { askChoice } from '@player/services/ask-choice'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectMe } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 const askHost = () =>
   askChoice({
-    title: "Replace the room's queue with this?",
-    description: 'There are things waiting in it.',
+    title: clientText("Replace the room's queue with this?"),
+    description: clientText('There are things waiting in it.'),
     choices: [
-      { id: 'replace', label: 'Replace queue', isPrimary: true },
-      { id: 'keep', label: 'Keep queue' },
+      { id: 'replace', label: clientText('Replace queue'), isPrimary: true },
+      { id: 'keep', label: clientText('Keep queue') },
     ],
   })
 

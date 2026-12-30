@@ -11,6 +11,7 @@
  * `bindOnboardingForm` from `./script`. While the form has `data-editing`
  * only the default slot shows in the column.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconArrowLeft, IconArrowRight } from '@components/icon/icons'
 import { Icon, type IconComponent } from '@components/icon'
 import { FormAlert } from '@components/form-alert'
@@ -18,6 +19,8 @@ import { Isotipo } from '@components/logos'
 import { SubmitButton } from '@components/submit-button'
 import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
 import OnboardingProgress from './onboarding-progress.astro'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   title: string
@@ -45,7 +48,7 @@ const {
   isPanelScrollable = false,
   isPanelWide = false,
   isPanelFirst = false,
-  submitLabel = 'Continue',
+  submitLabel = t('Continue'),
   submitIcon = IconArrowRight,
 } = Astro.props
 const LINK =
@@ -86,7 +89,7 @@ const LINK =
       ]}
     >
       <FormAlert />
-      <SubmitButton label={submitLabel} busyLabel="Saving" icon={submitIcon} isIconLast />
+      <SubmitButton label={submitLabel} busyLabel={t('Saving')} icon={submitIcon} isIconLast />
     </div>
     <div class="group-data-editing/form:hidden order-3 mt-3.5">
       <div class="flex justify-between">
@@ -94,12 +97,12 @@ const LINK =
           links.backHref && (
             <a href={links.backHref} class={LINK}>
               <Icon icon={IconArrowLeft} aria-hidden="true" class="size-4.5" />
-              Back
+              {t('Back')}
             </a>
           )
         }
         <a href={links.nextHref} class={LINK} hidden={!isEmpty} data-step-skip>
-          Skip for now
+          {t('Skip for now')}
         </a>
       </div>
       <div class="mt-4">

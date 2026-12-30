@@ -7,6 +7,7 @@
  * `/anime/:malId/:slug/:tab`. The client swaps panels from
  * `/partials/anime/:malId/:slug/:tab` (overview included).
  */
+import { splitLocalePath } from '@shared/i18n/path'
 import {
   ANIME_DETAIL_TABS,
   ANIME_TAB_PARTIAL_PREFIX,
@@ -78,7 +79,7 @@ export const matchAnimeTabHref = (
   target: AnimeTabTarget
 ): AnimeDetailTab | undefined => {
   const base = buildAnimeBasePath(target)
-  const path = trimTrailingSlashes(pathname)
+  const path = trimTrailingSlashes(splitLocalePath(pathname).path)
   if (path === base) return DEFAULT_ANIME_DETAIL_TAB
   if (!path.startsWith(`${base}/`)) return undefined
   const tab = parseAnimeDetailTab(path.slice(base.length + 1))

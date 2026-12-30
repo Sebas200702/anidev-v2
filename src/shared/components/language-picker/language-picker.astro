@@ -1,0 +1,43 @@
+---
+/**
+ * LanguagePicker — header button that opens this page in another language.
+ *
+ * @module shared/components/language-picker
+ * @remarks
+ * A native `<details>` disclosure, so it works without JavaScript; `name` is
+ * shared with the account menu to keep only one open. `hreflang` keeps the link
+ * rewriter off the links and the full load replaces the persisted shell.
+ */
+import { Icon } from '@components/icon'
+import { IconLanguage } from '@components/icon/icons'
+import { LOCALES, localeInfo } from '@shared/i18n/locales'
+import { format } from '@shared/i18n/messages'
+import { localizeHref } from '@shared/i18n/path'
+import { languagePickerMessages } from './messages'
+
+const t = languagePickerMessages(Astro.locals.locale)
+const current = localeInfo(Astro.locals.locale)
+const page = `${Astro.url.pathname}${Astro.url.search}`
+---
+
+<details data-language-picker name="header-menu" class="group/language relative">
+  <summary
+    aria-label={format(t.button, { language: current.label })}
+    title={t.title}
+    class="button-tertiary flex cursor-pointer list-none items-center gap-1.5 p-2! uppercase [&::-webkit-details-marker]:hidden"
+  >
+    <Icon icon={IconLanguage} class="size-4" aria-hidden="true" />
+    <span class="text-xs font-bold">{current.tag.slice(0, 2)}</span>
+  </summary>
+  <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute top-full right-0 z-30 mt-2 w-max border py-1 whitespace-nowrap">
+    {
+      LOCALES.map(({ tag, label }) => (
+        <li>
+          <a href={localizeHref(page, tag)} hreflang={tag} lang={tag} aria-current={tag === current.tag ? 'true' : undefined} data-astro-reload class="font-label text-on-surface hover:bg-surface-raised aria-current:bg-surface-overlay focus-visible:outline-focus flex min-h-11 items-center px-4 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>

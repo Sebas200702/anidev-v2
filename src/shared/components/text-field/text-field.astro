@@ -14,6 +14,7 @@
  * <TextField id="email" name="email" label="Email" type="email" icon={IconMail} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertCircle, IconAlertTriangle, IconCircleCheck, IconEye, IconEyeOff } from '@components/icon/icons'
 import type { TextFieldProps as Props } from './types'
@@ -30,6 +31,7 @@ const {
   isRevealable = false,
   ...rest
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const errorId = `${id}-error`
 ---
 
@@ -79,7 +81,7 @@ const errorId = `${id}-error`
         <button
           type="button"
           data-password-toggle
-          aria-label="Show password"
+          aria-label={t('Show password')}
           aria-pressed="false"
           aria-controls={id}
           class="group/eye text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2"

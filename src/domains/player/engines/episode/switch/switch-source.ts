@@ -10,6 +10,7 @@
  * playing, and the cover leaves at the first painted frame. A failure
  * reopens the previous source and leaves a notice (never a black frame).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EngineEvent, EngineSnapshot } from '@player/types'
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { finishOpen } from '@player/engines/episode/finish-open'
@@ -72,7 +73,9 @@ export const createSourceSwitch = (
     if (previousId) ctx.failover.select(previousId)
     try {
       await reopen(wasPlaying)
-      patchSession({ notice: `Could not switch to ${label}` })
+      patchSession({
+        notice: clientText('Could not switch to {name}', { name: label }),
+      })
       clearTimeout(noticeTimer)
       noticeTimer = setTimeout(
         () => patchSession({ notice: undefined }),

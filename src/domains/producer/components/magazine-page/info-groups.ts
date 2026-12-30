@@ -11,6 +11,8 @@ import type { MagazinePage } from '@producer/services/producer-magazine'
 import { buildMagazineInfoRows } from '@producer/utils/magazine-page'
 import { buildGenreTags } from '@producer/utils/studio-page'
 import { buildCatalogHref } from '@utils/entity-route'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
 
 const DETAILS = new Set([
   'Publisher',
@@ -20,9 +22,12 @@ const DETAILS = new Set([
 ])
 
 /** Top series, facts, top genres and links. */
-export const buildMagazineInfoGroups = (page: MagazinePage): InfoGroup[] => {
+export const buildMagazineInfoGroups = (
+  page: MagazinePage,
+  locale?: Locale
+): InfoGroup[] => {
   const [top] = page.popular
-  const rows = buildMagazineInfoRows(page)
+  const rows = buildMagazineInfoRows(page, locale)
   return pruneGroups([
     {
       title: 'Top series',
@@ -33,7 +38,10 @@ export const buildMagazineInfoGroups = (page: MagazinePage): InfoGroup[] => {
             ? [
                 {
                   title: top.title,
-                  meta: [top.type, top.year > 0 ? String(top.year) : '']
+                  meta: [
+                    catalogLabel(catalogDictionary(locale), top.type),
+                    top.year > 0 ? String(top.year) : '',
+                  ]
                     .filter(Boolean)
                     .join(' · '),
                   href: buildCatalogHref('manga', top.malId, top.title),
@@ -56,9 +64,12 @@ export const buildMagazineInfoGroups = (page: MagazinePage): InfoGroup[] => {
     {
       title: 'Genres',
       blocks: [
-        { kind: 'words', words: buildGenreTags(page.topGenres, 'manga') },
+        {
+          kind: 'words',
+          words: buildGenreTags(page.topGenres, 'manga', locale),
+        },
       ],
     },
-    buildLinksGroup(page.links),
+    buildLinksGroup(page.links, locale),
   ])
 }

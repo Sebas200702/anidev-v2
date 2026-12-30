@@ -5,6 +5,7 @@
  * @remarks
  * Body of the popover panel, which owns the wrapper element and the drop.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { ImageSearchDropzone } from './image-search-dropzone'
 import { ImageSearchFields } from './image-search-fields'
 import type { PanelSearch } from './types'
@@ -41,7 +42,7 @@ export function ImageSearchBody({ search, dragging }: Props) {
             onClick={() => void search.submit()}
             className="button-primary h-11 shrink-0 px-3.5! py-0!"
           >
-            Search
+            {clientText('Search')}
           </button>
         }
       />

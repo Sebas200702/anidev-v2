@@ -8,6 +8,7 @@
  * binds them to React state. Only image files count: anything else is
  * rejected with a message and never starts a search.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useMemo, useRef, useState } from 'react'
 import { ACCEPTED_MIME_TYPES } from './constants'
 
@@ -81,7 +82,7 @@ export function createDropHandlers(options: Options): DropHandlers {
       options.setDragging(false)
       const picked = pickDroppedImage(event.dataTransfer?.files)
       if ('file' in picked) options.onFile(picked.file)
-      else options.onReject(picked.error)
+      else options.onReject(clientText(picked.error))
     },
   }
 }

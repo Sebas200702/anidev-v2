@@ -4,6 +4,8 @@
  *
  * @module domains/search/components/search-landing/landing-genres
  */
+import { serverWords } from '@search/utils/server-words'
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
@@ -15,8 +17,10 @@ interface Props {
 }
 
 const { genres } = Astro.props as Props
-const all = { href: '/search/anime', label: 'All genres' }
-const title = 'Popular anime genres'
+const t = translator(Astro.locals.locale)
+const genreName = serverWords(Astro.locals.locale).value
+const all = { href: '/search/anime', label: t('All genres') }
+const title = t('Popular anime genres')
 ---
 
 <section aria-labelledby="search-genres" class="flex flex-col gap-4">
@@ -26,7 +30,7 @@ const title = 'Popular anime genres'
       <li class="min-w-0">
         <a href={href} class="border-border bg-surface-raised hover:border-brand-700 focus-visible:outline-focus rounded-editorial flex h-20 items-stretch justify-between gap-1 overflow-hidden border p-1.5 transition-colors focus-visible:outline-2 md:gap-2 md:p-2">
           <span class="flex min-w-0 flex-col justify-center gap-1 md:pl-1.5">
-            <span class="font-label truncate text-11 text-neutral-50 md:text-sm">#{label}</span>
+            <span class="font-label truncate text-11 text-neutral-50 md:text-sm">#{genreName(label)}</span>
             <span class="font-label text-10 tracking-[0.14em] text-neutral-400">{count}</span>
           </span>
           {imageUrl && (

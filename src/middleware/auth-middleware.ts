@@ -19,6 +19,8 @@ import { isRealUser } from '@auth/utils/is-real-user'
 import { createRateLimitedResponse } from '@middleware/rate-limit'
 import { isHidden } from '@news/middleware/editor-gate'
 import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
+import { config } from '@config/index'
+import { localizeResponse, readLocale } from '@middleware/locale'
 import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
 import {
@@ -58,7 +60,8 @@ initAstroSentry()
  * @see {@link isPublicRoute} for protected vs public path classification
  */
 const handleRequest: MiddlewareHandler = async (context, next) => {
-  const { pathname, search } = context.url
+  const { locale, pathname, proceed } = readLocale(context, next)
+  const { search } = context.url
   const requestId = resolveRequestId(
     context.request.headers.get('x-request-id')
   )
@@ -98,29 +101,26 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
       hasAuthCookie: hasCookie,
       cookieHeader,
     })
-    return applySecurityHeaders(applyServerTiming(cached, pathname), requestId)
+    const timed = applyServerTiming(cached, pathname)
+    const secured = applySecurityHeaders(timed, requestId)
+    return localizeResponse(secured, locale, config.baseUrl)
   }
 
   const denied = await rateLimitDenial(context.request, pathname)
   if (denied) return finish(createRateLimitedResponse(denied.retryAfter))
 
-  if (
+  const isSignIn =
     pathname.startsWith('/api/auth/login') ||
     pathname.startsWith('/api/auth/register')
-  ) {
+  if (isSignIn || isSessionFree) {
     clearSession(context.locals)
-    return finish(await next())
-  }
-
-  if (isSessionFree) {
-    clearSession(context.locals)
-    return finish(await next())
+    return finish(await proceed())
   }
 
   authChecked = true
   if (!hasCookie) {
     clearSession(context.locals)
-    return finish(await next())
+    return finish(await proceed())
   }
 
   const actor = await resolveAuthActor(context.request.headers)
@@ -139,7 +139,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     await applyUserLook(context.locals, actor.user.id)
   }
 
-  return finish(await next())
+  return finish(await proceed())
 }
 
 export const onRequest = defineMiddleware((context, next) =>

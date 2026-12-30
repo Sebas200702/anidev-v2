@@ -7,6 +7,8 @@
  * and counts are overlaid in the corners. Studios and magazines have no
  * usable image, so they get a typographic plate ({@link makePlateHero}).
  */
+import { localizeTag } from '@search/utils/localize-row'
+import { qsWords } from '@search/components/quick-search/text'
 import { make, makePicture } from '@search/components/quick-search/dom'
 import { getPersonName } from '@search/utils/person-row'
 import {
@@ -111,7 +113,7 @@ const decorate = (
       )
     )
   const tag = row.tag ?? (row.type === 'artists' ? 'ARTIST' : undefined)
-  if (tag) hero.append(corner('tl', makeTag(tag)))
+  if (tag) hero.append(corner('tl', makeTag(localizeTag(qsWords(), tag))))
   if (row.type === 'music') hero.append(...makeMusicPlay(row))
   const notes = getHeroNotes(row, preview)
   if (row.score || notes.length)

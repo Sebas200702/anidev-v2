@@ -14,6 +14,7 @@
  * <TimelineOrderToggle order={timeline.order} baseHref="/anime/1/x/timeline" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import type { AnimeTimeline } from '@anime/types'
 import { withTimelineOrder } from '@anime/utils/anime-timeline-order'
 
@@ -25,17 +26,18 @@ interface Props {
   size?: 'md' | 'lg'
 }
 
+const t = translator(Astro.locals.locale)
 const { order, baseHref, size = 'md' } = Astro.props as Props
 const options = [
-  { id: 'release', label: 'Release' },
-  { id: 'story', label: 'Story' },
+  { id: 'release', label: t('Release') },
+  { id: 'story', label: t('Story') },
 ] as const
 ---
 
 {
   order.storyAvailable && (
     <nav
-      aria-label="Watch order sorting"
+      aria-label={t('Watch order sorting')}
       class="font-label flex text-10 tracking-[0.16em] uppercase"
     >
       {options.map(({ id, label }) => (

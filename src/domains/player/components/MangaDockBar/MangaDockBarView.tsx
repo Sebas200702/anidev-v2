@@ -10,6 +10,7 @@
  * below. Language, reading mode, fit, zoom and enhancement live in the
  * settings aside; other chapters are in the cards under the page.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { ControlBar } from '@player/components/ControlBar'
 import type { ReadingDirection } from '@player/engines/manga'
 import { toggleSettings } from '@player/services/settings-aside'
@@ -66,11 +67,11 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
   return (
     <ControlBar
       dataName="manga-dock-bar"
-      togetherTitle="Read this chapter with others"
+      togetherTitle={clientText('Read this chapter with others')}
       hero={
         <button
           type="button"
-          aria-label="Next page"
+          aria-label={clientText('Next page')}
           onClick={props.onNextPage}
           className="focus-visible:outline-focus bg-neutral-50 text-surface shadow-hard rounded-editorial grid size-14 shrink-0 cursor-pointer place-items-center border-2 border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-10 max-sm:shadow-hard-sm"
         >
@@ -92,7 +93,7 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
         <>
           <button
             type="button"
-            aria-label="Previous page"
+            aria-label={clientText('Previous page')}
             className={QUIET}
             onClick={props.onPreviousPage}
           >
@@ -100,7 +101,7 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
           </button>
           <button
             type="button"
-            aria-label="Thumbnails"
+            aria-label={clientText('Thumbnails')}
             aria-pressed={props.isTrayOpen}
             className={QUIET}
             onClick={props.onTray}
@@ -110,8 +111,12 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
         </>
       }
       meta={{
-        item: isLastPage ? `End of ${props.item.split(' — ')[0]}` : props.item,
-        summary: isLastPage ? 'Progress saved' : props.summary,
+        item: isLastPage
+          ? clientText('End of {item}', {
+              item: props.item.split(' — ')[0] ?? '',
+            })
+          : props.item,
+        summary: isLastPage ? clientText('Progress saved') : props.summary,
       }}
       afterGear={
         props.cast ? (
@@ -121,7 +126,7 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}
-      fullscreenLabel="Immersive mode"
+      fullscreenLabel={clientText('Immersive mode')}
     />
   )
 }

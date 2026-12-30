@@ -3,6 +3,7 @@
  *
  * @module domains/anime/components/calendar-week/client/tabs
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { dayCoverUrl } from '@anime/components/calendar-week/cover-url'
 import type { AgendaDay } from '@anime/utils/calendar-agenda'
 import { calendarHref } from '@anime/utils/calendar-url'
@@ -24,10 +25,11 @@ export const paintDayTabs = (
     const now = tab.querySelector<HTMLElement>('[data-day-now]')
     if (now) now.hidden = day.date !== today
     const count = day.episodes
+    const unit = count === 1 ? '{count} episode' : '{count} episodes'
     setText(
       tab,
       '[data-day-episodes]',
-      count ? `${count} episode${count === 1 ? '' : 's'}` : ' '
+      count ? clientText(unit, { count }) : ' '
     )
     const covers = tab.querySelectorAll<HTMLElement>('[data-day-cover]')
     covers.forEach((cover, index) => {

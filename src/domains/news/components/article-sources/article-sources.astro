@@ -4,6 +4,7 @@
  *
  * @module domains/news/components/article-sources
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconExternalLink } from '@components/icon/icons'
 import { SectionHeading } from '@components/section-heading'
@@ -14,13 +15,14 @@ interface Props {
   sources: NewsSource[]
 }
 
+const t = translator(Astro.locals.locale)
 const links = webSources((Astro.props as Props).sources)
 ---
 
 {
   links.length > 0 && (
     <section aria-labelledby="news-sources" class="@container flex flex-col gap-3">
-      <SectionHeading headingId="news-sources" title="Sources" kanji="出典" />
+      <SectionHeading headingId="news-sources" title={t('Sources')} kanji="出典" />
       <ul class="grid gap-3 @lg:grid-cols-2">
         {links.map((source) => (
           <li class="min-w-0">
@@ -30,7 +32,7 @@ const links = webSources((Astro.props as Props).sources)
                 <span class="text-on-surface-muted truncate text-xs">{source.host}</span>
               </span>
               <Icon icon={IconExternalLink} aria-hidden="true" class="size-4 flex-none" />
-              <span class="sr-only">(opens in a new tab)</span>
+              <span class="sr-only">{t('(opens in a new tab)')}</span>
             </a>
           </li>
         ))}

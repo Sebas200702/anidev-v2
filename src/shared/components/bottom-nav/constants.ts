@@ -6,6 +6,7 @@
  * Free of component imports: the client script reads it.
  */
 import type { NavIconName } from '@components/nav-icon/constants'
+import type { bottomNavMessages } from './messages'
 
 /** Scroll offset (px) under which the bar is always shown. */
 export const BOTTOM_NAV_REVEAL_AT = 64
@@ -18,7 +19,8 @@ export const BOTTOM_NAV_SHOW_DISTANCE = 12
 
 /** One tab. The search lives in the header at every width. */
 export interface BottomNavItem {
-  label: string
+  /** English text, the key of its translations. */
+  label: keyof typeof bottomNavMessages.all.en
   icon: NavIconName
   href: string
   /** Path prefixes under which the tab reads as current. */

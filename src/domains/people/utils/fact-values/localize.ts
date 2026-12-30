@@ -1,0 +1,26 @@
+/**
+ * Closed fact values (occupations, instruments, genres, colors) as drawn.
+ *
+ * @module domains/people/utils/fact-values/localize
+ * @remarks A value without an entry shows as stored.
+ */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
+import FACTS_ALL_ES from './facts.es.json'
+
+const ALL_WORDS: Partial<Record<Locale, Record<string, string>>> = {
+  'es-419': FACTS_ALL_ES,
+}
+
+/** Never pass names: only kinds that hold common words. */
+export const localizeFactWords = (
+  locale: Locale | undefined,
+  values: string[] | undefined
+): string[] | undefined => {
+  const t = translator(locale)
+  const all = ALL_WORDS[locale ?? 'en']
+  return values?.map((value) => {
+    const own = t(value)
+    return own === value ? (all?.[value.toLowerCase()] ?? value) : own
+  })
+}

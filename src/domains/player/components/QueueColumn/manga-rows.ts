@@ -4,11 +4,12 @@
  * @module domains/player/components/QueueColumn/manga-rows
  */
 import type { MediaItem } from '@player/types'
+import { shownSubtitle } from '@player/utils/shown-subtitle'
 
 /** Row title: the manga plus its chapter (`Berserk · Ch. 386`). */
 export const getMangaRowTitle = (item: MediaItem): string =>
   item.kind === 'manga' && item.subtitle
-    ? `${item.title} · ${item.subtitle}`
+    ? `${item.title} · ${shownSubtitle(item)}`
     : item.title
 
 /**

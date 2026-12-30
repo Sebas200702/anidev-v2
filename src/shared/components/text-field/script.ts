@@ -3,6 +3,7 @@
  *
  * @module shared/components/text-field/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 
 const setState = (
   root: ParentNode,
@@ -50,7 +51,7 @@ export const initPasswordToggles = (root: HTMLElement, signal: AbortSignal) => {
         button.setAttribute('aria-pressed', String(!isShown))
         button.setAttribute(
           'aria-label',
-          isShown ? 'Show password' : 'Hide password'
+          isShown ? clientText('Show password') : clientText('Hide password')
         )
       },
       { signal }

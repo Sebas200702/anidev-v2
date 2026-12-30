@@ -1,0 +1,17 @@
+---
+/**
+ * CodeText — a sentence with `code` spans in the docs' code style.
+ *
+ * @module shared/components/api-docs/code-text
+ * @remarks Presentational; keeps a translated sentence whole.
+ */
+import { parseInline } from '@components/prose/inline'
+
+interface Props {
+  text: string
+}
+
+const { text } = Astro.props as Props
+---
+
+{parseInline(text).map((token) => token.kind === 'code' ? <code class="font-label">{token.value}</code> : token.value)}

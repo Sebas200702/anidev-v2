@@ -8,6 +8,7 @@
  * carries the episodes a day around the render and the next 36 hours of slots;
  * the browser picks those that have aired and those still to air.
  */
+import { translator } from '@shared/i18n/translate'
 import {
   HERO_BANNER_SIZES,
   HERO_BANNER_WIDTHS,
@@ -47,9 +48,10 @@ try {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
 }
+const t = translator(Astro.locals.locale)
 ---
 
-<Base {...getLandingMetadata('/anime', config.baseUrl)} imageUrl={config.baseImage}>
+<Base {...getLandingMetadata('/anime', config.baseUrl, Astro.locals.locale)} imageUrl={config.baseImage}>
   {data?.hero.feature && (
     <ImagePreload slot="head" url={data.hero.feature.bannerUrl} sizes={HERO_BANNER_SIZES} widths={HERO_BANNER_WIDTHS} />
   )}
@@ -72,8 +74,8 @@ try {
       </>
     ) : (
       <ServiceUnavailable
-        title="We could not load anime right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load anime right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     )

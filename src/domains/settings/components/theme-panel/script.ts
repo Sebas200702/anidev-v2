@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/theme-panel/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { dismissToast } from '@components/toaster'
 import { APPEARANCE_KEY, THEME_CSS_KEY } from '@settings/constants'
 import { toastChange, toastFailure } from '@settings/utils/change-toast'
@@ -78,7 +79,7 @@ export const initThemePanel = (): (() => void) | undefined => {
     if (isSilent) return
     toastChange({
       id: 'theme',
-      title: 'Theme saved',
+      title: clientText('Theme saved'),
       undo: before && (() => goBack(before)),
     })
   }
@@ -97,7 +98,9 @@ export const initThemePanel = (): (() => void) | undefined => {
     const redo = deleted.length
       ? rollBackDeletion(deleted, before as Appearance)
       : () => save(appearance, isSilent)
-    toastFailure('theme:failed', 'Could not save your theme', { retry: redo })
+    toastFailure('theme:failed', clientText('Could not save your theme'), {
+      retry: redo,
+    })
   }
 
   /** Brings the themes back on screen; returns the way to delete them again. */

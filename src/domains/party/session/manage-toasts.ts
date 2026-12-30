@@ -5,6 +5,7 @@
  */
 import { toast } from '@components/toaster'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** One error toast for all of them. */
 export const FAILED_ID = 'party-manage'
@@ -21,8 +22,8 @@ export const sayFailed = (retry: () => unknown): void => {
   toast({
     id: FAILED_ID,
     kind: 'error',
-    title: 'That did not go through',
-    action: { label: 'Retry', run: retry },
+    title: clientText('That did not go through'),
+    action: { label: clientText('Retry'), run: retry },
   })
 }
 
@@ -37,6 +38,6 @@ export const sayDone = (
     kind: 'success',
     title,
     detail,
-    action: { label: 'Undo', run: inSameRoom(undo) },
+    action: { label: clientText('Undo'), run: inSameRoom(undo) },
   })
 }

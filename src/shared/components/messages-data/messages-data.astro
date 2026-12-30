@@ -1,0 +1,17 @@
+---
+/**
+ * MessagesData — embeds the page language's dictionary for client scripts.
+ *
+ * @module shared/components/messages-data
+ * @remarks A JSON data block: it never runs, so the CSP needs no hash for it.
+ * @see {@link module:shared/i18n/client/util}
+ */
+interface Props {
+  id: string
+  messages: object
+}
+const { id, messages } = Astro.props
+const json = JSON.stringify(messages).replace(/</g, '\\u003c')
+---
+
+<script is:inline type="application/json" data-messages={id} set:html={json} />

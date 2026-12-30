@@ -6,6 +6,7 @@
  * A song, an episode or a chapter goes straight to the end of the queue; an
  * anime or a manga opens the picker instead.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { QueueAddRequest } from '@components/queue-add-button/request'
 import { addWithFeedback } from '@player/commands/add-with-feedback'
 import { previewSlot } from '@player/services/preview'
@@ -32,12 +33,18 @@ const toItem = (
     case 'episode':
       return {
         item: createEpisodeQueueItem(request),
-        label: `${request.animeTitle} · Episode ${request.number}`,
+        label: clientText('{title} · Episode {number}', {
+          title: request.animeTitle,
+          number: request.number,
+        }),
       }
     case 'chapter':
       return {
         item: createChapterQueueItem(request),
-        label: `${request.title} · Chapter ${request.number}`,
+        label: clientText('{title} · Chapter {number}', {
+          title: request.title,
+          number: request.number,
+        }),
       }
     default:
       return undefined

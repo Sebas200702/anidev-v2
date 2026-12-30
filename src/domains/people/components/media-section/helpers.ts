@@ -9,13 +9,20 @@ import {
   PEOPLE_MEDIA_PREVIEW_MIN,
   PEOPLE_OVERVIEW_LIMITS,
 } from '@people/constants'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /**
  * A person's images are one kind, stored as `poster`: captions and labels
  * call them portraits.
  */
-export const toPortraitItems = (media: readonly AnimeMediaItem[]) =>
-  media.map((item) => ({ ...item, label: 'Portrait' }))
+export const toPortraitItems = (
+  media: readonly AnimeMediaItem[],
+  locale?: Locale
+) => {
+  const label = translator(locale)('Portrait')
+  return media.map((item) => ({ ...item, label }))
+}
 
 /**
  * @param tab - Active tab

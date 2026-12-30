@@ -18,6 +18,7 @@ import { buildReportOnlyContentSecurityPolicy } from '@config/security-headers'
 import {
   DISCOVER_MARKS_NAMES,
   DISPLAY_MARKS_NAMES,
+  LANGUAGE_MARKS_NAMES,
   SETTINGS_BOOT_NAMES,
 } from '@settings/components/settings-boot/boot-names'
 import { ROOM_REDIRECT_NAMES } from '@layouts/components/room-redirect/names'
@@ -60,6 +61,10 @@ const rendered = {
   'display-marks.astro': withVars(
     DISPLAY_MARKS_NAMES,
     bodyOf(`${BOOT_DIR}/display-marks.astro`, VARS_OPEN)
+  ),
+  'language-marks.astro': withVars(
+    LANGUAGE_MARKS_NAMES,
+    bodyOf(`${BOOT_DIR}/language-marks.astro`, VARS_OPEN)
   ),
   'room-redirect.astro': withVars(
     ROOM_REDIRECT_NAMES,

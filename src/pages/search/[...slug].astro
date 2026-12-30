@@ -16,6 +16,7 @@
  * segment (S27) makes the stored image answer the query source of the same
  * page ({@link loadImagePage}): never indexed, counted, recorded or cached.
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import {
   SearchAllSections,
@@ -53,6 +54,8 @@ import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 import Base from '@layouts/base-layout.astro'
 
+const { locale } = Astro.locals
+const t = translator(locale)
 const segments = Astro.params.slug?.split('/').filter(Boolean) ?? []
 const isLanding = !segments.length && ![...Astro.url.searchParams].length
 
@@ -91,28 +94,28 @@ const result = catalog?.ok ? catalog.result : undefined
 const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
 const labels = catalog?.ok ? catalog.labels : {}
 const imageView = catalog?.ok ? catalog.image : undefined
-const imageFact = imageView?.result && state?.page === 1 ? buildImageFact(imageView.result) : null
+const imageFact = imageView?.result && state?.page === 1 ? buildImageFact(imageView.result, locale) : null
 if (isImage) Astro.response.headers.set('Cache-Control', 'private, no-store')
 const runs = state && !hasInfraError && !isTooShort && !isImage ? await recordSearchExecution({ state, total, userId }) : 0
 const indexing = !state ? { shouldIndex: true } : hasInfraError || isTooShort || isImage ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
 if (hasInfraError) Astro.response.status = 503
 
 const { tabCounts, chips, pageCount, meta: pageMeta, eyebrow, summary, prevUrl, nextUrl } =
-  buildSearchPageView({ state, landing, all, result, labels, total })
+  buildSearchPageView({ state, landing, all, result, labels, total, locale })
 const meta = isImage
-  ? { heading: 'Anime results for your image', title: 'Anime results for your image - AniDev', description: 'Anime matching an image on AniDev.' }
+  ? { heading: t('Anime results for your image'), title: t('Anime results for your image - AniDev'), description: t('Anime matching an image on AniDev.') }
   : pageMeta
 const featured = catalog?.ok ? catalog.featured : all?.featured
-const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : isImage ? 'Best match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${isImage ? 'from your image' : state?.q ? 'best match' : 'leads these filters'}`)
+const topView = featured && buildTopResultView(featured, t(state?.type === 'all' ? 'Top match' : isImage ? 'Best match' : state?.q ? '#1 result' : 'Top of this list'), `${t(SEARCH_TYPE_LABELS[featured.type])} · ${t(isImage ? 'from your image' : state?.q ? 'best match' : 'leads these filters')}`, locale)
 ---
 
 <Base title={meta.title} description={meta.description} imageUrl={config.baseImage} url={canonicalPath} noIndex={!indexing.shouldIndex} shouldFollowLinks prevUrl={prevUrl} nextUrl={nextUrl}>
   {
     hasInfraError ? (
-      <ServiceUnavailable title="We could not search right now" message="Something went wrong on our side. Please retry in a moment." retryHref={canonicalPath} />
+      <ServiceUnavailable title={t('We could not search right now')} message={t('Something went wrong on our side. Please retry in a moment.')} retryHref={canonicalPath} />
     ) : (
       <div class="page-gutter flex w-full flex-col gap-6 pt-10 pb-14">
-        <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={state ? summary : undefined} isCentered={!state} />
+        <SearchHeader eyebrow={eyebrow} heading={landing ? t('Find anything in AniDev') : meta.heading} summary={state ? summary : undefined} isCentered={!state} />
         <div class:list={[!state && 'mx-auto flex w-full max-w-170 flex-col']}>
           {!state && <PixelScene name="search" class="mx-auto w-full max-w-160" />}
           <SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} img={state?.img} />
@@ -123,7 +126,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
         {state && (
           <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
             <SearchFilters state={state} vocabulary={vocabulary} labels={labels} formId="search-form" activeCount={chips.length} />
-            <section aria-label="Results" class="group/results flex min-w-0 flex-1 flex-col gap-5">
+            <section aria-label={t('Results')} class="group/results flex min-w-0 flex-1 flex-col gap-5">
               {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} defaultView={state.type === 'music' ? 'list' : 'grid'} />}
               <SearchChips state={state} labels={labels} />
               {imageFact && total > 0 && <SearchImageFact fact={imageFact} />}

@@ -12,6 +12,7 @@
  * The wrapper carries the stable `data-home-section="continue"` key the
  * order and visibility preferences use.
  */
+import { translator } from '@shared/i18n/translate'
 import { ContinueCard } from '@components/continue-card'
 import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
 
@@ -21,13 +22,14 @@ const RAILS = [
   { id: 'manga', title: 'Continue reading', kanji: '読書' },
 ] as const
 const sizes = SHELF_RAIL_SIZES.wide
+const t = translator(Astro.locals.locale)
 ---
 
 <div data-home-section="continue" hidden>
   {
     RAILS.map(({ id, title, kanji }) => (
       <div data-continue-rail={id} hidden>
-        <ShelfRail headingId={`home-continue-${id}-heading`} title={title} kanji={kanji} shape="wide" size="lg" />
+        <ShelfRail headingId={`home-continue-${id}-heading`} title={t(title)} kanji={kanji} shape="wide" size="lg" />
       </div>
     ))
   }

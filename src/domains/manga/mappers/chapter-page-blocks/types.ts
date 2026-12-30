@@ -3,6 +3,7 @@
  *
  * @module domains/manga/mappers/chapter-page-blocks/types
  */
+import type { Locale } from '@shared/i18n/locales'
 import type { MangaChapterItem, MangaFullDetails } from '@manga/types'
 import type { ItemNav } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
@@ -25,6 +26,8 @@ export interface ChapterPageBlocksInput {
   manga: MangaFullDetails | null
   /** Reader URL of a chapter id. */
   hrefFor: (chapterId: number | string) => string
+  /** Language of the drawn copy; English when missing. */
+  locale?: Locale
 }
 
 /** Props of the chapter's `ItemContext`. */

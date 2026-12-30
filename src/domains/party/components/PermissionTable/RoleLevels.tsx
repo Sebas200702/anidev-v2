@@ -13,6 +13,7 @@ import type {
 } from '@party/types'
 import { PERMISSION_COPY } from '@party/utils/permission-copy'
 import { PERMISSION_ICONS } from './icons'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface RoleLevelsProps {
   /** Name of the role, for screen readers. */
@@ -37,11 +38,11 @@ export function RoleLevels({
               className="text-on-surface-muted size-5 shrink-0"
             />
             <span className="min-w-0 flex-1 text-sm leading-tight">
-              {PERMISSION_COPY[name].title}
+              {clientText(PERMISSION_COPY[name].title)}
             </span>
             <LevelPicker
               name={`role-${name}`}
-              label={`${PERMISSION_COPY[name].title}, ${label}`}
+              label={`${clientText(PERMISSION_COPY[name].title)}, ${label}`}
               value={levels[name]}
               onChange={(level) => onChange(name, level)}
             />

@@ -4,6 +4,7 @@
  *
  * @module shared/components/design-system/sections/ds-pixel
  */
+import { translator } from '@shared/i18n/translate'
 import { PixelScene } from '@components/pixel-scene'
 
 const scenes = [
@@ -17,18 +18,20 @@ const rules = [
   'No tile or frame behind it.',
   'People are always portraits; site users are round.',
 ]
+
+const t = translator(Astro.locals.locale)
 ---
 
 <ul class="grid gap-4 md:grid-cols-3">
   {scenes.map((scene) => (
     <li class="flex flex-col items-center gap-2">
       <PixelScene name={scene.name} class="w-58 max-w-full" />
-      <span class="text-on-surface-muted text-13">{scene.label}</span>
+      <span class="text-on-surface-muted text-13">{t(scene.label)}</span>
     </li>
   ))}
 </ul>
 <ul class="grid gap-x-6 gap-y-2 md:grid-cols-2">
   {rules.map((rule) => (
-    <li class="border-brand-600 text-on-surface-muted text-13 border-l-2 pl-3">{rule}</li>
+    <li class="border-brand-600 text-on-surface-muted text-13 border-l-2 pl-3">{t(rule)}</li>
   ))}
 </ul>

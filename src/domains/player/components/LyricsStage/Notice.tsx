@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/LyricsStage/Notice
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconMicrophone2 } from '@tabler/icons-react'
 
 const MESSAGE =
@@ -24,7 +25,7 @@ export function Notice(props: Readonly<NoticeProps>) {
       <output className={MESSAGE}>{props.children}</output>
       {props.onRetry ? (
         <button type="button" onClick={props.onRetry} className={RETRY}>
-          Retry
+          {clientText('Retry')}
         </button>
       ) : null}
     </div>
@@ -35,11 +36,11 @@ export function Notice(props: Readonly<NoticeProps>) {
 export function NoLyrics(
   props: Readonly<{ title?: string; onRetry: () => void }>
 ) {
-  const song = props.title ? `“${props.title}”` : 'this song'
+  const song = props.title ? `“${props.title}”` : clientText('this song')
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-3.5 px-8 py-6 max-sm:gap-2 max-sm:px-4 max-sm:py-3">
       <span className="font-label text-10 tracking-[0.2em] text-neutral-400 uppercase">
-        Lyrics
+        {clientText('Lyrics')}
       </span>
       <IconMicrophone2
         aria-hidden="true"
@@ -47,10 +48,11 @@ export function NoLyrics(
         className="size-12 text-neutral-500 max-sm:size-7"
       />
       <output className="max-w-[32ch] text-base text-neutral-200 max-sm:text-sm">
-        We don’t have the lyrics for {song} yet.
+        {clientText('We don’t have the lyrics for')} {song}
+        {clientText('yet.') === '.' ? '.' : ' yet.'}
       </output>
       <button type="button" onClick={props.onRetry} className={RETRY}>
-        Retry
+        {clientText('Retry')}
       </button>
     </div>
   )

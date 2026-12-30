@@ -6,6 +6,7 @@
  * @remarks The first cover is the large one. Each links to its manga. Only the
  * covers the catalog already holds are drawn, never a page of a chapter.
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomeWork } from '@search/types'
 import WelcomeArt from './art.astro'
 
@@ -13,6 +14,7 @@ interface Props {
   covers: WelcomeWork['manga'][]
 }
 
+const t = translator(Astro.locals.locale)
 const [lead, ...around] = (Astro.props as Props).covers
 const PLACES = [
   'top-[6%] left-[1%] -rotate-6',
@@ -26,13 +28,13 @@ const LINK = 'focus-visible:outline-focus absolute block focus-visible:outline-2
 <ul class="relative aspect-[76/54] w-full">
   <li class="contents">
     <a href={lead.href} class:list={[LINK, 'top-[2%] left-[27%] z-1 w-[46%] lg:top-[9%] lg:left-[31%] lg:w-[38%]']}>
-      <WelcomeArt src={lead.coverUrl} alt={`${lead.title}, manga`} width={480} height={720} sizes="(min-width: 64rem) 22vw, 46vw" fit="object-contain" class="wl-lift aspect-[2/3]" />
+      <WelcomeArt src={lead.coverUrl} alt={t('{title}, manga', { title: lead.title })} width={480} height={720} sizes="(min-width: 64rem) 22vw, 46vw" fit="object-contain" class="wl-lift aspect-[2/3]" />
     </a>
   </li>
   {around.slice(0, PLACES.length).map((manga, index) => (
     <li class="contents">
       <a href={manga.href} class:list={[LINK, 'w-[26%] lg:w-[22%]', PLACES[index]]}>
-        <WelcomeArt src={manga.coverUrl} alt={`${manga.title}, manga`} width={320} height={480} sizes="(min-width: 64rem) 13vw, 28vw" fit="object-contain" class="wl-lift aspect-[2/3]" />
+        <WelcomeArt src={manga.coverUrl} alt={t('{title}, manga', { title: manga.title })} width={320} height={480} sizes="(min-width: 64rem) 13vw, 28vw" fit="object-contain" class="wl-lift aspect-[2/3]" />
       </a>
     </li>
   ))}

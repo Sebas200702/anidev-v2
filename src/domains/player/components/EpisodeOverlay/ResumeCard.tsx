@@ -8,6 +8,7 @@
  * question and the countdown line at its foot. Hovering or focusing the card
  * holds the countdown. The question is a polite live region.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconPlayerPlayFilled } from '@tabler/icons-react'
 import { CARD_GROUND, CardBody } from './CardBody'
 import { CENTER_BUTTON_CLASS } from './CenterPlay'
@@ -45,7 +46,7 @@ export function ResumeDim({
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <button
           type="button"
-          aria-label="Continue playback"
+          aria-label={clientText('Continue playback')}
           onClick={onContinue}
           className={CENTER_BUTTON_CLASS}
         >
@@ -68,10 +69,11 @@ export function ResumeCard({
   onRestart,
   onHold,
 }: Readonly<ResumeCardProps>) {
-  const episode = number === undefined ? undefined : `Ep. ${number}`
+  const episode =
+    number === undefined ? undefined : clientText('Ep. {number}', { number })
   return (
     <fieldset
-      aria-label="Resume playback"
+      aria-label={clientText('Resume playback')}
       onPointerEnter={() => onHold?.(true)}
       onPointerLeave={() => onHold?.(false)}
       onFocus={() => onHold?.(true)}
@@ -81,7 +83,11 @@ export function ResumeCard({
       <CardBody
         imageUrl={imageUrl}
         meta={[episode, title].filter(Boolean).join(' · ') || undefined}
-        title={<span aria-live="polite">{`Resume at ${savedLabel}?`}</span>}
+        title={
+          <span aria-live="polite">
+            {clientText('Resume at {time}?', { time: savedLabel })}
+          </span>
+        }
         remaining={remaining}
       >
         <button
@@ -89,14 +95,14 @@ export function ResumeCard({
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
           onClick={onContinue}
         >
-          Continue · {seconds} s
+          {clientText('Continue ·')} {seconds} s
         </button>
         <button
           type="button"
           className={`${QUIET_GHOST_TICKET} max-sm:h-11 pointer-coarse:h-11`}
           onClick={onRestart}
         >
-          Start over
+          {clientText('Start over')}
         </button>
       </CardBody>
     </fieldset>

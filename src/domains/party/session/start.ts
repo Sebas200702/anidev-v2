@@ -10,6 +10,7 @@ import { joinParty } from './runtime'
 import { partySessionStore } from './store'
 import type { Departure } from './switch-room'
 import { toPartyItem } from '@party/utils/to-party-item'
+import { clientText } from '@shared/i18n/translate/client'
 
 interface Carried {
   items: readonly MediaItem[]
@@ -31,8 +32,8 @@ const bring = async (code: string, carried: Carried): Promise<void> => {
     toast({
       id: 'party-queue',
       kind: 'error',
-      title: 'Your queue did not come along',
-      action: { label: 'Retry', run: retry },
+      title: clientText('Your queue did not come along'),
+      action: { label: clientText('Retry'), run: retry },
     })
     return
   }

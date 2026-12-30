@@ -4,12 +4,15 @@
  *
  * @module pages/onboarding/done
  */
+import { translator } from '@shared/i18n/translate'
 import { buildAuthHref, buildOnboardingHref } from '@auth/utils/auth-href'
 import { sanitizeCallbackURL } from '@auth/utils/callback-url'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { OnboardingDone } from '@user/components/onboarding-done'
 import { loadHabitsStep } from '@user/services/onboarding'
+
+const t = translator(Astro.locals.locale)
 
 const { user } = Astro.locals
 const callbackURL = sanitizeCallbackURL(
@@ -24,8 +27,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 ---
 
 <Base
-  title="You’re all set - AniDev"
-  description="Your AniDev profile is ready."
+  title={t('You’re all set - AniDev')}
+  description={t('Your AniDev profile is ready.')}
   imageUrl={config.baseImage}
   url="/onboarding/done"
   noIndex

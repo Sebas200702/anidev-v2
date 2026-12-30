@@ -11,6 +11,7 @@
  * it is the index, which only phones show on its own. The `panel` slot takes
  * what is not a list of preferences.
  */
+import { translator } from '@shared/i18n/translate'
 import { type SettingsPage, getSettingsHref } from '@settings/catalog'
 import { isRealUser } from '@utils/client-session/real-user'
 import { SettingRow } from '@settings/components/setting-row'
@@ -20,6 +21,8 @@ import { IconArrowLeft, IconLock, IconUserPlus } from '@components/icon/icons'
 import { Icon } from '@components/icon'
 import { PixelScene } from '@components/pixel-scene'
 import { SETTINGS_HEADINGS } from './headings'
+
+const t = translator(Astro.locals.locale)
 interface Props {
   page: SettingsPage
   category: string
@@ -46,14 +49,14 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
   data-settings-page
 >
   <aside class:list={['md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto md:pr-3 md:[scrollbar-gutter:stable] scrollbar-plain', !isIndex && 'max-md:hidden']}>
-    <p class="font-heading mb-5 text-32 leading-tight font-bold tracking-tight">Preferences</p>
+    <p class="font-heading mb-5 text-32 leading-tight font-bold tracking-tight">{t('Preferences')}</p>
     {
       !isSignedIn && (
         <div class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
-          <p class="text-15">Saved only in this browser. If you clear its data, they go too.</p>
+          <p class="text-15">{t('Saved only in this browser. If you clear its data, they go too.')}</p>
           <a href={registerHref} class="button-primary mt-3 min-h-11">
             <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
-            Create account
+            {t('Create account')}
           </a>
         </div>
       )
@@ -66,18 +69,18 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
       class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus mb-3 inline-flex min-h-11 items-center gap-2 focus-visible:outline-2 md:hidden"
     >
       <Icon icon={IconArrowLeft} aria-hidden="true" class="size-5" />
-      Preferences
+      {t('Preferences')}
     </a>
     <div class="flex flex-wrap items-end justify-between gap-x-6">
       <div class="min-w-0 flex-[1_1_16rem]">
-        <p class="text-on-surface-muted text-15 font-semibold">{category}</p>
+        <p class="text-on-surface-muted text-15 font-semibold">{t(category)}</p>
         <div class="section-heading mt-1 mb-4 pt-1 pb-2">
           <h1 class="section-title font-heading text-32 leading-tight font-bold tracking-tight">
-            <span class="section-text min-w-0">{page.title}</span>{kanji && <Fragment>&nbsp;<span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span></Fragment>}
+            <span class="section-text min-w-0">{t(page.title)}</span>{kanji && <Fragment>&nbsp;<span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span></Fragment>}
           </h1>
         </div>
         <p class:list={['text-on-surface-muted mt-1.5', !isBare && 'mb-6']}>
-          {page.description}
+          {t(page.description)}
         </p>
       </div>
       {heading?.scene && <PixelScene name={heading.scene} class={`mx-auto mb-6 ${heading.sceneClass}`} />}
@@ -86,10 +89,10 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
       isLocked ? (
         <div class="border-border-strong rounded-editorial flex flex-col items-center gap-5 border-2 border-dashed px-6 py-14 text-center">
           <Icon icon={IconLock} aria-hidden="true" class="text-on-surface-muted size-9" />
-          <p class="max-w-96 text-lg">This page appears with your account.</p>
+          <p class="max-w-96 text-lg">{t('This page appears with your account.')}</p>
           <a href={registerHref} class="button-primary min-h-11">
             <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
-            Create account
+            {t('Create account')}
           </a>
         </div>
       ) : (
@@ -99,7 +102,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
           {page.blocks.map(({ title, settings }) => (
             <section class:list={[!page.isPanelFirst && 'not-first:mt-9']}>
               {title && (
-                <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">{title}</h2>
+                <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">{t(title)}</h2>
               )}
               {settings.map((setting) => (
                 <SettingRow setting={setting} isSignedIn={isSignedIn} />

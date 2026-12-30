@@ -10,6 +10,8 @@ import { IconArrowRight, IconPlayerPlay } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import QuizChoice from './quiz-choice.astro'
 import type { QuizRound } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   round: QuizRound
@@ -24,24 +26,24 @@ const { round, isHidden, hasNext } = Astro.props
   <div class="grid grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
     {round.choices.map((choice) => <QuizChoice {...choice} />)}
   </div>
-  <p data-quiz-hint hidden class="text-on-surface text-15 [&:has(~[data-quiz-slot]>*)]:hidden">Press play, then pick the anime it opens.</p>
-  <noscript><p class="text-on-surface text-15">Pick an anime to see its themes.</p></noscript>
+  <p data-quiz-hint hidden class="text-on-surface text-15 [&:has(~[data-quiz-slot]>*)]:hidden">{t('Press play, then pick the anime it opens.')}</p>
+  <noscript><p class="text-on-surface text-15">{t('Pick an anime to see its themes.')}</p></noscript>
   <div data-quiz-slot></div>
   <template data-quiz-reveal>
-    <div data-sentence={`It was ${round.songTitle} by ${round.artists}, opening of ${round.answerTitle}.`} class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div data-sentence={t('It was {song} by {artists}, opening of {anime}.', { song: round.songTitle, artists: round.artists, anime: round.answerTitle })} class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <p class="flex min-w-0 flex-1 basis-48 flex-col">
         <span class="font-heading text-22 leading-tight font-bold wrap-anywhere lg:text-28">{round.songTitle}</span>
-        <span class="text-13">{round.artists} · Opening, {round.answerTitle}</span>
+        <span class="text-13">{round.artists} · {t('Opening, {anime}', { anime: round.answerTitle })}</span>
       </p>
       <span class="flex flex-wrap gap-3">
         <a href={round.songHref} data-theme-play={round.audioUrl} data-theme-title={round.songTitle} data-theme-artist={round.artists} data-theme-cover={round.coverUrl} aria-pressed="false" class="button-primary min-h-11 gap-2">
           <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
-          Play the full song
+          {t('Play the full song')}
         </a>
         {
           hasNext && (
             <button type="button" data-quiz-next class="button-secondary min-h-11 gap-2">
-              Next one
+              {t('Next one')}
               <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
             </button>
           )

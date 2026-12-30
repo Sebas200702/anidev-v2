@@ -1,12 +1,23 @@
 // Every vendored Anime4K shader opens with the same MIT notice, and each one
 // is its own lazy chunk, so the client carried six copies of it. This plugin
 // keeps one copy in a shared module and joins it back in front of each shader:
-// the shipped text is byte for byte the vendored file, notice included.
+// the notice ships as vendored and the code only loses indentation and
+// padding.
 import { readFileSync } from 'node:fs'
 
 const NOTICE_ID = 'virtual:anime4k-notice'
 const SHADER = /[\\/]anime4k[\\/]vendor[\\/][^\\/?]+\.glsl\?raw$/
 const FIRST_PASS = '//!DESC'
+
+// Indentation, padding and the 0 of `0.5` mean nothing to GLSL or to WGSL.
+// `//!` lines are mpv directives whose spaces do separate tokens.
+const compact = (/** @type {string} */ body) =>
+  body
+    .replace(/^[ \t]+/gm, '')
+    .replaceAll(', ', ',')
+    .replace(/^(?!\/\/).*$/gm, (line) =>
+      line.replace(/ (\+=|=|\*|\+) /g, '$1').replace(/\b0\.(?=\d)/g, '.')
+    )
 
 export const anime4kNotice = () => {
   // Filled by the first shader load, which always precedes the notice's.
@@ -32,7 +43,7 @@ export const anime4kNotice = () => {
 
       return [
         `import notice from ${JSON.stringify(NOTICE_ID)}`,
-        `export default notice + ${JSON.stringify(text.slice(header.length))}`,
+        `export default notice + ${JSON.stringify(compact(text.slice(header.length)))}`,
       ].join('\n')
     },
   }

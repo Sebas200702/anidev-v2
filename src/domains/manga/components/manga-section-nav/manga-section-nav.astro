@@ -16,6 +16,7 @@
  * <MangaSectionNav sections={[{ id: 'overview', label: 'Overview' }]} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 interface Section {
   /** Id of the page section the tab jumps to. */
   id: string
@@ -27,6 +28,7 @@ interface Props {
 }
 
 const { sections } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const safeIds = sections
   .map(({ id }) => id)
   .filter((id) => /^[a-z0-9-]+$/i.test(id))
@@ -49,7 +51,7 @@ const navCss =
 {
   sections.length > 1 && (
     <nav
-      aria-label="Manga sections"
+      aria-label={t('Manga sections')}
       data-manga-tabs
       class="border-border mx-auto mt-9 max-w-[100rem] border-b px-4 md:px-8"
     >
@@ -60,7 +62,7 @@ const navCss =
               href={`#${id}`}
               class="font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
-              {label}
+              {t(label)}
             </a>
           </li>
         ))}

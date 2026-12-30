@@ -18,6 +18,8 @@
  *   viewAllHref="/manga/2/berserk/related" />
  * ```
  */
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import {
@@ -40,6 +42,7 @@ interface Props {
 }
 
 const { anime, works, limit, viewAllHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { shown, total, hasMore } = summarizeItems(
   buildRelatedItems(anime, works),
   limit
@@ -51,10 +54,10 @@ const SUMMARY_GRID = 'grid-cols-2 @lg:grid-cols-4 @3xl:grid-cols-6'
 
 <DetailSection
   id="related"
-  title="Related"
+  title={t('Related')}
   viewAllHref={hasMore ? viewAllHref : undefined}
-  viewAllLabel={`View all ${total}`}
-  count={isFull ? `${total} ${total === 1 ? 'title' : 'titles'}` : undefined}
+  viewAllLabel={t('View all {count}', { count: total })}
+  count={isFull ? `${total} ${total === 1 ? t('title') : t('titles')}` : undefined}
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
@@ -69,7 +72,7 @@ const SUMMARY_GRID = 'grid-cols-2 @lg:grid-cols-4 @3xl:grid-cols-6'
         shown.map(({ key, label, anime: card, row }) => (
           <li class="flex min-w-0 flex-col gap-1 [&>article]:max-w-none">
             {card ? <AnimeCard anime={card} /> : <SearchBookCard row={row!} />}
-            <span class="card-meta">{label}</span>
+            <span class="card-meta">{localizeValue(Astro.locals.locale, label)}</span>
           </li>
         ))
       }

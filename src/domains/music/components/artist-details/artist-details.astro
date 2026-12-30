@@ -37,6 +37,8 @@ import {
   getArtistPortrait,
 } from './helpers'
 import type { ArtistDetailsProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { tab, slug, artist, sections, page, descriptionLinks, isTmdbSourced } =
   Astro.props as Props
@@ -46,7 +48,7 @@ const tabs = getAvailableArtistTabs({
   anime: artist.anime,
   voices: voiceRoles,
   media: sections.media?.length ?? 0,
-}).map((link) => ({
+}, Astro.locals.locale).map((link) => ({
   ...link,
   href: buildArtistTabHref({ id: artist.id, slug, tab: link.id }),
 }))
@@ -56,17 +58,17 @@ const hasLead = tab === 'overview' && Boolean(artist.about)
 
 <EntityPage
   title={artist.name}
-  kicker={buildArtistKicker(artist, voiceRoles > 0)}
-  subtitle={buildArtistSubtitle(artist)}
+  kicker={buildArtistKicker(artist, voiceRoles > 0, Astro.locals.locale)}
+  subtitle={buildArtistSubtitle(artist, Astro.locals.locale)}
   imageUrl={portrait}
   imageAlt={artist.name}
   initials={artist.name}
   imageShape="portrait"
   backdropUrl={artist.backdropUrl ?? undefined}
-  stat={buildArtistStat(artist)}
+  stat={buildArtistStat(artist, Astro.locals.locale)}
   tabs={tabs}
   activeTab={tab}
-  label="Artist"
+  label={t('Artist')}
   hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
@@ -79,7 +81,7 @@ const hasLead = tab === 'overview' && Boolean(artist.about)
     isTmdbSourced={isTmdbSourced}
   />
   {hasLead && (
-    <EntitySection slot="lead" id="about" title="About" kanji="紹介">
+    <EntitySection slot="lead" id="about" title={t('About')} kanji="紹介">
       <AboutText id="about" text={artist.about ?? ''} links={descriptionLinks} />
       {artist.aboutUrl && <WikipediaCredit href={artist.aboutUrl} />}
     </EntitySection>

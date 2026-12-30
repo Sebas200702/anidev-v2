@@ -3,10 +3,11 @@
  *
  * @module domains/anime/components/calendar-season/helpers
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { CalendarSeasonAnime } from '@anime/types'
 import {
   formatClock,
-  MONTH_NAMES,
+  monthName,
   WEEKDAY_NAMES,
 } from '@anime/utils/calendar-time'
 import type { PremierePrecision } from '@utils/premiere-date'
@@ -21,7 +22,7 @@ export const SEASON_TILES = [
 /** `Fridays 23:00` in Japan; `null` without a weekday, as for movies. */
 export const slotLine = ({ day, minutes }: CalendarSeasonAnime) => {
   if (day === null) return null
-  const name = `${WEEKDAY_NAMES[day]}s`
+  const name = clientText(`${WEEKDAY_NAMES[day]}s`)
   return minutes === null ? name : `${name} ${formatClock(minutes)}`
 }
 
@@ -35,10 +36,12 @@ export const premiereDate = (
 ) => {
   if (!airedFrom) return null
   const year = airedFrom.slice(0, 4)
-  if (precision === 'year') return { big: year, top: 'Date', bottom: 'TBA' }
-  const month = MONTH_NAMES[Number(airedFrom.slice(5, 7)) - 1].slice(0, 3)
+  if (precision === 'year') {
+    return { big: year, top: clientText('Date'), bottom: clientText('TBA') }
+  }
+  const month = monthName(airedFrom).slice(0, 3)
   return precision === 'month'
-    ? { big: month, top: year, bottom: 'Day TBA' }
+    ? { big: month, top: year, bottom: clientText('Day TBA') }
     : { big: airedFrom.slice(8, 10), top: month, bottom: year }
 }
 

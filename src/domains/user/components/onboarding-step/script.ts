@@ -3,6 +3,9 @@
  *
  * @module domains/user/components/onboarding-step/script
  */
+import { clientText } from '@shared/i18n/translate/client'
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
 import { setFormAlert } from '@components/form-alert/script'
 import { isFormPending, setFormPending } from '@components/submit-button/script'
 import type { Draft } from '@utils/form-draft'
@@ -63,11 +66,13 @@ export const bindOnboardingForm = (
     if (signal.aborted) return
     if (isSaved) {
       draft?.clear()
-      window.location.assign(form.dataset.next || '/')
+      window.location.assign(
+        localizeHref(form.dataset.next || '/', pageLocale())
+      )
       return
     }
     setFormPending(form, false)
-    setFormAlert(form, FAILED)
+    setFormAlert(form, clientText(FAILED))
   }
   form.addEventListener('submit', onSubmit, { signal })
   setFormPending(form, false)

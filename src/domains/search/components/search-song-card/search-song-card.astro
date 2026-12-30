@@ -13,6 +13,8 @@
  * store menu end the row. While it plays, a progress line runs under it; from
  * 900px of row width the waveform and clock show instead.
  */
+import { localizeUnknown } from '@shared/i18n/format'
+import { serverWords } from '@search/utils/server-words'
 import { CardRow } from '@components/card-row'
 import type { PicturePriority } from '@components/picture/priority'
 import { QueueAddButton } from '@components/queue-add-button'
@@ -41,9 +43,11 @@ interface Props {
 }
 
 const { row, priority } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const queueRequest = getRowQueueRequest(row)
+const title = localizeUnknown(Astro.locals.locale, row.title)
 ---
 
 <article {...{ [THEME_CARD_ATTRIBUTE]: '' }} data-preview-card={row.audioUrl ? '' : undefined} class="song-row group/song">
@@ -52,7 +56,12 @@ const queueRequest = getRowQueueRequest(row)
       <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="song-row-play" />
     </span>
   )}
-  <CardRow title={row.title} titleHref={row.href} meta={getSongMetaLine(row)} thumb="square">
+  <CardRow title={title} titleHref={row.href} meta={getSongMetaLine(row)
+      .split(' · ')
+      .map((part) =>
+        part.replace(/^(Opening|Ending|Theme)\b/, (word) => words.text(word))
+      )
+      .join(' · ')} thumb="square">
     <SongArt slot="thumb" imageUrl={row.imageUrl} size={64} priority={priority} />
     <Fragment slot="tag">
       {row.isPlayable === false && <SongNoAudio />}
@@ -70,9 +79,9 @@ const queueRequest = getRowQueueRequest(row)
     </span>
     <span class="song-row-actions">
       {queueRequest && <QueueAddButton request={queueRequest} class="song-row-action" />}
-      <SongStoresMenu stores={stores} title={row.title} class="song-row-action" />
+      <SongStoresMenu stores={stores} title={title} class="song-row-action" />
     </span>
   </CardRow>
   {row.audioUrl && <span class="song-row-progress" aria-hidden="true"></span>}
-  {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} artist={row.subtitle} coverUrl={row.imageUrl} />}
+  {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={title} artist={row.subtitle} coverUrl={row.imageUrl} />}
 </article>

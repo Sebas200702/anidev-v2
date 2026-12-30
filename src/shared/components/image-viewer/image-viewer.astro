@@ -27,6 +27,7 @@
  *
  * @see {@link openViewer}
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconChevronLeft, IconChevronRight, IconDownload, IconRotate, IconRotateClockwise, IconX, IconZoomIn, IconZoomOut, IconZoomReset } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
@@ -36,6 +37,7 @@ import ViewerButton from './viewer-button.astro'
 import ViewerStates from './viewer-states.astro'
 
 const { group, label = DEFAULT_VIEWER_LABEL } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const idBase = `image-viewer-${group.replace(/[^\w-]/g, '-')}`
 const icon = { class: 'size-5', strokeWidth: 2, 'aria-hidden': true }
 const sideButton = 'bg-surface/80 border-solid backdrop-blur-sm'
@@ -60,7 +62,7 @@ const sideButton = 'bg-surface/80 border-solid backdrop-blur-sm'
     class="border-border flex items-center gap-2 border-b px-3 py-2 sm:gap-3 sm:px-5"
   >
     <div class="min-w-0 flex-1">
-      <p id={`${idBase}-label`} class="plate-label">{label}</p>
+      <p id={`${idBase}-label`} class="plate-label">{t(label)}</p>
       <h2
         id={`${idBase}-title`}
         data-viewer-heading

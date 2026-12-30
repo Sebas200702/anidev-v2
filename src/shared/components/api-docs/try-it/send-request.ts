@@ -4,13 +4,14 @@
  * @module shared/components/api-docs/try-it/send-request
  */
 import { prettyJson } from '@shared/content/api-docs/json-tokens'
+import { clientText } from '@shared/i18n/translate/client'
 import type { TryResult } from './types'
 
 const retryNotice = (header: string | null) => {
   const seconds = Number(header)
   return Number.isFinite(seconds) && seconds > 0
-    ? `Rate limited. Try again in ${seconds}s.`
-    : 'Rate limited. Wait a moment and try again.'
+    ? clientText('Rate limited. Try again in {seconds}s.', { seconds })
+    : clientText('Rate limited. Wait a moment and try again.')
 }
 
 /**
@@ -61,7 +62,9 @@ export const sendRequest = async (
       ms: Math.round(now() - started),
       bytes: 0,
       body: '',
-      notice: 'Network error: the request did not reach the server.',
+      notice: clientText(
+        'Network error: the request did not reach the server.'
+      ),
     }
   }
 }

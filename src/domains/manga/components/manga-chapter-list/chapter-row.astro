@@ -9,6 +9,7 @@
  * `data-state` (`current` or `read`) from the saved progress; the current line
  * comes from `card-row.css`, the dimming of read rows from here.
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
@@ -23,8 +24,9 @@ interface Props {
 }
 
 const { malId, chapter, queue } = Astro.props as Props
-const title = chapter.title ?? `Chapter ${chapter.number}`
-const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt) : undefined
+const t = translator(Astro.locals.locale)
+const title = chapter.title ?? t('Chapter {number}', { number: chapter.number })
+const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt, Astro.locals.locale) : undefined
 ---
 
 <li
@@ -35,7 +37,10 @@ const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt) : unde
     href={buildChapterHref(malId, chapter.id)}
     data-chapter-id={chapter.id}
     data-chapter-number={chapter.number}
-    aria-label={`Chapter ${chapter.number}: ${title}`}
+    aria-label={t('Chapter {number}: {title}', {
+      number: chapter.number,
+      title,
+    })}
     class="focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 items-center gap-3 p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 md:gap-4"
   >
     <span class="font-label text-on-surface group-data-[state=current]/row:text-brand-300 group-data-[state=read]/row:text-on-surface-muted w-11 shrink-0 text-right text-base font-bold tabular-nums md:w-15">
@@ -54,7 +59,7 @@ const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt) : unde
         <time datetime={chapter.publishedAt!} class="card-meta">{date}</time>
       )}
       <span class="hidden group-data-[state=current]/row:block">
-        <span class="card-meta text-on-surface!">Continue</span>
+        <span class="card-meta text-on-surface!">{t('Continue')}</span>
       </span>
     </span>
   </a>

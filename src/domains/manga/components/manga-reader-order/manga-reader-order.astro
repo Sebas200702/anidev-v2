@@ -9,7 +9,10 @@
  * <MangaReaderOrder entries={readingOrder} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { OrderPath, type OrderPathEntry } from '@components/order-path'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   entries: OrderPathEntry[]
@@ -21,9 +24,9 @@ const { entries } = Astro.props as Props
 <OrderPath
   volume
   headingId="reading-order-heading"
-  title="Reading order"
+  title={t('Reading order')}
   kanji="読む順"
-  orderName="publication order"
-  nowLabel="Now reading"
+  orderName={t('publication order')}
+  nowLabel={t('Now reading')}
   entries={entries}
 />

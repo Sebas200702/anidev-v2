@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/calendar-week/helpers
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { NextOnAir } from '@anime/components/calendar-hero/types'
 import type { CalendarEpisode } from '@anime/types'
 import {
@@ -53,8 +54,11 @@ const placeCards = <T>(list: T[], isShown: (entry: T) => boolean) => {
 const chapterNote = (cards: number, total: number) => {
   if (total === 0) return ''
   return cards < total
-    ? `${cards} most followed of ${total} chapters`
-    : `${total} chapters`
+    ? clientText('{shown} most followed of {total} chapters', {
+        shown: cards,
+        total,
+      })
+    : clientText('{count} chapters', { count: total })
 }
 
 /** The week of one kind; `totals` counts both, without the days around it. */

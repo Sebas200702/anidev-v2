@@ -13,19 +13,22 @@ import { SectionHeading } from '@components/section-heading'
 import { ViewSwitch } from '@components/view-switch'
 import { RoomCard, RoomRow } from '@party/components/room-card'
 import type { PartyRoomPreview } from '@party/services/preview'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   rooms: Promise<PartyRoomPreview[] | null>
   createModalId: string
 }
 
+const t = translator(Astro.locals.locale)
+
 const rooms = await Astro.props.rooms
 const count = rooms?.length ?? 0
 ---
 
 <section id="rooms" aria-labelledby="party-rooms" data-view-root="grid" class="scroll-mt-24">
-  <SectionHeading variant="lobby" headingId="party-rooms" title="Open rooms" kanji="公開">
-    {count > 0 && <span slot="meta" class="plate-label">{count} live</span>}
+  <SectionHeading variant="lobby" headingId="party-rooms" title={t('Open rooms')} kanji="公開">
+    {count > 0 && <span slot="meta" class="plate-label">{t('{count} live', { count })}</span>}
     {count > 0 && <ViewSwitch slot="tools" name="party-rooms-view" />}
   </SectionHeading>
   {
@@ -49,15 +52,15 @@ const count = rooms?.length ?? 0
     ) : (
       <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
         <p class="font-heading text-lg font-bold">
-          {rooms ? 'No open rooms right now' : 'The rooms could not be loaded'}
+          {rooms ? t('No open rooms right now') : t('The rooms could not be loaded')}
         </p>
         <p class="text-on-surface-muted max-w-[52ch] text-sm">
           {rooms
-            ? 'Open a public one and it shows up here for everybody. Rooms with a code work too.'
-            : 'You can still create one or go in with a code. Reload to try again.'}
+            ? t('Open a public one and it shows up here for everybody. Rooms with a code work too.')
+            : t('You can still create one or go in with a code. Reload to try again.')}
         </p>
         <button type="button" data-modal-open={Astro.props.createModalId} class="button-secondary min-h-11">
-          Create a room
+          {t('Create a room')}
         </button>
       </div>
     )

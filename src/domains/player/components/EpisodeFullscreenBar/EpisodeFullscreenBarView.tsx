@@ -9,6 +9,7 @@
  * after the last pointer movement while playing. Settings open the aside,
  * which portals into the fullscreen element.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import { SettingsGear } from '@player/components/ControlBar'
@@ -67,7 +68,7 @@ export function EpisodeFullscreenBarView(
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            aria-label={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? clientText('Pause') : clientText('Play')}
             className={BUTTON_CLASS}
             onClick={props.onToggle}
           >
@@ -79,7 +80,7 @@ export function EpisodeFullscreenBarView(
           </button>
           <button
             type="button"
-            aria-label="Previous"
+            aria-label={clientText('Previous')}
             disabled={!props.canPrevious}
             className={BUTTON_CLASS}
             onClick={props.onPrevious}
@@ -88,7 +89,7 @@ export function EpisodeFullscreenBarView(
           </button>
           <button
             type="button"
-            aria-label="Next"
+            aria-label={clientText('Next')}
             disabled={!props.canNext}
             className={BUTTON_CLASS}
             onClick={props.onNext}
@@ -122,7 +123,7 @@ export function EpisodeFullscreenBarView(
           ) : null}
           <button
             type="button"
-            aria-label="Picture in picture"
+            aria-label={clientText('Picture in picture')}
             disabled={!props.canPip}
             className={`${BUTTON_CLASS} max-sm:hidden`}
             onClick={props.onPip}
@@ -131,7 +132,7 @@ export function EpisodeFullscreenBarView(
           </button>
           <button
             type="button"
-            aria-label="Exit fullscreen"
+            aria-label={clientText('Exit fullscreen')}
             className={BUTTON_CLASS}
             onClick={props.onFullscreen}
           >

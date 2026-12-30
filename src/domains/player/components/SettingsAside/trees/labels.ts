@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/labels
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { SettingsRowSpec } from '@player/components/SettingsAside/types'
 
 /** `1080` → `1080p`. */
@@ -10,7 +11,7 @@ export const heightLabel = (height: number): string => `${height}p`
 
 /** Quality row value: `Auto` or the pinned height. */
 export const qualityValue = (quality: 'auto' | number): string =>
-  quality === 'auto' ? 'Auto' : heightLabel(quality)
+  quality === 'auto' ? clientText('Auto') : heightLabel(quality)
 
 /** Speed row value: `1× · Normal`, or the rate. */
 export const rateValue = (rate: number): string =>

@@ -11,6 +11,7 @@ import { SectionHeading } from '@components/section-heading'
 import type { PartyAccessType } from '@party/types'
 import { INVITE_MODAL_ID } from './constants'
 import InviteCard from './invite-card.astro'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   code: string
@@ -20,13 +21,15 @@ interface Props {
   artworkUrl?: string
 }
 
+const t = translator(Astro.locals.locale)
+
 const room = Astro.props as Props
 ---
 
 <section aria-labelledby="party-invite-title" class="flex min-w-0 flex-col gap-5 max-md:hidden">
-  <SectionHeading headingId="party-invite-title" title="Invite friends" kanji="招待" size="lg" />
+  <SectionHeading headingId="party-invite-title" title={t('Invite friends')} kanji="招待" size="lg" />
   <InviteCard {...room} />
 </section>
-<Modal id={INVITE_MODAL_ID} label="Invite friends" placement="bottom">
+<Modal id={INVITE_MODAL_ID} label={t('Invite friends')} placement="bottom">
   <InviteCard {...room} layout="sheet" />
 </Modal>

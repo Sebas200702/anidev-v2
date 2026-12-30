@@ -5,6 +5,7 @@
  * @module domains/search/components/search-landing/landing-trending
  * @remarks Two columns read top to bottom from `lg`, one list below.
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { picturePriority } from '@components/picture/priority'
 import { MEDIA_THUMB_WIDTHS, toSizedMediaUrl } from '@utils/media-variant'
@@ -17,10 +18,11 @@ interface Props {
 }
 
 const { trending } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby="search-trending" class="flex flex-col gap-4">
-  <SectionHeading headingId="search-trending" title="Trending this week" kanji="急上昇" />
+  <SectionHeading headingId="search-trending" title={t('Trending this week')} kanji="急上昇" />
   <ol class="grid gap-2 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--rows),auto)] lg:gap-x-6" style={`--rows:${Math.ceil(trending.length / 2)}`}>
     {trending.map(({ query, type, href, imageUrl }, index) => (
       <li class="min-w-0">
@@ -31,7 +33,7 @@ const { trending } = Astro.props as Props
           </span>
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="group-hover/trend:text-editorial-ink truncate text-15 font-semibold text-neutral-50">{query}</span>
-            <span class="font-label text-10 tracking-[0.14em] text-neutral-400 uppercase">{SEARCH_TYPE_LABELS[type]}</span>
+            <span class="font-label text-10 tracking-[0.14em] text-neutral-400 uppercase">{t(SEARCH_TYPE_LABELS[type])}</span>
           </span>
         </a>
       </li>

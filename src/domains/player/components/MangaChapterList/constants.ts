@@ -8,6 +8,6 @@ import type { ChapterRowState } from './chapter-rows'
 /** State tag shown at the right of a row; unread rows show none. */
 export const STATE_LABELS: Record<ChapterRowState, string> = {
   read: 'Read',
-  current: 'Reading',
+  current: 'Reading::now',
   unread: '',
 }

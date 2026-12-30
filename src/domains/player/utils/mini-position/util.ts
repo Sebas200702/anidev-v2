@@ -8,6 +8,7 @@
  * safe margin and the sticky header are subtracted. It therefore survives
  * resizes, rotation and reloads without ever leaving the viewport.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { MINI_KEY_STEP_PX, MINI_MARGIN_PX } from '@player/constants'
 import type { MiniPlace } from '@player/types'
 
@@ -124,10 +125,13 @@ const describeAxis = (value: number, low: string, high: string): string => {
   return value > 66 ? high : ''
 }
 
-/** Spanish description of a position, announced through `aria-live`. */
+/** Description of a position, announced through `aria-live`. */
 export const describePosition = ({ x, y }: PercentPosition): string => {
-  const horizontal = describeAxis(x, 'a la izquierda', 'a la derecha')
-  const vertical = describeAxis(y, 'arriba', 'abajo')
-  if (!horizontal && !vertical) return 'en el centro'
-  return [vertical, horizontal].filter(Boolean).join(' ')
+  const horizontal = describeAxis(x, 'left', 'right')
+  const vertical = describeAxis(y, 'top', 'bottom')
+  if (vertical && horizontal)
+    return clientText(`at the ${vertical} ${horizontal}`)
+  if (vertical) return clientText(`at the ${vertical}`)
+  if (horizontal) return clientText(`on the ${horizontal}`)
+  return clientText('in the middle')
 }

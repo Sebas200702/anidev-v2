@@ -11,6 +11,8 @@
 import { IconClockHour4, IconTrendingUp } from '@components/icon/icons'
 import { PixelSceneFile } from '@components/pixel-scene'
 import { Icon } from '@components/icon'
+import { quickSearchMessages } from './messages'
+const t = quickSearchMessages(Astro.locals.locale)
 ---
 
 <section
@@ -20,10 +22,10 @@ import { Icon } from '@components/icon'
   <div data-qs-intro class="flex flex-col items-center gap-2 text-center">
     <PixelSceneFile name="search" class="w-64 max-w-full" />
     <p class="font-heading text-on-surface text-base font-semibold">
-      Start your search
+      {t.start}
     </p>
     <p class="text-on-surface-muted max-w-xs text-sm">
-      Type at least 3 letters to begin searching.
+      {t.minLetters}
     </p>
   </div>
   <div
@@ -33,7 +35,7 @@ import { Icon } from '@components/icon'
   >
     <h2 class="plate-label flex items-center gap-2">
       <Icon icon={IconTrendingUp} aria-hidden="true" class="size-3.5" strokeWidth={1.5} />
-      Trending searches
+      {t.trending}
     </h2>
     <ul data-qs-trending-list class="flex flex-wrap justify-center gap-2"></ul>
   </div>
@@ -45,14 +47,14 @@ import { Icon } from '@components/icon'
           class="size-3.5"
           strokeWidth={1.5}
         />
-        Recent
+        {t.recent}
       </h2>
       <button
         type="button"
         data-qs-clear
         class="font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus px-1 py-1 text-11 tracking-[0.15em] uppercase focus-visible:outline-2"
       >
-        Clear
+        {t.clear}
       </button>
     </div>
     <ul data-qs-history-list class="flex flex-col"></ul>

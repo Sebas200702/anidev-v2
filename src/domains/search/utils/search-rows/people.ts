@@ -8,10 +8,7 @@ import { formatPersonName } from '@utils/person-name'
 import { isRaw, joinMeta, positive, text, type Raw } from './guards'
 import { UNKNOWN_CHARACTER_ROLE } from './constants'
 import type { QuickSearchRow } from './types'
-import {
-  buildArtistSlug,
-  buildArtistTabHref,
-} from '@music/utils/artist-page-tab'
+import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-href'
 
 const count = (value: unknown, unit: string) => {
   const amount = positive(value)

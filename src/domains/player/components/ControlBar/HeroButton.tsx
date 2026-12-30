@@ -3,14 +3,15 @@
  *
  * @module domains/player/components/ControlBar/HeroButton
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
 import type { PlaybackStatus } from '@player/types'
 import { IconBroadcast } from '@tabler/icons-react'
 import { lockedLabel } from './locked'
 
 const heroLabel = (status: PlaybackStatus) => {
-  if (status === 'loading') return 'Loading'
-  return status === 'playing' ? 'Pause' : 'Play'
+  if (status === 'loading') return clientText('Loading')
+  return status === 'playing' ? clientText('Pause') : clientText('Play')
 }
 
 /** Props of {@link HeroButton}. */

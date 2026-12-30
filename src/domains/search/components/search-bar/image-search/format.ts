@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/format
  */
+import { clientText } from '@shared/i18n/translate/client'
 
 /** `75` → `1:15` (a trace.moe scene bound). */
 export function formatTimestamp(seconds: number): string {
@@ -21,7 +22,8 @@ export function formatSceneMoment(scene: {
   at?: number
   segment?: 'op' | 'ed'
 }): string {
-  if (scene.segment) return scene.segment === 'op' ? 'Opening' : 'Ending'
+  if (scene.segment)
+    return scene.segment === 'op' ? clientText('Opening') : clientText('Ending')
   return `EP ${scene.episode} · ${formatTimestamp(scene.at ?? 0)}`
 }
 

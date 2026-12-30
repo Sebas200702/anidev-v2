@@ -6,6 +6,7 @@
  * Media items get play/pause, next and queue; a manga chapter is read, so it
  * gets previous and next page and no playback or queue buttons (FIG. 29).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
 import {
   IconList,
@@ -43,7 +44,7 @@ export function MobileBarControls(props: Readonly<Props>) {
       {isReader ? (
         <button
           type="button"
-          aria-label="Previous page"
+          aria-label={clientText('Previous page')}
           className={BUTTON}
           onClick={props.onPrevious}
         >
@@ -56,7 +57,7 @@ export function MobileBarControls(props: Readonly<Props>) {
       ) : (
         <button
           type="button"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isPlaying ? clientText('Pause') : clientText('Play')}
           aria-busy={props.isBusy || undefined}
           className={BUTTON}
           onClick={props.onToggle}
@@ -70,7 +71,7 @@ export function MobileBarControls(props: Readonly<Props>) {
       )}
       <button
         type="button"
-        aria-label={isReader ? 'Next page' : 'Next'}
+        aria-label={isReader ? clientText('Next page') : clientText('Next')}
         className={BUTTON}
         onClick={props.onNext}
       >
@@ -83,7 +84,7 @@ export function MobileBarControls(props: Readonly<Props>) {
       {isReader ? null : (
         <button
           type="button"
-          aria-label="View queue"
+          aria-label={clientText('View queue')}
           className={BUTTON}
           onClick={props.onQueue}
         >
@@ -93,7 +94,7 @@ export function MobileBarControls(props: Readonly<Props>) {
       {props.onClose ? (
         <button
           type="button"
-          aria-label={props.closeLabel ?? 'Close player'}
+          aria-label={props.closeLabel ?? clientText('Close player')}
           className={BUTTON}
           onClick={(event) => props.onClose?.(event.currentTarget)}
         >

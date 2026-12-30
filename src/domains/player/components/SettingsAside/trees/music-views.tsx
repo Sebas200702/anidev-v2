@@ -1,8 +1,8 @@
 /**
  * Detail views of the music settings.
- *
  * @module domains/player/components/SettingsAside/trees/music-views
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconBadgeHd,
   IconClock,
@@ -26,16 +26,20 @@ type Props = Readonly<{ input: MusicSettingsInput }>
 export function ModeView({ input }: Props) {
   const chosen = input.pendingMode ?? input.mode
   return (
-    <OptionGroup title="View as" icon={IconMovie}>
+    <OptionGroup title={clientText('View as')} icon={IconMovie}>
       <SettingsOption
-        label="Audio"
-        hint="Cover and lyrics"
+        label={clientText('Audio')}
+        hint={clientText('Cover and lyrics')}
         isChosen={chosen === 'audio'}
         onPick={() => input.onMode('audio')}
       />
       <SettingsOption
-        label="Video"
-        hint={input.hasVideo ? 'The music video' : 'No video for this song'}
+        label={clientText('Video')}
+        hint={
+          input.hasVideo
+            ? clientText('The music video')
+            : clientText('No video for this song')
+        }
         isChosen={chosen === 'video'}
         isDisabled={!input.hasVideo}
         onPick={() => input.onMode('video')}
@@ -44,10 +48,9 @@ export function ModeView({ input }: Props) {
   )
 }
 
-/** The recordings of this song. */
 export function VersionView({ input }: Props) {
   return (
-    <OptionGroup title="Version" icon={IconVersions}>
+    <OptionGroup title={clientText('Version')} icon={IconVersions}>
       {input.versions.map((version) => (
         <SettingsOption
           key={version}
@@ -64,7 +67,7 @@ export function VersionView({ input }: Props) {
 export function VideoQualityView({ input }: Props) {
   const current = input.resolution ?? input.resolutions[0]
   return (
-    <OptionGroup title="Video quality" icon={IconBadgeHd}>
+    <OptionGroup title={clientText('Video quality')} icon={IconBadgeHd}>
       {input.resolutions.map((resolution) => (
         <SettingsOption
           key={resolution}
@@ -81,19 +84,22 @@ export function VideoQualityView({ input }: Props) {
 export function SoundView({ input }: Props) {
   return (
     <>
-      <OptionGroup title="Crossfade between tracks" icon={IconTransitionRight}>
+      <OptionGroup
+        title={clientText('Crossfade between tracks')}
+        icon={IconTransitionRight}
+      >
         {CROSSFADE_CHOICES.map((seconds) => (
           <SettingsOption
             key={seconds}
-            label={seconds > 0 ? `${seconds} s` : 'No crossfade'}
+            label={seconds > 0 ? `${seconds} s` : clientText('No crossfade')}
             isChosen={seconds === input.crossfadeSeconds}
             onPick={() => input.onCrossfade(seconds)}
           />
         ))}
       </OptionGroup>
       <SettingsSwitch
-        label="Level the volume"
-        hint="Every track plays about as loud"
+        label={clientText('Level the volume')}
+        hint={clientText('Every track plays about as loud')}
         isOn={input.isNormalized}
         onToggle={input.onToggleNormalize}
       />
@@ -102,14 +108,16 @@ export function SoundView({ input }: Props) {
 }
 
 const minutesLabel = (minutes: number) =>
-  minutes === 60 ? '1 hour' : `${minutes} minutes`
+  minutes === 60
+    ? clientText('1 hour')
+    : clientText('{minutes} minutes', { minutes })
 
 /** Pause after a while, or at the end of the track or queue. */
 export function SleepView({ input }: Props) {
   const { sleep } = input
   return (
     <>
-      <OptionGroup title="Turn off in" icon={IconClock}>
+      <OptionGroup title={clientText('Turn off in')} icon={IconClock}>
         {SLEEP_MINUTE_CHOICES.map((minutes) => (
           <SettingsOption
             key={minutes}
@@ -118,22 +126,22 @@ export function SleepView({ input }: Props) {
           />
         ))}
       </OptionGroup>
-      <OptionGroup title="When it reaches" icon={IconMoon}>
+      <OptionGroup title={clientText('When it reaches')} icon={IconMoon}>
         <SettingsOption
-          label="End of track"
+          label={clientText('End of track')}
           isChosen={sleep?.kind === 'track'}
           onPick={() => input.onSleep({ kind: 'track' })}
         />
         <SettingsOption
-          label="End of queue"
+          label={clientText('End of queue')}
           isChosen={sleep?.kind === 'queue'}
           onPick={() => input.onSleep({ kind: 'queue' })}
         />
       </OptionGroup>
       {sleep ? (
         <SettingsOption
-          label="Turn the timer off"
-          hint={`Now: ${input.sleepLabel}`}
+          label={clientText('Turn the timer off')}
+          hint={clientText('Now: {value}', { value: input.sleepLabel })}
           onPick={input.onCancelSleep}
         />
       ) : null}

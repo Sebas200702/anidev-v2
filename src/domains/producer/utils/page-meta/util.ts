@@ -6,6 +6,8 @@
 import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildEntityMeta } from '@seo/utils/tab-meta'
 import { buildEntityHref } from '@utils/entity-route'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 interface StudioInput {
   malId: number
@@ -22,27 +24,44 @@ interface MagazineInput {
 }
 
 /** Meta description of a studio: its about text, or a template. */
-export const buildStudioDescription = (studio: StudioInput) =>
+export const buildStudioDescription = (studio: StudioInput, locale?: Locale) =>
   buildMetaDescription(
     studio.about,
-    `${studio.name}: anime produced by the studio, on AniDev.`
+    translator(locale)('{name}: anime produced by the studio, on AniDev.', {
+      name: studio.name,
+    })
   )
 
 /** Meta description of a magazine. */
-export const buildMagazineDescription = (magazine: MagazineInput) =>
-  buildMetaDescription(
-    `${magazine.name}: ${magazine.series.toLocaleString('en-US')} manga series serialized in the magazine.`,
-    `${magazine.name}: manga series serialized in the magazine, on AniDev.`
+export const buildMagazineDescription = (
+  magazine: MagazineInput,
+  locale?: Locale
+) => {
+  const t = translator(locale)
+  return buildMetaDescription(
+    t('{name}: {count} manga series serialized in the magazine.', {
+      name: magazine.name,
+      count: magazine.series.toLocaleString('en-US'),
+    }),
+    t('{name}: manga series serialized in the magazine, on AniDev.', {
+      name: magazine.name,
+    })
   )
+}
 
 /** Title, description, card, canonical and `og:type` of a studio page. */
-export const buildStudioPageMeta = (studio: StudioInput, tab: string) =>
+export const buildStudioPageMeta = (
+  studio: StudioInput,
+  tab: string,
+  locale?: Locale
+) =>
   buildEntityMeta({
     section: 'studio',
     id: studio.malId,
     name: studio.name,
     tab,
-    description: buildStudioDescription(studio),
+    locale,
+    description: buildStudioDescription(studio, locale),
     href: buildEntityHref(
       { section: 'studio', malId: studio.malId, slug: studio.slug },
       tab
@@ -50,13 +69,18 @@ export const buildStudioPageMeta = (studio: StudioInput, tab: string) =>
   })
 
 /** Title, description, card, canonical and `og:type` of a magazine page. */
-export const buildMagazinePageMeta = (magazine: MagazineInput, tab: string) =>
+export const buildMagazinePageMeta = (
+  magazine: MagazineInput,
+  tab: string,
+  locale?: Locale
+) =>
   buildEntityMeta({
     section: 'magazine',
     id: magazine.malId,
     name: magazine.name,
     tab,
-    description: buildMagazineDescription(magazine),
+    locale,
+    description: buildMagazineDescription(magazine, locale),
     href: buildEntityHref(
       { section: 'magazine', malId: magazine.malId, slug: magazine.slug },
       tab

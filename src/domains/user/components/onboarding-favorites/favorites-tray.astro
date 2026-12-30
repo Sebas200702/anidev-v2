@@ -5,6 +5,7 @@
  *
  * @module domains/user/components/onboarding-favorites/favorites-tray
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconX } from '@components/icon/icons'
 import { TRAY_SLOTS } from './constants'
@@ -19,12 +20,14 @@ const { picked } = Astro.props
 const extra = picked.length - TRAY_SLOTS
 const slots = Array.from({ length: TRAY_SLOTS }, (_, index) => picked[index])
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="mt-6.5">
   <p role="status" class="font-label flex justify-between gap-4 text-13">
-    <b class="font-semibold">Your favorites</b>
-    <span class="text-on-surface-muted" data-tray-count>{describeCount(picked.length)}</span>
+    <b class="font-semibold">{t('Your favorites')}</b>
+    <span class="text-on-surface-muted" data-tray-count>{describeCount(picked.length, t)}</span>
   </p>
   <ul
     class="mt-3 flex [scrollbar-width:none] gap-2.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0"
@@ -40,7 +43,7 @@ import Picture from '@components/picture/picture.astro'
           <button
             type="button"
             data-tray-remove
-            aria-label={item && `Remove ${item.title}`}
+            aria-label={item && t('Remove {title}', { title: item.title })}
             class="bg-surface-raised focus-visible:outline-focus group/remove rounded-editorial block size-full cursor-pointer overflow-hidden group-data-empty/slot:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <Picture imageUrl={item?.imageUrl ?? ''} alt="" loading="eager" fetchPriority="auto" imageStyles="size-full" fit="object-contain" />
@@ -57,6 +60,6 @@ import Picture from '@components/picture/picture.astro'
     data-tray-extra
     hidden={extra <= 0}
   >
-    And {extra} more
+    {t('And {count} more', { count: extra })}
   </p>
 </div>

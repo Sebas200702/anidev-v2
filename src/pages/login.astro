@@ -4,6 +4,7 @@
  *
  * @module pages/login
  */
+import { translator } from '@shared/i18n/translate'
 import { getProviderErrorMessage } from '@auth/components/auth-form'
 import { AuthScreen } from '@auth/components/auth-screen'
 import { loadAuthPage } from '@auth/services/auth-page'
@@ -12,6 +13,8 @@ import { isRealUser } from '@auth/utils/is-real-user'
 import { sanitizeCallbackURL } from '@auth/utils/callback-url'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+
+const t = translator(Astro.locals.locale)
 
 // A guest (anonymous) session still needs this page: signing in links it.
 if (isRealUser(Astro.locals.user)) {
@@ -30,8 +33,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 ---
 
 <Base
-  title="Sign in - AniDev"
-  description="Sign in to AniDev to keep your anime and manga lists, progress and playlists."
+  title={t('Sign in - AniDev')}
+  description={t('Sign in to AniDev to keep your anime and manga lists, progress and playlists.')}
   imageUrl={config.baseImage}
   url="/login"
   noIndex
@@ -43,6 +46,6 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
     providers={providers}
     callbackURL={callbackURL}
     nextHref={buildOnboardingHref(callbackURL)}
-    error={getProviderErrorMessage(errorCode)}
+    error={errorCode ? t(getProviderErrorMessage(errorCode) ?? '') : undefined}
   />
 </Base>

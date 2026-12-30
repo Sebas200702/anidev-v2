@@ -9,9 +9,11 @@
  * panel sits outside the gesture stage so its link stays clickable; it is
  * refreshed with the current image URL by the controller.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconLoader2, IconPhotoOff } from '@components/icon/icons'
 import { VIEWER_MESSAGES } from './constants'
+const t = translator(Astro.locals.locale)
 ---
 
 <p
@@ -21,7 +23,7 @@ import { VIEWER_MESSAGES } from './constants'
     class="size-5 animate-spin motion-reduce:animate-none"
     aria-hidden="true"
   />
-  {VIEWER_MESSAGES.loading}
+  {t(VIEWER_MESSAGES.loading)}
 </p>
 <div
   class="border-border-strong bg-surface-raised rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 hidden w-[min(22rem,calc(100%-2rem))] -translate-1/2 flex-col items-center gap-4 border-2 p-6 text-center group-data-[state=error]:flex"
@@ -30,12 +32,12 @@ import { VIEWER_MESSAGES } from './constants'
     class="text-on-surface-muted size-8"
     aria-hidden="true"
   />
-  <p class="text-sm">{VIEWER_MESSAGES.error}</p>
+  <p class="text-sm">{t(VIEWER_MESSAGES.error)}</p>
   <a
     data-viewer-fallback
     href="#"
     target="_blank"
     rel="noopener"
-    class="button-rule">{VIEWER_MESSAGES.openOriginal}</a
+    class="button-rule">{t(VIEWER_MESSAGES.openOriginal)}</a
   >
 </div>

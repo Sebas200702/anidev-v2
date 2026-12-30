@@ -3,6 +3,12 @@
  *
  * @module domains/search/components/quick-search/render/row-cells
  */
+import {
+  localizeNote,
+  localizeRowMeta,
+  localizeTag,
+} from '@search/utils/localize-row'
+import { qsWords } from '@search/components/quick-search/text'
 import { make } from '@search/components/quick-search/dom'
 import { makeIcon, makeMusicTrail, makeStatusChip, makeTag } from './parts'
 import { ICON_PATHS } from './constants'
@@ -32,7 +38,11 @@ export const makeTrail = (row: QuickSearchRow) => {
   trail.append(score)
   if (row.note)
     trail.append(
-      make('span', 'plate-label text-editorial-ink text-10', row.note)
+      make(
+        'span',
+        'plate-label text-editorial-ink text-10',
+        localizeNote(qsWords(), row.note)
+      )
     )
   return trail
 }
@@ -69,8 +79,11 @@ export const makeText = (row: QuickSearchRow) => {
       'font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase'
     )
     if (chip) meta.append(chip)
-    if (row.tag) meta.append(makeTag(row.tag))
-    if (row.meta) meta.append(make('span', 'truncate', row.meta))
+    if (row.tag) meta.append(makeTag(localizeTag(qsWords(), row.tag)))
+    if (row.meta)
+      meta.append(
+        make('span', 'truncate', localizeRowMeta(qsWords(), row.meta, row.type))
+      )
     text.append(meta)
   }
   return text

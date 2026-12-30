@@ -8,6 +8,7 @@
  * `menu` variant adds a "List" row header (same look as the "Queue" item of
  * `AddToMenu`) and compacts the form under it with menu padding.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconPencil, IconPlaylistAdd, IconPlus } from '@components/icon/icons'
 import { DEFAULT_LIST_STATUS, LIST_STATUS_OPTIONS } from './constants'
 import { getSubmitLabel } from './helpers'
@@ -25,13 +26,14 @@ const isMenu = variant === 'menu'
 const hasEntry = entry != null
 const selected = entry?.status ?? DEFAULT_LIST_STATUS
 const selectId = `list-status-${malId}`
+const t = translator(Astro.locals.locale)
 ---
 
 {
   isMenu && (
     <div class="text-on-surface-muted flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold">
       <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
-      List
+      {t('List')}
     </div>
   )
 }
@@ -49,18 +51,18 @@ const selectId = `list-status-${malId}`
     data-list-form
   >
     <div class="flex flex-col gap-1.5">
-      <label for={selectId} class="sr-only">List status</label>
+      <label for={selectId} class="sr-only">{t('List status')}</label>
       <select
         id={selectId}
         name="status"
         class:list={['font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50', isMenu && 'w-full']}
         data-list-select
       >
-        <option value="" disabled hidden>Choose a status</option>
+        <option value="" disabled hidden>{t('Choose a status')}</option>
         {
           LIST_STATUS_OPTIONS.map(({ value, label }) => (
             <option value={value} selected={value === selected}>
-              {label}
+              {t(label)}
             </option>
           ))
         }
@@ -82,7 +84,7 @@ const selectId = `list-status-${malId}`
         class="hidden size-4 shrink-0 group-data-in-list/submit:block"
         strokeWidth={2}
       />
-      <span data-list-submit-label>{getSubmitLabel(hasEntry)}</span>
+      <span data-list-submit-label>{t(getSubmitLabel(hasEntry))}</span>
     </button>
     <button
       type="button"
@@ -90,7 +92,7 @@ const selectId = `list-status-${malId}`
       hidden={!hasEntry}
       data-list-remove
     >
-      Remove
+      {t('Remove')}
     </button>
   </form>
 </div>

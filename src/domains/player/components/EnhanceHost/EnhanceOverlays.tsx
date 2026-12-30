@@ -7,6 +7,7 @@
  * Presentational. No status badge: the readout is a quiet mono block the
  * viewer asked for, and the notice is a dismissible card in plain words.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EnhanceNotice, EnhanceStats } from '@player/services/enhance'
 import { IconX } from '@tabler/icons-react'
 import { EnhanceReadout } from './EnhanceReadout'
@@ -43,10 +44,12 @@ export function EnhanceOverlays(props: Readonly<EnhanceOverlaysProps>) {
           className="bg-surface-overlay rounded-editorial pointer-events-auto flex flex-col gap-3 border-2 border-neutral-500 p-3"
         >
           <div className="flex items-start gap-3">
-            <p className="text-sm text-neutral-100">{NOTICE_COPY[notice]}</p>
+            <p className="text-sm text-neutral-100">
+              {clientText(NOTICE_COPY[notice])}
+            </p>
             <button
               type="button"
-              aria-label="Dismiss notice"
+              aria-label={clientText('Dismiss notice')}
               onClick={props.onDismiss}
               className="focus-visible:outline-focus cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
             >
@@ -55,7 +58,7 @@ export function EnhanceOverlays(props: Readonly<EnhanceOverlaysProps>) {
           </div>
           {notice === 'slow' ? (
             <button type="button" onClick={props.onTurnOff} className={BUTTON}>
-              Turn off enhancement
+              {clientText('Turn off enhancement')}
             </button>
           ) : null}
         </output>

@@ -7,11 +7,9 @@
  * tail not collected yet (newer than every volume) or gaps the metadata does
  * not place; each run of them is its own group.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { CHAPTER_PAGE_SIZE } from '@manga/utils/manga-chapter-paging'
 import type { ChapterOrder, VolumedChapter, VolumeGroup } from './types'
-
-const PENDING_NAME = 'Not in a volume yet'
-const UNLISTED_NAME = 'No volume listed'
 
 /** Splits an oversized group so no block exceeds one page. */
 const splitGroup = <T extends VolumedChapter>(
@@ -46,7 +44,9 @@ export const groupChaptersByVolume = <T extends VolumedChapter>(
         const isTail = hasVolumes && volumes.size === 0
         run = {
           key: `none-${groups.length}`,
-          name: isTail ? PENDING_NAME : UNLISTED_NAME,
+          name: isTail
+            ? clientText('Not in a volume yet')
+            : clientText('No volume listed'),
           chapters: [],
         }
         groups.push(run)
@@ -57,7 +57,11 @@ export const groupChaptersByVolume = <T extends VolumedChapter>(
     run = undefined
     let group = volumes.get(volume)
     if (!group) {
-      group = { key: `vol-${volume}`, name: `Volume ${volume}`, chapters: [] }
+      group = {
+        key: `vol-${volume}`,
+        name: clientText('Volume {number}', { number: volume }),
+        chapters: [],
+      }
       volumes.set(volume, group)
       groups.push(group)
     }
@@ -73,7 +77,9 @@ export const describeVolumeRange = <T extends VolumedChapter>({
   const numbers = chapters.map(({ number }) => number)
   const first = Math.min(...numbers)
   const last = Math.max(...numbers)
-  return first === last ? `Chapter ${first}` : `Chapters ${first} to ${last}`
+  return first === last
+    ? clientText('Chapter {number}', { number: first })
+    : clientText('Chapters {from} to {to}', { from: first, to: last })
 }
 
 /** Whole groups per page, closing each page once it reaches the page size. */

@@ -21,6 +21,7 @@ export const MANGA_FORMATS: Record<string, { label: string; line: string }> = {
   manhua: { label: 'Manhua', line: 'China, often in colour.' },
   light_novel: { label: 'Light novel', line: 'Prose with illustrations.' },
   one_shot: { label: 'One-shot', line: 'One chapter, done.' },
+  novel: { label: 'Novel', line: 'Prose.' },
 }
 
 /** Languages named before the `+N`. */

@@ -5,6 +5,7 @@
  *
  * @module domains/anime/components/calendar-week/week-bar
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconArrowLeft, IconArrowRight, IconBook, IconDeviceTv } from '@components/icon/icons'
 import { addDays, weekRange } from '@anime/utils/calendar-time'
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const { monday, day, kind, totals } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const filters = [
   { id: 'anime', label: 'Anime', icon: IconDeviceTv },
   { id: 'manga', label: 'Manga', icon: IconBook },
@@ -28,7 +30,7 @@ const weekHref = (days: number) =>
 ---
 
 <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-  <nav aria-label="Kind" class="w-full border-b border-neutral-800 md:w-110">
+  <nav aria-label={t('Kind')} class="w-full border-b border-neutral-800 md:w-110">
     <ul class="font-label text-13 flex tracking-[0.04em]">
       {
         filters.map((filter) => (
@@ -49,9 +51,9 @@ const weekHref = (days: number) =>
     </ul>
   </nav>
   <div class="flex flex-wrap items-center gap-2">
-    <a href={weekHref(-7)} class="button-secondary button-icon min-h-11 min-w-11" aria-label="Previous week"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" /></a>
-    <a href={calendarHref({ kind })} class="button-tertiary min-h-11">Today</a>
-    <a href={weekHref(7)} class="button-secondary button-icon min-h-11 min-w-11" aria-label="Next week"><Icon icon={IconArrowRight} aria-hidden="true" class="size-4" /></a>
+    <a href={weekHref(-7)} class="button-secondary button-icon min-h-11 min-w-11" aria-label={t('Previous week')}><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" /></a>
+    <a href={calendarHref({ kind })} class="button-tertiary min-h-11">{t('Today')}</a>
+    <a href={weekHref(7)} class="button-secondary button-icon min-h-11 min-w-11" aria-label={t('Next week')}><Icon icon={IconArrowRight} aria-hidden="true" class="size-4" /></a>
     <h2 class="font-heading text-on-surface text-22 leading-tight font-bold max-md:w-full md:ml-3">{weekRange(monday)}</h2>
   </div>
 </div>

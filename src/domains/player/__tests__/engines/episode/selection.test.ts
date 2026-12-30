@@ -200,7 +200,7 @@ describe('publishSelection', () => {
       selectedKey: 'key',
       servers: [
         { id: 'a', name: 'Alpha', isBuiltIn: true, isOff: false },
-        { id: 'b', name: 'Servidor 2', isBuiltIn: false, isOff: false },
+        { id: 'b', name: 'Server 2', isBuiltIn: false, isOff: false },
       ],
       activeServerId: 'b',
       subtitles: [

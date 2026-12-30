@@ -8,6 +8,8 @@ import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 import { resolvePersonPage } from '@people/utils/resolve-people-page'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const resolution = await resolvePersonPage({ malId: Astro.params.malId })
 
@@ -21,15 +23,15 @@ Astro.response.status = 503
 ---
 
 <Base
-  title="Service unavailable - AniDev"
-  description="AniDev is temporarily unavailable. Please retry shortly."
+  title={t('Service unavailable - AniDev')}
+  description={t('AniDev is temporarily unavailable. Please retry shortly.')}
   imageUrl=""
   url={Astro.url.pathname}
   noIndex
 >
   <ServiceUnavailable
-    title="We could not load this person right now"
-    message="Something went wrong on our side. Please retry in a moment."
+    title={t('We could not load this person right now')}
+    message={t('Something went wrong on our side. Please retry in a moment.')}
     retryHref={Astro.url.pathname}
   />
 </Base>

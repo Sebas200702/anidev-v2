@@ -6,6 +6,7 @@
  * The forms change at once and go back when the server refuses; success is
  * said only after it accepted.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import type { UserListStatus } from '@user/schemas/user-list-schema'
 import { LIST_STATUS_OPTIONS } from './constants'
@@ -26,8 +27,8 @@ const fail = (malId: number, title: string, retry?: () => unknown) =>
   toast({
     id: toastId(malId),
     kind: 'error',
-    title,
-    ...(retry && { action: { label: 'Retry', run: retry } }),
+    title: clientText(title),
+    ...(retry && { action: { label: clientText('Retry'), run: retry } }),
   })
 
 /** How many changes each title had: a toast of an older one is spent. */
@@ -86,10 +87,14 @@ export const saveStatus = async (
     id: toastId(malId),
     kind: 'success',
     title:
-      before === status ? 'Saved to your list' : `Moved to ${label ?? status}`,
+      before === status
+        ? clientText('Saved to your list')
+        : clientText('Moved to {status}', {
+            status: clientText(label ?? status),
+          }),
     ...(before !== status && {
       action: {
-        label: 'Undo',
+        label: clientText('Undo'),
         run: whileCurrent(malId, () => undo(back, backRequest)),
       },
     }),
@@ -112,10 +117,10 @@ export const removeEntry = async (
   toast({
     id: toastId(malId),
     kind: 'removed',
-    title: 'Removed from your list',
+    title: clientText('Removed from your list'),
     ...(restore && {
       action: {
-        label: 'Undo',
+        label: clientText('Undo'),
         run: whileCurrent(malId, () => undo(restore.change, restore.request)),
       },
     }),

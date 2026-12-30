@@ -7,6 +7,9 @@
  * the logo plate; the rest are drawn from text: a monogram plate with the founding
  * year, and a hatched wordmark with the first serialized year.
  */
+import { localizeTag } from '@search/utils/localize-row'
+import { qsWords, qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page/constants'
 import { make, makePicture } from '@search/components/quick-search/dom'
 import { QUICK_SEARCH_PREVIEW_WORDMARK_SIZES } from './constants'
@@ -62,17 +65,19 @@ const makeStudioHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
   const side = make('span', 'flex min-w-0 flex-1 flex-col items-end gap-1')
   if (year) {
     side.append(
-      makeHeroNote('Est.'),
+      makeHeroNote(qsText().est),
       make(
         'span',
         'font-label text-on-surface text-34 leading-none',
         String(year)
       ),
-      makeHeroAccentNote(`${new Date().getFullYear() - year} years`)
+      makeHeroAccentNote(
+        format(qsText().years, { count: new Date().getFullYear() - year })
+      )
     )
   }
   hero.append(side)
-  return withTag(hero, row.tag ?? 'STUDIO')
+  return withTag(hero, localizeTag(qsWords(), row.tag ?? 'STUDIO'))
 }
 
 const makeMagazineHero = (
@@ -96,12 +101,12 @@ const makeMagazineHero = (
   const firstYear = getOwnPreview('magazines', preview)?.firstYear
   if (firstYear) {
     const corner = make('span', 'absolute right-2.75 bottom-2.75')
-    corner.append(makeHeroNote(`Since ${firstYear}`))
+    corner.append(makeHeroNote(format(qsText().since, { year: firstYear })))
     drawn.push(corner)
   }
   if (!row.imageUrl) {
     hero.append(...drawn)
-    return withTag(hero, 'MAGAZINE')
+    return withTag(hero, localizeTag(qsWords(), 'MAGAZINE'))
   }
   // The wordmark waits behind the logo and shows if the logo cannot load.
   const logo = makeLogo(
@@ -113,7 +118,7 @@ const makeMagazineHero = (
   const fallback = make('span', 'hidden peer-[[hidden]]:contents')
   fallback.append(...drawn)
   hero.append(logo, fallback)
-  return withTag(hero, row.tag ?? 'MAGAZINE')
+  return withTag(hero, localizeTag(qsWords(), row.tag ?? 'MAGAZINE'))
 }
 
 /** Plate hero of a company row. */

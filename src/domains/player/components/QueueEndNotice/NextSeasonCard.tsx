@@ -7,6 +7,7 @@
  * the countdown line is hidden under reduced motion (the button still counts the
  * seconds). A polite live region announces it to screen readers once.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   CARD_GROUND,
   CardBody,
@@ -45,12 +46,15 @@ export function NextSeasonCard({
   return (
     <div className={CARD_GROUND}>
       <div role="status" aria-live="polite" className="sr-only">
-        {`Next season: ${title}. Starts in ${waitSeconds} seconds. Press Escape to cancel.`}
+        {clientText(
+          'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.',
+          { title, seconds: waitSeconds }
+        )}
       </div>
       <CardBody
         imageUrl={imageUrl}
         isPoster
-        meta="Next season"
+        meta={clientText('Next season')}
         title={title}
         remaining={remaining}
         isLineStill
@@ -60,14 +64,14 @@ export function NextSeasonCard({
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
           onClick={onPlay}
         >
-          {`Play now · ${seconds} s`}
+          {clientText('Play now · {seconds} s', { seconds })}
         </button>
         <button
           type="button"
           className={`${GHOST_TICKET} ${COMPACT_TICKET}`}
           onClick={onCancel}
         >
-          Cancel
+          {clientText('Cancel')}
         </button>
       </CardBody>
     </div>

@@ -6,6 +6,8 @@
  * @module shared/components/api-docs/params-table
  * @remarks Presentational. A parameterless endpoint renders one line instead of an empty table.
  */
+import { translator } from '@shared/i18n/translate'
+import { localizeConstraints } from './constraints'
 import type { DocumentedParam } from '@shared/content/api-docs/types'
 
 interface Props {
@@ -15,11 +17,13 @@ interface Props {
 
 const { params, caption } = Astro.props as Props
 const cell = 'px-3 py-2.5 align-top'
+
+const t = translator(Astro.locals.locale)
 ---
 
 {
   params.length === 0 ? (
-    <p class="text-on-surface-muted text-sm">No parameters.</p>
+    <p class="text-on-surface-muted text-sm">{t('No parameters.')}</p>
   ) : (
     <div class="border-border rounded-editorial overflow-x-auto border">
       <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
@@ -27,7 +31,7 @@ const cell = 'px-3 py-2.5 align-top'
         <thead class="bg-surface-overlay">
           <tr class="plate-label">
             {['Name', 'In', 'Type', 'Default', 'Description'].map((head) => (
-              <th scope="col" class="px-3 py-2 font-normal">{head}</th>
+              <th scope="col" class="px-3 py-2 font-normal">{t(head)}</th>
             ))}
           </tr>
         </thead>
@@ -36,16 +40,16 @@ const cell = 'px-3 py-2.5 align-top'
             <tr>
               <th scope="row" class={`${cell} font-label text-left font-normal`}>
                 <code class="text-on-surface">{param.name}</code>
-                {param.required && <span class="text-editorial-ink ml-2 text-11 tracking-[0.12em] uppercase">required</span>}
+                {param.required && <span class="text-editorial-ink ml-2 text-11 tracking-[0.12em] uppercase">{t('required')}</span>}
               </th>
               <td class={`${cell} text-on-surface-subtle font-label`}>{param.in}</td>
               <td class={`${cell} font-label`}>
                 <span class="text-brand-200">{param.type}</span>
-                {param.constraints && <span class="text-on-surface-subtle block text-xs">{param.constraints}</span>}
+                {param.constraints && <span class="text-on-surface-subtle block text-xs">{localizeConstraints(Astro.locals.locale, param.constraints)}</span>}
               </td>
               <td class={`${cell} font-label text-on-surface-muted`}>{param.defaultValue ?? '-'}</td>
               <td class={`${cell} text-on-surface-muted max-w-[44ch]`}>
-                {param.description}
+                {t(param.description)}
                 {param.options && (
                   <span class="mt-1 flex flex-wrap gap-1">
                     {param.options.map((option) => (

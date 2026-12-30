@@ -4,6 +4,7 @@
  *
  * @module domains/search/components/welcome/volume
  */
+import { translator } from '@shared/i18n/translate'
 import WelcomeArt from './art.astro'
 
 interface Props {
@@ -13,10 +14,11 @@ interface Props {
   class?: string
 }
 
+const t = translator(Astro.locals.locale)
 const { title, src, sizes, class: className } = Astro.props as Props
 ---
 
 <span class:list={['card-vol wl-lift', className]}>
   <span aria-hidden="true" class="card-spine">{title}</span>
-  <WelcomeArt src={src} alt={`${title}, manga cover`} width={400} height={600} sizes={sizes} class="size-full [clip-path:none]!" />
+  <WelcomeArt src={src} alt={t('{title}, manga cover', { title })} width={400} height={600} sizes={sizes} class="size-full [clip-path:none]!" />
 </span>

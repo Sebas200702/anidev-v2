@@ -9,6 +9,7 @@
  * "Retry" stays reachable, and on a fullscreen touch screen, where a tap
  * shows the controls instead.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
@@ -81,7 +82,7 @@ export function EpisodeOverlay({
       {isClickable ? (
         <button
           type="button"
-          aria-label="Play or pause"
+          aria-label={clientText('Play or pause')}
           onClick={onClick}
           onPointerDown={(event) => event.button === 0 && hold.press()}
           onPointerUp={hold.release}

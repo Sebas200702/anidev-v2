@@ -1,4 +1,5 @@
 ---
+import { translator } from '@shared/i18n/translate'
 /**
  * SongNoAudio — the "No audio" chip of a song that cannot play (it has no
  * theme version). The card stays listed and linked, with no play surface
@@ -11,8 +12,9 @@ interface Props {
 }
 
 const { class: className } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 <span class:list={['font-label border-border-strong bg-surface text-on-surface-muted rounded-editorial inline-flex shrink-0 items-center gap-1 border px-1.5 py-0.5 text-10 leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase', className]}>
-  No audio
+  {t('No audio')}
 </span>

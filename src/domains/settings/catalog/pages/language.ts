@@ -42,6 +42,18 @@ export const languagePage: SettingsPage = {
     {
       settings: [
         {
+          path: 'site.language.interface',
+          label: 'Site language',
+          hint: "Menus and texts. Automatic follows your preferred language, or your browser's.",
+          icon: IconLanguage,
+          control: select(
+            option('auto', 'Automatic'),
+            option('en', 'English'),
+            option('es-419', 'Español (Latinoamérica)')
+          ),
+          fallback: 'auto',
+        },
+        {
           path: 'player.language.preferred',
           label: 'Preferred language',
           hint: 'Anime titles, episodes, manga and lyrics.',

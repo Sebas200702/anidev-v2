@@ -6,6 +6,8 @@
  * The primary action always goes where Enter goes (the row link); a second
  * one appears only when the extras name a better next step.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import {
   QUICK_SEARCH_PREVIEW_PRIMARY_ACTION,
@@ -30,7 +32,7 @@ const action = (href: string, label: string, className: string) => {
   return link
 }
 
-const openAction = (row: QuickSearchRow, label = 'Open') => {
+const openAction = (row: QuickSearchRow, label = qsText().open) => {
   const link = action(row.href, label, QUICK_SEARCH_PREVIEW_PRIMARY_ACTION)
   link.append(
     make(
@@ -50,7 +52,7 @@ const playTop = (preview?: QuickSearchPreview) => {
     song.title,
     song.audioUrl
   )
-  button.append(...makePlayIcons('size-3'), 'Play top')
+  button.append(...makePlayIcons('size-3'), qsText().playTop)
   return button
 }
 
@@ -65,7 +67,7 @@ const mangaActions = (
       ? [
           action(
             buildCatalogHref('anime', anime.malId, anime.title),
-            'Watch anime',
+            qsText().watchAnime,
             QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
           ),
         ]
@@ -82,17 +84,20 @@ const musicActions = (
   const artistLink = loaded
     ? action(
         `/artist/${loaded.id}/${slugify(loaded.name) || 'artist'}`,
-        'Artist page',
+        qsText().artistPage,
         QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
       )
     : artist &&
       action(
         buildFullSearchHref(artist, 'music'),
-        'All by artist',
+        qsText().allByArtist,
         QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
       )
   return [
-    openAction(row, row.href.startsWith('/anime/') ? 'Open anime' : 'Open'),
+    openAction(
+      row,
+      row.href.startsWith('/anime/') ? qsText().openAnime : qsText().open
+    ),
     ...(artistLink ? [artistLink] : []),
   ]
 }
@@ -112,17 +117,31 @@ export const makeActions = (
       return play
         ? [
             play,
-            action(row.href, 'Open', QUICK_SEARCH_PREVIEW_SECONDARY_ACTION),
+            action(
+              row.href,
+              qsText().open,
+              QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
+            ),
           ]
         : [openAction(row)]
     }
     case 'studios': {
       const works = getOwnPreview('studios', preview)?.studioWorks
-      return [openAction(row, works ? `All ${works} titles` : 'Open')]
+      return [
+        openAction(
+          row,
+          works ? format(qsText().allTitles, { count: works }) : undefined
+        ),
+      ]
     }
     case 'magazines': {
       const works = getOwnPreview('magazines', preview)?.works
-      return [openAction(row, works ? `Browse ${works} manga` : 'Open')]
+      return [
+        openAction(
+          row,
+          works ? format(qsText().browseManga, { count: works }) : undefined
+        ),
+      ]
     }
     default:
       return [openAction(row)]

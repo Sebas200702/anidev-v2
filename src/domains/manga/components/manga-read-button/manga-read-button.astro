@@ -17,6 +17,7 @@
  * <MangaReadButton malId={2} state={chapters} chaptersHref="/manga/2/x/chapters" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { IconBook2, IconLoader2 } from '@components/icon/icons'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { resolveReadState } from '@manga/utils/manga-read-state'
@@ -36,6 +37,7 @@ interface Props {
 
 const { malId, state, chaptersHref, language, title, artworkUrl, mangaType } =
   Astro.props as Props
+const t = translator(Astro.locals.locale)
 const read = resolveReadState({
   malId,
   chapters: state.chapters,
@@ -50,7 +52,7 @@ const index = state.chapters.map(({ id, number, pageCount }) => [
   pageCount ?? 0,
 ])
 const href = read.kind === 'ready' ? read.href : chaptersHref
-const label = read.kind === 'ready' ? read.label : 'Start reading'
+const label = read.kind === 'ready' ? read.label : t('Start reading')
 ---
 
 <div
@@ -72,10 +74,10 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           class="button-primary justify-center opacity-60 max-md:min-h-12"
         >
           <Icon icon={IconBook2} class="size-5" strokeWidth={2} aria-hidden="true" />
-          <span>No chapters yet</span>
+          <span>{t('No chapters yet')}</span>
         </button>
         <p id="manga-read-empty" class="sr-only">
-          This manga has no readable chapters yet. Check back later.
+          {t('This manga has no readable chapters yet. Check back later.')}
         </p>
       </>
     ) : (
@@ -106,9 +108,9 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           <ContinueBar />
         </a>
         <div data-manga-read-error role="alert" hidden class="flex items-center gap-2 text-13">
-          <span data-manga-read-error-message class="text-error">Could not load the chapters.</span>
+          <span data-manga-read-error-message class="text-error">{t('Could not load the chapters.')}</span>
           <button type="button" data-manga-read-retry class="button-secondary px-2 py-0.5 text-xs">
-            Retry
+            {t('Retry')}
           </button>
         </div>
         <script type="application/json" data-manga-read-index set:html={JSON.stringify(index)} />

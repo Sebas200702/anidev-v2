@@ -9,6 +9,7 @@
  * checklist adds the chosen rows in list order. Either way the picker closes
  * and the toast says what was added.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   AnimeQueueAdd,
   MangaQueueAdd,
@@ -43,7 +44,11 @@ export function QueueAddPicker({
   }
   return (
     <PickerFrame
-      kicker={isChoosing ? `Choose ${noun}s` : 'Add to queue'}
+      kicker={
+        isChoosing
+          ? clientText('Choose {noun}', { noun: clientText(`${noun}s`) })
+          : clientText('Add to queue')
+      }
       title={request.title}
       onClose={onClose}
       onBack={isChoosing ? () => setIsChoosing(false) : undefined}

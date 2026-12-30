@@ -12,9 +12,16 @@ import type { EntityStat, EntityTab } from '@components/entity-page'
 import { PEOPLE_TAB_LABELS, PERSON_PAGE_TABS } from '@people/constants'
 import type { PersonProfile, PersonStats } from '@people/types'
 import type { PersonSections } from '@people/utils/load-person-sections'
-import { formatPartialDate } from '@people/utils/partial-date'
+import { formatPartialDate, localizeDateText } from '@people/utils/partial-date'
 import { buildPersonHref } from '@people/utils/people-href'
 import { unit } from './facts'
+import {
+  catalogDictionary,
+  catalogLabel,
+  localizeRole,
+} from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 type Tab = (typeof PERSON_PAGE_TABS)[number]
 type Counts = PersonProfile['counts']
@@ -32,24 +39,32 @@ export const isVoiceActor = ({ voices, animeCredits }: Counts): boolean =>
 /** Mono line above the title: `Voice actor · Japanese`, `Staff · Director`. */
 export const getPersonKicker = (
   { counts }: PersonProfile,
-  stats: PersonStats | null
+  stats: PersonStats | null,
+  locale?: Locale
 ): string => {
+  const t = translator(locale)
   if (isVoiceActor(counts)) {
     const language = stats?.languages[0]?.language
-    return language ? `Voice actor · ${language}` : 'Voice actor'
+    return language
+      ? `${t('Voice actor')} · ${catalogLabel(catalogDictionary(locale), language)}`
+      : t('Voice actor')
   }
   const position = stats?.positions[0]?.name
-  return position ? `Staff · ${position}` : 'Staff'
+  return position
+    ? `${t('Staff')} · ${localizeRole(locale, position)}`
+    : t('Staff')
 }
 
 /** Hero figure: voice roles for a voice actor, credits for staff. */
 export const getPersonStat = (
   { counts }: PersonProfile,
-  stats: PersonStats | null
+  stats: PersonStats | null,
+  locale?: Locale
 ): EntityStat | undefined => {
+  const t = translator(locale)
   if (isVoiceActor(counts)) {
     return {
-      label: 'Roles',
+      label: t('Roles'),
       value: counts.voices.toLocaleString('en-US'),
       note: unit(stats?.voicedAnime ?? 0, 'anime') || undefined,
     }
@@ -61,7 +76,7 @@ export const getPersonStat = (
     unit(counts.mangaCredits, 'manga'),
   ]
   return {
-    label: 'Credits',
+    label: t('Credits'),
     value: total.toLocaleString('en-US'),
     note: note.filter(Boolean).join(' · ') || undefined,
   }
@@ -73,7 +88,8 @@ export const getPersonStat = (
  */
 export const getPersonSubtitle = (
   { birthday, nameNative }: PersonProfile,
-  stats: PersonStats | null
+  stats: PersonStats | null,
+  locale?: Locale
 ): { text: string; lang?: string } | undefined => {
   if (nameNative) {
     return {
@@ -88,7 +104,13 @@ export const getPersonSubtitle = (
     return { text: japanese.join(' · ').replaceAll(', ', ' · '), lang: 'ja' }
   }
   const born = formatPartialDate(birthday)
-  return born ? { text: `Born ${born}` } : undefined
+  return born
+    ? {
+        text: translator(locale)('Born {date}', {
+          date: localizeDateText(locale, born),
+        }),
+      }
+    : undefined
 }
 
 /** Which tabs have data: Overview always; the others by their lists. */
@@ -105,7 +127,8 @@ export const getPersonTabAvailability = (
 /** Tab bar of the page: only the tabs with data, each a real link. */
 export const getPersonTabs = (
   profile: PersonProfile,
-  sections: Pick<PersonSections, 'media'>
+  sections: Pick<PersonSections, 'media'>,
+  locale?: Locale
 ): EntityTab[] => {
   const available = getPersonTabAvailability(profile, sections)
   const counts: Partial<Record<Tab, number>> = {
@@ -115,7 +138,7 @@ export const getPersonTabs = (
   }
   return PERSON_PAGE_TABS.filter((id) => available[id]).map((id) => ({
     id,
-    label: PEOPLE_TAB_LABELS[id],
+    label: translator(locale)(PEOPLE_TAB_LABELS[id]),
     href: buildPersonHref(profile, id),
     count: counts[id],
   }))

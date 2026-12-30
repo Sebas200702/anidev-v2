@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-favorites/tray
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { setPictureSource } from '@components/picture/client'
 import { TRAY_SLOTS } from './constants'
 import { describeCount, groupKeys } from './helpers'
@@ -14,7 +15,10 @@ const drawSlot = (slot: HTMLElement, item: PickedItem | undefined) => {
   if (!item) return
   slot
     .querySelector('[data-tray-remove]')
-    ?.setAttribute('aria-label', `Remove ${item.title}`)
+    ?.setAttribute(
+      'aria-label',
+      clientText('Remove {title}', { title: item.title })
+    )
   const image = slot.querySelector('img')
   if (image && image.getAttribute('src') !== item.imageUrl) {
     setPictureSource(image, item.imageUrl)
@@ -35,7 +39,9 @@ export const drawPicked = (
   const extra = root.querySelector<HTMLElement>('[data-tray-extra]')
   if (extra) {
     extra.hidden = items.length <= TRAY_SLOTS
-    extra.textContent = `And ${items.length - TRAY_SLOTS} more`
+    extra.textContent = clientText('And {count} more', {
+      count: items.length - TRAY_SLOTS,
+    })
   }
 
   for (const [type, ids] of Object.entries(groupKeys(picked.keys()))) {

@@ -23,6 +23,7 @@
  *   label="Episode 4" detail="12 min left" duration="24 min" percent={40} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { ProgressBar } from '@components/progress-bar'
@@ -42,10 +43,11 @@ const {
   sizes,
   layout,
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const meta = [label, detail].filter(Boolean).join(' · ')
 const isTile = layout !== 'row'
 const isBook = isTile && kind === 'manga'
-const progress = `${title} progress`
+const progress = t('{title} progress', { title })
 const plate = kind === 'manga' ? 'manga-cover' : 'anime-poster'
 const titles = {
   'data-title-en': titleEnglish || undefined,
@@ -108,8 +110,8 @@ const picture = {
   <button
     type="button"
     data-continue-dismiss
-    aria-label="Remove from the list"
-    title="Remove from the list"
+    aria-label={t('Remove from the list')}
+    title={t('Remove from the list')}
     class:list={['bg-shade/75 focus-visible:outline-focus rounded-editorial flex size-11 shrink-0 cursor-pointer items-center justify-center text-neutral-50 focus-visible:outline-2 md:size-8', isTile && 'absolute top-2 right-2 opacity-0 group-hover/continue:opacity-100 group-focus-within/continue:opacity-100 [@media(hover:none)]:opacity-100']}
   >
     <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">

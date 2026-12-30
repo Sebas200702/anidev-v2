@@ -5,6 +5,8 @@
  * @remarks Drawn with the stage's own classes, so it follows the controls live.
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 /** Props of {@link LyricsStylePreview}. */
 export interface LyricsStylePreviewProps {
   /** Text of the sample: the sung line. */
@@ -24,7 +26,7 @@ export function LyricsStylePreview({
     >
       <span className="lyric-body">
         <span className="lyric-main">{text}</span>
-        <em className="lyric-tr">Translation sample</em>
+        <em className="lyric-tr">{clientText('Translation sample')}</em>
       </span>
     </div>
   )

@@ -6,6 +6,8 @@
  * The previous request is aborted first, so a slow answer can never
  * overwrite a newer one. What is on screen stays until the answer lands.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import {
   QUICK_SEARCH_ALL_LIMIT,
   QUICK_SEARCH_LIMIT,
@@ -65,10 +67,8 @@ export const search = async (parts: QuickSearchParts) => {
     showView(parts, 'results')
     showStatus(
       parts,
-      groups.length ? '' : `No matches for “${q}”`,
-      groups.length
-        ? ''
-        : 'Check the spelling, try fewer words, or switch catalog above.',
+      groups.length ? '' : format(qsText().noMatches, { query: q }),
+      groups.length ? '' : qsText().noMatchesHint,
       getFullSearchHref(q)
     )
     updateFooter(
@@ -80,11 +80,7 @@ export const search = async (parts: QuickSearchParts) => {
     if ((error as Error).name === 'AbortError') return
     renderGroups(parts, [])
     showView(parts, 'results')
-    showStatus(
-      parts,
-      'Search is unavailable',
-      'Something went wrong. Try again in a moment.'
-    )
+    showStatus(parts, qsText().unavailable, qsText().tryAgain)
   } finally {
     if (state.request === controller && !controller.signal.aborted) {
       stopLoading(parts)

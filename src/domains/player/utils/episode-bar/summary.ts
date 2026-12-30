@@ -4,6 +4,8 @@
  * @module domains/player/utils/episode-bar/summary
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 export interface EpisodeSummaryInput {
   /** The playing language option (`sub` / `hardsub` audio is the original). */
   option?: { kind: string; language: string }
@@ -19,7 +21,9 @@ const subtitleLabel = (
   option: EpisodeSummaryInput['option'],
   isSubtitleOff: boolean
 ): string =>
-  isSubtitleOff || !option ? 'Sub off' : `Sub ${code(option.language)}`
+  isSubtitleOff || !option
+    ? clientText('Sub off')
+    : clientText('Sub {language}', { language: code(option.language) })
 
 /**
  * `Audio JA / Sub ES / 1080p / 1×`; a dub has no subtitles part.
@@ -35,12 +39,14 @@ export const buildEpisodeSummary = ({
   rate,
 }: EpisodeSummaryInput): string => {
   const isDub = option?.kind === 'dub'
-  const audio = `Audio ${isDub && option ? code(option.language) : 'JA'}`
+  const audio = clientText('Audio {language}', {
+    language: isDub && option ? code(option.language) : 'JA',
+  })
   const subtitles = isDub ? undefined : subtitleLabel(option, isSubtitleOff)
   return [
     audio,
     subtitles,
-    quality === 'auto' ? 'Auto' : `${quality}p`,
+    quality === 'auto' ? clientText('Auto') : `${quality}p`,
     `${rate}×`,
   ]
     .filter(Boolean)

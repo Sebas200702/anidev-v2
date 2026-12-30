@@ -4,13 +4,16 @@
  *
  * @module domains/settings/components/settings-preview/subtitles-preview
  */
+import { translator } from '@shared/i18n/translate'
 import { PREVIEW_ART, SUBTITLE_SAMPLE } from './constants'
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="@container on-media absolute inset-0">
   <Picture imageUrl={PREVIEW_ART.landscape} alt="" imageStyles="size-full" />
   <p data-preview-subtitle class="absolute inset-x-6 text-center leading-snug font-semibold">
-    {SUBTITLE_SAMPLE.map((line) => <><span class="inline-block px-2 py-0.5">{line}</span><br /></>)}
+    {SUBTITLE_SAMPLE.map((line) => <><span class="inline-block px-2 py-0.5">{t(line)}</span><br /></>)}
   </p>
 </div>

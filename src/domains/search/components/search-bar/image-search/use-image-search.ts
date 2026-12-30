@@ -6,6 +6,7 @@
  * No layer selector: the server runs its default cascade. A successful search
  * opens the results in the search page (`imageSearchHref`, S27).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { imageSearchHref } from '@search/utils/search-url/build-path'
 import {
   type ChangeEvent,
@@ -81,7 +82,7 @@ export function useImageSearch() {
   const selectFile = (candidate: File | null) => {
     if (!candidate) return
     if (!ACCEPTED_MIME_TYPES.has(candidate.type)) {
-      setError('Please select a JPEG, PNG, or WebP image.')
+      setError(clientText('Please select a JPEG, PNG, or WebP image.'))
       return
     }
     setError(null)

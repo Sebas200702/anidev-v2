@@ -5,6 +5,7 @@
  * @module domains/search/components/welcome/languages
  * @remarks Subtitles are an illustration over catalog art.
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomeWork } from '@search/types'
 import WelcomeArt from './art.astro'
 import { LANGUAGES, SUBTITLES } from './language-copy'
@@ -14,18 +15,19 @@ interface Props {
   covers: WelcomeWork['manga'][]
 }
 
+const t = translator(Astro.locals.locale)
 const { work, covers } = Astro.props as Props
 ---
 
 <section aria-labelledby="welcome-languages-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
   <div class="flex flex-col justify-between gap-3 lg:flex-row-reverse lg:items-end">
-    <p class="font-heading text-brand-300 text-lg font-bold tracking-[0.2em] uppercase lg:text-4xl">Languages</p>
+    <p class="font-heading text-brand-300 text-lg font-bold tracking-[0.2em] uppercase lg:text-4xl">{t('Languages')}</p>
     <header class="flex flex-col gap-3">
-      <h2 id="welcome-languages-heading" class="wl-title">Watch, read and sing in your language.</h2>
-      <p class="text-lg">Audio, subtitles, chapters and lyrics, where available.</p>
+      <h2 id="welcome-languages-heading" class="wl-title">{t('Watch, read and sing in your language.')}</h2>
+      <p class="text-lg">{t('Audio, subtitles, chapters and lyrics, where available.')}</p>
     </header>
   </div>
-  <ul aria-label="Illustration of subtitles" class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+  <ul aria-label={t('Illustration of subtitles')} class="grid grid-cols-2 gap-1 lg:grid-cols-4">
     {SUBTITLES.map(({ text, lang, position }) => (
       <li class="relative">
         <WelcomeArt src={work.anime.bannerUrl} alt="" width={640} height={784} sizes="(min-width: 64rem) 24vw, 46vw" fit={`object-cover ${position}`} class="aspect-[32/39] max-lg:aspect-[4/3]" />
@@ -34,7 +36,7 @@ const { work, covers } = Astro.props as Props
     ))}
   </ul>
   <div class="grid gap-8 lg:grid-cols-[minmax(0,43rem)_minmax(0,1fr)]">
-    <ul aria-label="Languages" class="font-heading flex flex-wrap content-start gap-x-4 text-base font-bold lg:grid lg:grid-cols-2 lg:gap-x-10 lg:text-2xl">
+    <ul aria-label={t('Languages')} class="font-heading flex flex-wrap content-start gap-x-4 text-base font-bold lg:grid lg:grid-cols-2 lg:gap-x-10 lg:text-2xl">
       {LANGUAGES.map(({ name, lang }) => <li lang={lang} class="border-border border-b py-2">{name}</li>)}
     </ul>
     {covers.length > 0 && (

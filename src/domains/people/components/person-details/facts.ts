@@ -4,13 +4,16 @@
  * @module domains/people/components/person-details/facts
  * @remarks Every value that is unknown (`0`, blank) is left out.
  */
+import { localizeFactWords } from '@people/utils/fact-values'
 import type { EntityBar, EntityInfoRow } from '@components/entity-page'
 import type { PersonProfile, PersonStats } from '@people/types'
 import { type AboutFact, parseAbout } from '@people/utils/about-facts'
 import { listValue } from '@people/utils/entity-facts'
-import { formatPartialDate } from '@people/utils/partial-date'
+import { formatPartialDate, localizeDateText } from '@people/utils/partial-date'
 import { isKnownValue } from '@people/utils/profile-facts'
 import { getCareerRows } from './career'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 const FACT_ORDER = [
   'Birthplace',
@@ -23,10 +26,11 @@ const FACT_ORDER = [
 ]
 
 /** `23 anime`; empty for `0`, so unknown counts never render. */
-export const unit = (value: number, noun: string) =>
-  value > 0
-    ? `${value.toLocaleString('en-US')} ${value === 1 ? noun.replace(/s$/, '') : noun}`
-    : ''
+export const unit = (value: number, noun: string, locale?: Locale) => {
+  if (value <= 0) return ''
+  const word = value === 1 ? noun.replace(/s$/, '') : noun
+  return `${value.toLocaleString('en-US')} ${translator(locale)(word)}`
+}
 
 /** Rows the stored columns give, with the biography labels they replace. */
 const columnRows = ({ birthplace, bloodType, height }: PersonProfile) =>
@@ -46,14 +50,19 @@ export const getPersonAbout = ({ about }: PersonProfile) => parseAbout(about)
 export const getPersonInfoRows = (
   profile: PersonProfile,
   facts: AboutFact[],
-  stats: PersonStats | null
+  stats: PersonStats | null,
+  locale?: Locale
 ): EntityInfoRow[] => {
+  const date = (value: string | null | undefined) =>
+    localizeDateText(locale, formatPartialDate(value))
   const rank = (label: string) => {
     const index = FACT_ORDER.indexOf(label)
     return index === -1 ? FACT_ORDER.length : index
   }
   const columns = columnRows(profile)
-  const career = getCareerRows(profile).filter(({ value }) => value !== '')
+  const career = getCareerRows(profile, locale).filter(
+    ({ value }) => value !== ''
+  )
   const replaced = new Set([
     ...columns.flatMap(({ label, over }) => [label.toLowerCase(), over]),
     ...career.map(({ label }) => label.toLowerCase()),
@@ -69,18 +78,30 @@ export const getPersonInfoRows = (
   const { counts } = profile
   const stated = new Set(ordered.map(({ label }) => label.toLowerCase()))
   return [
-    { label: 'Born', value: formatPartialDate(profile.birthday) },
-    { label: 'Died', value: formatPartialDate(profile.deathDate) },
+    { label: 'Born', value: date(profile.birthday) },
+    { label: 'Died', value: date(profile.deathDate) },
     ...ordered,
     ...career,
     {
       label: 'Hobbies',
-      value: stated.has('hobbies') ? '' : listValue(profile.facts.hobby),
+      value: stated.has('hobbies')
+        ? ''
+        : listValue(
+            localizeFactWords(locale, profile.facts.hobby),
+            undefined,
+            locale
+          ),
     },
-    { label: 'Also known as', value: listValue([...new Set(aliases)]) },
-    { label: 'Roles', value: unit(counts.voices, 'characters') },
-    { label: 'Credits', value: unit(counts.animeCredits, 'anime') },
-    { label: 'Manga credits', value: unit(counts.mangaCredits, 'manga') },
+    {
+      label: 'Also known as',
+      value: listValue([...new Set(aliases)], undefined, locale),
+    },
+    { label: 'Roles', value: unit(counts.voices, 'characters', locale) },
+    { label: 'Credits', value: unit(counts.animeCredits, 'anime', locale) },
+    {
+      label: 'Manga credits',
+      value: unit(counts.mangaCredits, 'manga', locale),
+    },
     {
       label: 'Songs',
       value: counts.music > 0 ? counts.music.toLocaleString('en-US') : '',

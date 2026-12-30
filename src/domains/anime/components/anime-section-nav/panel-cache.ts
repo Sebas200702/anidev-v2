@@ -1,3 +1,6 @@
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
+
 /**
  * Panel HTML of the anime detail tabs, cached per partial URL.
  *
@@ -15,7 +18,10 @@ export const fetchPanel = async (href: string): Promise<string | undefined> => {
   const cached = panelCache.get(href)
   if (cached !== undefined) return cached
   try {
-    const response = await fetch(href, { headers: { accept: 'text/html' } })
+    // Partials are pages: without the prefix they answer in English.
+    const response = await fetch(localizeHref(href, pageLocale()), {
+      headers: { accept: 'text/html' },
+    })
     if (!response.ok) return undefined
     const html = await response.text()
     cachePanel(href, html)

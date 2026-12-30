@@ -13,6 +13,7 @@ import { useIsFullscreen } from '@player/components/MediaShell/use-fullscreen'
 import { AskCard } from './AskCard'
 import { MessageChip } from './MessageChip'
 import { StageCards } from './StageCards'
+import { clientText } from '@shared/i18n/translate/client'
 
 export function StageFeed() {
   const notices = usePartySession((state) => state.notices)
@@ -51,7 +52,7 @@ export function StageFeed() {
         {asks.slice(0, 2).map(({ id, userId, what }) => (
           <AskCard
             key={id}
-            person={find(userId) ?? { name: 'Someone' }}
+            person={find(userId) ?? { name: clientText('Someone') }}
             what={what}
             onAnswer={(isAccepted) => void answerAsk(id, isAccepted)}
           />

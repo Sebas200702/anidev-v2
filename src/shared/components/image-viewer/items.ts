@@ -5,6 +5,7 @@
  * @remarks
  * Kept apart from the view math so the eagerly loaded trigger stays tiny.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { DEFAULT_DOWNLOAD_NAME, DEFAULT_ITEM_TITLE } from './constants'
 import type { ClickLike, ViewerAnchorDescriptor, ViewerItem } from './types'
 
@@ -57,7 +58,7 @@ export const toViewerItems = (
     items.push({
       src: anchor.href,
       previewSrc: anchor.previewSrc,
-      title: anchor.title || DEFAULT_ITEM_TITLE,
+      title: anchor.title || clientText(DEFAULT_ITEM_TITLE),
       downloadName: getDownloadName(anchor.href, anchor.downloadName),
     })
   })

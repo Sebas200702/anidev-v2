@@ -11,14 +11,20 @@ import { buildLinksGroup } from '@people/components/entity-links'
 import type { PersonProfile, PersonStats } from '@people/types'
 import { buildCatalogHref } from '@utils/entity-route'
 import { getPersonAbout, getPersonInfoRows } from './facts'
+import { localizeRole } from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 const KNOWN_SHOWN = 3
 const COUNT_ROWS = new Set(['Roles', 'Credits', 'Manga credits'])
 
-const knownFor = ({ notableWorks }: PersonProfile): InfoItem[] =>
+const knownFor = (
+  { notableWorks }: PersonProfile,
+  locale?: Locale
+): InfoItem[] =>
   notableWorks.cards.slice(0, KNOWN_SHOWN).map((work) => ({
     title: work.title,
-    meta: work.positions.join(', '),
+    meta: localizeRole(locale, work.positions.join(', ')),
     href: buildCatalogHref(work.medium, work.malId, work.title),
     imageUrl: work.imageUrl,
   }))
@@ -27,10 +33,11 @@ const knownFor = ({ notableWorks }: PersonProfile): InfoItem[] =>
 export const buildPersonInfoGroups = (
   profile: PersonProfile,
   stats: PersonStats | null,
-  languages: { name: string; href: string }[] = []
+  languages: { name: string; href: string }[] = [],
+  locale?: Locale
 ): InfoGroup[] => {
   const { facts } = getPersonAbout(profile)
-  const rows = getPersonInfoRows(profile, facts, stats)
+  const rows = getPersonInfoRows(profile, facts, stats, locale)
   return pruneGroups([
     {
       title: 'Audience',
@@ -38,13 +45,13 @@ export const buildPersonInfoGroups = (
         {
           kind: 'figure',
           value: formatFigure(profile.favorites),
-          caption: 'favorites on MyAnimeList',
+          caption: translator(locale)('favorites on MyAnimeList'),
         },
       ],
     },
     {
       title: 'Known for',
-      blocks: [{ kind: 'cards', cards: knownFor(profile) }],
+      blocks: [{ kind: 'cards', cards: knownFor(profile, locale) }],
     },
     {
       title: 'Details',
@@ -56,6 +63,6 @@ export const buildPersonInfoGroups = (
       ],
     },
     { title: 'Languages', blocks: [{ kind: 'words', words: languages }] },
-    buildLinksGroup(profile.links),
+    buildLinksGroup(profile.links, locale),
   ])
 }

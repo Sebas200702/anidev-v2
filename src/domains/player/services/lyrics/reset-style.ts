@@ -3,6 +3,7 @@
  *
  * @module domains/player/services/lyrics/reset-style
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { lyricsPrefsStore } from './store'
 
@@ -12,10 +13,10 @@ export const resetLyricsStyle = (): void => {
   toast({
     id: 'lyrics-reset',
     kind: 'success',
-    title: 'Back to default',
-    detail: 'Lyric style',
+    title: clientText('Back to default'),
+    detail: clientText('Lyric style'),
     action: {
-      label: 'Undo',
+      label: clientText('Undo'),
       run: () => lyricsPrefsStore.getState().setStyle(style),
     },
   })

@@ -8,6 +8,8 @@
  * the last frame.
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 /** An ending within this many seconds of the media end counts as "to the end". */
 const END_OF_MEDIA_TOLERANCE_SECONDS = 2
 
@@ -34,9 +36,13 @@ export const resolveSkipAction = (
   ) {
     return {
       kind: 'next-episode',
-      label: 'Next episode',
+      label: clientText('Next episode'),
       href: nextEpisodeHref,
     }
   }
-  return { kind: 'seek', label: `Skip ${chapter.text}`, to: chapter.endTime }
+  return {
+    kind: 'seek',
+    label: clientText('Skip {segment}', { segment: clientText(chapter.text) }),
+    to: chapter.endTime,
+  }
 }

@@ -9,6 +9,7 @@
  * name and the pictures of the gallery work, and they stay in the browser;
  * the rest says it needs one.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconCake, IconGenderBigender, IconGenderFemale, IconGenderMale, IconLock, IconPencil, IconUser } from '@components/icon/icons'
 import { ChoiceOption } from '@components/choice-option'
@@ -31,6 +32,8 @@ const FIELD =
 const INPUT = 'h-full w-full min-w-0 bg-transparent px-3.5 text-base outline-none'
 const ICON = 'text-on-surface-muted ml-3.5 size-5 shrink-0'
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div data-profile-panel data-user-id={userId} data-has-profile={String(hasProfile)}>
@@ -50,12 +53,12 @@ import Picture from '@components/picture/picture.astro'
       class="font-label bg-surface/90 rounded-editorial hover:border-on-surface hover:bg-surface-raised focus-visible:outline-focus absolute top-3 right-3 flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <Icon icon={IconPencil} aria-hidden="true" class="size-4.5" />
-      Edit banner
+      {t('Edit banner')}
     </button>
     <button
       type="button"
       data-edit-image="avatar"
-      aria-label="Edit picture"
+      aria-label={t('Edit picture')}
       class="group/edit bg-surface border-surface focus-visible:outline-focus absolute -bottom-12 left-5 size-32 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <Picture
@@ -76,7 +79,7 @@ import Picture from '@components/picture/picture.astro'
   </div>
   <div class="grid gap-5 pb-2 md:grid-cols-2">
     <div class:list={['flex flex-col gap-2', !isSignedIn && 'md:col-span-2']}>
-      <label class="font-semibold" for="profile-name">Name</label>
+      <label class="font-semibold" for="profile-name">{t('Name')}</label>
       <div class={FIELD}>
         <Icon icon={IconUser} aria-hidden="true" class={ICON} />
         <input
@@ -94,7 +97,7 @@ import Picture from '@components/picture/picture.astro'
       isSignedIn ? (
         <>
           <div class="flex flex-col gap-2">
-            <label class="font-semibold" for="profile-birthday">Birthday</label>
+            <label class="font-semibold" for="profile-birthday">{t('Birthday')}</label>
             <div class={FIELD}>
               <Icon icon={IconCake} aria-hidden="true" class={ICON} />
               <input
@@ -110,10 +113,10 @@ import Picture from '@components/picture/picture.astro'
             </div>
           </div>
           <fieldset class="min-w-0 md:col-span-2">
-            <legend class="mb-2 font-semibold">Gender</legend>
+            <legend class="mb-2 font-semibold">{t('Gender')}</legend>
             <div class="grid grid-cols-3 gap-2.5">
               {GENDERS.map(({ value, label, icon }) => (
-                <ChoiceOption name="gender" value={value} label={label} icon={icon} isChecked={identity.gender === value} />
+                <ChoiceOption name="gender" value={value} label={t(label)} icon={icon} isChecked={identity.gender === value} />
               ))}
             </div>
           </fieldset>
@@ -121,7 +124,7 @@ import Picture from '@components/picture/picture.astro'
       ) : (
         <p class="text-on-surface-muted flex items-center gap-2 text-sm md:col-span-2">
           <Icon icon={IconLock} aria-hidden="true" class="size-4.5" />
-          Your own photos, birthday and gender need an account.
+          {t('Your own photos, birthday and gender need an account.')}
         </p>
       )
     }

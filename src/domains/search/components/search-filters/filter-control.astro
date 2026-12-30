@@ -9,6 +9,7 @@
  * switch), so it submits with the GET form without JavaScript. The slider
  * label and fill update live through `range.ts` when scripts run.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconChevronDown } from '@components/icon/icons'
 import FilterRange from './filter-range.astro'
 import type { FilterGroup } from './types'
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const { group, formId } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { name, label, kind, options } = group
 const fieldClass =
   'border-border-strong bg-surface text-neutral-200 focus-visible:outline-focus h-8.5 w-full rounded-editorial border px-2.5 text-13 focus-visible:outline-2'
@@ -31,7 +33,9 @@ const [toggle] = options
   kind === 'select' && (
     <div class="relative">
       <select name={name} form={formId} aria-label={label} class={`${fieldClass} cursor-pointer appearance-none pr-8`}>
-        {!hasRelevance && <option value="">{name === 'sort' ? 'Default' : `Any ${label.toLowerCase()}`}</option>}
+        {!hasRelevance && <option value="">{name === 'sort'
+              ? t('Default')
+              : t('Any {filter}', { filter: label.toLowerCase() })}</option>}
         {options.map((option) => (
           <option value={option.value} selected={option.isChecked}>{option.label}</option>
         ))}
@@ -42,7 +46,7 @@ const [toggle] = options
 }
 {
   kind === 'number' && (
-    <input type="number" name={name} min={group.min} max={group.max} step={group.step} value={group.value} form={formId} aria-label={label} placeholder="Any" class={fieldClass} />
+    <input type="number" name={name} min={group.min} max={group.max} step={group.step} value={group.value} form={formId} aria-label={label} placeholder={t('Any')} class={fieldClass} />
   )
 }
 {kind === 'range' && <FilterRange group={group} formId={formId} />}

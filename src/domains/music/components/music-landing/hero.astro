@@ -6,6 +6,7 @@
  * @module domains/music/components/music-landing/hero
  * @remarks Full bleed: the page places it outside its gutter.
  */
+import { localizeUnknown } from '@shared/i18n/format'
 import '@styles/landing.css'
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch } from '@components/icon/icons'
@@ -17,12 +18,14 @@ import { HERO_SLEEVE_SIZES } from './hero-image'
 import HeroRecord from './hero-record.astro'
 import { toSongRows } from './rows'
 import type { MusicLandingHeroProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { song, total, searchHref } = Astro.props as Props
 const row = song ? toSongRows([song])[0] : undefined
 const queue = row ? getRowQueueRequest(row) : undefined
 const artists = song?.artists.map((artist) => artist.name).join(', ')
-const byline = [artists, song?.anime && `From ${song.anime.title}`].filter(Boolean).join(' · ')
+const byline = [artists, song?.anime && t('From {anime}', { anime: song.anime.title })].filter(Boolean).join(' · ')
 // A long title is set smaller, so it stays within its column.
 const isLong = (song?.title.length ?? 0) > 22
 ---
@@ -40,9 +43,9 @@ const isLong = (song?.title.length ?? 0) > 22
       )
     }
     <div class="page-gutter relative z-1 flex flex-col items-start gap-3 pt-75 pb-10 min-[43.75rem]:max-w-[calc(660*var(--u))] min-[43.75rem]:gap-[calc(22*var(--u))] min-[43.75rem]:pt-[calc(80*var(--u))]">
-      <p class="bg-brand-800 text-on-surface font-label rounded-editorial px-3.5 py-2 text-11 font-bold tracking-[0.3em] uppercase md:text-15">{song ? 'Opening 1 · featured song' : 'Openings and endings'}</p>
+      <p class="bg-brand-800 text-on-surface font-label rounded-editorial px-3.5 py-2 text-11 font-bold tracking-[0.3em] uppercase md:text-15">{song ? t('Opening 1 · featured song') : t('Openings and endings')}</p>
       <h1 class:list={['font-heading text-on-surface leading-[0.94] font-bold tracking-[-0.05em] wrap-anywhere uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:[text-shadow:0.07em_0.07em_0_var(--color-surface)]', isLong ? 'text-32 min-[43.75rem]:text-[calc(64*var(--u))]' : 'text-42 min-[43.75rem]:text-[calc(100*var(--u))]']}>
-        {song ? song.title : 'Music'}
+        {song ? localizeUnknown(Astro.locals.locale, song.title) : t('Music')}
       </h1>
       {
         song && (
@@ -59,7 +62,7 @@ const isLong = (song?.title.length ?? 0) > 22
                 class="button-primary min-h-11 gap-2"
               >
                 <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
-                Play
+                {t('Play')}
               </a>
               {queue && <QueueAddButton request={queue} variant="hero" />}
             </div>
@@ -68,7 +71,7 @@ const isLong = (song?.title.length ?? 0) > 22
       }
       <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
         <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
-        Search {total.toLocaleString('en-US')} songs
+        {t('Search {count} songs', { count: total.toLocaleString('en-US') })}
       </a>
     </div>
   </div>

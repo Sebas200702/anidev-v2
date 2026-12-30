@@ -8,6 +8,7 @@
  * {@link EDGE_GAP_SECONDS} at the very start or end are absorbed into the
  * adjacent segment instead of producing a sliver-sized chapter.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { SkipSegment } from '@anime/services/skip-times'
 
 /** Leading/trailing gaps shorter than this merge into the adjacent segment. */
@@ -35,7 +36,9 @@ export interface ChapterCue {
 }
 
 const partTitle = (index: number): string =>
-  `Part ${String.fromCodePoint(65 + (index % 26))}`
+  clientText('Part {number}', {
+    number: String.fromCodePoint(65 + (index % 26)),
+  })
 
 /**
  * Chapters covering `[0, durationSeconds]`: skip segments plus the parts in

@@ -5,6 +5,7 @@
  *
  * @module domains/anime/components/anime-hero/anime-hero-watch
  */
+import { translator } from '@shared/i18n/translate'
 import { ComingSoon } from '@anime/components/coming-soon'
 import {
   type EpisodeRelease,
@@ -23,6 +24,7 @@ interface Props {
 
 const { details, premiere } = Astro.props as Props
 const isLocked = !isReleased(premiere, Date.now())
+const t = translator(Astro.locals.locale)
 ---
 
 {
@@ -38,7 +40,7 @@ const isLocked = !isReleased(premiere, Date.now())
       class="button-primary relative col-span-full justify-center"
     >
       <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-      <span data-hero-continue-label class="text-sm font-medium">Watch Now</span>
+      <span data-hero-continue-label class="text-sm font-medium">{t('Watch Now')}</span>
       <ContinueBar />
     </a>
   )

@@ -3,6 +3,8 @@
  *
  * @module domains/search/components/search-landing/links
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import { SEARCH_PAGE_TYPES, SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogCount, RecentSearch } from '@search/services/search-page'
 import {
@@ -40,7 +42,8 @@ export const toRecentLinks = (
 
 /** One tile per catalog, with its size when known. */
 export const toCatalogTiles = (
-  counts: readonly CatalogCount[]
+  counts: readonly CatalogCount[],
+  locale?: Locale
 ): LandingLink[] =>
   counts.map(({ type, total, art }) => ({
     art,
@@ -50,7 +53,7 @@ export const toCatalogTiles = (
     count:
       total === null
         ? undefined
-        : `${total.toLocaleString('en-US')} ${COUNT_UNITS[type]}`,
+        : `${total.toLocaleString('en-US')} ${translator(locale)(COUNT_UNITS[type])}`,
   }))
 
 /** Anime genre pages, with their title counts. */

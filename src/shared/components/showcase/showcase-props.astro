@@ -5,6 +5,7 @@
  *
  * @module shared/components/showcase/showcase-props
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import { flattenProps } from './flatten-props'
 import type { ShowcaseProps } from './types'
@@ -14,21 +15,22 @@ interface Props {
 }
 
 const { props } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const rows = flattenProps(props)
 const head = 'font-label text-on-surface-muted text-11 py-2.5 pr-3 text-left leading-tight tracking-[0.18em] uppercase'
 const cell = 'border-border border-t py-2.5 pr-3 align-top [overflow-wrap:anywhere]'
 ---
 
 <section aria-labelledby="showcase-props-heading">
-  <SectionHeading variant="showcase" headingId="showcase-props-heading" title="Props" kanji="属性">
-    <span slot="tools" class="plate-label">{rows.length} fields</span>
+  <SectionHeading variant="showcase" headingId="showcase-props-heading" title={t('Props')} kanji="属性">
+    <span slot="tools" class="plate-label">{t('{count} fields', { count: rows.length })}</span>
   </SectionHeading>
   <table class="mt-5 w-full table-fixed border-collapse">
     <thead>
       <tr>
-        <th scope="col" class={head}>Name</th>
-        <th scope="col" class={`${head} w-[22%]`}>Type</th>
-        <th scope="col" class={`${head} w-[46%]`}>Value</th>
+        <th scope="col" class={head}>{t('Name')}</th>
+        <th scope="col" class={`${head} w-[22%]`}>{t('Type')}</th>
+        <th scope="col" class={`${head} w-[46%]`}>{t('Value')}</th>
       </tr>
     </thead>
     <tbody>
@@ -44,7 +46,7 @@ const cell = 'border-border border-t py-2.5 pr-3 align-top [overflow-wrap:anywhe
     </tbody>
   </table>
   <div class="border-border bg-surface-raised rounded-editorial mt-6 border p-4">
-    <h3 class="font-label text-on-surface-muted text-11 mb-3 leading-tight tracking-[0.18em] uppercase">Resolved props</h3>
+    <h3 class="font-label text-on-surface-muted text-11 mb-3 leading-tight tracking-[0.18em] uppercase">{t('Resolved props')}</h3>
     <pre tabindex="0" class="text-on-surface-muted font-label focus-visible:outline-focus max-h-96 overflow-auto text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap focus-visible:outline-2">{JSON.stringify(props, null, 2)}</pre>
   </div>
 </section>

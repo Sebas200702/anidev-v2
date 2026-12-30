@@ -4,6 +4,8 @@
  *
  * @module domains/anime/components/calendar-week/client/script
  */
+import { localizeHref } from '@shared/i18n/path'
+import { pageLocale } from '@shared/i18n/client'
 import { summarizeWeek } from '@anime/utils/calendar-agenda'
 import { weekStart, zonedParts } from '@anime/utils/calendar-time'
 import { calendarHref } from '@anime/utils/calendar-url'
@@ -28,7 +30,8 @@ const mount = () => {
   const today = () => zonedParts(Date.now(), viewerZone()).date
   // The server picked Japan's week; a viewer on another week gets their own.
   if (pinned === undefined && weekStart(today()) !== monday) {
-    location.replace(calendarHref({ week: weekStart(today()), kind }))
+    const current = calendarHref({ week: weekStart(today()), kind })
+    location.replace(localizeHref(current, pageLocale()))
     return undefined
   }
   let day = params.get('day') ?? ''
@@ -54,7 +57,8 @@ const mount = () => {
       day = next
       paint()
     },
-    url: () => calendarHref({ week: monday, day, kind }),
+    url: () =>
+      localizeHref(calendarHref({ week: monday, day, kind }), pageLocale()),
   })
   paint()
   showSelectedDay(root)

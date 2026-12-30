@@ -1,4 +1,5 @@
 ---
+import { translator } from '@shared/i18n/translate'
 import { parseLegacySlugId, withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
@@ -19,20 +20,21 @@ if (resolution.kind === 'redirect') {
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503
 }
+const t = translator(Astro.locals.locale)
 ---
 
 {
   resolution.kind === 'degraded' && (
     <Base
-      title="Service unavailable - AniDev"
-      description="AniDev is temporarily unavailable. Please retry shortly."
+      title={t('Service unavailable - AniDev')}
+      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
       imageUrl=""
       url={Astro.url.pathname}
       noIndex
     >
       <ServiceUnavailable
-        title="We could not load this anime right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load this anime right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     </Base>

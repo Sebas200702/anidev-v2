@@ -3,6 +3,8 @@
  *
  * @module domains/seo/utils/tab-meta/util
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import { OG_SECTION_LABELS, type OgSection } from '@seo/constants/og-image'
 import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
@@ -36,6 +38,8 @@ export interface EntityMetaInput {
   href: string
   /** Overrides the section default (e.g. `video.movie`). */
   ogType?: OgType
+  /** Language of the tab description. */
+  locale?: Locale
 }
 
 /** Props a page hands to the base layout. */
@@ -62,18 +66,21 @@ export const buildEntityMeta = ({
   description,
   href,
   ogType,
+  locale,
 }: EntityMetaInput): EntityMeta => {
+  const t = translator(locale)
   const label = getOgTabLabel(section, tab)
   const tabId = label ? tab : undefined
+  const intro = () =>
+    locale === 'es-419'
+      ? t('{name} on AniDev: {section}.', { name, section: t(label ?? '') })
+      : `Explore the ${label?.toLowerCase()} of ${name} on AniDev.`
   return {
     title: label
       ? buildTabTitle(section, name, tabId)
       : buildEntityTitle(section, name),
     description: label
-      ? buildMetaDescription(
-          `Explore the ${label.toLowerCase()} of ${name} on AniDev. ${description}`,
-          description
-        )
+      ? buildMetaDescription(`${intro()} ${description}`, description)
       : description,
     imageUrl: buildOgImageUrl(section, id, tabId),
     imageAlt: `${name} - ${label ?? OG_SECTION_LABELS[section]} on AniDev`,

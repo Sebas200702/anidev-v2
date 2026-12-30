@@ -6,6 +6,7 @@
  * Pointer and keyboard seeking plus the slider ARIA attributes, direction
  * aware: in RTL the ratio and the arrow keys flip.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 /** Clamps a ratio into `[0, 1]`. */
@@ -46,11 +47,14 @@ export function pageSliderProps(options: PageSliderOptions) {
   return {
     role: 'slider',
     tabIndex: 0,
-    'aria-label': 'Chapter pages',
+    'aria-label': clientText('Chapter pages'),
     'aria-valuemin': 1,
     'aria-valuemax': Math.max(total, 1),
     'aria-valuenow': position + 1,
-    'aria-valuetext': `Page ${position + 1} of ${total}`,
+    'aria-valuetext': clientText('Page {page} of {total}', {
+      page: position + 1,
+      total,
+    }),
     dir: isRtl ? 'rtl' : 'ltr',
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       event.currentTarget.setPointerCapture(event.pointerId)

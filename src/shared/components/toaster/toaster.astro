@@ -20,6 +20,8 @@ import {
   IconTrash,
   IconX,
 } from '@components/icon/icons'
+import { MessagesData } from '@components/messages-data'
+import { toasterMessages } from './messages'
 
 const icons = [
   ['check', IconCheck],
@@ -34,6 +36,7 @@ const icons = [
 ] as const
 ---
 
+<MessagesData id="toaster" messages={toasterMessages(Astro.locals.locale)} />
 <div data-toaster transition:persist="toaster">
   <div data-toaster-host>
     <p class="sr-only" aria-live="polite" aria-atomic="true" data-toaster-polite></p>

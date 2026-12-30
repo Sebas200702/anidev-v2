@@ -7,6 +7,8 @@
  * cached). A chip runs its search inside the modal instead of leaving the
  * page; with nothing trending the block stays hidden.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { labelOf } from '@shared/i18n/messages'
 import {
   QUICK_SEARCH_LABELS,
   QUICK_SEARCH_TRENDING_LIMIT,
@@ -52,7 +54,7 @@ const renderChip = ({ query, scope, label }: TrendChip) => {
   chip.dataset.qsTrendScope = scope
   chip.append(
     make('span', 'text-on-surface text-sm', query),
-    make('span', 'plate-label text-9', label)
+    make('span', 'plate-label text-9', labelOf(qsText(), label))
   )
   item.append(chip)
   return item

@@ -6,6 +6,7 @@
  * @remarks The controls are the ones the settings pages use; the small script
  * gives them a value, which on a settings page the stored preference does.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconLanguage } from '@components/icon/icons'
 import '@styles/setting-range.css'
 import RangeControl from '@settings/components/setting-row/range-control.astro'
@@ -14,26 +15,28 @@ import SelectControl from '@settings/components/setting-row/select-control.astro
 import SwitchControl from '@settings/components/setting-row/switch-control.astro'
 import Specimen from './specimen.astro'
 
+const t = translator(Astro.locals.locale)
+
 const languages = [{ value: 'es', label: 'Español (Latinoamérica)' }]
 const densities = ['Compact', 'Normal', 'Roomy'].map((label) => ({
   value: label,
-  label,
+  label: t(label),
 }))
 const range = { kind: 'range', min: 50, max: 150, step: 5, unit: '%' } as const
 ---
 
-<Specimen id="ds-select-label" name="Select" note="One of many options.">
+<Specimen id="ds-select-label" name={t('Select')} note={t('One of many options.')}>
   <SelectControl name="ds-select" options={languages} icon={IconLanguage} />
 </Specimen>
-<Specimen id="ds-switch-label" name="Switch" note="On or off, saved at once.">
+<Specimen id="ds-switch-label" name={t('Switch')} note={t('On or off, saved at once.')}>
   <div data-ds-checked><SwitchControl name="ds-switch" /></div>
 </Specimen>
-<Specimen id="ds-density-label" name="Segmented choice" note="One of two to four, all visible.">
+<Specimen id="ds-density-label" name={t('Segmented choice')} note={t('One of two to four, all visible.')}>
   <div data-ds-checked={JSON.stringify('Normal')} class="w-84 max-w-full [&>*]:w-full">
     <SegmentsControl name="ds-density" options={densities} />
   </div>
 </Specimen>
-<Specimen id="ds-size-label" name="Stepper" note="A number in a range.">
+<Specimen id="ds-size-label" name={t('Stepper')} note={t('A number in a range.')}>
   <div data-ds-value="100" class="max-w-full">
     <RangeControl name="ds-size" control={range} />
   </div>

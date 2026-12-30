@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/calendar-week/client/agenda
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   compareEntries,
   entryDate,
@@ -61,7 +62,8 @@ export const paintAgenda = (
   for (const entry of sorted) paintEntry(entry, state)
   const shown = sorted.filter((entry) => !entry.element.hidden)
   const chapters = shown.filter((entry) => entry.kind === 'manga')
-  const title = day === today ? 'Today' : weekdayName(day).slice(0, 3)
+  const title =
+    day === today ? clientText('Today') : weekdayName(day).slice(0, 3)
   chapters.forEach(({ element }, index) => {
     const label = element.querySelector('[data-manga-label]')
     label?.classList.toggle('invisible', index > 0)
@@ -97,7 +99,8 @@ export const paintAgenda = (
   setText(
     root,
     '[data-day-count]',
-    tab?.dataset.count ?? `${summary.episodes} episodes`
+    tab?.dataset.count ??
+      clientText('{count} episodes', { count: summary.episodes })
   )
   const empty = root.querySelector<HTMLElement>('[data-day-empty]')
   if (empty) empty.hidden = summary.episodes + summary.chapters > 0

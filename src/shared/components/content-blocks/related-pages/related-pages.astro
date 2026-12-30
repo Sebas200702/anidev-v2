@@ -11,6 +11,7 @@
  * <RelatedPages current="/faq" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconArrowUpRight } from '@components/icon/icons'
 import { relatedPagesFor } from './pages'
@@ -22,10 +23,12 @@ interface Props {
 
 const { current } = Astro.props as Props
 const pages = relatedPagesFor(current)
+
+const t = translator(Astro.locals.locale)
 ---
 
 <nav aria-labelledby="related-pages-heading" class="flex flex-col gap-5">
-  <h2 id="related-pages-heading" class="kicker">Keep exploring</h2>
+  <h2 id="related-pages-heading" class="kicker">{t('Keep exploring')}</h2>
   <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
     {
       pages.map(({ href, title, text, icon }) => (
@@ -37,8 +40,8 @@ const pages = relatedPagesFor(current)
               </span>
               <Icon icon={IconArrowUpRight} aria-hidden="true" class="text-editorial-ink size-4 transition-transform duration-200 group-hover/rel:translate-x-0.5 group-hover/rel:-translate-y-0.5 motion-reduce:transition-none" strokeWidth={2} />
             </span>
-            <span class="font-heading text-on-surface text-sm font-bold tracking-[0.08em] uppercase">{title}</span>
-            <span class="text-on-surface-muted text-sm leading-relaxed">{text}</span>
+            <span class="font-heading text-on-surface text-sm font-bold tracking-[0.08em] uppercase">{t(title)}</span>
+            <span class="text-on-surface-muted text-sm leading-relaxed">{t(text)}</span>
           </a>
         </li>
       ))

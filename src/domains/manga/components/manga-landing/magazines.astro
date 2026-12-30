@@ -6,6 +6,7 @@
  * @remarks Each card is the shared `CardTile` with a square logo, or the
  * magazine's initials when it has none.
  */
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
@@ -19,6 +20,7 @@ import { buildNamedEntityHref } from '@utils/entity-route'
 import type { MangaMagazinesProps as Props } from './types'
 
 const { items, allHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const cells = items.map((magazine) => ({
   ...magazine,
   logo: getMagazineLogo(magazine.name),
@@ -28,14 +30,14 @@ const cells = items.map((magazine) => ({
 {
   items.length > 0 && (
     <section aria-labelledby="manga-magazines" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="manga-magazines" title="Magazines" kanji="雑誌" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All magazines" />
+      <SectionHeading headingId="manga-magazines" title={t('Magazines')} kanji="雑誌" viewAllHref={allHref} viewAllVariant="text" viewAllLabel={t('All magazines')} />
       <ul class="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-5">
         {cells.map(({ logo, ...magazine }) => (
           <li class="flex min-w-0">
             <CardTile
               title={magazine.name}
               href={buildNamedEntityHref('magazine', magazine.malId, magazine.name)}
-              meta={`${magazine.count.toLocaleString('en-US')} ${magazine.count === 1 ? 'title' : 'titles'}`}
+              meta={`${magazine.count.toLocaleString(Astro.locals.locale ?? 'en')} ${magazine.count === 1 ? t('title') : t('titles')}`}
               shape="square"
               class="max-w-32"
             >
@@ -50,7 +52,7 @@ const cells = items.map((magazine) => ({
           </li>
         ))}
       </ul>
-      <SectionViewAll title="Magazines" href={allHref} label="All magazines" placement="below" variant="text" />
+      <SectionViewAll title={t('Magazines')} href={allHref} label={t('All magazines')} placement="below" variant="text" />
     </section>
   )
 }

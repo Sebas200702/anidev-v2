@@ -4,6 +4,8 @@
  *
  * @module domains/music/components/music-cta/script
  */
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
 import { asButton } from '@components/closing-cta/as-button'
 import { initClip } from './clip'
 import { clear, reveal } from './reveal'
@@ -13,7 +15,9 @@ const PARTIAL = '/partials/pick/music'
 /** Markup of drawn rounds, or `undefined` when none arrives. */
 const drawRounds = async (exclude: string): Promise<string | undefined> => {
   try {
-    const response = await fetch(`${PARTIAL}?exclude=${exclude}`)
+    const response = await fetch(
+      localizeHref(`${PARTIAL}?exclude=${exclude}`, pageLocale())
+    )
     const html = response.ok ? await response.text() : ''
     return html.includes('data-quiz-round') ? html : undefined
   } catch {

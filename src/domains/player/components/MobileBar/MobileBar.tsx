@@ -7,6 +7,7 @@
  * floating card takes over). Swipe down closes the player, swipe up opens the
  * item's page.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useIsMusicBusy } from '@player/components/music-mode-toggle'
 import { useMusicSession } from '@player/engines/audio/session'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -108,7 +109,7 @@ export function MobileBar() {
       }
       onQueue={openQueue}
       onClose={(anchor) => void closePlayer(anchor)}
-      closeLabel={roomHref ? 'Leave the party' : undefined}
+      closeLabel={roomHref ? clientText('Leave the party') : undefined}
       onExpand={expand}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}

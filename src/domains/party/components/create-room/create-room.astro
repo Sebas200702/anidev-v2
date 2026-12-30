@@ -23,26 +23,29 @@ import AccessOptions from './access-options.astro'
 import { CREATE_ROOM_MODAL_ID } from './constants'
 import SignInFirst from './sign-in-first.astro'
 import StartWith from './start-with.astro'
+import { translator } from '@shared/i18n/translate'
 
-const presets = LISTENER_PRESETS.map(({ id, title }) => ({ value: id, label: title }))
+const t = translator(Astro.locals.locale)
+
+const presets = LISTENER_PRESETS.map(({ id, title }) => ({ value: id, label: t(title) }))
 const chatModes = [
-  { value: 'everyone', label: 'Everyone' },
-  { value: 'picked', label: 'Who I pick' },
-  { value: 'off', label: 'Off' },
+  { value: 'everyone', label: t('Everyone') },
+  { value: 'picked', label: t('Who I pick') },
+  { value: 'off', label: t('Off') },
 ]
 ---
 
-<Modal id={CREATE_ROOM_MODAL_ID} label="Set up your AniParty" class="w-[min(94vw,47.5rem)]!">
+<Modal id={CREATE_ROOM_MODAL_ID} label={t('Set up your AniParty')} class="w-[min(94vw,47.5rem)]!">
   <div class="bg-surface-raised border-border-strong rounded-editorial shadow-hard mr-1 mb-1 border-2">
     <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
       <div class="flex flex-col gap-2">
-        <p class="kicker">New room</p>
-        <h2 class="font-heading text-22 leading-tight font-bold uppercase sm:text-28">Set up your AniParty</h2>
+        <p class="kicker">{t('New room')}</p>
+        <h2 class="font-heading text-22 leading-tight font-bold uppercase sm:text-28">{t('Set up your AniParty')}</h2>
       </div>
       <button
         type="button"
         data-modal-close
-        aria-label="Close"
+        aria-label={t('Close')}
         class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2"
       >
         <Icon icon={IconX} class="size-5" aria-hidden="true" />
@@ -51,18 +54,18 @@ const chatModes = [
     <SignInFirst />
     <form data-create-room novalidate class="flex flex-col gap-6 p-5 sm:p-7">
       <div class="relative">
-        <TextField id="room-name" name="name" label="Room name" icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder="Friday Frieren club" autocomplete="off" required />
-        <span aria-hidden="true" class="font-label text-on-surface-subtle absolute top-0 right-0 text-11 tracking-[0.06em] uppercase">Up to {ROOM_NAME_MAX_LENGTH}</span>
+        <TextField id="room-name" name="name" label={t('Room name')} icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder={t('Friday Frieren club')} autocomplete="off" required />
+        <span aria-hidden="true" class="font-label text-on-surface-subtle absolute top-0 right-0 text-11 tracking-[0.06em] uppercase">{t('Up to {count}', { count: ROOM_NAME_MAX_LENGTH })}</span>
       </div>
       <AccessOptions />
       <div data-password-field hidden>
         <TextField
           id="room-password"
           name="password"
-          label="Password"
+          label={t('Password')}
           type="password"
           icon={IconLock}
-          placeholder={`At least ${ROOM_PASSWORD_MIN_LENGTH} characters`}
+          placeholder={t('At least {count} characters', { count: ROOM_PASSWORD_MIN_LENGTH })}
           minlength={ROOM_PASSWORD_MIN_LENGTH}
           maxlength={ROOM_PASSWORD_MAX_LENGTH}
           autocomplete="new-password"
@@ -70,13 +73,13 @@ const chatModes = [
         />
       </div>
       <div class="flex flex-col gap-2">
-        <p class="plate-label" aria-hidden="true">Listeners can</p>
-        <Segmented name="preset" label="Listeners can" options={presets} defaultValue="bring" />
+        <p class="plate-label" aria-hidden="true">{t('Listeners can')}</p>
+        <Segmented name="preset" label={t('Listeners can')} options={presets} defaultValue="bring" />
         <details class="group/fine relative">
           <summary
             class="text-editorial-ink focus-visible:outline-focus absolute right-0 bottom-[calc(100%+3.25rem)] flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 text-13 underline underline-offset-4 focus-visible:outline-2"
           >
-            Fine-tune permissions
+            {t('Fine-tune permissions')}
             <Icon icon={IconChevronDown} class="size-4 transition-transform group-open/fine:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
           </summary>
           <LevelLegend />
@@ -84,15 +87,15 @@ const chatModes = [
         </details>
       </div>
       <div class="flex flex-col gap-2">
-        <p class="plate-label" aria-hidden="true">Chat in the room</p>
-        <Segmented name="chatMode" label="Who can write in the chat" options={chatModes} defaultValue="everyone" />
+        <p class="plate-label" aria-hidden="true">{t('Chat in the room')}</p>
+        <Segmented name="chatMode" label={t('Who can write in the chat')} options={chatModes} defaultValue="everyone" />
       </div>
       <StartWith />
       <p data-create-error role="alert" class="text-on-surface border-danger rounded-editorial border-l-4 bg-danger/10 px-4 py-3 text-sm" hidden></p>
       <div class="flex flex-wrap justify-end gap-3">
-        <button type="button" data-modal-close class="button-ghost min-h-11">Cancel</button>
+        <button type="button" data-modal-close class="button-ghost min-h-11">{t('Cancel')}</button>
         <button type="submit" class="button-primary min-h-11">
-          Open the room
+          {t('Open the room')}
           <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
         </button>
       </div>

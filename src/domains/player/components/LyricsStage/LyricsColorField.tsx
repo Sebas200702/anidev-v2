@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/LyricsStage/LyricsColorField
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Field } from '@player/components/SubtitleStylePanel'
 import { LYRICS_COLORS, type LyricsColor } from '@player/services/lyrics'
 import { LYRICS_COLOR_SWATCH } from './lyrics-style-constants'
@@ -28,7 +29,7 @@ export function LyricsColorField({
           <button
             key={color}
             type="button"
-            aria-label={LYRICS_COLOR_SWATCH[color].label}
+            aria-label={clientText(LYRICS_COLOR_SWATCH[color].label)}
             aria-pressed={value === color}
             onClick={() => onSelect(color)}
             className={`focus-visible:outline-focus size-6 cursor-pointer rounded-full border-2 border-transparent focus-visible:outline-2 aria-pressed:border-neutral-50 ${LYRICS_COLOR_SWATCH[color].className}`}

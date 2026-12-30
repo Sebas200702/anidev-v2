@@ -3,13 +3,14 @@
  *
  * @module domains/party/utils/describe-room
  */
+import { plain, type Say } from '@party/utils/say'
 type MediaKind = 'episode' | 'music' | 'trailer' | 'manga'
 
-const VERBS: Record<MediaKind, string> = {
-  episode: 'watching',
-  trailer: 'watching',
-  music: 'listening',
-  manga: 'reading',
+const CROWDS: Record<MediaKind, string> = {
+  episode: '{count} watching',
+  trailer: '{count} watching',
+  music: '{count} listening',
+  manga: '{count} reading',
 }
 
 export const KIND_LABELS: Record<MediaKind, string> = {
@@ -20,19 +21,29 @@ export const KIND_LABELS: Record<MediaKind, string> = {
 }
 
 /** "12 listening"; "3 inside" when nothing plays. */
-export const describeCrowd = (count: number, kind?: MediaKind): string =>
-  `${count} ${kind ? VERBS[kind] : 'inside'}`
+export const describeCrowd = (
+  count: number,
+  kind?: MediaKind,
+  say: Say = plain
+): string => say(kind ? CROWDS[kind] : '{count} inside', { count })
 
 /** "Ari and 4 others are inside". */
 export const describePeople = (
   people: readonly { name: string }[],
-  count: number
+  count: number,
+  say: Say = plain
 ): string => {
   const [first] = people
-  if (!first) return 'Nobody is inside right now'
-  if (count <= 1) return `${first.name} is inside`
+  if (!first) return say('Nobody is inside right now')
+  const { name } = first
+  if (count <= 1) return say('{name} is inside', { name })
   const others = count - 1
-  return `${first.name} and ${others} ${others === 1 ? 'other' : 'others'} are inside`
+  return say(
+    others === 1
+      ? '{name} and {count} other are inside'
+      : '{name} and {count} others are inside',
+    { name, count: others }
+  )
 }
 
 /** The code in two halves, easier to read aloud: `K7MX 4QPT`. */

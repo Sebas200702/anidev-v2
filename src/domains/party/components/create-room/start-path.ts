@@ -7,6 +7,7 @@
 import { toast } from '@components/toaster'
 import type { Departure } from '@party/session'
 import { callParty } from '@party/session/api'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** Joins the new room and puts that page on, with the room's own open call. */
 export const openStartPath = async (
@@ -21,5 +22,8 @@ export const openStartPath = async (
   await startParty(code, { items: [], position: 0 }, departure)
   const answer = await callParty('POST', `/${code}/open`, { path })
   if (!answer.data)
-    toast({ kind: 'error', title: 'The room opened without your ticket' })
+    toast({
+      kind: 'error',
+      title: clientText('The room opened without your ticket'),
+    })
 }

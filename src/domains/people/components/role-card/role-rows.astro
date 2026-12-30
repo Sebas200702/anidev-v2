@@ -28,7 +28,7 @@ const { voices, showLanguage = false } = Astro.props as Props
           title={formatPersonName(voice.character.name)}
           href={buildCharacterHref(voice.character)}
           imageUrl={voice.character.imageUrl}
-          meta={getRoleLine(voice, showLanguage)}
+          meta={getRoleLine(voice, showLanguage, Astro.locals.locale)}
         />
       </li>
     ))

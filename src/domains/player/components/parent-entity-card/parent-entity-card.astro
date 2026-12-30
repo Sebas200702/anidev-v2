@@ -15,6 +15,7 @@
  *   meta={[{ icon: 'star', label: '9.24', tone: 'accent' }]} genres={['Drama']} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import EntityAside from './entity-aside.astro'
 import EntityRow from './entity-row.astro'
@@ -37,20 +38,21 @@ const {
   layout = 'row',
   ...content
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const copy = getEntityCopy(kind)
 const card = {
   ...content,
   meta,
   genres,
   synopsis: getEntitySynopsis(synopsis),
-  cta: copy.cta,
+  cta: t(copy.cta),
 }
 ---
 
 <section aria-labelledby={headingId} class="flex min-w-0 flex-col gap-4">
   <SectionHeading
     headingId={headingId}
-    title={copy.kicker}
+    title={t(copy.kicker)}
     kanji={copy.kanji}
     size={kind === 'anime' ? 'lg' : 'md'}
   />

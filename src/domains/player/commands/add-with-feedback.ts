@@ -7,6 +7,7 @@
  * In a room the add goes through the room and the toast waits for its answer
  * (see `add-to-room.ts`).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { getCurrentUid } from '@player/services/queue'
 import { roomSessionStore } from '@player/services/room-state'
@@ -24,7 +25,10 @@ export interface AddFeedbackOptions {
 
 const getLabel = (item: MediaItem): string => {
   if (item.kind === 'episode')
-    return `${item.subtitle} · Episode ${item.payload.number}`
+    return clientText('{title} · Episode {number}', {
+      title: item.subtitle ?? '',
+      number: item.payload.number,
+    })
   if (item.kind === 'manga' && item.subtitle)
     return `${item.title} · ${item.subtitle}`
   return item.title
@@ -43,7 +47,7 @@ const removable = (uids: readonly string[]): string[] => {
 const sayQueued = (items: readonly MediaItem[], label?: string) =>
   toast({
     kind: 'info',
-    title: 'Already in the queue',
+    title: clientText('Already in the queue'),
     detail: items.length === 1 ? (label ?? items[0]?.title) : undefined,
   })
 
@@ -92,10 +96,12 @@ export const addWithFeedback = (
   }
   toast({
     kind: 'added',
-    title: `${what} added to the queue`,
+    title: clientText('{what} added to the queue', { what }),
     image: first.artworkUrl,
     action:
-      removable(added).length > 0 ? { label: 'Undo', run: undo } : undefined,
+      removable(added).length > 0
+        ? { label: clientText('Undo'), run: undo }
+        : undefined,
   })
   return count
 }

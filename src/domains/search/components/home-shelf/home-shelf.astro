@@ -12,6 +12,7 @@
  *
  * @see {@link animeShelfService}
  */
+import { localizeShelfTitle, translator } from '@shared/i18n/translate'
 import { AnimeCard } from '@anime/components/anime-card'
 import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
 import { SearchBookCard } from '@search/components/search-book-card'
@@ -29,13 +30,14 @@ const rows =
     : shelf.kind === 'music'
       ? mapSearchResultRows({ type: 'music', list: shelf.items, total: shelf.items.length })
       : []
+const t = translator(Astro.locals.locale)
 ---
 
 <ShelfRail
   headingId={`home-shelf-${index}-heading`}
-  title={shelf.title}
+  title={localizeShelfTitle(Astro.locals.locale, shelf.title)}
   kanji={shelf.kanji}
-  detail={shelf.detail}
+  detail={shelf.detail?.replace('Now', t('Now'))}
   viewAllHref={shelf.viewAllHref}
   shape={shelf.kind === 'music' ? 'square' : 'poster'}
   size="lg"

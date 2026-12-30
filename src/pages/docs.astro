@@ -12,6 +12,7 @@
  *
  * @see {@link module:pages/_docs-registry}
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import {
   DocsHeader,
@@ -28,10 +29,12 @@ import Base from '@layouts/base-layout.astro'
 import { API_GROUPS, API_REGISTRY } from './_docs-registry'
 import { loadExample } from './_docs-registry/load-example'
 
+const t = translator(Astro.locals.locale)
+
 const metadata = {
-  title: 'API documentation - AniDev',
-  description:
-    'Public read-only JSON API of the AniDev catalog: endpoints, parameters, live example responses and a console to try them.',
+  title: t('API documentation - AniDev'),
+  description:t(
+    'Public read-only JSON API of the AniDev catalog: endpoints, parameters, live example responses and a console to try them.'),
   imageUrl: config.baseImage,
   url: '/docs',
 }
@@ -74,8 +77,8 @@ const nav = groups.map((group) => ({
         {
           groups.map((group) => (
             <section id={group.id} aria-labelledby={`${group.id}-heading`} class="scroll-mt-28">
-              <DocsHeading headingId={`${group.id}-heading`} title={group.name} kanji={KANJI[group.name]}>
-                <span slot="meta" class="text-on-surface-subtle font-label flex items-center gap-2 text-xs tracking-[0.14em] uppercase"><Icon icon={groupIcon(group.name)} aria-hidden="true" class="text-editorial-ink size-5" />{group.entries.length} {group.entries.length === 1 ? 'endpoint' : 'endpoints'}</span>
+              <DocsHeading headingId={`${group.id}-heading`} title={t(group.name)} kanji={KANJI[group.name]}>
+                <span slot="meta" class="text-on-surface-subtle font-label flex items-center gap-2 text-xs tracking-[0.14em] uppercase"><Icon icon={groupIcon(group.name)} aria-hidden="true" class="text-editorial-ink size-5" />{group.entries.length === 1 ? t('{count} endpoint', { count: 1 }) : t('{count} endpoints', { count: group.entries.length })}</span>
               </DocsHeading>
               <div class="flex flex-col gap-8 pt-6">
                 {group.entries.map(({ doc, example }) => (

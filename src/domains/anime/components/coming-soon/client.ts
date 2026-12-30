@@ -3,6 +3,7 @@
  *
  * @module domains/anime/components/coming-soon/client
  */
+import { pageLocale } from '@shared/i18n/client'
 import { viewerZone } from '@anime/components/calendar-zone/zone'
 import { countdownLabel } from '@anime/utils/calendar-time'
 import {
@@ -22,6 +23,7 @@ export const paintComingSoon = (now = Date.now()): void => {
     const { date } = comingSoonLabel(release as EpisodeRelease | null, {
       timeZone,
       now,
+      locale: pageLocale(),
     })
     if (date) time.textContent = date
   }

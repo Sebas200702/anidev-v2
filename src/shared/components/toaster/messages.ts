@@ -1,0 +1,8 @@
+import { defineMessages } from '@shared/i18n/messages'
+import { toasterEnglish } from './messages.en'
+
+export const toasterMessages = defineMessages(toasterEnglish, {
+  'es-419': {
+    dismiss: 'Descartar: {title}',
+  },
+})

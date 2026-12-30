@@ -7,6 +7,7 @@
  * Every page is a real `<a href>` to its composed URL (crawlable); the
  * current page is `aria-current`. `rel=prev/next` live in the document head.
  */
+import { translator } from '@shared/i18n/translate'
 import { getPaginationItems } from '@search/utils/search-links'
 import {
   buildSearchPath,
@@ -22,6 +23,7 @@ interface Props {
 }
 
 const { state, pageCount, total = 0, pageSize = 24 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const first = (state.page - 1) * pageSize + 1
 const last = Math.min(state.page * pageSize, total)
 const isLastPage = state.page >= pageCount
@@ -35,17 +37,20 @@ const linkClass =
   {
     total > 0 && (
       <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">
-        Showing {first}–{last} of {total.toLocaleString('en-US')}
-        {isLastPage && <span class="text-on-surface-subtle"> · End of results</span>}
+        {t('Showing {range} of {total}', {
+          range: `${first}–${last}`,
+          total: total.toLocaleString('en-US'),
+        })}
+        {isLastPage && <span class="text-on-surface-subtle"> · {t('End of results')}</span>}
       </p>
     )
   }
 {
   pageCount > 1 && (
-    <nav aria-label="Search pages" class="flex flex-wrap items-center gap-2">
+    <nav aria-label={t('Search pages')} class="flex flex-wrap items-center gap-2">
       {state.page > 1 && (
         <a href={buildPageHref(state.page - 1)} rel="prev" class={linkClass}>
-          ← Previous
+          {t('← Previous')}
         </a>
       )}
       {items.map((item) =>
@@ -55,7 +60,7 @@ const linkClass =
           <a
             href={buildPageHref(item)}
             aria-current={item === state.page ? 'page' : undefined}
-            aria-label={`Page ${item}`}
+            aria-label={t('Page {page}', { page: item })}
             class:list={[linkClass, item === state.page && 'border-brand-700 bg-brand-700 text-on-brand']}
           >
             {item}
@@ -64,7 +69,7 @@ const linkClass =
       )}
       {state.page < pageCount && (
         <a href={buildPageHref(state.page + 1)} rel="next" class={linkClass}>
-          Next →
+          {t('Next →')}
         </a>
       )}
     </nav>

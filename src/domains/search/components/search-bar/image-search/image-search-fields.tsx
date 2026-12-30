@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-fields
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconLink } from '@tabler/icons-react'
 import {
   type ChangeEvent,
@@ -43,14 +44,14 @@ export function ImageSearchFields({
       {hideDivider ? null : (
         <div className="flex items-center gap-3">
           <span className="bg-border h-px flex-1" />
-          <span className="plate-label text-10">OR</span>
+          <span className="plate-label text-10">{clientText('OR')}</span>
           <span className="bg-border h-px flex-1" />
         </div>
       )}
 
       <div>
         <label htmlFor={urlInputId} className={FIELD_LABEL_CLASS}>
-          Paste image link
+          {clientText('Paste image link')}
         </label>
         <div className="flex items-center gap-2">
           <div className={`${FIELD_CONTROL_CLASS} min-w-0 flex-1`}>

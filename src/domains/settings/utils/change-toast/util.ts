@@ -3,6 +3,7 @@
  *
  * @module domains/settings/utils/change-toast/util
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { dismissToast, toast } from '@components/toaster'
 import type { Change } from './types'
 
@@ -32,7 +33,7 @@ export const toastChange = ({ id, title, detail, undo }: Change): void => {
     kind: 'success',
     title,
     detail,
-    ...(kept && { action: { label: 'Undo', run } }),
+    ...(kept && { action: { label: clientText('Undo'), run } }),
   })
 }
 
@@ -53,6 +54,6 @@ export const toastFailure = (
     kind: 'error',
     title,
     detail,
-    ...(retry && { action: { label: 'Retry', run: retry } }),
+    ...(retry && { action: { label: clientText('Retry'), run: retry } }),
   })
 }

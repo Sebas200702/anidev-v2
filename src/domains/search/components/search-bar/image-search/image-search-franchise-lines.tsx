@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-franchise-lines
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ImageSearchFranchise } from '@search/schemas/image-search-schema'
 import { buildCatalogHref } from '@utils/entity-route'
 
@@ -19,16 +20,22 @@ export function ImageSearchEntryLine({
   const known = imageEntry?.confident
     ? watchOrder.find((e) => e.malId === imageEntry.malId)
     : undefined
+  const [before, after] = clientText(
+    'This image belongs to the {name} series.',
+    { name: '|' }
+  ).split('|')
   return (
     <p className={LINE}>
       {known ? (
         <>
-          This image is from <span className={STRONG}>{known.title}</span>.
+          {clientText('This image is from')}{' '}
+          <span className={STRONG}>{known.title}</span>.
         </>
       ) : (
         <>
-          This image belongs to the <span className={STRONG}>{name}</span>{' '}
-          series.
+          {before}
+          <span className={STRONG}>{name}</span>
+          {after}
         </>
       )}
     </p>
@@ -44,7 +51,8 @@ export function ImageSearchSequelLine({
   const { primary, name } = franchise
   return (
     <p className={LINE}>
-      Part of <span className={STRONG}>{name}</span> · Start with{' '}
+      {clientText('Part of')} <span className={STRONG}>{name}</span> ·{' '}
+      {clientText('Start with')}{' '}
       <a
         href={buildCatalogHref('anime', primary.malId, primary.title)}
         className="text-on-surface focus-visible:outline-focus font-semibold underline underline-offset-2 focus-visible:outline-2"

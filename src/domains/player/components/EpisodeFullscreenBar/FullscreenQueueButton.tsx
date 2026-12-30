@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/EpisodeFullscreenBar/FullscreenQueueButton
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconList } from '@tabler/icons-react'
 
 /** Props of {@link FullscreenQueueButton}. */
@@ -21,7 +22,7 @@ export function FullscreenQueueButton({
   return (
     <button
       type="button"
-      aria-label="Queue"
+      aria-label={clientText('Queue')}
       aria-expanded={isOpen}
       className={className}
       onClick={onClick}

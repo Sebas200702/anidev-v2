@@ -17,6 +17,9 @@ import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import TicketChoice from './ticket-choice.astro'
 import TicketFace from './ticket-face.astro'
 import type { PartyTicketProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
 
 const { picks, createModalId, signInHref } = Astro.props as Props
 const list = await picks
@@ -33,7 +36,7 @@ const shown = {
     <ClosingCta headingId="ticket-heading">
       <form data-party-ticket data-modal={createModalId} class="group/ticket grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
         <div class="max-lg:[&_.cta-title>span]:inline">
-          <CtaHeading id="ticket-heading" size="lg" title={['Print', 'the', 'ticket.']} />
+          <CtaHeading id="ticket-heading" size="lg" title={[t('Print'), t('the'), t('ticket.')]} />
         </div>
         <div class="bg-neutral-100 text-neutral-950 max-lg:order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:rotate-1 lg:self-center">
           <TicketFace class="flex group-has-[input:checked]/ticket:hidden" />
@@ -41,18 +44,18 @@ const shown = {
         </div>
         <div class="flex flex-col gap-4 max-lg:contents">
           <fieldset class="max-lg:order-1">
-            <legend class="sr-only">What the room plays</legend>
+            <legend class="sr-only">{t('What the room plays')}</legend>
             <div class="grid grid-cols-3 gap-2.5 lg:gap-3.5">
               {list.map((pick) => <TicketChoice pick={pick} />)}
             </div>
           </fieldset>
           <div class="flex flex-col gap-3 max-lg:order-3 sm:flex-row">
-            <a href={signInHref} data-ticket-create class="button-primary min-h-12 aria-disabled:opacity-60">Create the room</a>
+            <a href={signInHref} data-ticket-create class="button-primary min-h-12 aria-disabled:opacity-60">{t('Create the room')}</a>
             <span class="flex flex-col max-lg:hidden max-lg:group-has-[input:checked]/ticket:flex">
-              <button type="reset" class="button-secondary min-h-12 opacity-60 group-has-[input:checked]/ticket:opacity-100">Pick something else</button>
+              <button type="reset" class="button-secondary min-h-12 opacity-60 group-has-[input:checked]/ticket:opacity-100">{t('Pick something else')}</button>
             </span>
           </div>
-          <p class="text-13 max-lg:order-4">Opening a room needs a free account. So does going in.</p>
+          <p class="text-13 max-lg:order-4">{t('Opening a room needs a free account. So does going in.')}</p>
           <p data-ticket-status role="status" class="sr-only" />
         </div>
       </form>

@@ -3,6 +3,7 @@
  *
  * @module domains/player/utils/manga-view/summary
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import type { FitMode } from '@player/utils/manga-zoom'
 
@@ -51,8 +52,8 @@ export const buildMangaSummary = ({
   const zoomPart = zoom === 1 ? '' : ` · ${Math.round(zoom * 100)}%`
   return [
     language.toUpperCase(),
-    MODE[mode],
-    DIRECTION[direction],
-    `${FIT[fit]}${zoomPart}`,
+    clientText(MODE[mode]),
+    clientText(DIRECTION[direction]),
+    `${clientText(FIT[fit])}${zoomPart}`,
   ].join(' / ')
 }

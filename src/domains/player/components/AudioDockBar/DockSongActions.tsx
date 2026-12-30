@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/AudioDockBar/DockSongActions
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { MusicModeButton } from '@player/components/music-mode-toggle'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconMicrophone2, IconPlaylist } from '@tabler/icons-react'
@@ -31,7 +32,7 @@ export function DockSongActions(props: Readonly<Props>) {
       {props.onToggleLyrics ? (
         <button
           type="button"
-          aria-label="Lyrics"
+          aria-label={clientText('Lyrics')}
           aria-pressed={props.isLyricsVisible ?? false}
           className={`${QUIET_CLASS} aria-pressed:text-brand-300`}
           onClick={props.onToggleLyrics}
@@ -50,7 +51,7 @@ export function DockSongActions(props: Readonly<Props>) {
       ) : null}
       <button
         type="button"
-        aria-label={`Queue, ${props.queueCount}`}
+        aria-label={clientText('Queue, {count}', { count: props.queueCount })}
         className={`${QUIET_CLASS} lg:hidden`}
         onClick={props.onQueue}
       >

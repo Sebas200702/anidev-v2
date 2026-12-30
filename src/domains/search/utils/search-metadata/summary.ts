@@ -4,6 +4,9 @@
  * @module domains/search/utils/search-metadata/summary
  */
 
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
+
 export interface SearchSummaryInput {
   total: number
   page: number
@@ -12,12 +15,13 @@ export interface SearchSummaryInput {
   chips: readonly { facet: string }[]
   /** Catalogs searched (All page only). */
   catalogs?: number
+  locale?: Locale
 }
 
-const joinWords = (words: readonly string[]): string =>
+const joinWords = (words: readonly string[], and: string): string =>
   words.length < 2
     ? words.join('')
-    : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
+    : `${words.slice(0, -1).join(', ')} ${and} ${words.at(-1)}`
 
 /**
  * `12 results · filtered by studio, format and score`, `page 3 of 100`
@@ -29,12 +33,21 @@ export const buildSearchSummary = ({
   pageCount,
   chips,
   catalogs,
+  locale,
 }: SearchSummaryInput): string => {
-  if (total === 0) return 'No results'
-  const parts = [`${total.toLocaleString('en-US')} results`]
-  if (catalogs) parts.push(`${catalogs} catalogs`, 'best match first')
+  const t = translator(locale)
+  if (total === 0) return t('No results')
+  const parts = [t('{count} results', { count: total.toLocaleString('en-US') })]
+  if (catalogs)
+    parts.push(
+      t('{count} catalogs', { count: catalogs }),
+      t('best match first')
+    )
   const facets = [...new Set(chips.map(({ facet }) => facet.toLowerCase()))]
-  if (facets.length) parts.push(`filtered by ${joinWords(facets)}`)
-  if (page > 1) parts.push(`page ${page} of ${pageCount}`)
+  if (facets.length)
+    parts.push(
+      t('filtered by {facets}', { facets: joinWords(facets, t('and')) })
+    )
+  if (page > 1) parts.push(t('page {page} of {pageCount}', { page, pageCount }))
   return parts.join(' · ')
 }

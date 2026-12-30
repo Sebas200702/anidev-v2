@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/review-note
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconExternalLink } from '@components/icon/icons'
 import type { Doubt } from '@news/utils/news-doubts'
@@ -15,27 +16,30 @@ interface Props {
   doubts: Doubt[]
   facts: FactRow[]
   /** For a doubt whose sentence is not beside it. */
-  where?: string
+  where?: 'headline' | 'summary'
 }
 
+const WHERE = { headline: 'In the headline:', summary: 'In the summary:' }
+
+const t = translator(Astro.locals.locale)
 const { doubts, facts, where } = Astro.props as Props
 const note = noteOf(doubts, facts)
 ---
 
 <aside class="border-warning text-on-surface flex max-w-[40rem] flex-col items-start gap-1 self-start border-l-2 border-dashed pl-3 text-sm leading-6">
   {note.reasons.map((reason) => (
-    <p class="font-label text-warning text-11 font-bold tracking-[0.08em] uppercase">{where && `In the ${where}: `}{reason.label}</p>
+    <p class="font-label text-warning text-11 font-bold tracking-[0.08em] uppercase">{where && `${t(WHERE[where])} `}{t(reason.label)}</p>
   ))}
   {note.reasons.map((reason) => reason.detail && <p>{reason.detail}</p>)}
   <ul class="text-on-surface-muted flex flex-col gap-1">
     {note.facts.map((fact) => (
       <li class="wrap-anywhere">
-        {fact.name}: <span class="text-on-surface">{fact.value}</span>
+        {t(fact.name === 'Cast' ? 'Voice cast' : fact.name)}: <span class="text-on-surface">{fact.value}</span>
         {fact.sources.map((source) => source.url && (
           <a href={source.url} target="_blank" rel="noopener noreferrer" class="text-editorial-ink focus-visible:outline-focus ml-1.5 inline-flex min-h-6 items-center gap-1 underline focus-visible:outline-2">
             {source.name}
             <Icon icon={IconExternalLink} aria-hidden="true" class="size-3.5" />
-            <span class="sr-only">(opens in a new tab)</span>
+            <span class="sr-only">{t('(opens in a new tab)')}</span>
           </a>
         ))}
       </li>

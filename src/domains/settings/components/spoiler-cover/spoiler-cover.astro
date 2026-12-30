@@ -11,8 +11,11 @@
  * parts that cannot be pressed (a title is a heading); it is only visible
  * while something is covered.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconEye } from '@components/icon/icons'
+
+const t = translator(Astro.locals.locale)
 interface Props {
   button?: boolean
 }
@@ -29,7 +32,7 @@ const { button = false } = Astro.props
       class="font-label border-border-strong bg-surface-raised text-on-surface hover:border-focus focus-visible:outline-focus rounded-editorial mb-3 inline-flex min-h-11 cursor-pointer items-center gap-2 border-2 px-3.5 text-sm [[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <Icon icon={IconEye} aria-hidden="true" class="size-4.5" />
-      Show spoilers
+      {t('Show spoilers')}
     </button>
   )
 }

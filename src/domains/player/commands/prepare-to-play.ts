@@ -9,6 +9,7 @@
  * not "playing something else". `ask` opens the in-app chooser; dismissing
  * it plays nothing.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { askChoice } from '@player/services/ask-choice'
 import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -27,11 +28,11 @@ const getPressed = (): HTMLElement | null => {
 const askInApp: Ask = () =>
   askChoice({
     anchor: getPressed(),
-    title: 'Replace your queue with this?',
-    description: 'Something is already in your queue.',
+    title: clientText('Replace your queue with this?'),
+    description: clientText('Something is already in your queue.'),
     choices: [
-      { id: 'replace', label: 'Replace queue', isPrimary: true },
-      { id: 'keep', label: 'Keep queue' },
+      { id: 'replace', label: clientText('Replace queue'), isPrimary: true },
+      { id: 'keep', label: clientText('Keep queue') },
     ],
   })
 

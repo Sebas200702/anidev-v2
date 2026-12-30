@@ -3,6 +3,7 @@
  *
  * @module domains/anime/components/calendar-cta/slots
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { DAY_LABELS, describeSlot } from './week'
 
 const DAY_NAMES = [
@@ -19,7 +20,7 @@ export const writeTimes = (root: HTMLElement, zone: string): void => {
   for (const pick of root.querySelectorAll<HTMLElement>('[data-week-pick]')) {
     const { day, time } = describeSlot(Number(pick.dataset.at), zone)
     const line = pick.querySelector('[data-pick-time]')
-    if (line) line.textContent = `${DAY_LABELS[day]} ${time}`
+    if (line) line.textContent = `${clientText(DAY_LABELS[day])} ${time}`
   }
 }
 
@@ -57,10 +58,11 @@ export const drawSlots = (
     )
     const more = here.length > 1 ? ` +${here.length - 1}` : ''
     const time = slot.querySelector('[data-day-time]')
-    if (time) time.textContent = first ? `${first.time}${more}` : 'Free'
+    if (time)
+      time.textContent = first ? `${first.time}${more}` : clientText('Free')
     const titles = here.map(({ pick }) => pick.dataset.title).join(', ')
-    const summary = first ? `${titles} ${first.time}` : 'free'
-    slot.setAttribute('aria-label', `${DAY_NAMES[day]}: ${summary}`)
+    const summary = first ? `${titles} ${first.time}` : clientText('free')
+    slot.setAttribute('aria-label', `${clientText(DAY_NAMES[day])}: ${summary}`)
   }
   return nights
 }

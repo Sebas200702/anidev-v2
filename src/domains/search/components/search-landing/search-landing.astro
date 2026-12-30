@@ -34,7 +34,7 @@ const genres = toGenreLinks(view.genres)
       </div>
     )
   }
-  <LandingCatalogs tiles={toCatalogTiles(view.counts)} />
+  <LandingCatalogs tiles={toCatalogTiles(view.counts, Astro.locals.locale)} />
   {genres.length > 0 && <LandingGenres genres={genres} />}
   {view.topAnime.length > 0 && <LandingTop anime={view.topAnime} />}
 </div>

@@ -6,6 +6,7 @@
 import type { PartyQueueItem } from '@party/schemas'
 import { toPlayerItem } from '@party/utils/to-party-item'
 import type { MediaItem } from '@player/types'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface Neighbour {
   uid: string
@@ -35,5 +36,8 @@ export const getNeighbours = (
     const found = items[order[index] ?? '']
     return found && toNeighbour(toPlayerItem(found), state)
   }
-  return { previous: read(at - 1, 'Played'), next: read(at + 1, 'Up next') }
+  return {
+    previous: read(at - 1, clientText('Played')),
+    next: read(at + 1, clientText('Up next')),
+  }
 }

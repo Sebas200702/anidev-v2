@@ -5,6 +5,7 @@
  * @remarks The song, its cover and the badges stay out of the accessibility
  * tree (templates and `hidden`) until the viewer has chosen.
  */
+import { clientText } from '@shared/i18n/translate/client'
 
 const copy = (round: HTMLElement, selector: string): Node | undefined =>
   round.querySelector<HTMLTemplateElement>(selector)?.content.cloneNode(true)
@@ -36,7 +37,7 @@ export const reveal = (
   if (art) cover?.replaceChildren(art)
   const told = round.querySelector<HTMLElement>('[data-sentence]')
   const sentence = told?.dataset.sentence ?? ''
-  return `${isRight ? 'Correct.' : 'Not quite.'} ${sentence}`.trim()
+  return `${isRight ? clientText('Correct.') : clientText('Not quite.')} ${sentence}`.trim()
 }
 
 export const clear = (round: HTMLElement, cover: Element | null): void => {

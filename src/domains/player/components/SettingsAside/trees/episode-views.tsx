@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/episode-views
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   LanguageMenuProps,
   QualityMenuProps,
@@ -59,17 +60,17 @@ export function LanguageView({
   )
   return (
     <>
-      <OptionGroup title="Audio" icon={IconVolume}>
+      <OptionGroup title={clientText('Audio')} icon={IconVolume}>
         {entryOptions(props, matrix.audios)}
       </OptionGroup>
-      <OptionGroup title="Subtitles" icon={IconBadgeCc}>
+      <OptionGroup title={clientText('Subtitles')} icon={IconBadgeCc}>
         {entryOptions(props, matrix.subtitles)}
       </OptionGroup>
       {hasSubtitles ? (
-        <OptionGroup title="Appearance" icon={IconPalette}>
+        <OptionGroup title={clientText('Appearance')} icon={IconPalette}>
           <SettingsRow
             icon={IconTextCaption}
-            label="Subtitle style"
+            label={clientText('Subtitle style')}
             value={styleValue}
             onOpen={() => pushSettingsView('subtitle-style')}
           />
@@ -87,13 +88,15 @@ export function QualityView({
 }: Readonly<QualityMenuProps>) {
   return (
     <OptionGroup
-      title="Resolution"
+      title={clientText('Resolution')}
       icon={IconBadgeHd}
-      caption="With Auto the video adapts to your connection so it does not stop."
+      caption={clientText(
+        'With Auto the video adapts to your connection so it does not stop.'
+      )}
     >
       <SettingsOption
-        label="Auto"
-        hint="Recommended"
+        label={clientText('Auto')}
+        hint={clientText('Recommended')}
         isChosen={quality === 'auto'}
         onPick={() => onSelect('auto')}
       />
@@ -122,11 +125,11 @@ export function RateView({
   onSelect: (rate: number) => void
 }>) {
   return (
-    <OptionGroup title="Speed" icon={IconGauge}>
+    <OptionGroup title={clientText('Speed')} icon={IconGauge}>
       {rates.map((option) => (
         <SettingsOption
           key={option}
-          label={option === 1 ? '1× Normal' : `${option}×`}
+          label={option === 1 ? clientText('1× Normal') : `${option}×`}
           isChosen={rate === option}
           onPick={() => onSelect(option)}
         />

@@ -6,11 +6,13 @@
  *
  * @module pages/news/review
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { ReviewScreen } from '@news/components/review-screen'
 import { reviewPageService } from '@news/services/review-pages'
 
+const t = translator(Astro.locals.locale)
 const page = await reviewPageService.page(Astro.locals, {
   tab: Astro.url.searchParams.get('tab'),
 })
@@ -19,6 +21,6 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 Astro.response.headers.set('X-Robots-Tag', 'noindex')
 ---
 
-<Base title="Review news | AniDev" description="News articles waiting for a person." url={`${config.baseUrl}/news/review`} imageUrl={config.baseImage} noIndex>
+<Base title={`${t('Review news')} | AniDev`} description={t('News articles waiting for a person.')} url={`${config.baseUrl}/news/review`} imageUrl={config.baseImage} noIndex>
   <ReviewScreen page={page} />
 </Base>
