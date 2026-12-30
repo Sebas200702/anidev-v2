@@ -11,4 +11,7 @@ export const confirmMessages = defineMessages(confirmEnglish, {
   fr: {
     cancel: 'Annuler',
   },
+  id: {
+    cancel: 'Batal',
+  },
 })

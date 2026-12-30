@@ -50,5 +50,17 @@ export const headerMessages = defineMessages(
       News: 'Actualités',
       AniParty: 'AniParty',
     },
+    id: {
+      home: 'AniDev — beranda',
+      main: 'Utama',
+      search: 'Cari',
+      searchShortcut: 'Cari (/)',
+      Anime: 'Anime',
+      Manga: 'Manga',
+      Music: 'Musik',
+      Calendar: 'Kalender',
+      News: 'Berita',
+      AniParty: 'AniParty',
+    },
   }
 )

@@ -31,6 +31,13 @@ export const LOCALES: readonly LocaleInfo[] = [
     dir: 'ltr',
     status: 'beta',
   },
+  {
+    tag: 'id',
+    prefix: 'id',
+    label: 'Bahasa Indonesia',
+    dir: 'ltr',
+    status: 'beta',
+  },
 ]
 
 /** Registry entry of a language; the default one when unknown. */

@@ -19,6 +19,10 @@ const messages = defineMessages(
       hello: 'Bonjour {name}',
       titles: { one: '{count} titre', other: '{count} titres' },
     },
+    id: {
+      hello: 'Halo {name}',
+      titles: { one: '{count} judul', other: '{count} judul' },
+    },
   }
 )
 

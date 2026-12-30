@@ -5,6 +5,7 @@ import type { Locale } from '@shared/i18n/locales'
 import { catalogLabel } from './label'
 import ROLES_ALL_ES from './roles-all.es.json'
 import ROLES_ALL_FR from './roles-all.fr.json'
+import ROLES_ALL_ID from './roles-all.id.json'
 import ROLES_ALL_PT from './roles-all.pt.json'
 import { catalogDictionary } from './util'
 
@@ -13,6 +14,7 @@ const ALL_ROLES: Partial<Record<Locale, Record<string, string>>> = {
   'es-419': ROLES_ALL_ES,
   'pt-BR': ROLES_ALL_PT,
   fr: ROLES_ALL_FR,
+  id: ROLES_ALL_ID,
 }
 
 const roleLabel = (locale: Locale | undefined, name: string): string => {

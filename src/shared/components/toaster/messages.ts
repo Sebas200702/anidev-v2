@@ -11,4 +11,7 @@ export const toasterMessages = defineMessages(toasterEnglish, {
   fr: {
     dismiss: 'Fermer : {title}',
   },
+  id: {
+    dismiss: 'Tutup: {title}',
+  },
 })
