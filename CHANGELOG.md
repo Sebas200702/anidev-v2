@@ -3,6 +3,34 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.95.0](https://github.com/Sebas200702/anidev-v2/compare/v0.94.1...v0.95.0) (2026-12-30)
+
+### Features
+
+- **i18n:** add Brazilian Portuguese ([d3621d7](https://github.com/Sebas200702/anidev-v2/commit/d3621d767290795696f518a5d441d7142fd4f4dc))
+- **i18n:** add French ([f333f12](https://github.com/Sebas200702/anidev-v2/commit/f333f12c46520cc7260463ad7d180dee49112924))
+- **i18n:** add German ([859f2ce](https://github.com/Sebas200702/anidev-v2/commit/859f2ce8b4c4be310c64dedce3bf9599d2e4bb6a))
+- **i18n:** add Indonesian ([397bc7b](https://github.com/Sebas200702/anidev-v2/commit/397bc7bebbbaa46f2960997e4f61d6f5ef0cf5b0))
+- **i18n:** add Italian ([c576f58](https://github.com/Sebas200702/anidev-v2/commit/c576f58b39370bec4e902b6d3c29acd9ece908ff))
+- **i18n:** add Japanese ([d979f71](https://github.com/Sebas200702/anidev-v2/commit/d979f7139cf5618fd3c2308c96f39973e450ec2d))
+- **settings:** offer Indonesian as a content language ([1e8a495](https://github.com/Sebas200702/anidev-v2/commit/1e8a495a09b7d6f561a8e6343ac12ca468f7ab64))
+
+### Bug Fixes
+
+- **anime:** keep the season name clear of the hero posters ([de72785](https://github.com/Sebas200702/anidev-v2/commit/de72785ca07e40a70c6650fe16ce102c0a5632ea))
+- **i18n:** apply the outside review of Spanish and Portuguese ([1e48bb2](https://github.com/Sebas200702/anidev-v2/commit/1e48bb2fcd8aeb38db3a8258821f30b3235ab038))
+- **i18n:** apply two more reviewed batches ([ce5ecaf](https://github.com/Sebas200702/anidev-v2/commit/ce5ecaf71cbe7d3e61058f6419ee11a5037e256b))
+- **i18n:** cross review German with the earlier languages ([22407a3](https://github.com/Sebas200702/anidev-v2/commit/22407a30d110edf91b379f4a2c4cdc204d788f75))
+- **i18n:** cross review Indonesian with the earlier languages ([d9597d0](https://github.com/Sebas200702/anidev-v2/commit/d9597d0fc9c906287fd66797144f76d44647d12d))
+- **i18n:** cross review Italian with the earlier languages ([05f7147](https://github.com/Sebas200702/anidev-v2/commit/05f714733933bf7b03c113242a926e5338dfa39c))
+- **i18n:** cross review Japanese with the earlier languages ([31473e4](https://github.com/Sebas200702/anidev-v2/commit/31473e44d4a8708662718f0bd98364ab2b98ef34))
+- **i18n:** cross review Spanish, Portuguese and French ([82cf3a2](https://github.com/Sebas200702/anidev-v2/commit/82cf3a231d718020a291b96372ccb082706204ea))
+- **i18n:** finish the review of Spanish and Portuguese ([8950497](https://github.com/Sebas200702/anidev-v2/commit/89504970cc10fed4a8160b90764a061a89cc5c9f))
+- **i18n:** offer every site language, each named in itself ([736220f](https://github.com/Sebas200702/anidev-v2/commit/736220f1411cf34a4914c6ec2c5658995331f873))
+- **i18n:** shorten the French bottom bar labels ([94aeb81](https://github.com/Sebas200702/anidev-v2/commit/94aeb81d71b607928187d8553b92e494c1207215))
+- **i18n:** translate the battery pause notice into every language ([cbe0cc0](https://github.com/Sebas200702/anidev-v2/commit/cbe0cc0a88079c65e33d0dea8a615b99116ef5af))
+- **i18n:** write numbers in the page language ([c6c13fa](https://github.com/Sebas200702/anidev-v2/commit/c6c13fabdbd90955254c7801dc22618a269252ff))
+
 ## [0.94.1](https://github.com/Sebas200702/anidev-v2/compare/v0.94.0...v0.94.1) (2026-12-30)
 
 ### Bug Fixes
