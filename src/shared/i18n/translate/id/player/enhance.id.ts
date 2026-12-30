@@ -67,4 +67,8 @@ export const ENHANCE_ID: Record<string, string> = {
     'Halaman terlalu besar untuk ditingkatkan: memakai gambar asli',
   'Enhancement failed: using original':
     'Peningkatan gagal: memakai gambar asli',
+  'Filters paused to save battery.': 'Filter dijeda untuk menghemat baterai.',
+  'Your settings apply when you plug in the charger.':
+    'Pengaturan Anda diterapkan saat pengisi daya dipasang.',
+  'Use it on battery': 'Gunakan saat memakai baterai',
 }

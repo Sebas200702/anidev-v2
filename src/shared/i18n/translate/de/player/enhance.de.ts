@@ -67,4 +67,8 @@ export const ENHANCE_DE: Record<string, string> = {
     'Seite zu groß zum Verbessern: Original wird verwendet',
   'Enhancement failed: using original':
     'Verbesserung fehlgeschlagen: Original wird verwendet',
+  'Filters paused to save battery.': 'Filter pausiert, um Akku zu sparen.',
+  'Your settings apply when you plug in the charger.':
+    'Deine Einstellungen gelten, sobald du das Ladegerät anschließt.',
+  'Use it on battery': 'Auch im Akkubetrieb nutzen',
 }

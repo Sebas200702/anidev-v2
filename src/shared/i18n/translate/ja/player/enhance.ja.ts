@@ -67,4 +67,9 @@ export const ENHANCE_JA: Record<string, string> = {
     'ページが大きすぎて高画質化できないため、元の画像を使用します',
   'Enhancement failed: using original':
     '高画質化に失敗したため、元の画像を使用します',
+  'Filters paused to save battery.':
+    'バッテリー節約のためフィルターを一時停止しました。',
+  'Your settings apply when you plug in the charger.':
+    '充電器を接続すると設定が適用されます。',
+  'Use it on battery': 'バッテリー駆動時も使う',
 }

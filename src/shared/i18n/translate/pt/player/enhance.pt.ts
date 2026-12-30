@@ -65,4 +65,9 @@ export const ENHANCE_PT: Record<string, string> = {
   'Page too large to enhance: using original':
     'Página grande demais para melhorar: usando o original',
   'Enhancement failed: using original': 'A melhoria falhou: usando o original',
+  'Filters paused to save battery.':
+    'Filtros pausados para economizar bateria.',
+  'Your settings apply when you plug in the charger.':
+    'Seus ajustes voltam a valer quando você conectar o carregador.',
+  'Use it on battery': 'Usar também na bateria',
 }
