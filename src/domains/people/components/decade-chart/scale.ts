@@ -3,8 +3,8 @@
  *
  * @module domains/people/components/decade-chart/scale
  */
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import type { ChartTick, DecadeBar } from './types'
-import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
 const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
@@ -62,7 +62,7 @@ const capitalize = (text: string) =>
 /** Text equivalent of the whole chart, for screen readers. */
 /** `2010s`, which Spanish writes without the suffix (`2010`). */
 export const getDecadeName = (label: string, locale?: Locale): string =>
-  locale === 'es-419' ? splitDecadeLabel(label).year : label
+  isTranslated(locale) ? splitDecadeLabel(label).year : label
 
 export const getDecadeSummary = (
   bars: DecadeBar[],

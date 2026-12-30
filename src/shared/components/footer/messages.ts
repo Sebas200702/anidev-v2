@@ -56,5 +56,32 @@ export const footerMessages = defineMessages(
       disclaimer:
         'Este sitio web no guarda ningún archivo en su servidor. Solo ofrece enlaces a contenido multimedia alojado por servicios de terceros.',
     },
+    'pt-BR': {
+      Browse: 'Explorar',
+      Project: 'Projeto',
+      Legal: 'Jurídico',
+      Anime: 'Anime',
+      Manga: 'Mangá',
+      Music: 'Música',
+      Calendar: 'Calendário',
+      News: 'Notícias',
+      Preferences: 'Preferências',
+      'What is AniDev?': 'O que é o AniDev?',
+      About: 'Sobre',
+      FAQ: 'Perguntas frequentes',
+      Docs: 'Documentação',
+      Contact: 'Contato',
+      Privacy: 'Privacidade',
+      Terms: 'Termos',
+      home: 'AniDev — início',
+      tagline: 'Streaming web de animanga',
+      pitch:
+        'Um catálogo aberto para descobrir anime, mangá e a música em torno deles.',
+      social: 'Redes sociais',
+      madeBy: 'Feito por Santy e Sebas',
+      language: 'Idioma',
+      disclaimer:
+        'Este site não mantém nenhum arquivo em seu servidor. Ele apenas fornece links para conteúdo de mídia hospedado por serviços de terceiros.',
+    },
   }
 )

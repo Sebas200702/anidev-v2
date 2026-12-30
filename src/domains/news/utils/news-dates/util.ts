@@ -4,7 +4,7 @@
  *
  * @module domains/news/utils/news-dates/util
  */
-import type { Locale } from '@shared/i18n/locales'
+import { intlTag, isTranslated, type Locale } from '@shared/i18n/locales'
 
 const WEEKDAY_KANJI = ['日', '月', '火', '水', '木', '金', '土']
 
@@ -13,7 +13,7 @@ const format = (
   iso: string,
   locale?: Locale
 ) =>
-  new Intl.DateTimeFormat(locale === 'es-419' ? 'es-419' : 'en-US', {
+  new Intl.DateTimeFormat(intlTag(locale), {
     timeZone: 'UTC',
     ...options,
   }).format(new Date(iso))
@@ -65,9 +65,10 @@ export const agoParts = (
   let [count, unit] = [minutes, 'minute']
   if (days) [count, unit] = [days, 'day']
   else if (hours) [count, unit] = [hours, 'hour']
-  if (locale === 'es-419') {
-    const [short, one, many] = SPANISH_UNITS[unit]
-    return [`${count}${short}`, `hace ${count} ${count > 1 ? many : one}`]
+  if (isTranslated(locale)) {
+    const [short, one, many] = UNITS[locale][unit]
+    const age = AGO[locale](`${count} ${count > 1 ? many : one}`)
+    return [`${count}${short}`, age]
   }
   return [
     `${count}${unit.charAt(0)}`,
@@ -75,15 +76,32 @@ export const agoParts = (
   ]
 }
 
-const SPANISH_UNITS: Record<string, [string, string, string]> = {
-  minute: ['min', 'minuto', 'minutos'],
-  hour: ['h', 'hora', 'horas'],
-  day: ['d', 'día', 'días'],
+const UNITS: Record<
+  Exclude<Locale, 'en'>,
+  Record<string, [string, string, string]>
+> = {
+  'es-419': {
+    minute: ['min', 'minuto', 'minutos'],
+    hour: ['h', 'hora', 'horas'],
+    day: ['d', 'día', 'días'],
+  },
+  'pt-BR': {
+    minute: ['min', 'minuto', 'minutos'],
+    hour: ['h', 'hora', 'horas'],
+    day: ['d', 'dia', 'dias'],
+  },
 }
 
-export const storyCount = (count: number, locale?: Locale): string => {
-  if (locale === 'es-419') {
-    return `${count} ${count === 1 ? 'noticia' : 'noticias'}`
-  }
-  return `${count} ${count === 1 ? 'story' : 'stories'}`
+const AGO: Record<Exclude<Locale, 'en'>, (span: string) => string> = {
+  'es-419': (span) => `hace ${span}`,
+  'pt-BR': (span) => `há ${span}`,
 }
+
+const STORIES: Record<Locale, [string, string]> = {
+  en: ['story', 'stories'],
+  'es-419': ['noticia', 'noticias'],
+  'pt-BR': ['notícia', 'notícias'],
+}
+
+export const storyCount = (count: number, locale: Locale = 'en'): string =>
+  `${count} ${STORIES[locale][count === 1 ? 0 : 1]}`

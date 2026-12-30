@@ -6,6 +6,7 @@
  * Every row is skipped when its value is unknown, so callers can pass all
  * the data they have.
  */
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import type {
   EntityInfoRow,
   EntityStat,
@@ -17,7 +18,6 @@ import type { AboutFact } from '@people/utils/about-facts'
 import { buildCharacterHref } from '@people/utils/people-href'
 import type { CharacterSections } from '@people/utils/load-character-sections'
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
-import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 import { drawnFact } from './drawn-fact'
 
@@ -38,7 +38,7 @@ export const getCharacterKicker = (
   if (!role) return t('Character')
   const name = catalogLabel(catalogDictionary(locale), role)
   return t('Character · {role} role', {
-    role: locale === 'es-419' ? name.toLowerCase() : capitalize(role),
+    role: isTranslated(locale) ? name.toLowerCase() : capitalize(role),
   })
 }
 

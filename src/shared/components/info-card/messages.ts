@@ -1,5 +1,6 @@
 import { defineMessages } from '@shared/i18n/messages'
 import { fieldsSpanish } from './messages.es'
+import { fieldsPortuguese } from './messages.pt'
 
 /** Titles and field labels of the Information panel. */
 export const fieldMessages = defineMessages(
@@ -49,5 +50,5 @@ export const fieldMessages = defineMessages(
     Role: 'Role',
     'Show all {count}': 'Show all {count}',
   },
-  { 'es-419': fieldsSpanish }
+  { 'es-419': fieldsSpanish, 'pt-BR': fieldsPortuguese }
 )

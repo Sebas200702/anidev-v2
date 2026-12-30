@@ -1,0 +1,42 @@
+/**
+ * The headings the home shelves build in English.
+ *
+ * @module shared/i18n/translate/shelf
+ */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { isTranslated, type Locale } from '@shared/i18n/locales'
+import { translator } from './util'
+
+const SHELF =
+  /^Popular (?:(.+) )?(anime openings|anime endings|anime themes|anime|manga)$/
+
+const HEADINGS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
+  'es-419': {
+    anime: 'Anime popular',
+    manga: 'Manga popular',
+    'anime themes': 'Temas de anime populares',
+    'anime openings': 'Openings de anime populares',
+    'anime endings': 'Endings de anime populares',
+  },
+  'pt-BR': {
+    anime: 'Animes populares',
+    manga: 'Mangás populares',
+    'anime themes': 'Temas de anime populares',
+    'anime openings': 'Aberturas de anime populares',
+    'anime endings': 'Encerramentos de anime populares',
+  },
+}
+
+/** `Popular Action anime`, built by the home shelves. */
+export const localizeShelfTitle = (
+  locale: Locale | undefined,
+  title: string
+): string => {
+  const match = isTranslated(locale) ? SHELF.exec(title) : null
+  if (!match || !isTranslated(locale)) return translator(locale)(title)
+  const heading = HEADINGS[locale][match[2]]
+  const genre = match[1]
+  return genre
+    ? `${heading}: ${catalogLabel(catalogDictionary(locale), genre)}`
+    : heading
+}

@@ -9,8 +9,8 @@ import { dayKanji, dayTitle, groupByDay } from './util'
 
 const DAY_MS = 86_400_000
 const NEAR = [
-  { label: 'Today', spanish: 'Hoy', kanji: '今日' },
-  { label: 'Yesterday', spanish: 'Ayer', kanji: '昨日' },
+  { en: 'Today', 'es-419': 'Hoy', 'pt-BR': 'Hoje', kanji: '今日' },
+  { en: 'Yesterday', 'es-419': 'Ayer', 'pt-BR': 'Ontem', kanji: '昨日' },
 ]
 
 export interface ViewerDay {
@@ -41,9 +41,7 @@ export const regroupByZone = (
     const near = NEAR[(today - Date.parse(day)) / DAY_MS]
     return {
       day,
-      label:
-        (locale === 'es-419' ? near?.spanish : near?.label) ??
-        dayTitle(day, locale),
+      label: near?.[locale ?? 'en'] ?? dayTitle(day, locale),
       kanji: near?.kanji ?? dayKanji(day),
       indexes: inDay.map((item) => item.index),
     }

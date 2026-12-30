@@ -28,7 +28,7 @@ const ICONS = { Watch: IconDeviceTv, Read: IconBook, Listen: IconMusic }
       <li>
         <a href={href} class="hover:text-brand-300 focus-visible:outline-focus flex min-h-11 items-center gap-3 text-sm focus-visible:outline-2 pointer-fine:lg:min-h-8">
           <Icon icon={ICONS[verb]} aria-hidden="true" class="text-brand-300 size-4 shrink-0" />
-          <b class="font-label text-brand-300 w-16 shrink-0 text-11 tracking-[0.2em] uppercase">{verb === 'Read' && locale === 'es-419' ? 'Leer' : t(verb)}</b>
+          <b class="font-label text-brand-300 w-16 shrink-0 text-11 tracking-[0.2em] uppercase">{t(verb === 'Read' ? 'Read::welcome' : verb)}</b>
           <span class="min-w-0 truncate">{text}</span>
         </a>
       </li>

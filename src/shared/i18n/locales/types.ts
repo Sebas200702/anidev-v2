@@ -1,5 +1,5 @@
 /** A language tag AniDev renders the interface in. */
-export type Locale = 'en' | 'es-419'
+export type Locale = 'en' | 'es-419' | 'pt-BR'
 
 export interface LocaleInfo {
   tag: Locale

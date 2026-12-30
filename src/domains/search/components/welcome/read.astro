@@ -21,7 +21,7 @@ const { work, covers } = Astro.props as Props
 
 <section aria-labelledby="welcome-read-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
   <div class="grid items-end gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
-    <p aria-hidden="true" class="wl-word">{Astro.locals.locale === 'es-419' ? 'Leer' : 'Read'}</p>
+    <p aria-hidden="true" class="wl-word">{t('Read::welcome')}</p>
     <WelcomeHead id="welcome-read-heading" title={t('Read the story behind the anime.')}>
       <p>{t('One page, two pages or one long strip.')}</p>
       <p>{t('Either direction, with night tones, and resume a chapter.')}</p>

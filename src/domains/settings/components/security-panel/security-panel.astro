@@ -1,4 +1,5 @@
 ---
+import { intlTag } from '@shared/i18n/locales'
 /**
  * SecurityPanel — email, password, linked accounts and open sessions.
  *
@@ -34,7 +35,7 @@ const RETURN = encodeURIComponent('/preferences/security')
 const HEADING = 'font-heading border-border-strong mt-9 border-b-2 pb-2 text-lg font-bold'
 const GOOD = 'text-success flex items-center gap-1.5 text-sm font-semibold'
 const { locale } = Astro.locals
-const usedAt = new Intl.DateTimeFormat(locale === 'es-419' ? locale : 'en-US', {
+const usedAt = new Intl.DateTimeFormat(intlTag(locale), {
   dateStyle: 'long',
 })
 ---

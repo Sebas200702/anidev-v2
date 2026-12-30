@@ -11,6 +11,10 @@ import type { CatalogDictionary } from './label'
 import { GENRES_ES } from './genres.es'
 import { MISC_ES } from './misc.es'
 import { ROLES_ES } from './roles.es'
+import { GENRES_PT } from './genres.pt'
+import { MISC_PT } from './misc.pt'
+import { ROLES_PT } from './roles.pt'
+import { TERMS_PT } from './terms.pt'
 import { TERMS_ES } from './terms.es'
 
 export * from './label'
@@ -18,6 +22,7 @@ export * from './label'
 const DICTIONARIES: Record<Locale, CatalogDictionary> = {
   en: {},
   'es-419': { ...ROLES_ES, ...MISC_ES, ...GENRES_ES, ...TERMS_ES },
+  'pt-BR': { ...ROLES_PT, ...MISC_PT, ...GENRES_PT, ...TERMS_PT },
 }
 
 /** Every closed value of a language; empty for English. */

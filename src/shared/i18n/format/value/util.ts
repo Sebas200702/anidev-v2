@@ -7,7 +7,8 @@ import {
   type CatalogDictionary,
   catalogLabel,
 } from '@shared/i18n/catalog/label'
-import type { Locale } from '@shared/i18n/locales'
+import { isTranslated, type Locale } from '@shared/i18n/locales'
+import { localizePhrases } from './phrases'
 
 /** `Apr 1998`, `abr 1998`; dates are stored in UTC. */
 export const formatMonthYear = (locale: Locale, date: Date): string => {
@@ -25,17 +26,8 @@ const MONTH_YEAR = new RegExp(
 )
 const SEASON_YEAR = /^(winter|spring|summer|fall) (\d{4})$/i
 
-const PHRASES: [RegExp, string][] = [
-  [/\(day TBA\)$/, '(día por confirmar)'],
-  [/\(date TBA\)$/, '(fecha por confirmar)'],
-  [/– present$/, '– hoy'],
-  [/ per ep$/, ' por ep.'],
-  [/^(\d+) episodes$/, '$1 episodios'],
-  [/^(\d+) volumes$/, '$1 volúmenes'],
-]
-
 const localizePart = (
-  locale: Locale,
+  locale: Exclude<Locale, 'en'>,
   part: string,
   dictionary: CatalogDictionary
 ): string => {
@@ -47,10 +39,7 @@ const localizePart = (
       new Date(Date.UTC(Number(year), MONTHS.indexOf(month)))
     )
   )
-  return PHRASES.reduce(
-    (text, [pattern, spanish]) => text.replace(pattern, spanish),
-    catalogLabel(dictionary, dated)
-  )
+  return localizePhrases(locale, catalogLabel(dictionary, dated))
 }
 
 /**
@@ -63,7 +52,7 @@ export const localizeValueWith = (
   value: string,
   dictionary: CatalogDictionary
 ): string =>
-  !locale || locale === 'en'
+  !isTranslated(locale)
     ? value
     : value
         .split(' · ')

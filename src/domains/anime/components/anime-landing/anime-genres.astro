@@ -1,4 +1,5 @@
 ---
+import { intlTag } from '@shared/i18n/locales'
 /**
  * AnimeGenres — genre art with its count below, and the formats; each a
  * filtered search.
@@ -19,7 +20,7 @@ const { genres, formats, allHref } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const catalog = catalogDictionary(Astro.locals.locale)
 const figure = (value: number) =>
-  value.toLocaleString(Astro.locals.locale === 'es-419' ? 'es-419' : 'en-US')
+  value.toLocaleString(intlTag(Astro.locals.locale))
 ---
 
 <section aria-labelledby="anime-genres" class="flex min-w-0 flex-col gap-4">

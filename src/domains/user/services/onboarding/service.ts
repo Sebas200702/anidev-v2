@@ -3,7 +3,7 @@
  *
  * @module domains/user/services/onboarding/service
  */
-import type { Locale } from '@shared/i18n/locales'
+import { intlTag, type Locale } from '@shared/i18n/locales'
 import type { User } from '@lib/auth/server'
 import { isStorageEnabled } from '@lib/storage'
 import type { OnboardingProfileProps } from '@user/components/onboarding-profile/types'
@@ -65,7 +65,7 @@ export const loadProfileStep = async (
             key: banner && `anime:${banner.animeId}:${banner.variant}`,
           },
     },
-    joined: new Intl.DateTimeFormat(locale === 'es-419' ? locale : 'en-US', {
+    joined: new Intl.DateTimeFormat(intlTag(locale), {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',

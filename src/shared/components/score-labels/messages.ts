@@ -3,5 +3,8 @@ import { defineMessages } from '@shared/i18n/messages'
 /** Labels of the score plate at the end of an entity hero. */
 export const scoreMessages = defineMessages(
   { Score: 'Score', RANK: 'RANK' },
-  { 'es-419': { Score: 'Puntuación', RANK: 'PUESTO' } }
+  {
+    'es-419': { Score: 'Puntuación', RANK: 'PUESTO' },
+    'pt-BR': { Score: 'Nota', RANK: 'POSIÇÃO' },
+  }
 )

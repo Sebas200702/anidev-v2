@@ -1,0 +1,43 @@
+/**
+ * The closed words services put inside composed values, per language.
+ *
+ * @module shared/i18n/format/value/phrases
+ */
+import type { Locale } from '@shared/i18n/locales'
+
+const PATTERNS = [
+  /\(day TBA\)$/,
+  /\(date TBA\)$/,
+  /– present$/,
+  / per ep$/,
+  /^(\d+) episodes$/,
+  /^(\d+) volumes$/,
+]
+
+const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
+  'es-419': [
+    '(día por confirmar)',
+    '(fecha por confirmar)',
+    '– hoy',
+    ' por ep.',
+    '$1 episodios',
+    '$1 volúmenes',
+  ],
+  'pt-BR': [
+    '(dia a confirmar)',
+    '(data a confirmar)',
+    '– atualmente',
+    ' por ep.',
+    '$1 episódios',
+    '$1 volumes',
+  ],
+}
+
+export const localizePhrases = (
+  locale: Exclude<Locale, 'en'>,
+  text: string
+): string =>
+  PATTERNS.reduce(
+    (result, pattern, index) => result.replace(pattern, WORDS[locale][index]),
+    text
+  )

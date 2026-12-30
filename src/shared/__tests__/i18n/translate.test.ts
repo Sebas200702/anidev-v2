@@ -5,6 +5,7 @@ import {
   clientDictionary,
   localizeShelfTitle,
   spanishTexts,
+  TEXTS,
   translator,
 } from '@shared/i18n/translate'
 
@@ -42,6 +43,10 @@ describe('translator', () => {
     expect(used.filter((text) => !(text in spanishTexts))).toEqual([])
   })
 
+  it.each(Object.entries(TEXTS))('%s has every Spanish key', (_, texts) => {
+    expect(Object.keys(texts).sort()).toEqual(Object.keys(spanishTexts).sort())
+  })
+
   it('sends the browser only the texts scripts draw', () => {
     expect(clientDictionary('en')).toEqual({})
     const texts = Object.values(clientDictionary('es-419'))
@@ -56,5 +61,8 @@ describe('localizeShelfTitle', () => {
     expect(es('Popular manga')).toBe('Manga popular')
     expect(es('Popular anime openings')).toBe('Openings de anime populares')
     expect(localizeShelfTitle('en', 'Popular manga')).toBe('Popular manga')
+    expect(localizeShelfTitle('pt-BR', 'Popular manga')).toBe(
+      'Mangás populares'
+    )
   })
 })

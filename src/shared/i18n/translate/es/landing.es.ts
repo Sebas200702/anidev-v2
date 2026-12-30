@@ -1,5 +1,6 @@
 /** Anime landing page. */
 export const LANDING_ES: Record<string, string> = {
+  'Read::welcome': 'Leer',
   'We could not load anime right now':
     'No pudimos cargar el anime en este momento',
   'Airing next': 'Próximas emisiones',

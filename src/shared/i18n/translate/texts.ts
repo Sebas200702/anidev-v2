@@ -1,0 +1,13 @@
+/**
+ * Every language's interface dictionary.
+ *
+ * @module shared/i18n/translate/texts
+ */
+import type { Locale } from '@shared/i18n/locales'
+import { spanishTexts } from './es'
+import { portugueseTexts } from './pt'
+
+export const TEXTS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
+  'es-419': spanishTexts,
+  'pt-BR': portugueseTexts,
+}
