@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.95.1](https://github.com/Sebas200702/anidev-v2/compare/v0.95.0...v0.95.1) (2026-12-30)
+
+### Bug Fixes
+
+- **music:** read stored source URLs before asking the scraper ([d7e686a](https://github.com/Sebas200702/anidev-v2/commit/d7e686adbf4f9216b350a52e07b89aa260b72d34))
+
 ## [0.95.0](https://github.com/Sebas200702/anidev-v2/compare/v0.94.1...v0.95.0) (2026-12-30)
 
 ### Features
