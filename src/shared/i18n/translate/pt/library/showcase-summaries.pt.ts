@@ -32,7 +32,7 @@ export const SHOWCASE_SUMMARIES_PT: Record<string, string> = {
   'Character page: hero, sections and information card.':
     'Página de personagem: destaque, seções e cartão de informações.',
   'Staff page: hero, sections and information card.':
-    'Página da equipe: destaque, seções e cartão de informações.',
+    'Página de membro da equipe: destaque, seções e cartão de informações.',
   'Gallery of a character or person: media tab or Overview preview.':
     'Galeria de um personagem ou pessoa: aba de mídia ou prévia da visão geral.',
   'Attribution beside facts that come from TMDB.':

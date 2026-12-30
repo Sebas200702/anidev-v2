@@ -13,7 +13,7 @@ export const LABELS_PT: Record<string, string> = {
   Label: 'Gravadora',
   Agency: 'Agência',
   Education: 'Formação acadêmica',
-  'Staff page': 'Página na equipe',
+  'Staff page': 'Página de membro da equipe',
   Group: 'Grupo',
   Links: 'Links',
   Origin: 'Origem',
