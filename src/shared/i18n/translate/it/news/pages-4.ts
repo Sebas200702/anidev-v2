@@ -14,7 +14,7 @@ export const PAGES_4_IT: Record<string, string> = {
   'Industry news: confirm it': 'Notizia di settore: da confermare',
   'Other news: confirm it': 'Altra notizia: da confermare',
   'Confirm it': 'Da confermare',
-  'A check of the text failed': 'Un controllo del testo non è superato',
+  'A check of the text failed': 'Un controllo del testo non è stato superato',
   'No model wrote this: it is the plain template':
     'Non l’ha scritto nessun modello: è il modello base',
   'This kind of news always waits for a person':

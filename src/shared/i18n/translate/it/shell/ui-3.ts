@@ -52,7 +52,7 @@ export const UI_3_IT: Record<string, string> = {
   'Japanese word: small, brand-300, beside the title at every width.':
     'Parola giapponese: piccola, brand-300, accanto al titolo a ogni larghezza.',
   'Stepped block: brand-600, 44 to 56px, 6/4/2px tall.':
-    'Blocco a gradini: brand-600, alto da 44 a 56px, 6/4/2px.',
+    'Blocco a gradini: brand-600, da 44 a 56px, alto 6/4/2px.',
   'Title line: 2px block fused into a 1px border-strong line.':
     'Linea del titolo: blocco di 2px fuso in una linea border-strong di 1px.',
   'View all: .button-rule, underline on the line. Phones: below the cards, right aligned.':

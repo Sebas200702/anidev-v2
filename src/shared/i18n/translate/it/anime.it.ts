@@ -57,7 +57,7 @@ export const ANIME_IT: Record<string, string> = {
   Clearlogo: 'Logo',
   'Watch order, {position} of {total}':
     'Ordine di visione, {position} di {total}',
-  '{total} titles, in story order': '{total} titoli, in ordine di storia',
+  '{total} titles, in story order': '{total} titoli, in ordine narrativo',
   '{total} titles, in airing order':
     '{total} titoli, in ordine di trasmissione',
   '{progress}, in airing order.': '{progress}, in ordine di trasmissione.',

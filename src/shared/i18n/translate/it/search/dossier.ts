@@ -14,7 +14,7 @@ export const SEARCH_DOSSIER_IT: Record<string, string> = {
   'Theme songs': 'Sigle',
   'Top song': 'Brano principale',
   'Song from': 'Brano da',
-  'Best known': 'Più noto',
+  'Best known': 'Noto per',
   Author: 'Autore',
   Serialized: 'Serializzato su',
   Since: 'Dal',

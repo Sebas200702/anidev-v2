@@ -8,8 +8,8 @@ export const CLIENT_2_IT: Record<string, string> = {
   'This story already has an article.': 'Questa notizia ha già un articolo.',
   'This article cannot be rewritten.': 'Questo articolo non si può riscrivere.',
   'The sources carry nothing to write from.':
-    'Le fonti non contengono nulla da cui scrivere.',
-  'Too few facts for an article.': 'Troppi pochi fatti per un articolo.',
+    'Le fonti non contengono nulla su cui scrivere.',
+  'Too few facts for an article.': 'Troppo pochi fatti per un articolo.',
   'Its source pages are read again later.':
     'Le pagine delle sue fonti verranno rilette più tardi.',
   'No model answered. The text was kept.':

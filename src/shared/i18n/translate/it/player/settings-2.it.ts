@@ -3,7 +3,7 @@ export const SETTINGS_2_IT: Record<string, string> = {
   '1 hour': '1 ora',
   '{minutes} min': '{minutes} min',
   'Turn off in': 'Spegni tra',
-  'When it reaches': 'Alla fine di',
+  'When it reaches': 'Quando raggiunge',
   'End of track': 'Fine della traccia',
   'End of queue': 'Fine della coda',
   'Turn the timer off': 'Disattiva il timer',

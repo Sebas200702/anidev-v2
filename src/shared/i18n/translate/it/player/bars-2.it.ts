@@ -4,7 +4,7 @@ export const BARS_2_IT: Record<string, string> = {
   'Mini player': 'Mini player',
   'Open reader': 'Apri lettore',
   'Chapter progress': 'Avanzamento del capitolo',
-  'Leave the party': 'Lascia il party',
+  'Leave the party': 'Esci dalla stanza',
   Seek: 'Cerca posizione',
   Resize: 'Ridimensiona',
   'Expand player': 'Espandi player',
@@ -27,7 +27,7 @@ export const BARS_2_IT: Record<string, string> = {
   'Private: no connection to YouTube until you press play':
     'Privato: nessuna connessione a YouTube finché non premi play',
   'Paste a YouTube link. Shorts links and links with a start time work too.':
-    'Incolla un link di YouTube. Vanno bene anche i link Shorts e quelli con un’ora di inizio.',
+    'Incolla un link di YouTube. Vanno bene anche i link Shorts e quelli con un minuto di inizio.',
   "That doesn't look like a YouTube link.": 'Non sembra un link di YouTube.',
   'Try the link shown when you share the video on YouTube.':
     'Prova il link mostrato quando condividi il video su YouTube.',

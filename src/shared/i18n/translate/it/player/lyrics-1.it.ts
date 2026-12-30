@@ -19,7 +19,7 @@ export const LYRICS_1_IT: Record<string, string> = {
   Med: 'Med',
   Semi: 'Semi',
   Bold: 'Bold',
-  Black: 'Black',
+  Black: 'Nero',
   White: 'Bianco',
   Gray: 'Grigio',
   Yellow: 'Giallo',
@@ -51,7 +51,7 @@ export const LYRICS_1_IT: Record<string, string> = {
   'YouTube subtitles are controlled by YouTube: here you can only turn them on or change their language.':
     'I sottotitoli di YouTube sono controllati da YouTube: qui puoi solo attivarli o cambiarne la lingua.',
   'They only work with focus on the player or the shell; never inside text fields.':
-    'Funzionano solo con il focus sul player o sulla shell; mai dentro i campi di testo.',
+    'Funzionano solo con il focus sul player o sull’interfaccia; mai dentro i campi di testo.',
   'Nunito Sans': 'Nunito Sans',
   Thin: 'Sottile',
   Thick: 'Spesso',

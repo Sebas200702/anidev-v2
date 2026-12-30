@@ -25,7 +25,7 @@ export const BARS_1_DE: Record<string, string> = {
   "Couldn't play": 'Wiedergabe fehlgeschlagen',
   Lyrics: 'Songtext',
   'Pausing in {seconds} s': 'Pause in {seconds} s',
-  'Play next': 'Als Nächstes abspielen',
+  'Play next': 'Nächste abspielen',
   'Keep watching': 'Weiterschauen',
   'Still there?': 'Noch da?',
   'Continue playback': 'Wiedergabe fortsetzen',

@@ -1,6 +1,6 @@
 /** Manga reader texts. */
 export const MANGA_1_IT: Record<string, string> = {
-  Read: 'Leggi',
+  Read: 'Letto',
   'Close chapters': 'Chiudi capitoli',
   'No chapters available right now': 'Nessun capitolo disponibile al momento',
   'Single page': 'Pagina singola',
@@ -23,7 +23,7 @@ export const MANGA_1_IT: Record<string, string> = {
   'Ch. {number}': 'Cap. {number}',
   Slide: 'Scorrimento',
   Fade: 'Dissolvenza',
-  'Page turn': 'Volta pagina',
+  'Page turn': 'Voltapagina',
   'End of chapter {number}': 'Fine del capitolo {number}',
   'Chapter complete': 'Capitolo completato',
   'Progress saved ·': 'Avanzamento salvato ·',

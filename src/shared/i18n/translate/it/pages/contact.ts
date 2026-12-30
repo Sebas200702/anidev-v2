@@ -32,5 +32,5 @@ export const CONTACT_IT: Record<string, string> = {
   'Never put a password or any other secret in an email or a public issue.':
     'Non inserire mai password o altri segreti in un’email o in una issue pubblica.',
   'What to expect': 'Cosa aspettarti',
-  [`AniDev is made by volunteers, so replies are not instant. Bugs and ideas are best opened as a public [GitHub issue](${ISSUES_URL}) so they can be tracked and answered once; anything private, like an account or data request, goes by email.`]: `AniDev è fatto da volontari, quindi le risposte non sono immediate. Bug e idee è meglio aprirli come [issue su GitHub](${ISSUES_URL}) pubbliche, così vengono seguiti e risolti una volta sola; le questioni private, come richieste su account o dati, vanno via email.`,
+  [`AniDev is made by volunteers, so replies are not instant. Bugs and ideas are best opened as a public [GitHub issue](${ISSUES_URL}) so they can be tracked and answered once; anything private, like an account or data request, goes by email.`]: `AniDev è fatto da volontari, quindi le risposte non sono immediate. Bug e idee è meglio aprirli come [issue su GitHub](${ISSUES_URL}) pubbliche, così si possono seguire e ricevono risposta una volta sola; le questioni private, come richieste su account o dati, vanno via email.`,
 }

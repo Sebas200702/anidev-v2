@@ -7,7 +7,7 @@ export const ENTRY_SUMMARIES_5_IT: Record<string, string> = {
   'The anime, manga or artist an item belongs to, without a box: large art (a book for a manga), one line of facts, the synopsis and a button.':
     'L’anime, il manga o l’artista a cui appartiene un elemento, senza riquadro: grande illustrazione (un libro per un manga), una riga di informazioni, la sinossi e un pulsante.',
   'What a song page shows under the player: the song, the themes path and the artist.':
-    'Cosa mostra una pagina brano sotto il player: il brano, il percorso dei temi e l’artista.',
+    'Cosa mostra una pagina brano sotto il player: il brano, il percorso delle sigle e l’artista.',
   "A song's store links as buttons under its facts.":
     'I link ai negozi di un brano come pulsanti sotto le sue informazioni.',
   'Icon and label pairs of the player page blocks, in a row or a stack.':
@@ -53,7 +53,7 @@ export const ENTRY_SUMMARIES_5_IT: Record<string, string> = {
   'Home category rail: kanji heading, era chip, prev/next, View all and a whole number of real cards per page.':
     'Binario di categoria della home: titolo in kanji, chip dell’epoca, prec/succ, Vedi tutto e un numero intero di card reali per pagina.',
   'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.':
-    'La home sotto l’hero: scaffali, Spotlight, Consigliato, Discord e Di tendenza ora nel loro ordine fisso.',
+    'La home sotto l’hero: scaffali, Sotto i riflettori, Consigliati, Discord e Di tendenza ora nel loro ordine fisso.',
   'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.':
     'Di tendenza ora: il numero 1 di otto cataloghi, uno mostrato aperto sulla sua illustrazione e gli altri sette come fette strette che lo cambiano.',
   'Home closing CTA: find by name or by screenshot, beside one featured anime.':
@@ -69,7 +69,7 @@ export const ENTRY_SUMMARIES_5_IT: Record<string, string> = {
   'What the settings of a page do.':
     'Cosa fanno le impostazioni di una pagina.',
   'Export, import and reset of the preferences and lists.':
-    'Esporta, importa e reimposta preferenze ed elenchi.',
+    'Esporta, importa e reimposta preferenze e liste.',
   'What is kept, where, and how to clear it.':
     'Cosa viene conservato, dove e come cancellarlo.',
   'Email, password, linked accounts and open sessions.':

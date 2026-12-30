@@ -58,12 +58,12 @@ export const ENHANCE_IT: Record<string, string> = {
   'Experimental, not available yet': 'Sperimentale, non ancora disponibile',
   'Not available while casting to another screen':
     'Non disponibile durante la trasmissione a un altro schermo',
-  'Back to default': 'Torna al predefinito',
+  'Back to default': 'Ripristinato il valore predefinito',
   'Image settings': 'Impostazioni immagine',
   'WebGPU and WebGL2 unavailable: using original':
-    'WebGPU e WebGL2 non disponibili: uso l’originale',
+    'WebGPU e WebGL2 non disponibili: si usa l’originale',
   'Page too large to enhance: using original':
-    'Pagina troppo grande da migliorare: uso l’originale',
+    'Pagina troppo grande da migliorare: si usa l’originale',
   'Enhancement failed: using original':
-    'Miglioramento non riuscito: uso l’originale',
+    'Miglioramento non riuscito: si usa l’originale',
 }

@@ -29,7 +29,7 @@ export const ENTRY_SUMMARIES_4_FR: Record<string, string> = {
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
     'File latérale modifiable : lecture aléatoire, répétition et fondu enchaîné, l’élément actuel, la suite (poignée de déplacement, lire ensuite, retirer) et l’historique, avec des lignes génériques. La colonne réelle se réordonne par glisser-déposer et avec Alt+Haut / Alt+Bas.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
-    'Face centrée sur les paroles de la station audio : choix des langues, réglage du décalage, ligne synchronisée (remplissage mot à mot facultatif), texte brut, avis de synchronisation, états vide et d’erreur.',
+    'Vue de la station audio centrée sur les paroles : choix des langues, réglage du décalage, ligne synchronisée (remplissage mot à mot facultatif), texte brut, avis de synchronisation, états vide et d’erreur.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":
     'Indique l’anime des openings et endings sur la page d’une chanson, avec son affiche et « Voir l’anime ».',
   'Phone karaoke (390 px): close button, language toggles, lyrics first and minimal controls. Opens from the dock fullscreen button below md; a swipe down closes it.':

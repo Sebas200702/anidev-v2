@@ -36,6 +36,6 @@ export const MANGA_2_IT: Record<string, string> = {
   'Top right': 'In alto a destra',
   'Top left': 'In alto a sinistra',
   'Where I drop it': 'Dove lo rilascio',
-  Curl: 'Arricciatura',
+  Curl: 'Voltapagina',
   Sepia: 'Seppia',
 }

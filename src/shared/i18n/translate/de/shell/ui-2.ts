@@ -49,7 +49,8 @@ export const UI_2_DE: Record<string, string> = {
   'The one main action of a view.': 'Die eine Hauptaktion einer Ansicht.',
   'Actions next to the primary.': 'Aktionen neben der Hauptaktion.',
   'Solid light button over art.': 'Heller, deckender Button über Artwork.',
-  'Optional or empty-slot actions.': 'Optionale Aktionen oder leere Plätze.',
+  'Optional or empty-slot actions.':
+    'Optionale Aktionen oder Aktionen für leere Plätze.',
   'Deletes or resets something.': 'Löscht etwas oder setzt es zurück.',
   'Utility actions around code.': 'Hilfsaktionen rund um Code.',
   'Links in a section header.': 'Links in einem Abschnittskopf.',

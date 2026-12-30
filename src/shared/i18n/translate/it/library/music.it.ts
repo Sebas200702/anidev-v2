@@ -32,7 +32,7 @@ export const MUSIC_IT: Record<string, string> = {
   '1 ending': '1 ending',
   '{count} endings': '{count} ending',
   "You're on {position} of {total}, openings first":
-    'Sei al {position} di {total}, prima le opening',
+    'Sei alla posizione {position} di {total}, prima le opening',
   'Listen on': 'Ascolta su',
   '{title} on {name} (opens in a new tab)':
     '{title} su {name} (si apre in una nuova scheda)',

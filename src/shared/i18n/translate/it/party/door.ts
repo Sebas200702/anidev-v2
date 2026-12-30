@@ -4,9 +4,9 @@
  * @module shared/i18n/translate/it/party/door
  */
 export const DOOR_IT: Record<string, string> = {
-  '{count} watching': '{count} stanno guardando',
+  '{count} watching': '{count} a guardare',
   '{count} listening': '{count} in ascolto',
-  '{count} reading': '{count} stanno leggendo',
+  '{count} reading': '{count} a leggere',
   '{count} inside': '{count} nella stanza',
   Episode: 'Episodio',
   Song: 'Brano',

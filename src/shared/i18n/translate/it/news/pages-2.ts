@@ -36,7 +36,7 @@ export const PAGES_2_IT: Record<string, string> = {
   'Nothing published yet.': 'Ancora niente di pubblicato.',
   'Not enough facts': 'Fatti insufficienti',
   move: 'spostare',
-  'into the text to edit': 'entrare nel testo da modificare',
+  'into the text to edit': 'entrare nel testo per modificare',
   '{source} headline': 'Titolo di {source}',
   'under 1 h': 'meno di 1 h',
   '{count} days': '{count} giorni',

@@ -16,6 +16,6 @@ export const BARS_3_IT: Record<string, string> = {
   'Could not go back': 'Impossibile tornare indietro',
   'Could not switch to {name}': 'Impossibile passare a {name}',
   'This server is cut differently: you may be off by some seconds':
-    'Questo server ha un montaggio diverso: potresti essere fuori di qualche secondo',
+    'Questo server ha un montaggio diverso: potresti essere sfasato di qualche secondo',
   "the room's version": 'la versione della stanza',
 }

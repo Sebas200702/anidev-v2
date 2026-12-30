@@ -51,7 +51,7 @@ export const ROWS_ES: Record<string, string> = {
   'Adapted as': 'Adaptado como',
   'Watch anime': 'Ver anime',
   'More by {name}': 'Más de {name}',
-  'the artist': 'el artista',
+  'the artist': 'este artista',
   'Listen on {store}': 'Escuchar en {store}',
   'Top songs': 'Canciones destacadas',
   'All songs': 'Todas las canciones',

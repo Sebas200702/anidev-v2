@@ -4,7 +4,7 @@ export const IMAGE_IT: Record<string, string> = {
     'Questa immagine compare in più anime. Scegli quello giusto.',
   Picked: 'Scelto',
   'This one': 'Questo',
-  'Drop image to search': 'Trascina l’immagine per cercare',
+  'Drop image to search': 'Rilascia l’immagine per cercare',
   'Your search': 'La tua ricerca',
   'Clear image': 'Rimuovi immagine',
   'Image upload dropzone': 'Area di caricamento immagine',
@@ -38,7 +38,7 @@ export const IMAGE_IT: Record<string, string> = {
   'Network error while searching by image. Please try again.':
     'Errore di rete durante la ricerca per immagine. Riprova.',
   'Search by image': 'Cerca per immagine',
-  'Likely this image': 'Probabilmente è questa immagine',
+  'Likely this image': 'Origine probabile',
   'Thanks for the feedback': 'Grazie per il feedback',
   'Sign in to send feedback.': 'Accedi per inviare un feedback.',
   'This result expired. Search again to send feedback.':

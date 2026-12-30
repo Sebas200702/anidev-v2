@@ -32,7 +32,7 @@ export const ENTRY_CONTROLS_6_IT: Record<string, string> = {
   'Has password': 'Con password',
   'Can unlink': 'Può scollegare',
   'Show spoilers button': 'Pulsante per mostrare gli spoiler',
-  'List entry (JSON or null)': 'Voce dell’elenco (JSON o null)',
+  'List entry (JSON or null)': 'Voce della lista (JSON o null)',
   Step: 'Passo',
   Liked: 'Mi piace',
   Square: 'Quadrato',

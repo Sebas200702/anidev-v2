@@ -47,12 +47,12 @@ export const ACTIONS_IT: Record<string, string> = {
   '{count} h ago': '{count} h fa',
   'Remove {title} from the list?': 'Rimuovere {title} dalla lista?',
   'Your place is kept. The title comes back when you watch more of it.':
-    'Il punto in cui sei viene conservato. Il titolo torna quando ne guardi ancora.',
+    'Il punto in cui sei arrivato viene conservato. Il titolo torna quando ne guardi ancora.',
   'Keep it': 'Tienilo',
   'Could not remove {title}': 'Impossibile rimuovere {title}',
   'Could not restore {title}': 'Impossibile ripristinare {title}',
   '{title} removed from the list': '{title} rimosso dalla lista',
-  'Your place is kept': 'Il punto in cui sei è conservato',
+  'Your place is kept': 'Il punto in cui sei arrivato è conservato',
   '← Previous': '← Precedente',
   'Next →': 'Successivo →',
 }

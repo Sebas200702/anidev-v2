@@ -21,7 +21,7 @@ export const PAGES: Record<string, string> = {
   'Volume pulled': 'Volume estratto',
   'Read chapter {number}': 'Leggi il capitolo {number}',
   'Put it back': 'Rimettilo a posto',
-  'Pull a spine.': 'Tira un dorso.',
+  'Pull a spine.': 'Sfila un volume dal dorso.',
   'From manga to anime': 'Dal manga all’anime',
   'By reader': 'Per pubblico',
   '{count} titles': '{count} titoli',

@@ -5,7 +5,7 @@ export const ANIME: Record<string, string> = {
   'airing order': 'ordine di trasmissione',
   'Now watching': 'Stai guardando',
   'Full watch order': 'Ordine di visione completo',
-  "You're on {position} of {total}": 'Sei al {position} di {total}',
+  "You're on {position} of {total}": 'Sei alla posizione {position} di {total}',
   '{count} eps': '{count} ep.',
   'Watched {percent}%': 'Visto {percent}%',
   '{title} Episode {number}: {episode} - AniDev':

@@ -92,7 +92,7 @@ export const SESSION_IT: Record<string, string> = {
     '{name} diventa host e la festa continua. Chiudendo, finisce per tutti i {count}.',
   'Nobody else is here, so the room closes when you go.':
     'Non c’è nessun altro, quindi la stanza si chiude quando esci.',
-  'Leave, {name} hosts': 'Esci, ospita {name}',
+  'Leave, {name} hosts': 'Esci, {name} fa da host',
   'Leave and close it': 'Esci e chiudi',
   Stay: 'Resta',
   'Close for everyone': 'Chiudi per tutti',

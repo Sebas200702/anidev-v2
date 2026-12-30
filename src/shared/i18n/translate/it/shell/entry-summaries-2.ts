@@ -15,7 +15,7 @@ export const ENTRY_SUMMARIES_2_IT: Record<string, string> = {
   'Add to queue for a song, anime, manga, episode or chapter. Songs, episodes and chapters are added at once; anime and manga open the player picker. Looks: hero (beside Watch / Read now), overlay (poster corner, shown on hover with a mouse) and row (icon).':
     'Aggiungi alla coda un brano, un anime, un manga, un episodio o un capitolo. Brani, episodi e capitoli si aggiungono subito; anime e manga aprono il selettore del player. Aspetti: hero (accanto a Guarda / Leggi ora), sovrapposto (angolo del poster, visibile al passaggio del mouse) e riga (icona).',
   '"Add to" button of the anime hero: a native details menu with Queue (opens the episode picker) and the List control the page slots in. Closes on an outside press, Escape or the queue pick.':
-    'Pulsante «Aggiungi a» dell’hero dell’anime: un menu details nativo con Coda (apre il selettore di episodi) e il controllo Elenco che la pagina inserisce. Si chiude premendo fuori, con Esc o scegliendo la coda.',
+    'Pulsante «Aggiungi a» dell’hero dell’anime: un menu details nativo con Coda (apre il selettore di episodi) e il controllo Lista che la pagina inserisce. Si chiude premendo fuori, con Esc o scegliendo la coda.',
   'Normalised anime/manga status: dot, hollow ring (hiatus) or cross (discontinued) plus a label.':
     'Stato normalizzato di anime/manga: punto, anello vuoto (in pausa) o croce (interrotto) più un’etichetta.',
   'Score of a cover: stepped corner or square chip.':

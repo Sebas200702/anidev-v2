@@ -13,8 +13,8 @@ export const PANELS_IT: Record<string, string> = {
   '{label}: back to default': '{label}: torna al predefinito',
   'Show {name}': 'Mostra {name}',
   'Always last': 'Sempre in fondo',
-  'Move {name} up': 'Sposta su {name}',
-  'Move {name} down': 'Sposta giù {name}',
+  'Move {name} up': 'Sposta {name} in alto',
+  'Move {name} down': 'Sposta {name} in basso',
   Less: 'Meno',
   More: 'Più',
   Select: 'Menu a tendina',
@@ -22,7 +22,8 @@ export const PANELS_IT: Record<string, string> = {
   Switch: 'Interruttore',
   'On or off, saved at once.': 'Attivo o no, salvato subito.',
   'Segmented choice': 'Scelta a segmenti',
-  'One of two to four, all visible.': 'Una tra due o quattro, tutte visibili.',
+  'One of two to four, all visible.':
+    'Una tra due, tre o quattro, tutte visibili.',
   Stepper: 'Contatore',
   'A number in a range.': 'Un numero in un intervallo.',
   'Choices and where you stopped watching or reading. Off: this device keeps its own.':

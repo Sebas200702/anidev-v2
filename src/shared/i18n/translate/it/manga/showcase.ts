@@ -64,5 +64,5 @@ export const SHOWCASE: Record<string, string> = {
   'Reading order under the chapter reader, the current work tagged.':
     'Ordine di lettura sotto il lettore di capitoli, con l’opera attuale segnalata.',
   searching: 'ricerca in corso',
-  'still looking': 'ancora in ricerca',
+  'still looking': 'ricerca ancora in corso',
 }

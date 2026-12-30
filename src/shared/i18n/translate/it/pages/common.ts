@@ -5,7 +5,7 @@ export const COMMON_IT: Record<string, string> = {
     'La pagina che cerchi non esiste.',
   'This page does not exist': 'Questa pagina non esiste',
   'The link may be broken or the anime may have been removed.':
-    'Il link potrebbe essere rotto o l’anime è stato rimosso.',
+    'Il link potrebbe essere rotto o l’anime potrebbe essere stato rimosso.',
   'Back to home': 'Torna alla home',
   Project: 'Progetto',
   Legal: 'Note legali',

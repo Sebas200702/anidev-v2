@@ -32,7 +32,7 @@ export const LANDING_IT: Record<string, string> = {
   '{count} in 24 h': '{count} in 24 h',
   'View {kind} of {title}': 'Vedi {kind} di {title}',
   Tomorrow: 'Domani',
-  'Times in Japan time (JST)': 'Orari secondo il Giappone (JST)',
+  'Times in Japan time (JST)': 'Orari in ora giapponese (JST)',
   'Times in your time zone: {city}, {offset}':
     'Orari nel tuo fuso: {city}, {offset}',
   'Popular {genre}': 'Popolari: {genre}',

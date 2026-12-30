@@ -31,7 +31,7 @@ export const ENTRY_CONTROLS_3_IT: Record<string, string> = {
   'Slides (JSON)': 'Slide (JSON)',
   'English title': 'Titolo inglese',
   'Clear art URL': 'URL dell’illustrazione scontornata',
-  Slots: 'Spazi',
+  Slots: 'Fasce orarie',
   Tabs: 'Schede',
   Decades: 'Decenni',
   Pool: 'Insieme di opzioni',

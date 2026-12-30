@@ -20,7 +20,7 @@ export const SHOWCASE_IT: Record<string, string> = {
   'Create, share, play.': 'Crea, condividi, riproduci.',
   'Questions before the first room.': 'Domande prima della prima stanza.',
   'Name of the room, how close this device is to its second, who is inside and the way out.':
-    'Nome della stanza, scarto di questo dispositivo dal suo secondo, chi c’è e l’uscita.',
+    'Nome della stanza, quanto questo dispositivo è allineato al secondo della stanza, chi c’è e l’uscita.',
   'Allow, ask first or block each action, for DJs and for listeners.':
     'Consenti, chiedi prima o blocca ogni azione, per DJ e ascoltatori.',
   'What a person may do in the room and what they have to ask for.':

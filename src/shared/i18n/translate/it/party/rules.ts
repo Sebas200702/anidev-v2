@@ -38,7 +38,7 @@ export const RULES_IT: Record<string, string> = {
   'Bring something': 'Porta qualcosa',
   'Everyone adds. They ask to pause or skip.':
     'Tutti aggiungono. Per mettere in pausa o saltare chiedono.',
-  'Open floor': 'Porte aperte',
+  'Open floor': 'Controllo libero',
   'Everyone controls everything.': 'Tutti controllano tutto.',
   'Quick setup for listeners': 'Impostazione rapida per gli ascoltatori',
   'Who can do what': 'Chi può fare cosa',

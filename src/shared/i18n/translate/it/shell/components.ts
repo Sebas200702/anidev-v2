@@ -1,7 +1,7 @@
 /** Shared components. */
 export const COMPONENTS_IT: Record<string, string> = {
-  'Remove from the list': 'Rimuovi dall’elenco',
-  'chapter {number}': 'capitolo {number}',
+  'Remove from the list': 'Rimuovi dalla lista',
+  'chapter {number}': 'il capitolo {number}',
   'Add {title} to queue': 'Aggiungi {title} alla coda',
   'Scroll to top': 'Torna su',
   View: 'Vista',
@@ -25,7 +25,7 @@ export const COMPONENTS_IT: Record<string, string> = {
   'Previous: {title}': 'Precedente: {title}',
   'Next: {title}': 'Successivo: {title}',
   order: 'ordine',
-  'story order': 'ordine di storia',
+  'story order': 'ordine narrativo',
   'release order': 'ordine di uscita',
   'watch order': 'ordine di visione',
   'reading order': 'ordine di lettura',

@@ -7,9 +7,9 @@ export const ENTRY_SUMMARIES_3_IT: Record<string, string> = {
   'The hero: every slide server-rendered, autoplay opt-out on motion.':
     'L’hero: tutte le slide renderizzate dal server, riproduzione automatica disattivata se il movimento è ridotto.',
   'Home lead piece: a full-width brand field with two diagonals, facts and actions, and the clear art (or the poster) standing at the right. Draws a new anime per load.':
-    'Pezzo principale della home: un campo a tutta larghezza color marchio con due diagonali, informazioni e azioni, e l’illustrazione scontornata (o il poster) in piedi a destra. Disegna un anime diverso a ogni caricamento.',
+    'Pezzo principale della home: un campo a tutta larghezza color marchio con due diagonali, informazioni e azioni, e l’illustrazione scontornata (o il poster) in piedi a destra. Estrae un anime diverso a ogni caricamento.',
   'Home "Recommended" lead piece: tilted banner strip, clear logo, the poster and a card with genres, title, facts, synopsis and actions.':
-    'Pezzo principale «Consigliato» della home: banda di banner inclinata, logo scontornato, il poster e una card con generi, titolo, informazioni, sinossi e azioni.',
+    'Pezzo principale «Consigliati» della home: banda di banner inclinata, logo scontornato, il poster e una card con generi, titolo, informazioni, sinossi e azioni.',
   'Season opener of /anime: poster fan, featured title and leaders.':
     'Apertura di stagione di /anime: ventaglio di poster, titolo in evidenza e i migliori.',
   'Episodes of the last day, without progress.':
@@ -25,7 +25,7 @@ export const ENTRY_SUMMARIES_3_IT: Record<string, string> = {
   'Studio logos.': 'Loghi degli studi.',
   'One title per decade.': 'Un titolo per decennio.',
   'Closing CTA of /anime: turn over one of three cards.':
-    'CTA finale di /anime: gira una di tre card.',
+    'CTA finale di /anime: gira una delle tre carte.',
   'Cover card of a slot, a chapter or a premiere.':
     'Card di copertina di una fascia oraria, un capitolo o una prima.',
   "Today's date, the next episode and the wall calendar.":
@@ -60,7 +60,7 @@ export const ENTRY_SUMMARIES_3_IT: Record<string, string> = {
   'Openings & endings; Overview links "View all" to the Music tab.':
     'Opening ed ending; la panoramica rimanda con «Vedi tutto» alla scheda Musica.',
   'Franchise seasons/parts/movies in airing order, labeled by premiere; the watch page draws them as an OrderPath.':
-    'Stagioni, parti e film del franchise in ordine di messa in onda, etichettati per prima; la pagina di visione li disegna come un OrderPath.',
+    'Stagioni, parti e film del franchise in ordine di messa in onda, etichettati in base alla première; la pagina di visione li disegna come un OrderPath.',
   'Watch order under the episode player: numbered posters, Now watching and Full watch order.':
     'Ordine di visione sotto il player degli episodi: poster numerati, In visione e Ordine di visione completo.',
   'Overview block: progress bar, three rows around the current title, branches and a link to the Timeline tab.':

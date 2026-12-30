@@ -36,7 +36,7 @@ export const WELCOME_IT: Record<string, string> = {
   'Openings and endings, with audio or video.':
     'Opening ed ending, con audio o video.',
   'Synced lyrics where available.': 'Testi sincronizzati dove disponibili.',
-  'Your lists': 'I tuoi elenchi',
+  'Your lists': 'Le tue liste',
   'Keep track of everything you watch.':
     'Tieni traccia di tutto quello che guardi.',
   'Five statuses for your anime, with a free account.':
@@ -85,7 +85,7 @@ export const WELCOME_IT: Record<string, string> = {
     'Colori, ordine della home e scorciatoie da tastiera. Nascondi gli spoiler, escludi formati, regola la dimensione del testo.',
   'Illustration of home screens in different colors and orders, with keyboard shortcuts':
     'Illustrazione di schermate home in colori e ordini diversi, con scorciatoie da tastiera',
-  'Remove {title} from the list': 'Rimuovi {title} dall’elenco',
+  'Remove {title} from the list': 'Rimuovi {title} dalla lista',
   '{title} progress': 'Avanzamento di {title}',
   '{count} min left': '{count} min rimasti',
 }

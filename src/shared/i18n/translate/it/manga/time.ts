@@ -2,9 +2,9 @@
 export const TIME: Record<string, string> = {
   'Searching sources for chapters…': 'Ricerca dei capitoli nelle fonti…',
   'Still looking — this can take a moment':
-    'Ancora in ricerca — può volerci un momento',
+    'Stiamo ancora cercando — può volerci un momento',
   '{title} is out. Pull another, or put it back.':
-    '{title} è fuori. Estraine un altro o rimettilo a posto.',
+    '{title} è fuori dallo scaffale. Estraine un altro o rimettilo a posto.',
   '{title} is back on the shelf.': '{title} è tornato sullo scaffale.',
   Today: 'Oggi',
   Yesterday: 'Ieri',

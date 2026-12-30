@@ -1,7 +1,7 @@
 /** Showcase entry summaries. */
 export const ENTRY_SUMMARIES_1_IT: Record<string, string> = {
   'The five pill variants, with icon, loading and disabled states.':
-    'Le cinque varianti a pillola, con stati icona, caricamento e disattivato.',
+    'Le cinque varianti a pillola, con icona e stati di caricamento e disattivazione.',
   'The brand mark (A + >_); the prompt takes the accent color.':
     'Il marchio (A + >_); il prompt prende il colore d’accento.',
   'Degraded-page fallback. Renders its own heading, as it does on a real 503.':
@@ -55,7 +55,7 @@ export const ENTRY_SUMMARIES_1_IT: Record<string, string> = {
   'Decorative still of an AniParty room.':
     'Fermo immagine decorativo di una stanza AniParty.',
   'Decorative still of a watch list with real titles.':
-    'Fermo immagine decorativo di un elenco da guardare con titoli reali.',
+    'Fermo immagine decorativo di una lista da guardare con titoli reali.',
   "Full-width ground of a page's last section, with its pixel edge. Each CTA brings its heading and content.":
     'Sfondo a tutta larghezza dell’ultima sezione di una pagina, con il bordo a pixel. Ogni CTA porta il proprio titolo e contenuto.',
   'Home section: join link and three pixel friends talking on a sofa, in the accent colour.':
@@ -65,7 +65,7 @@ export const ENTRY_SUMMARIES_1_IT: Record<string, string> = {
   'Section header of /docs: accent bar, title and faded word.':
     'Intestazione di sezione di /docs: barra d’accento, titolo e parola sbiadita.',
   'Base URL, envelope, errors, rate limits and caching.':
-    'URL di base, involucro, errori, limiti di richieste e cache.',
+    'URL di base, struttura della risposta, errori, limiti di richieste e cache.',
   'Sidebar of endpoints by domain; a details menu on phones.':
     'Barra laterale degli endpoint per dominio; un menu details sui telefoni.',
   'One endpoint: parameters, code samples, example response and the Try-it island.':
@@ -78,7 +78,7 @@ export const ENTRY_SUMMARIES_1_IT: Record<string, string> = {
   'An endpoint path with its :param segments highlighted.':
     'Il percorso di un endpoint con i segmenti :param evidenziati.',
   'Dark editorial tokens: type, color, buttons, surfaces, rules.':
-    'Token editoriali scuri: tipografia, colore, pulsanti, superfici, regole.',
+    'Token editoriali scuri: tipografia, colore, pulsanti, superfici, filetti.',
   'Token-driven gradient scrim, shown over a sample image.':
     'Gradiente a velo basato sui token, mostrato sopra un’immagine di esempio.',
   'Full-screen dialog for a group of image links: zoom, pan, rotate, prev/next, download. Click a sample to open it.':

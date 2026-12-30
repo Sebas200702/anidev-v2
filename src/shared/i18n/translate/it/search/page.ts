@@ -60,7 +60,7 @@ export const PAGE_IT: Record<string, string> = {
     'Nulla in nessun catalogo. Controlla l’ortografia o prova un termine più breve.',
   'Check the spelling, try a shorter term or look in other catalogs.':
     'Controlla l’ortografia, prova un termine più breve o cerca in altri cataloghi.',
-  'All {total} {catalog}': 'Tutto il catalogo {catalog} ({total})',
+  'All {total} {catalog}': 'Vedi tutto: {total} {catalog}',
   'No matches in': 'Nessun risultato in',
   or: 'o',
   'for “{q}”.': 'per “{q}”.',

@@ -7,7 +7,7 @@ export const UI_1_IT: Record<string, string> = {
   'Anime music: openings and endings - AniDev':
     'Musica degli anime: opening ed ending - AniDev',
   'Listen to anime openings and endings: the most popular themes, this season, artists, themes by anime and by year.':
-    'Ascolta opening ed ending degli anime: i brani più popolari, quelli di stagione, gli artisti, i temi per anime e per anno.',
+    'Ascolta opening ed ending degli anime: le sigle più popolari, quelle di stagione, gli artisti, le sigle per anime e per anno.',
   'Keep browsing': 'Continua a sfogliare',
   'Registry order': 'Ordine del registro',
   'Previous component': 'Componente precedente',

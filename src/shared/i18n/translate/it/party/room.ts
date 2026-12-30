@@ -73,7 +73,7 @@ export const ROOM_IT: Record<string, string> = {
     'Parte per tutti insieme, appena caricato.',
   'The room is playing': 'La stanza sta riproducendo',
   'You stopped on this device. Come back to where everyone is.':
-    'Hai fermato su questo dispositivo. Torna dove sono tutti.',
+    'Hai interrotto la riproduzione su questo dispositivo. Torna dove sono tutti.',
   'Play with the room': 'Riproduci con la stanza',
   'This room just closed.': 'Questa stanza si è appena chiusa.',
   'Sign in to go in.': 'Accedi per entrare.',

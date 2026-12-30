@@ -21,7 +21,7 @@ export const ENTRY_CONTROLS_1_IT: Record<string, string> = {
   External: 'Esterno',
   'Meta chips': 'Chip informativi',
   'Landmark label': 'Nome del punto di riferimento',
-  'Counted noun': 'Nome contato',
+  'Counted noun': 'Sostantivo contato',
   'Primary link': 'Link principale',
   'Secondary link': 'Link secondario',
   Number: 'Numero',

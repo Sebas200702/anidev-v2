@@ -7,7 +7,7 @@ export const CATALOG_GENERAL_IT: Record<string, string> = {
   'Ask me': 'Chiedimelo',
   'Move them as I watch or read': 'Spostali mentre guardo o leggo',
   'To Watching when you start, to Completed when you finish.':
-    'In «In visione» quando inizi, in «Completato» quando finisci.',
+    'A «In visione» quando inizi, a «Completato» quando finisci.',
   'An episode counts from': 'Un episodio conta da',
   'New playlists are': 'Le nuove playlist sono',
   Private: 'Private',

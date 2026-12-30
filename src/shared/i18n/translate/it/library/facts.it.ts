@@ -54,7 +54,7 @@ export const FACTS_IT: Record<string, string> = {
   Mercenary: 'Mercenario',
   'Mass murderer': 'Omicida di massa',
   'Demon hunter': 'Cacciatore di demoni',
-  Swordfighter: 'Schermidore',
+  Swordfighter: 'Spadaccino',
   Swordsman: 'Spadaccino',
   Vigilante: 'Giustiziere',
   Student: 'Studente',

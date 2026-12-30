@@ -63,7 +63,7 @@ export const CATALOG_PLAYBACK_IT: Record<string, string> = {
     'Brani, episodi e film escono allo stesso livello.',
   Equalizer: 'Equalizzatore',
   'Moving a band makes it Custom, and Custom is kept.':
-    'Spostando una banda diventa Personalizzato, e l’impostazione resta.',
+    'Se sposti una banda, diventa Personalizzato, e l’impostazione resta salvata.',
   Flat: 'Neutro',
   'Bass boost': 'Più bassi',
   'Treble boost': 'Più alti',

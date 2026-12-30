@@ -11,7 +11,7 @@ export const ENTRY_SUMMARIES_4_IT: Record<string, string> = {
     'Sezione, data e tempo di lettura di una notizia.',
   'The time column beside a card.': 'La colonna dell’ora accanto a una card.',
   'Title on artwork, or the brief opening without it.':
-    'Titolo sull’illustrazione, oppure l’apertura breve senza.',
+    'Titolo sull’illustrazione, oppure l’apertura breve se manca.',
   'Typed blocks as text, with images and trailer.':
     'Blocchi tipizzati come testo, con immagini e trailer.',
   "The article's one catalog card.": 'L’unica card di catalogo dell’articolo.',
@@ -20,7 +20,7 @@ export const ENTRY_SUMMARIES_4_IT: Record<string, string> = {
   'Closing CTA of /news: watch, read or play.':
     'CTA finale di /news: guarda, leggi o riproduci.',
   'Dock a page offers to the persistent player: artwork frame, audio bar slot and queue column. Press play, navigate away and the mini-player takes over.':
-    'Area che una pagina offre al player persistente: riquadro dell’illustrazione, spazio per la barra audio e colonna della coda. Premi play, cambia pagina e subentra il mini player.',
+    'Dock che una pagina offre al player persistente: riquadro dell’illustrazione, spazio per la barra audio e colonna della coda. Premi play, cambia pagina e subentra il mini player.',
   'Floating card: clean artwork, title row and transport row. The live card is draggable, resizable from its corner (double click on the media toggles small / large) and snaps per preference.':
     'Card flottante: illustrazione pulita, riga del titolo e riga dei comandi. La card reale si può trascinare, ridimensionare dall’angolo (un doppio clic sul contenuto alterna piccolo / grande) e si aggancia secondo le preferenze.',
   'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.':
@@ -28,7 +28,7 @@ export const ENTRY_SUMMARIES_4_IT: Record<string, string> = {
   'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.':
     'Coda laterale modificabile: controlli casuale, ripetizione e dissolvenza incrociata, l’elemento corrente, i prossimi (maniglia di trascinamento, riproduci dopo, rimuovi) e la cronologia, con righe generiche. La colonna reale della shell si riordina trascinando e con Alt+Su / Alt+Giù.',
   'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.':
-    'Faccia del dock audio dedicata al testo: selettori di lingua, correzione dei tempi, riga sincronizzata (riempimento parola per parola facoltativo), testo semplice, nota di sincronizzazione, stati vuoto ed errore.',
+    'Vista del dock audio incentrata sul testo: selettori di lingua, correzione dei tempi, riga sincronizzata (riempimento parola per parola facoltativo), testo semplice, nota di sincronizzazione, stati vuoto ed errore.',
   "Names the anime of a song page's openings and endings, with its poster and View anime.":
     'Indica l’anime degli opening ed ending di una pagina brano, con il poster e Vedi anime.',
   'Phone karaoke (390 px): close button, language toggles, lyrics first and minimal controls. Opens from the dock fullscreen button below md; a swipe down closes it.':
@@ -36,17 +36,17 @@ export const ENTRY_SUMMARIES_4_IT: Record<string, string> = {
   'Control row over the fullscreen music picture (video or lyrics): timeline over a scrim, transport, volume, time │ lyrics, queue, the settings gear, cast and exit. Hides after 3 s without movement.':
     'Riga di controlli sopra l’immagine musicale a schermo intero (video o testo): avanzamento sopra un velo, comandi, volume, tempo │ testo, coda, ingranaggio, trasmissione ed esci. Si nasconde dopo 3 s senza movimento.',
   'Small button of a music card: one click previews the track for 30 s (ring progress), another stops it; disabled when the track has none. The preview never enters the queue.':
-    'Pulsante piccolo di una card musicale: un clic ascolta la traccia in anteprima per 30 s (avanzamento ad anello), un altro la ferma; disattivato se la traccia non ha anteprima. L’anteprima non entra mai in coda.',
+    'Pulsante piccolo di una card musicale: un clic fa ascoltare un’anteprima di 30 s della traccia (avanzamento ad anello), un altro la ferma; disattivato se la traccia non ha anteprima. L’anteprima non entra mai in coda.',
   'Dock of a YouTube trailer: poster facade, docked bar and link field. Nothing reaches YouTube until you press play.':
-    'Area di un trailer YouTube: copertina di facciata, barra ancorata e campo per il link. Nulla arriva a YouTube finché non premi play.',
+    'Dock di un trailer YouTube: facciata con il poster, barra ancorata e campo per il link. Nulla arriva a YouTube finché non premi play.',
   'Docked trailer bar on the shared ControlBar: hero play, timeline, meta line with the settings summary, volume and "Open in YouTube" before the gear.':
     'Barra del trailer ancorata sulla ControlBar condivisa: play principale, avanzamento, riga informativa con il riepilogo delle impostazioni, volume e «Apri su YouTube» prima dell’ingranaggio.',
   'Compact control row over a fullscreen trailer: play, mute, time, "Open on YouTube" and leaving fullscreen. It fades after 3 s without movement while playing.':
     'Riga di controlli compatta sopra un trailer a schermo intero: play, silenzia, tempo, «Apri su YouTube» ed esci dallo schermo intero. Sfuma dopo 3 s senza movimento durante la riproduzione.',
   'Poster facade over the hidden YouTube frame: ready, loading, end of trailer and embed error, always over our own artwork.':
-    'Copertina di facciata sopra il riquadro YouTube nascosto: pronto, caricamento, fine del trailer ed errore di incorporamento, sempre sopra la nostra illustrazione.',
+    'Facciata con il poster sopra il riquadro YouTube nascosto: pronto, caricamento, fine del trailer ed errore di incorporamento, sempre sopra la nostra illustrazione.',
   'Field that accepts any YouTube link (youtu.be, watch, Shorts, start time) with inline feedback and play or queue actions.':
-    'Campo che accetta qualsiasi link di YouTube (youtu.be, watch, Shorts, ora di inizio) con riscontro in linea e azioni per riprodurre o accodare.',
+    'Campo che accetta qualsiasi link di YouTube (youtu.be, watch, Shorts, minuto di inizio) con riscontro in linea e azioni per riprodurre o accodare.',
   'Asks which episodes or chapters of an anime or manga to queue: all, unwatched (locked until there is a watch history) or a checklist with shift-click ranges. A modal dialog from md up, a bottom sheet below; the shared toaster confirms each add.':
     'Chiede quali episodi o capitoli di un anime o manga mettere in coda: tutti, non visti (bloccato finché non c’è una cronologia) o una lista di spunta con intervalli tramite Shift+clic. Una finestra modale da md in su, un pannello dal basso sotto; il toaster condiviso conferma ogni aggiunta.',
   'Frame of the queue on pages without a dock: a non-modal 400 px panel from md up, a bottom sheet below. It wraps the same queue list as the side column.':
@@ -64,9 +64,9 @@ export const ENTRY_SUMMARIES_4_IT: Record<string, string> = {
   'Reader card of the mini-player (mockup FIG. 28): grip strip, current page, title with chapter and page counter, previous and next page, open reader and close, and a flush page line. No play/pause: a chapter is read, not played.':
     'Card del lettore nel mini player (mockup FIG. 28): fascia di presa, pagina corrente, titolo con capitolo e contatore di pagine, pagina precedente e successiva, apri il lettore e chiudi, e una linea di pagina a filo. Niente play/pausa: un capitolo si legge, non si riproduce.',
   'Dock of an episode page: the persistent player plays the episode over the frame, the bar sits below and navigating away keeps it in the mini-player.':
-    'Area di una pagina episodio: il player persistente riproduce l’episodio sul riquadro, la barra sta sotto e cambiando pagina resta nel mini player.',
+    'Dock di una pagina episodio: il player persistente riproduce l’episodio sul riquadro, la barra sta sotto e cambiando pagina resta nel mini player.',
   'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / QUALITY / ENHANCE / SPEED tickets.':
-    'Barra dell’episodio ancorata: play principale, avanzamento a sezioni con l’opening colorato, riga di metadati e i tagliandi SUB · ES / QUALITY / ENHANCE / SPEED.',
+    'Barra dell’episodio ancorata: play principale, avanzamento a sezioni con l’opening colorato, riga di metadati e i tagliandi SUB · ES / QUALITÀ / MIGLIORA / VELOCITÀ.',
   'Tickets and cards over the video: skip opening, automatic resume ticket, ask-to-resume card and the next-episode card.':
     'Tagliandi e card sul video: salta opening, tagliando di ripresa automatica, card che chiede se riprendere e card dell’episodio successivo.',
   'Compact control row over the picture while fullscreen; menus open upward and the row hides after three idle seconds.':
