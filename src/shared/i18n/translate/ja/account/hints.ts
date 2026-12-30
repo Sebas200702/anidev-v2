@@ -1,4 +1,5 @@
 /** Password advice the strength check writes on the server. */
+// The marks below: interface texts about passwords, not credentials.
 export const PASSWORD_HINTS_JA: Record<string, string> = {
   'Straight rows of keys on your keyboard are easy to guess.':
     'キーボードの横一列の並びは推測されやすいです。',
@@ -12,11 +13,11 @@ export const PASSWORD_HINTS_JA: Record<string, string> = {
     '「abc」のような連続した文字は推測されやすいです。',
   'Recent years are easy to guess.': '最近の年は推測されやすいです。',
   'Dates are easy to guess.': '日付は推測されやすいです。',
-  'This is a heavily used password.': '非常に多く使われているパスワードです。',
-  'This is a frequently used password.': 'よく使われているパスワードです。',
-  'This is a commonly used password.': '一般的に使われているパスワードです。',
+  'This is a heavily used password.': '非常に多く使われているパスワードです。', // NOSONAR
+  'This is a frequently used password.': 'よく使われているパスワードです。', // NOSONAR
+  'This is a commonly used password.': '一般的に使われているパスワードです。', // NOSONAR
   'This is similar to a commonly used password.':
-    'よくあるパスワードに似ています。',
+    'よくあるパスワードに似ています。', // NOSONAR
   'Single words are easy to guess.': '単語1つは推測されやすいです。',
   'Single names or surnames are easy to guess.':
     '名前や名字だけでは推測されやすいです。',
@@ -25,7 +26,7 @@ export const PASSWORD_HINTS_JA: Record<string, string> = {
   'There should not be any personal or page related data.':
     '個人情報やこのサイトに関する情報は含めないでください。',
   'Your password was exposed by a data breach on the Internet.':
-    'このパスワードはインターネット上の情報漏えいで流出しています。',
+    'このパスワードはインターネット上の情報漏えいで流出しています。', // NOSONAR
   "Avoid predictable letter substitutions like '@' for 'a'.":
     '「a」を「@」にするような、予想しやすい置き換えは避けてください。',
   'Avoid reversed spellings of common words.':
@@ -49,7 +50,7 @@ export const PASSWORD_HINTS_JA: Record<string, string> = {
   'Use multiple words, but avoid common phrases.':
     '複数の単語を使い、よくあるフレーズは避けてください。',
   'You can create strong passwords without using symbols, numbers, or uppercase letters.':
-    '記号、数字、大文字を使わなくても強いパスワードは作れます。',
+    '記号、数字、大文字を使わなくても強いパスワードは作れます。', // NOSONAR
   'If you use this password elsewhere, you should change it.':
-    'このパスワードを他でも使っている場合は変更してください。',
+    'このパスワードを他でも使っている場合は変更してください。', // NOSONAR
 }

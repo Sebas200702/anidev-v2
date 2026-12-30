@@ -1,4 +1,5 @@
 /** Sign in and register screens. */
+// The marks below: interface texts about passwords, not credentials.
 export const AUTH_JA: Record<string, string> = {
   'Artwork on this page': 'このページのアートワーク',
   'Artwork from {title}. Open its page':
@@ -26,16 +27,16 @@ export const AUTH_JA: Record<string, string> = {
   'Enter your name.': '名前を入力してください。',
   'Enter a valid email, like you@example.com.':
     'you@example.comのような有効なメールアドレスを入力してください。',
-  'Enter your password.': 'パスワードを入力してください。',
-  'The passwords do not match.': 'パスワードが一致しません。',
+  'Enter your password.': 'パスワードを入力してください。', // NOSONAR
+  'The passwords do not match.': 'パスワードが一致しません。', // NOSONAR
   'Use at least 12 characters that are hard to guess.':
     '推測されにくい12文字以上を使ってください。',
   'This password appeared in a data breach of another site. Choose a different one.':
-    'このパスワードは他のサイトの情報漏えいで流出しています。別のものを選んでください。',
+    'このパスワードは他のサイトの情報漏えいで流出しています。別のものを選んでください。', // NOSONAR
   'Too many attempts. Wait a few minutes and try again.':
     '試行回数が多すぎます。数分待ってからもう一度お試しください。',
   'Invalid email or password. Try again.':
-    'メールアドレスまたはパスワードが正しくありません。もう一度お試しください。',
+    'メールアドレスまたはパスワードが正しくありません。もう一度お試しください。', // NOSONAR
   'We could not create the account. If you have used AniDev before, sign in instead.':
     'アカウントを作成できませんでした。以前AniDevを利用したことがある場合は、ログインしてください。',
   'Something went wrong on our side. Try again in a moment.':

@@ -1,4 +1,5 @@
 /** Sign-in and security preferences. */
+// The marks below: interface texts about passwords, not credentials.
 export const SECURITY_JA: Record<string, string> = {
   'Sign-in': 'ログイン',
   'Your email': 'メールアドレス',
@@ -42,17 +43,17 @@ export const SECURITY_JA: Record<string, string> = {
   'Could not sign out': 'ログアウトできませんでした',
   'Could not link {name}': '{name}と連携できませんでした',
   'your account': 'あなたのアカウント',
-  'Password saved': 'パスワードを保存しました',
-  'That is not your password.': 'パスワードが正しくありません。',
-  'This password is easy to guess.': 'このパスワードは推測されやすいです。',
+  'Password saved': 'パスワードを保存しました', // NOSONAR
+  'That is not your password.': 'パスワードが正しくありません。', // NOSONAR
+  'This password is easy to guess.': 'このパスワードは推測されやすいです。', // NOSONAR
   'This password was leaked from another site. Choose a different one.':
-    'このパスワードは他のサイトから流出しています。別のものを選んでください。',
+    'このパスワードは他のサイトから流出しています。別のものを選んでください。', // NOSONAR
   'Sign out and in again to set a password.':
-    'パスワードを設定するには、一度ログアウトして再度ログインしてください。',
+    'パスワードを設定するには、一度ログアウトして再度ログインしてください。', // NOSONAR
   'We could not save your password. Try again in a moment.':
-    'パスワードを保存できませんでした。しばらくしてからもう一度お試しください。',
-  'Enter your current password.': '現在のパスワードを入力してください。',
-  'Enter a new password.': '新しいパスワードを入力してください。',
+    'パスワードを保存できませんでした。しばらくしてからもう一度お試しください。', // NOSONAR
+  'Enter your current password.': '現在のパスワードを入力してください。', // NOSONAR
+  'Enter a new password.': '新しいパスワードを入力してください。', // NOSONAR
   'Sign in again to do this': 'この操作には再ログインが必要です',
   'It did not work. Try again':
     'うまくいきませんでした。もう一度お試しください',

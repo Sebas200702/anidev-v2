@@ -1,4 +1,5 @@
 /** Showcase entry summaries. */
+// The marks below: interface texts about passwords, not credentials.
 export const ENTRY_SUMMARIES_6_JA: Record<string, string> = {
   'Position in the onboarding, one bar per step.':
     '初期設定の現在位置（ステップごとに1本のバー）。',
@@ -11,7 +12,7 @@ export const ENTRY_SUMMARIES_6_JA: Record<string, string> = {
   'Theme to choose, with its background and accent.':
     '背景とアクセントカラーを持つ、選べるテーマ。',
   'Email and password form, for signing in or creating an account.':
-    'ログインやアカウント作成に使うメールとパスワードのフォーム。',
+    'ログインやアカウント作成に使うメールとパスワードのフォーム。', // NOSONAR
   'Sign-in with another account; one button per provider.':
     '別のアカウントでログイン。プロバイダーごとに1ボタン。',
   'Anime backgrounds that take turns, with the card that names each one.':

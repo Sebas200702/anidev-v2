@@ -1,4 +1,5 @@
 /** FAQ page. */
+// The marks below: interface texts about passwords, not credentials.
 export const FAQ_JA: Record<string, string> = {
   'Frequently asked questions - AniDev': 'よくある質問 - AniDev',
   'Answers about accounts, playback, sources, adult content and your data on AniDev.':
@@ -14,7 +15,7 @@ export const FAQ_JA: Record<string, string> = {
   'Contact us': 'お問い合わせ',
   'Using AniDev': 'AniDevの使い方',
   'No. You can browse the catalog and watch without one, and the player keeps your position in your own browser. An account adds lists, playlists, AniParty rooms and progress that follows you across devices. You can sign up with email and password or with Google.':
-    'いいえ。アカウントなしでもカタログの閲覧と視聴ができ、再生位置はお使いのブラウザに保存されます。アカウントを作ると、リスト、プレイリスト、AniPartyルーム、端末をまたいだ進捗の引き継ぎが利用できます。メールアドレスとパスワード、またはGoogleで登録できます。',
+    'いいえ。アカウントなしでもカタログの閲覧と視聴ができ、再生位置はお使いのブラウザに保存されます。アカウントを作ると、リスト、プレイリスト、AniPartyルーム、端末をまたいだ進捗の引き継ぎが利用できます。メールアドレスとパスワード、またはGoogleで登録できます。', // NOSONAR
   'Does it cost anything?': '料金はかかりますか？',
   'No. AniDev is free and shows no ads. It is an open source project: the code is public on [GitHub](https://github.com/Sebas200702/anidev-v2).':
     'いいえ。AniDevは無料で、広告もありません。オープンソースプロジェクトで、コードは[GitHub](https://github.com/Sebas200702/anidev-v2)で公開しています。',

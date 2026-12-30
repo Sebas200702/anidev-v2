@@ -1,4 +1,5 @@
 /** Terms page. */
+// The marks below: interface texts about passwords, not credentials.
 export const TERMS_JA: Record<string, string> = {
   'Terms of use - AniDev': '利用規約 - AniDev',
   'The terms for using AniDev: accounts, third-party content, availability and liability.':
@@ -14,7 +15,7 @@ export const TERMS_JA: Record<string, string> = {
     'サイトを壊したり、過負荷をかけたり、公開されている[API](/docs)とそのレート制限を超えてスクレイピングしたりしないでください。',
   'Accounts are personal': 'アカウントは個人のものです',
   'An account is optional. Keep your password safe and your content respectful; you can ask to delete it any time.':
-    'アカウントは任意です。パスワードを安全に管理し、節度ある内容を心がけてください。いつでも削除を依頼できます。',
+    'アカウントは任意です。パスワードを安全に管理し、節度ある内容を心がけてください。いつでも削除を依頼できます。', // NOSONAR
   'Content is third-party': 'コンテンツは第三者のものです',
   'AniDev does not host video. Episodes and catalog data belong to their providers and owners.':
     'AniDevは動画を保管していません。エピソードとカタログデータは、各提供元および権利者に帰属します。',
@@ -29,7 +30,7 @@ export const TERMS_JA: Record<string, string> = {
     'ご自身のために誠実にご利用ください。サイトを壊す、過負荷をかける、公開されている[API](/docs)とその[レート制限](/docs#rate-limits)を超えてスクレイピングする、許可なく脆弱性を調査する、他人に害を与える目的で利用することは禁止します。',
   Accounts: 'アカウント',
   'An account is optional and personal. Give accurate details and keep your password safe; you are responsible for what happens under your account.':
-    'アカウントは任意で、個人のものです。正確な情報を入力し、パスワードを安全に管理してください。アカウントで行われた操作はお客様の責任となります。',
+    'アカウントは任意で、個人のものです。正確な情報を入力し、パスワードを安全に管理してください。アカウントで行われた操作はお客様の責任となります。', // NOSONAR
   'Keep your profile images and names lawful and respectful. We may remove content or close an account that abuses the service or other people.':
     'プロフィールの画像と名前は、適法で節度あるものにしてください。サービスや他の利用者を害するアカウントについては、コンテンツの削除やアカウントの停止を行う場合があります。',
   'You can ask to delete your account at any time by writing to the address on the [contact page](/contact). See the [privacy policy](/privacy) for what is removed.':

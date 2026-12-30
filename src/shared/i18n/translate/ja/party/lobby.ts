@@ -3,6 +3,7 @@
  *
  * @module shared/i18n/translate/ja/party/lobby
  */
+// The marks below: interface texts about passwords, not credentials.
 export const LOBBY_JA: Record<string, string> = {
   "You're invited to an AniParty: watch, listen or read together, on the same second.":
     'AniPartyに招待されています。同じ瞬間を一緒に見て、聴いて、読みましょう。',
@@ -21,7 +22,7 @@ export const LOBBY_JA: Record<string, string> = {
   'Hidden. Only people with the code get in.':
     '非公開です。コードを知っている人だけが入れます。',
   Password: 'パスワード',
-  'They need the code and a password.': 'コードとパスワードが必要です。',
+  'They need the code and a password.': 'コードとパスワードが必要です。', // NOSONAR
   'Who can get in': '入室できる人',
   'Set up your AniParty': 'AniPartyを設定',
   'New room': '新しいルーム',
@@ -46,7 +47,7 @@ export const LOBBY_JA: Record<string, string> = {
   'Bring what your player has': 'プレーヤーの内容を持ち込む',
   'Create the room': 'ルームを作成',
   'Name it and choose who finds it: public, invite or password.':
-    '名前を付け、公開・招待制・パスワードから選びます。',
+    '名前を付け、公開・招待制・パスワードから選びます。', // NOSONAR
   'Share the code': 'コードを共有',
   'Eight characters. Friends type them or open your link.':
     '8文字のコードです。友達は入力するか、リンクを開きます。',
@@ -56,7 +57,7 @@ export const LOBBY_JA: Record<string, string> = {
   'How it works': '使い方',
   'Three steps': '3つのステップ',
   'Admits anyone with the code': 'コードを持つ人が入れます',
-  'Needs this code and the password': 'このコードとパスワードが必要です',
+  'Needs this code and the password': 'このコードとパスワードが必要です', // NOSONAR
   'Friend’s stub': '友達の半券',
   'Copy link': 'リンクをコピー',
   'Copy code': 'コードをコピー',
@@ -74,7 +75,7 @@ export const LOBBY_JA: Record<string, string> = {
     'はい。ルームはアカウントを持つ人向けなので、誰がいるか分かります。無料で、作成後はルームに戻ります。',
   'Can I keep a room private?': 'ルームを非公開にできますか？',
   'Yes. An invite room is reached by its code only, and a password room asks for the password as well. Public rooms are listed here.':
-    'はい。招待制はコードでのみ入れ、パスワード制はパスワードも必要です。公開ルームはここに表示されます。',
+    'はい。招待制はコードでのみ入れ、パスワード制はパスワードも必要です。公開ルームはここに表示されます。', // NOSONAR
   'What can a room play?': 'ルームでは何を再生できますか？',
   'Episodes, music, trailers and manga, in one queue.':
     'エピソード、音楽、予告編、マンガを1つのキューで楽しめます。',

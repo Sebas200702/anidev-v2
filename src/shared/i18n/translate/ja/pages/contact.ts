@@ -1,4 +1,5 @@
 /** Contact page. */
+// The marks below: interface texts about passwords, not credentials.
 export const CONTACT_JA: Record<string, string> = {
   'Contact - AniDev': 'お問い合わせ - AniDev',
   'Reach the AniDev team by email, GitHub or community channels.':
@@ -29,7 +30,7 @@ export const CONTACT_JA: Record<string, string> = {
   'To request your data or its removal, write from the email address of your account.':
     'データの開示や削除を依頼する場合は、アカウントのメールアドレスからご連絡ください。',
   'Never put a password or any other secret in an email or a public issue.':
-    'メールや公開Issueには、パスワードなどの秘密情報を絶対に書かないでください。',
+    'メールや公開Issueには、パスワードなどの秘密情報を絶対に書かないでください。', // NOSONAR
   'What to expect': '返信について',
   'AniDev is made by volunteers, so replies are not instant. Bugs and ideas are best opened as a public [GitHub issue](https://github.com/Sebas200702/anidev-v2/issues) so they can be tracked and answered once; anything private, like an account or data request, goes by email.':
     'AniDevはボランティアが運営しているため、すぐに返信できない場合があります。バグやアイデアは公開の[GitHub Issue](https://github.com/Sebas200702/anidev-v2/issues)にすると、追跡でき、一度の回答で共有できます。アカウントやデータに関する依頼など非公開の内容は、メールでお送りください。',

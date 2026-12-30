@@ -3,6 +3,7 @@
  *
  * @module shared/i18n/translate/ja/party/room
  */
+// The marks below: interface texts about passwords, not credentials.
 export const ROOM_JA: Record<string, string> = {
   'Back to AniParty': 'AniPartyに戻る',
   Breadcrumb: 'パンくずリスト',
@@ -80,7 +81,7 @@ export const ROOM_JA: Record<string, string> = {
   'Too many tries. Wait a few minutes.':
     '試行回数が多すぎます。数分お待ちください。',
   'That is not the password. Ask whoever invited you.':
-    'パスワードが違います。招待してくれた人に確認してください。',
+    'パスワードが違います。招待してくれた人に確認してください。', // NOSONAR
   'You cannot go into this room.': 'このルームには入室できません。',
   'That did not work. Try again.':
     'うまくいきませんでした。もう一度お試しください。',

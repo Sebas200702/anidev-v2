@@ -1,4 +1,5 @@
 /** The /welcome landing and the continue shelf cards. */
+// The marks below: interface texts about passwords, not credentials.
 export const WELCOME_JA: Record<string, string> = {
   'What is AniDev? - AniDev': 'AniDevとは？ - AniDev',
   'A free, open source site for anime, manga and their music: watch, read, listen, follow the calendar and watch together.':
@@ -68,7 +69,7 @@ export const WELCOME_JA: Record<string, string> = {
   'Everyone sees the same second, with chat and requests.':
     'みんなが同じ場面を見ながら、チャットやリクエストもできます。',
   'Public, invite only or password rooms. Free account needed.':
-    '公開、招待制、パスワード付きのルーム。無料アカウントが必要です。',
+    '公開、招待制、パスワード付きのルーム。無料アカウントが必要です。', // NOSONAR
   'Read the story behind the anime.': 'アニメの原作ストーリーを読む。',
   'One page, two pages or one long strip.':
     '単ページ、見開き、または縦長のひと続きで。',

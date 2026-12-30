@@ -1,4 +1,5 @@
 /** Showcase entry summaries. */
+// The marks below: interface texts about passwords, not credentials.
 export const ENTRY_SUMMARIES_5_JA: Record<string, string> = {
   'Mute button with a volume slider that expands on hover or keyboard focus. Touch devices keep Mute only. Used by the docked and fullscreen episode bars, the docked audio bar and the music fullscreen bar.':
     'ホバーやキーボードのフォーカスで音量スライダーが開くミュートボタン。タッチ端末ではミュートのみ。固定と全画面のエピソードバー、固定音声バー、音楽の全画面バーで使います。',
@@ -71,7 +72,7 @@ export const ENTRY_SUMMARIES_5_JA: Record<string, string> = {
   'What is kept, where, and how to clear it.':
     '何がどこに保存され、どう消去するか。',
   'Email, password, linked accounts and open sessions.':
-    'メール、パスワード、連携アカウント、ログイン中のセッション。',
+    'メール、パスワード、連携アカウント、ログイン中のセッション。', // NOSONAR
   'Keyboard shortcuts of the app with their current keys.':
     'アプリのキーボードショートカットと現在のキー。',
   'Uncovers the parts marked as spoilers; the optional button uncovers all of them.':

@@ -1,4 +1,5 @@
 /** Privacy page: summary, stored data, cookies and image search. */
+// The marks below: interface texts about passwords, not credentials.
 export const PRIVACY_JA: Record<string, string> = {
   'Privacy policy - AniDev': 'プライバシーポリシー - AniDev',
   'What AniDev stores, why, who else is involved and how to delete your data.':
@@ -29,7 +30,7 @@ export const PRIVACY_JA: Record<string, string> = {
   Data: 'データ',
   Why: '理由',
   'Email, name and sign-in credentials (the password is stored as a hash; with Google, the provider tokens)':
-    'メールアドレス、名前、ログイン情報（パスワードはハッシュで保存。Googleの場合はプロバイダーのトークン）',
+    'メールアドレス、名前、ログイン情報（パスワードはハッシュで保存。Googleの場合はプロバイダーのトークン）', // NOSONAR
   'To create your account and sign you in.':
     'アカウントを作成し、ログインできるようにするため。',
   'Session records: token, expiry, IP address and user agent':
