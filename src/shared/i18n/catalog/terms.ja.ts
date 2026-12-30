@@ -28,7 +28,7 @@ export const TERMS_JA: Record<string, string> = {
   'g - all ages': 'G - 全年齢',
   'pg - children': 'PG - 子供向け',
   'pg-13 - teens 13 or older': 'PG-13 - 13歳以上',
-  'r - 17+ (violence & profanity)': 'R - 17歳以上（暴力・過激な表現）',
+  'r - 17+ (violence & profanity)': 'R - 17歳以上（暴力・不適切な言葉遣い）',
   'rx - hentai': 'Rx - 成人向け',
   original: 'オリジナル',
   book: '書籍',

@@ -37,7 +37,7 @@ export const CATALOG_GENERAL_JA: Record<string, string> = {
   'If it is not available': '利用できない場合',
   'I watch episodes': 'エピソードの視聴方法',
   'What plays first when both exist.': '両方ある場合に先に再生するもの。',
-  'Another language only for': '次だけ別の言語にする',
+  'Another language only for': '次の項目だけ別の言語にする',
   Titles: 'タイトル',
   'Same as preferred': '優先言語と同じ',
   Home: 'ホーム',

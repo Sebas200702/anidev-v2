@@ -16,7 +16,7 @@ export const LYRICS_1_JA: Record<string, string> = {
   Serif: '明朝体',
   Mono: '等幅',
   Reg: '標準',
-  Med: '中字',
+  Med: '中',
   Semi: '中太',
   Bold: '太字',
   Black: '黒',
@@ -49,7 +49,7 @@ export const LYRICS_1_JA: Record<string, string> = {
   'YouTube subtitles are controlled by YouTube: here you can only turn them on or change their language.':
     'YouTubeの字幕はYouTube側で管理されます。ここではオン・オフと言語の切り替えのみできます。',
   'They only work with focus on the player or the shell; never inside text fields.':
-    'プレーヤーまたは画面枠にフォーカスがあるときのみ有効です。入力欄では動作しません。',
+    'プレーヤーやその周囲の画面にフォーカスがあるときのみ有効です。入力欄では動作しません。',
   'Nunito Sans': 'Nunito Sans',
   Thin: '細い',
   Thick: '太い',

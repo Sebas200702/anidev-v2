@@ -35,7 +35,7 @@ export const PANEL_JA: Record<string, string> = {
   "If you leave, {name} becomes host: they've been here the longest.":
     '退出すると、一番長くいる{name}さんがホストになります。',
   'Room permissions': 'ルームの権限',
-  'Close room for everyone': '全員のルームを終了',
+  'Close room for everyone': 'ルームを終了（全員）',
   'Permissions of {name}': '{name}さんの権限',
   Permissions: '権限',
   'Remove {name} from the room': '{name}さんをルームから退出させる',

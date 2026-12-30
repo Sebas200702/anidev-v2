@@ -44,7 +44,7 @@ export const ROWS_JA: Record<string, string> = {
   '{count} as studio': '制作{count}作品',
   '{count} vol': '{count}巻',
   '{count} ch': '{count}話',
-  '{name}, {role} in {anime}': '{anime}の{role}、{name}',
+  '{name}, {role} in {anime}': '{name}（{anime}・{role}）',
   'All {count} titles': '全{count}作品',
   'Top serialized': '代表的な連載作品',
   'Browse {count} manga': 'マンガ{count}作品を探す',

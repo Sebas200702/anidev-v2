@@ -82,7 +82,7 @@ export const WELCOME_JA: Record<string, string> = {
   Yours: 'あなた流',
   'Customize your own experience.': '自分好みにカスタマイズ。',
   'Colors, home order and keyboard shortcuts. Cover spoilers, hide formats, size the text.':
-    '色、ホームの並び順、キーボードショートカット。ジャケットのネタバレ防止、形式の非表示、文字サイズの変更も。',
+    '色、ホームの並び順、キーボードショートカット。ネタバレを隠し、形式を非表示にし、文字サイズも変更できます。',
   'Illustration of home screens in different colors and orders, with keyboard shortcuts':
     '色や並び順が異なるホーム画面とキーボードショートカットのイラスト',
   'Remove {title} from the list': '{title}をリストから削除',

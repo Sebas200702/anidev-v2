@@ -40,7 +40,7 @@ export const LABELS_JA: Record<string, string> = {
   Headquarters: '本社',
   Founders: '創業者',
   Parent: '親会社',
-  Owner: '運営会社',
+  Owner: 'オーナー',
   'Top series': '代表シリーズ',
   Finished: '完結',
   Publishing: '連載中',

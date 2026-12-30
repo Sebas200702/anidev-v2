@@ -1,7 +1,7 @@
 /** News pages and review queue. */
 export const PAGES_4_JA: Record<string, string> = {
   'Check failed': 'チェック失敗',
-  'Not read twice': '再読み込み未実施',
+  'Not read twice': '再確認未実施',
   'Check the date': '日付を確認',
   'Check a name': '名前を確認',
   'Check a number': '数字を確認',

@@ -13,7 +13,7 @@ export const ROOM_JA: Record<string, string> = {
   'Invite friends': '友達を招待',
   'Going in': '入室中',
   'In sync': '同期中',
-  'Catching up': '追いついています',
+  'Catching up': '追いつき中',
   'Paused here': 'この端末では一時停止中',
   Reconnecting: '再接続中',
   'From the anime': 'アニメから',
@@ -41,13 +41,14 @@ export const ROOM_JA: Record<string, string> = {
     '再生、キュー、役割を操作できます。',
   'Got it': '了解',
   '{names} can do this here. Volume, subtitles and quality are always yours.':
-    'ここでは{names}がこの操作をできます。音量、字幕、画質はいつでも自由です。',
+    'ここでは{names}がこの操作をできます。音量、字幕、画質はいつでも自分で変更できます。',
   'You asked to {what}': '{what}をリクエストしました',
   'Whoever runs the room can say yes to this once.':
     'ルームを管理する人が、今回だけ承認できます。',
   'Waiting for an answer': '返事を待っています',
   'This room is closed': 'このルームは終了しました',
-  'The host closed it for everyone.': 'ホストが全員のルームを終了しました。',
+  'The host closed it for everyone.':
+    'ホストがルームを終了したため、全員が退出になりました。',
   'The last person left, so it closed.': '最後の人が退出したため終了しました。',
   'Nobody was around for 5 minutes, so it closed on its own.':
     '5分間誰もいなかったため、自動的に終了しました。',

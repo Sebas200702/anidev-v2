@@ -41,9 +41,9 @@ export const ENTRY_SUMMARIES_5_JA: Record<string, string> = {
   'Manga hit on a book cover: status, score, facts.':
     '本の表紙形式のマンガの結果：ステータス、スコア、基本情報。',
   'Song row: play on the cover, one meta line, queue and ⋮ store menu; waveform while playing.':
-    '曲の行：表紙上の再生ボタン、情報1行、キューと⋮のストアメニュー。再生中は波形を表示。',
+    '曲の行：ジャケット上の再生ボタン、情報1行、キューと⋮のストアメニュー。再生中は波形を表示。',
   'Song tile: record behind the cover, play, queue and ⋮ store menu; title and artist below.':
-    '曲のタイル：表紙の後ろのレコード、再生、キュー、⋮のストアメニュー。下にタイトルとアーティスト。',
+    '曲のタイル：ジャケットの後ろのレコード、再生、キュー、⋮のストアメニュー。下にタイトルとアーティスト。',
   'Artist or staff hit as a portrait card with its kind.':
     'アーティストやスタッフの結果を、種類付きのポートレートカードで表示。',
   'Studio or magazine row: monogram, tag, facts, link.':
@@ -53,9 +53,9 @@ export const ENTRY_SUMMARIES_5_JA: Record<string, string> = {
   'Home category rail: kanji heading, era chip, prev/next, View all and a whole number of real cards per page.':
     'ホームのカテゴリーレール：漢字の見出し、年代チップ、前後、「すべて見る」、1ページに整数枚の実際のカード。',
   'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.':
-    'ヒーロー下のホーム：棚、スポットライト、おすすめ、Discord、「いま話題」を固定の順で表示。',
+    'ヒーロー下のホーム：棚、ピックアップ、おすすめ、Discord、「急上昇」を固定の順で表示。',
   'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.':
-    'いま話題：8カタログの1位。1件は画像の上に開き、他の7件は切り替え用の細い帯になります。',
+    '急上昇：8カタログの1位。1件は画像の上に開き、他の7件は切り替え用の細い帯になります。',
   'Home closing CTA: find by name or by screenshot, beside one featured anime.':
     'ホームの締めくくりのCTA：名前かスクリーンショットで探す。横に注目のアニメ1作品。',
   'Compact popover under the camera button: a small drop area, browse and a pasted image link. Dropping a file on the bar searches; the bar shows a small chip (thumbnail, spinner, clear) instead of covering the page. Esc, a click outside or the camera closes it.':

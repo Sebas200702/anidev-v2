@@ -31,7 +31,7 @@ export const PAGES_2_JA: Record<string, string> = {
   'Newsroom · Private': '編集部 · 非公開',
   Review: 'レビュー',
   'Review queue': 'レビュー待ち一覧',
-  Waiting: '待機中',
+  Waiting: 'レビュー待ち',
   'Nothing is waiting.': 'レビュー待ちはありません。',
   'Nothing published yet.': '公開済みの記事はまだありません。',
   'Not enough facts': '情報不足',

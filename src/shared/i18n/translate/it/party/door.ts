@@ -28,7 +28,7 @@ export const DOOR_IT: Record<string, string> = {
   'The host took you out of this room, so you cannot go back in.':
     'L’host ti ha rimosso da questa stanza, quindi non puoi rientrare.',
   'Nothing playing yet': 'Ancora niente in riproduzione',
-  'Ask {name} for it': 'Chiedilo a {name}',
+  'Ask {name} for it': 'Chiedila a {name}',
   'Your stub': 'La tua matrice',
   'Old ticket': 'Vecchio biglietto',
   VOID: 'ANNULLATO',

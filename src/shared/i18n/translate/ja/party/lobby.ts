@@ -65,7 +65,7 @@ export const LOBBY_JA: Record<string, string> = {
   'No open rooms right now': '現在公開中のルームはありません',
   'The rooms could not be loaded': 'ルームを読み込めませんでした',
   'Open a public one and it shows up here for everybody. Rooms with a code work too.':
-    '公開ルームを開くと、ここに全員に表示されます。コード制のルームも使えます。',
+    '公開ルームを開くと、ここで全員に表示されます。コード付きのルームも使えます。',
   'You can still create one or go in with a code. Reload to try again.':
     'ルームの作成やコードでの入室はできます。再読み込みしてもう一度お試しください。',
   'Create a room': 'ルームを作成',

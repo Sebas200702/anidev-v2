@@ -20,7 +20,7 @@ export const PAGE_JA: Record<string, string> = {
   'best match first': '関連度の高い順',
   'filtered by {facets}': '絞り込み：{facets}',
   and: 'と',
-  'page {page} of {pageCount}': '{pageCount}ページ中{page}ページ',
+  'page {page} of {pageCount}': '{pageCount}ページ中{page}ページ目',
   'Anime results for your image': '画像に一致するアニメ',
   'Anime results for your image - AniDev': '画像に一致するアニメ - AniDev',
   'Anime matching an image on AniDev.': 'AniDevで画像に一致するアニメ。',

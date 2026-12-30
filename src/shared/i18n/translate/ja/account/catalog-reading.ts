@@ -13,7 +13,7 @@ export const CATALOG_READING_JA: Record<string, string> = {
   'Let the screen sleep while I read': '読書中も画面の自動消灯を許可',
   'How each one starts and ends.': '開始と終了の動作。',
   'When I come back': '戻ってきたとき',
-  Recaps: '総集編',
+  Recaps: '前回のあらすじ',
   Picture: '映像',
   'How sharp it looks.': '映像の鮮明さ。',
   'Redraws the lines with your graphics card.':
@@ -22,7 +22,7 @@ export const CATALOG_READING_JA: Record<string, string> = {
   'Ultra+': 'Ultra+',
   'My own, from the player': 'プレーヤーで設定した独自の値',
   'Turn it off if the video stutters': '映像がカクつく場合はオフにしてください',
-  'See every change on the picture.': '映像のすべての変化を確認できます。',
+  'See every change on the picture.': '変更はすべて映像で確認できます。',
   Color: '色',
   Accent: 'アクセント',
   'Around the text': '文字の周り',

@@ -22,7 +22,7 @@ export const SESSION_JA: Record<string, string> = {
   'press play': '再生',
   pause: '一時停止',
   'jump to {time}': '{time}への移動',
-  'set the speed to {rate}×': '速度の{rate}×への変更',
+  'set the speed to {rate}×': '{rate}×への速度変更',
   'Too many asks at once. Wait a moment.':
     'リクエストが多すぎます。少しお待ちください。',
   'That could not be asked': 'リクエストできませんでした',
@@ -41,7 +41,7 @@ export const SESSION_JA: Record<string, string> = {
   'went back to {title}': 'さんが{title}に戻りました',
   'went back': 'さんが前に戻りました',
   'skipped to {title}': 'さんが{title}にスキップしました',
-  'skipped ahead': 'さんが先にスキップしました',
+  'skipped ahead': 'さんが次へスキップしました',
   'pressed play': 'さんが再生しました',
   paused: 'さんが一時停止しました',
   'set the speed to {speed}': 'さんが速度を{speed}にしました',
@@ -70,7 +70,7 @@ export const SESSION_JA: Record<string, string> = {
   'Only they can give it back.': '元に戻せるのは相手だけです。',
   'Remove {name} for good?': '{name}さんを完全に退出させますか？',
   'They cannot come back to this room.': 'このルームには戻れなくなります。',
-  'Close the room for everyone?': '全員のルームを終了しますか？',
+  'Close the room for everyone?': '全員に対してルームを終了しますか？',
   '{count} person leaves it.': '{count}人が退出します。',
   '{count} people leave it.': '{count}人が退出します。',
   'Close room': 'ルームを終了',
@@ -84,13 +84,13 @@ export const SESSION_JA: Record<string, string> = {
   'Leave the room?': 'ルームを退出しますか？',
   'The party goes on without you.': 'あなたがいなくてもパーティーは続きます。',
   '{name} becomes host and the party goes on. Closing ends it for all {count}.':
-    '{name}さんがホストになり、パーティーは続きます。終了すると{count}人全員が終わります。',
+    '{name}さんがホストになり、パーティーは続きます。ルームを終了すると、{count}人全員にとって終了になります。',
   'Nobody else is here, so the room closes when you go.':
     '他に誰もいないため、退出するとルームは終了します。',
   'Leave, {name} hosts': '退出（{name}さんがホスト）',
   'Leave and close it': '退出して終了',
   Stay: '残る',
-  'Close for everyone': '全員分を終了',
+  'Close for everyone': '全員に対して終了',
   'Added to the queue. Someone else picks what plays.':
     'キューに追加しました。再生するものは他の人が選びます。',
   'Could not reach the room': 'ルームに接続できませんでした',
@@ -106,8 +106,10 @@ export const SESSION_JA: Record<string, string> = {
   'Take out': '外す',
   'Removed from the queue': 'キューから削除しました',
   "Clear the room's queue?": 'ルームのキューを消去しますか？',
-  '{count} thing goes, for everyone.': '全員の{count}件が削除されます。',
-  '{count} things go, for everyone.': '全員の{count}件が削除されます。',
+  '{count} thing goes, for everyone.':
+    '全員のキューから{count}件が削除されます。',
+  '{count} things go, for everyone.':
+    '全員のキューから{count}件が削除されます。',
   'Room queue cleared': 'ルームのキューを消去しました',
   'Your queue did not come along': 'あなたのキューは移行されませんでした',
 }

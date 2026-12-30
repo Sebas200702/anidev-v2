@@ -27,7 +27,7 @@ export const PEOPLE_JA: Record<string, string> = {
   Portrait: '肖像',
   'Notable works': '代表作',
   'Also known for': 'その他の代表作',
-  'Page {page} of {pages}': '{pages}ページ中{page}ページ',
+  'Page {page} of {pages}': '{pages}ページ中{page}ページ目',
   'Voiced anime': '出演アニメ（声）',
   Credits: '参加作品',
   'Nothing credited here.': 'クレジットはありません。',

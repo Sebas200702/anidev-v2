@@ -38,7 +38,7 @@ export const ENTRY_SUMMARIES_4_JA: Record<string, string> = {
   'Small button of a music card: one click previews the track for 30 s (ring progress), another stops it; disabled when the track has none. The preview never enters the queue.':
     '音楽カードの小さなボタン：1回クリックで30秒の試聴（円形の進捗）、もう1回で停止。試聴できない曲では無効になります。試聴はキューに入りません。',
   'Dock of a YouTube trailer: poster facade, docked bar and link field. Nothing reaches YouTube until you press play.':
-    'YouTube予告編のドック：ポスターの表紙、固定バー、リンク入力欄。再生を押すまでYouTubeには接続しません。',
+    'YouTube予告編のドック：ポスター画像の仮表示、固定バー、リンク入力欄。再生を押すまでYouTubeには接続しません。',
   'Docked trailer bar on the shared ControlBar: hero play, timeline, meta line with the settings summary, volume and "Open in YouTube" before the gear.':
     '共有ControlBar上の固定予告編バー：再生ボタン、タイムライン、設定の概要を示す情報行、歯車の前に音量と「YouTubeで開く」。',
   'Compact control row over a fullscreen trailer: play, mute, time, "Open on YouTube" and leaving fullscreen. It fades after 3 s without movement while playing.':

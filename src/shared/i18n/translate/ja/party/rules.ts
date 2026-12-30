@@ -32,11 +32,11 @@ export const RULES_JA: Record<string, string> = {
   'Anything goes, once you say yes.': 'あなたが承認すれば何でもできます。',
   'Bring something': '持ち寄り',
   'Everyone adds. They ask to pause or skip.':
-    '全員が追加でき、一時停止やスキップはお願いします。',
+    '全員が追加できます。一時停止とスキップは承認制です。',
   'Open floor': '自由参加',
   'Everyone controls everything.': '全員がすべて操作できます。',
   'Quick setup for listeners': 'リスナーのかんたん設定',
-  'Who can do what': 'できることと人',
+  'Who can do what': '誰が何をできるか',
   Close: '閉じる',
   Role: '役割',
   'You can still set up each person on their own.':

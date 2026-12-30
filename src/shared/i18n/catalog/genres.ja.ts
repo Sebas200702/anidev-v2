@@ -41,7 +41,7 @@ export const GENRES_JA: Record<string, string> = {
   parody: 'パロディ',
   'performing arts': '舞台芸術',
   pets: 'ペット',
-  psychological: 'サイコ',
+  psychological: 'サイコロジカル',
   racing: 'レース',
   reincarnation: '転生',
   'reverse harem': '逆ハーレム',

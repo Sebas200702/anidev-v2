@@ -16,7 +16,7 @@ export const MANGA_2_JA: Record<string, string> = {
   Pages: 'ページ',
   'Reset zoom': 'ズームをリセット',
   'Chapter pages': 'チャプターのページ',
-  'Page {page} of {total}': '{total}ページ中{page}ページ',
+  'Page {page} of {total}': '{total}ページ中{page}ページ目',
   'Chapter {number} is not available in {language}.':
     '第{number}話は{language}では読めません。',
   'Image and background': '画像と背景',

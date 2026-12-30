@@ -85,5 +85,5 @@ export const PAGES: Record<string, string> = {
   'No source has this title right now. Try again in a moment.':
     '現在このタイトルを配信する情報源がありません。しばらくしてからもう一度お試しください。',
   'No chapters in {missing} yet. Showing {shown}.':
-    '{missing}のチャプターはまだありません。{shown}を表示しています。',
+    '{missing}のチャプターはまだありません。{shown}版を表示しています。',
 }

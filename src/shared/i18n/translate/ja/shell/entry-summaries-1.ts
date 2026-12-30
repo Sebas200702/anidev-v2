@@ -21,7 +21,7 @@ export const ENTRY_SUMMARIES_1_JA: Record<string, string> = {
   'Questions as a native details/summary accordion, zero JS.':
     'ネイティブのdetails/summaryによる質問のアコーディオン。JSは不要です。',
   'One contact channel as a link card with a hard hover shadow.':
-    '連絡手段1件を、ホバーで濃い影が付くリンクカードで表示。',
+    '連絡手段1件を、ホバーでくっきりした影が付くリンクカードで表示。',
   'Opening of a long-form page: kicker, display title, lede, meta chips.':
     '長文ページの冒頭：キッカー、大見出し、リード文、情報チップ。',
   'At-a-glance points: icon badge, title and one-liner in a bordered grid.':
@@ -47,7 +47,7 @@ export const ENTRY_SUMMARIES_1_JA: Record<string, string> = {
   'Creator cards with initials avatar and GitHub link.':
     'イニシャルのアバターとGitHubリンク付きの制作者カード。',
   'Closing call to action: repository, issues and browse links.':
-    '締めくくりの呼びかけ：リポジトリ、課題、カタログへのリンク。',
+    '締めくくりの呼びかけ：リポジトリ、Issue、カタログへのリンク。',
   'Decorative still of the player over a title poster.':
     '作品ポスターに重ねたプレーヤーの装飾用静止画。',
   'Decorative still of an AniParty room.': 'AniPartyルームの装飾用静止画。',

@@ -4,7 +4,7 @@ export const CALENDAR: Record<string, string> = {
   your: 'minggu',
   'week.': 'Anda.',
   'See the season': 'Lihat musim ini',
-  '{season}, times in': '{season}, waktu dalam',
+  '{season}, times in': '{season}, waktu menurut',
   'Japan (UTC+9)': 'Jepang (UTC+9)',
   'Saved as plan to watch. No account needed.':
     'Disimpan sebagai Akan ditonton. Tidak perlu akun.',

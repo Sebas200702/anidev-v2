@@ -5,7 +5,7 @@
  */
 export const DOOR_JA: Record<string, string> = {
   '{count} watching': '{count}人が視聴中',
-  '{count} listening': '{count}人が再生中',
+  '{count} listening': '{count}人が聴いています',
   '{count} reading': '{count}人が読書中',
   '{count} inside': '{count}人が参加中',
   Episode: 'エピソード',

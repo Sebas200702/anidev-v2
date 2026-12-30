@@ -5,8 +5,8 @@
  */
 export const TAB_META_JA: Record<string, string> = {
   '{name} on AniDev: {section}.': 'AniDevの{name}：{section}。',
-  Prose: '概要文',
-  'Prose.': '概要文。',
+  Prose: '本文',
+  'Prose.': '本文。',
   'Voice Roles': '声の出演',
   'Related Works': '関連作品',
   'Characters & Voice Actors': 'キャラクターと声優',

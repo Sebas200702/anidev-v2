@@ -24,7 +24,7 @@ export const BARS_1_JA: Record<string, string> = {
   "Couldn't play": '再生できませんでした',
   Lyrics: '歌詞',
   'Pausing in {seconds} s': '{seconds}秒後に一時停止',
-  'Play next': '次に再生',
+  'Play next': '次を再生',
   'Keep watching': '視聴を続ける',
   'Still there?': 'まだ視聴していますか？',
   'Continue playback': '再生を続ける',

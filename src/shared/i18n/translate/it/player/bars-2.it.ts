@@ -5,7 +5,7 @@ export const BARS_2_IT: Record<string, string> = {
   'Open reader': 'Apri lettore',
   'Chapter progress': 'Avanzamento del capitolo',
   'Leave the party': 'Esci dalla stanza',
-  Seek: 'Cerca posizione',
+  Seek: 'Posizione di riproduzione',
   Resize: 'Ridimensiona',
   'Expand player': 'Espandi player',
   'This item has no page to expand to yet':

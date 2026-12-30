@@ -22,7 +22,7 @@ export const SHOWCASE: Record<string, string> = {
   unscored: '未評価',
   'no read link': '読むリンクなし',
   'Hero "Start reading": known chapter, loading list, disabled (no chapters).':
-    'ヒーローの「読み始める」：話が確定、一覧読み込み中、無効（チャプターなし）。',
+    'ヒーローの「読み始める」：チャプター確定、一覧読み込み中、無効（チャプターなし）。',
   'List pending': '一覧を準備中',
   known: '確定',
   'loading (unknown)': '読み込み中（不明）',

@@ -2,7 +2,7 @@
 export const PREVIEWS_JA: Record<string, string> = {
   Preview: 'プレビュー',
   'Episodes, songs and chapters in one line':
-    'エピソード、曲、チャプターを1つの列に',
+    'エピソード、曲、チャプターを1つのキューに',
   'Then something similar': 'その後、似た作品',
   'The artwork shows alone': 'アートワークのみ表示',
   'Equalizer response': 'イコライザーの特性',
