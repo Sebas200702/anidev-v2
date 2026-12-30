@@ -65,5 +65,14 @@ export const bottomNavMessages = defineMessages(
       Calendar: 'Agenda',
       News: 'Notizie',
     },
+    ja: {
+      primary: 'メイン',
+      Home: 'ホーム',
+      Anime: 'アニメ',
+      Manga: 'マンガ',
+      Music: '音楽',
+      Calendar: '放送表',
+      News: 'ニュース',
+    },
   }
 )

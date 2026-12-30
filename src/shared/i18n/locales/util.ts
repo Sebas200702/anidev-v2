@@ -52,6 +52,13 @@ export const LOCALES: readonly LocaleInfo[] = [
     dir: 'ltr',
     status: 'beta',
   },
+  {
+    tag: 'ja',
+    prefix: 'ja',
+    label: '日本語',
+    dir: 'ltr',
+    status: 'beta',
+  },
 ]
 
 /** Registry entry of a language; the default one when unknown. */

@@ -31,6 +31,10 @@ const messages = defineMessages(
       hello: 'Ciao {name}',
       titles: { one: '{count} titolo', other: '{count} titoli' },
     },
+    ja: {
+      hello: 'こんにちは{name}',
+      titles: { one: '{count}作品', other: '{count}作品' },
+    },
   }
 )
 

@@ -17,6 +17,7 @@ const NEAR = [
     id: 'Hari ini',
     de: 'Heute',
     it: 'Oggi',
+    ja: '今日',
     kanji: '今日',
   },
   {
@@ -27,6 +28,7 @@ const NEAR = [
     id: 'Kemarin',
     de: 'Gestern',
     it: 'Ieri',
+    ja: '昨日',
     kanji: '昨日',
   },
 ]

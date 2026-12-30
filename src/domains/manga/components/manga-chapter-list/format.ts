@@ -22,6 +22,7 @@ const DATE_FORMATS: Record<Locale, Intl.DateTimeFormat> = {
   id: dateFormat('id'),
   de: dateFormat('de'),
   it: dateFormat('it'),
+  ja: dateFormat('ja'),
 }
 
 /**

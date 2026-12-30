@@ -11,6 +11,7 @@ import FACTS_ALL_FR from './facts.fr.json'
 import FACTS_ALL_DE from './facts.de.json'
 import FACTS_ALL_ID from './facts.id.json'
 import FACTS_ALL_IT from './facts.it.json'
+import FACTS_ALL_JA from './facts.ja.json'
 import FACTS_ALL_PT from './facts.pt.json'
 
 const ALL_WORDS: Partial<Record<Locale, Record<string, string>>> = {
@@ -20,6 +21,7 @@ const ALL_WORDS: Partial<Record<Locale, Record<string, string>>> = {
   id: FACTS_ALL_ID,
   de: FACTS_ALL_DE,
   it: FACTS_ALL_IT,
+  ja: FACTS_ALL_JA,
 }
 
 /** Never pass names: only kinds that hold common words. */

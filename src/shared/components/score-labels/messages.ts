@@ -10,5 +10,6 @@ export const scoreMessages = defineMessages(
     id: { Score: 'Skor', RANK: 'PERINGKAT' },
     de: { Score: 'Bewertung', RANK: 'RANG' },
     it: { Score: 'Voto', RANK: 'POSTO' },
+    ja: { Score: 'スコア', RANK: '順位' },
   }
 )

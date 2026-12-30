@@ -63,6 +63,7 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     '$1 episodi',
     '$1 volumi',
   ],
+  ja: ['(曜日未定)', '(日付未定)', '– 現在', ' /話', '全$1話', '全$1巻'],
 }
 
 export const localizePhrases = (

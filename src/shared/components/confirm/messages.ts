@@ -20,4 +20,7 @@ export const confirmMessages = defineMessages(confirmEnglish, {
   it: {
     cancel: 'Annulla',
   },
+  ja: {
+    cancel: 'キャンセル',
+  },
 })

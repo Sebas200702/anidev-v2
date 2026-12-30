@@ -27,6 +27,10 @@ import { GENRES_IT } from './genres.it'
 import { MISC_IT } from './misc.it'
 import { ROLES_IT } from './roles.it'
 import { TERMS_IT } from './terms.it'
+import { GENRES_JA } from './genres.ja'
+import { MISC_JA } from './misc.ja'
+import { ROLES_JA } from './roles.ja'
+import { TERMS_JA } from './terms.ja'
 import { GENRES_PT } from './genres.pt'
 import { MISC_PT } from './misc.pt'
 import { ROLES_PT } from './roles.pt'
@@ -43,6 +47,7 @@ const DICTIONARIES: Record<Locale, CatalogDictionary> = {
   id: { ...ROLES_ID, ...MISC_ID, ...GENRES_ID, ...TERMS_ID },
   de: { ...ROLES_DE, ...MISC_DE, ...GENRES_DE, ...TERMS_DE },
   it: { ...ROLES_IT, ...MISC_IT, ...GENRES_IT, ...TERMS_IT },
+  ja: { ...ROLES_JA, ...MISC_JA, ...GENRES_JA, ...TERMS_JA },
 }
 
 /** Every closed value of a language; empty for English. */

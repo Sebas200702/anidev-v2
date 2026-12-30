@@ -1,0 +1,147 @@
+/** Onboarding steps. */
+export const ONBOARDING_JA: Record<string, string> = {
+  'You’re all set - AniDev': '準備完了 - AniDev',
+  'Your AniDev profile is ready.': 'AniDevのプロフィールができました。',
+  'Pick your favorites - AniDev': 'お気に入りを選ぶ - AniDev',
+  'Choose the anime, manga and songs you love most.':
+    '特に好きなアニメ、マンガ、曲を選んでください。',
+  'Create your profile - AniDev': 'プロフィール作成 - AniDev',
+  'Choose your picture and banner and tell AniDev about you.':
+    'アイコンとバナーを選び、あなたについて教えてください。',
+  'What do you like? - AniDev': '好きなものは？ - AniDev',
+  'Choose what you come to AniDev for and the genres you enjoy.':
+    'AniDevを使う目的と好きなジャンルを選んでください。',
+  'Make it yours - AniDev': '自分好みに - AniDev',
+  'Choose the colors of AniDev.': 'AniDevの配色を選んでください。',
+  'Check your email - AniDev': 'メールを確認 - AniDev',
+  'Confirm the email of your AniDev account.':
+    'AniDevアカウントのメールアドレスを確認してください。',
+  'Your watching habits - AniDev': '視聴スタイル - AniDev',
+  'Tell AniDev how often and what you watch.':
+    'どのくらいの頻度で何を見るか教えてください。',
+  'Skip for now': '今はスキップ',
+  'Step {number} of {total}': 'ステップ{number}／{total}',
+  'We could not save your answers. Try again in a moment.':
+    '回答を保存できませんでした。しばらくしてからもう一度お試しください。',
+  'Listen to music': '音楽を聴く',
+  'You’re all set, {name}': '{name}さん、準備完了です',
+  'Your profile is ready. Where do you want to start?':
+    'プロフィールができました。どこから始めますか？',
+  'Go to home': 'ホームへ',
+  'Back to where you were': '元のページに戻る',
+  'What do you like?': '好きなものは？',
+  'Tell us what you come for and the genres you enjoy.':
+    '利用の目的と好きなジャンルを教えてください。',
+  'What are you here for?': 'ご利用の目的は？',
+  'Your genres': '好きなジャンル',
+  '{count} selected': '{count}件選択中',
+  'Choose as many as you want.': 'いくつでも選べます。',
+  'None yet': 'まだありません',
+  'Check your email': 'メールを確認してください',
+  'Enter the {count}-digit code we sent to':
+    '{count}桁のコードを送信しました。入力してください。送信先：',
+  'Verify email': 'メールを確認する',
+  Checking: '確認中',
+  'Send a new code': '新しいコードを送信',
+  'Send a new code in {wait}': '{wait}後に新しいコードを送信できます',
+  'Do it later': '後で行う',
+  'Code sent.': 'コードを送信しました。',
+  'Enter the {count} digits of the code.':
+    'コードの{count}桁を入力してください。',
+  'That is not the code. Check it and try again.':
+    'コードが違います。確認してもう一度お試しください。',
+  'That code no longer works. Ask for a new one.':
+    'そのコードは無効になりました。新しいコードを取得してください。',
+  'Too many attempts. Wait a minute and try again.':
+    '試行回数が多すぎます。1分待ってからもう一度お試しください。',
+  'We could not send the email. Try again, or do it later.':
+    'メールを送信できませんでした。もう一度試すか、後で行ってください。',
+  'You asked for several codes. Wait a while before asking for another.':
+    'コードの要求が続いています。しばらく待ってから再度お試しください。',
+  'Your watching habits': '視聴スタイル',
+  'You can change any of this later.': 'いつでも後から変更できます。',
+  'How often do you watch?': 'どのくらいの頻度で見ますか？',
+  Daily: '毎日',
+  Weekly: '毎週',
+  Monthly: '毎月',
+  'How big a fan are you?': 'どのくらいのファンですか？',
+  Casual: 'ライト',
+  Regular: 'ふつう',
+  Superfan: '大ファン',
+  'What do you watch most?': 'よく見るのは？',
+  TV: 'TV',
+  Movies: '映画',
+  OVA: 'OVA',
+  Web: 'Web',
+  Specials: 'スペシャル',
+  'Watches daily': '毎日視聴',
+  'Watches weekly': '毎週視聴',
+  'Watches monthly': '毎月視聴',
+  'Your profile': 'あなたのプロフィール',
+  'Pick your favorites': 'お気に入りを選ぶ',
+  'Choose the anime, manga and songs you love most. They shape what AniDev suggests to you.':
+    '特に好きなアニメ、マンガ、曲を選んでください。AniDevのおすすめに反映されます。',
+  'Search to find your favorites.': '検索してお気に入りを見つけましょう。',
+  'What to show': '表示する内容',
+  'Clear search': '検索をクリア',
+  'Search anime': 'アニメを検索',
+  'Search manga': 'マンガを検索',
+  'Search songs, artists or anime': '曲、アーティスト、アニメを検索',
+  'Your favorites': 'お気に入り',
+  'And {count} more': 'ほか{count}件',
+  'Remove {title}': '{title}を削除',
+  '{count} picked': '{count}件選択',
+  Popular: '人気',
+  'Openings everyone knows': '誰もが知るOP',
+  'Endings everyone knows': '誰もが知るED',
+  Special: 'スペシャル',
+  'TV Special': 'TVスペシャル',
+  Movie: '映画',
+  Novel: '小説',
+  'Light Novel': 'ライトノベル',
+  'Results for “{query}”': '「{query}」の検索結果',
+  'Nothing found for “{query}”. Check the spelling or try another title.':
+    '「{query}」は見つかりませんでした。つづりを確認するか、別のタイトルをお試しください。',
+  'You can pick up to {count} of each. Remove one first.':
+    'それぞれ{count}件まで選べます。先にどれかを削除してください。',
+  "Birthday can't be in the future.": '生年月日に未来の日付は指定できません。',
+  'Enter a date after 1900.': '1900年より後の日付を入力してください。',
+  'Enter your date of birth.': '生年月日を入力してください。',
+  'Choose an option.': '選択してください。',
+  'Choose a picture': 'アイコンを選択',
+  'Choose a banner': 'バナーを選択',
+  'a photo': '写真',
+  'a banner': 'バナー',
+  Upload: 'アップロード',
+  'Your upload': 'アップロードした画像',
+  'Your image': 'あなたの画像',
+  'Uploaded by you': '自分でアップロード',
+  Save: '保存',
+  'Create your profile': 'プロフィールを作成',
+  'Edit your picture and banner, then tell us about you.':
+    'アイコンとバナーを編集して、あなたについて教えてください。',
+  Female: '女性',
+  Male: '男性',
+  Other: 'その他',
+  'Edit banner': 'バナーを編集',
+  'Edit picture': 'アイコンを編集',
+  'Your name': '名前',
+  'Joined {date}': '登録日：{date}',
+  Saving: '保存中',
+  'Use a JPG, PNG, WebP, AVIF or GIF under 5 MB.':
+    '5MB未満のJPG、PNG、WebP、AVIF、GIFを使用してください。',
+  'We could not load the gallery. Close and try again.':
+    'ギャラリーを読み込めませんでした。閉じてもう一度お試しください。',
+  'Your current image': '現在の画像',
+  'Banner {number}': 'バナー{number}',
+  Main: 'メイン',
+  Supporting: 'サブ',
+  'We could not save your profile. Try again in a moment.':
+    'プロフィールを保存できませんでした。しばらくしてからもう一度お試しください。',
+  'We could not save your picture. Try again or choose another one.':
+    'アイコンを保存できませんでした。もう一度試すか、別の画像を選んでください。',
+  'We could not save your banner. Try again or choose another one.':
+    'バナーを保存できませんでした。もう一度試すか、別の画像を選んでください。',
+  'Search is not available. Try again in a moment.':
+    '検索を利用できません。しばらくしてからもう一度お試しください。',
+}

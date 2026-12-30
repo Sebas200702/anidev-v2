@@ -110,6 +110,11 @@ const UNITS: Record<
     hour: ['h', 'ora', 'ore'],
     day: ['g', 'giorno', 'giorni'],
   },
+  ja: {
+    minute: ['分', '分', '分'],
+    hour: ['時間', '時間', '時間'],
+    day: ['日', '日', '日'],
+  },
 }
 
 const AGO: Record<Exclude<Locale, 'en'>, (span: string) => string> = {
@@ -119,6 +124,8 @@ const AGO: Record<Exclude<Locale, 'en'>, (span: string) => string> = {
   id: (span) => `${span} yang lalu`,
   de: (span) => `vor ${span}`,
   it: (span) => `${span} fa`,
+  // No space between a number and its unit.
+  ja: (span) => `${span.replace(' ', '')}前`,
 }
 
 const STORIES: Record<Locale, [string, string]> = {
@@ -129,6 +136,7 @@ const STORIES: Record<Locale, [string, string]> = {
   id: ['berita', 'berita'],
   de: ['Meldung', 'Meldungen'],
   it: ['notizia', 'notizie'],
+  ja: ['件', '件'],
 }
 
 export const storyCount = (count: number, locale: Locale = 'en'): string =>

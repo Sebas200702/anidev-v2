@@ -1,6 +1,7 @@
 import { defineMessages } from '@shared/i18n/messages'
 import { footerGerman } from './messages.de'
 import { footerItalian } from './messages.it'
+import { footerJapanese } from './messages.ja'
 
 export const footerMessages = defineMessages(
   {
@@ -141,5 +142,6 @@ export const footerMessages = defineMessages(
     },
     de: footerGerman,
     it: footerItalian,
+    ja: footerJapanese,
   }
 )

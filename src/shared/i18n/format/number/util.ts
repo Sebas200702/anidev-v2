@@ -44,6 +44,11 @@ const STYLES: Partial<Record<Locale, Style>> = {
     decimal: ',',
     compact: { K: '\u00a0k', M: '\u00a0Mln', B: '\u00a0Mrd' },
   },
+  ja: {
+    group: ',',
+    decimal: '.',
+    compact: { K: 'K', M: 'M', B: 'B' },
+  },
 }
 
 /**
