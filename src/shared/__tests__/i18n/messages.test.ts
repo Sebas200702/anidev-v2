@@ -23,6 +23,10 @@ const messages = defineMessages(
       hello: 'Halo {name}',
       titles: { one: '{count} judul', other: '{count} judul' },
     },
+    de: {
+      hello: 'Hallo {name}',
+      titles: { one: '{count} Titel', other: '{count} Titel' },
+    },
   }
 )
 

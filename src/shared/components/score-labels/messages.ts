@@ -8,5 +8,6 @@ export const scoreMessages = defineMessages(
     'pt-BR': { Score: 'Nota', RANK: 'POSIÇÃO' },
     fr: { Score: 'Note', RANK: 'RANG' },
     id: { Score: 'Skor', RANK: 'PERINGKAT' },
+    de: { Score: 'Bewertung', RANK: 'RANG' },
   }
 )

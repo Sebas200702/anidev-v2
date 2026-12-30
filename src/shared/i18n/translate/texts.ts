@@ -5,6 +5,7 @@
  */
 import type { Locale } from '@shared/i18n/locales'
 import { spanishTexts } from './es'
+import { germanTexts } from './de'
 import { frenchTexts } from './fr'
 import { indonesianTexts } from './id'
 import { portugueseTexts } from './pt'
@@ -14,4 +15,5 @@ export const TEXTS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
   'pt-BR': portugueseTexts,
   fr: frenchTexts,
   id: indonesianTexts,
+  de: germanTexts,
 }

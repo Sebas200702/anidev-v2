@@ -51,8 +51,8 @@ it('follows the browser while nothing is chosen', () => {
 })
 
 it('takes the first browser language the site has', () => {
-  expect(boot('/', ['de-DE', 'en-US', 'es'])).not.toHaveBeenCalled()
-  expect(boot('/', ['de-DE', 'es-MX'])).toHaveBeenCalledWith('/es')
+  expect(boot('/', ['ja-JP', 'en-US', 'es'])).not.toHaveBeenCalled()
+  expect(boot('/', ['ja-JP', 'es-MX'])).toHaveBeenCalledWith('/es')
   expect(boot('/', ['fr-CA'])).toHaveBeenCalledWith('/fr')
 })
 

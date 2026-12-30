@@ -4,6 +4,7 @@
  * @module shared/i18n/translate/title-words
  */
 import type { Locale } from '@shared/i18n/locales'
+import { TITLE_WORDS_DE } from './de'
 import { TITLE_WORDS_ES } from './es'
 import { TITLE_WORDS_FR } from './fr'
 import { TITLE_WORDS_ID } from './id'
@@ -15,4 +16,5 @@ export const TITLE_WORDS: Record<Exclude<Locale, 'en'>, TitleWords> = {
   'pt-BR': TITLE_WORDS_PT,
   fr: TITLE_WORDS_FR,
   id: TITLE_WORDS_ID,
+  de: TITLE_WORDS_DE,
 }

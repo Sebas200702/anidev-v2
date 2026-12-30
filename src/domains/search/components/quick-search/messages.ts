@@ -1,4 +1,5 @@
 import { defineMessages } from '@shared/i18n/messages'
+import { quickSearchGerman } from './messages.de'
 import { quickSearchEnglish } from './messages.en'
 import { quickSearchFrench } from './messages.fr'
 import { quickSearchIndonesian } from './messages.id'
@@ -10,4 +11,5 @@ export const quickSearchMessages = defineMessages(quickSearchEnglish, {
   'pt-BR': quickSearchPortuguese,
   fr: quickSearchFrench,
   id: quickSearchIndonesian,
+  de: quickSearchGerman,
 })

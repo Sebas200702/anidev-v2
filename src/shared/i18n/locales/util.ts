@@ -38,6 +38,13 @@ export const LOCALES: readonly LocaleInfo[] = [
     dir: 'ltr',
     status: 'beta',
   },
+  {
+    tag: 'de',
+    prefix: 'de',
+    label: 'Deutsch',
+    dir: 'ltr',
+    status: 'beta',
+  },
 ]
 
 /** Registry entry of a language; the default one when unknown. */

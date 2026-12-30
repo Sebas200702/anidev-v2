@@ -47,5 +47,14 @@ export const bottomNavMessages = defineMessages(
       Calendar: 'Jadwal',
       News: 'Berita',
     },
+    de: {
+      primary: 'Hauptnavigation',
+      Home: 'Start',
+      Anime: 'Anime',
+      Manga: 'Manga',
+      Music: 'Musik',
+      Calendar: 'Termine',
+      News: 'News',
+    },
   }
 )

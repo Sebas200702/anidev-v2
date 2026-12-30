@@ -47,6 +47,14 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     '$1 episode',
     '$1 volume',
   ],
+  de: [
+    '(Tag noch offen)',
+    '(Datum noch offen)',
+    '– heute',
+    ' pro Ep.',
+    '$1 Episoden',
+    '$1 Bände',
+  ],
 }
 
 export const localizePhrases = (
