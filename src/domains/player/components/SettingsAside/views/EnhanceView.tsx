@@ -24,6 +24,8 @@ export interface EnhanceViewProps {
   menu: EnhanceMenuModel
   /** Why the original picture is shown, when it is. */
   notice?: string | null
+  /** Set while the filters wait for the charger. */
+  onUseOnBattery?: () => void
   onChoose: (choice: EnhanceChoice) => void
   onTune: () => void
 }
@@ -31,6 +33,7 @@ export interface EnhanceViewProps {
 export function EnhanceView({
   menu,
   notice,
+  onUseOnBattery,
   onChoose,
   onTune,
 }: Readonly<EnhanceViewProps>) {
@@ -41,6 +44,13 @@ export function EnhanceView({
         icon={IconSparkles}
         note={notice ?? undefined}
       >
+        {onUseOnBattery ? (
+          <SettingsOption
+            label={clientText('Use it on battery')}
+            hint={clientText('Filters paused to save battery.')}
+            onPick={onUseOnBattery}
+          />
+        ) : null}
         <SettingsOption
           label={clientText('Off')}
           hint={clientText('The picture as the source sends it.')}

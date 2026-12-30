@@ -38,7 +38,7 @@ export interface VideoEnhanceDeps {
 export interface VideoEnhance {
   /** Applies the stored settings: enables, retunes or disables. */
   sync(settings: FilterSettings): Promise<void>
-  /** Pauses the filters while the video plays on another screen. */
+  /** Pauses the filters; the caller knows and reports the reason. */
   suspend(suspended: boolean): void
   dispose(): void
 }

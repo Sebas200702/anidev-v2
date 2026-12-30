@@ -21,6 +21,15 @@ export const updateEnhanceSettings = (
 export const turnOffEnhance = (): void =>
   updateEnhanceSettings((settings) => ({ ...settings, enabled: false }))
 
+/** Keeps the filters running on battery from now on. */
+export const allowEnhanceOnBattery = (): void =>
+  playerStore.setState((state) => ({
+    prefs: {
+      ...state.prefs,
+      saving: { ...state.prefs.saving, isEnhancePaused: false },
+    },
+  }))
+
 /** Back to the built-in image settings; the toast brings the tuned ones back. */
 export const resetImageSettings = (): void => {
   const previous = playerStore.getState().prefs.enhance

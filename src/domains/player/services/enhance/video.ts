@@ -34,6 +34,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
   let enhancer: VideoEnhancer | undefined
   let canvas: HTMLCanvasElement | undefined
   let ticket = 0
+  let isSuspended = false
   let resolvedSettings: FilterSettings | undefined
 
   const gate = createPictureGate({
@@ -108,7 +109,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
       ...deps.enhancer,
     })
     gate.watch(true)
-    enhancer.suspend(runtime.getState().isRemote)
+    enhancer.suspend(isSuspended)
   }
 
   return {
@@ -135,7 +136,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
       showStats(resolved.showFrameTime)
     },
     suspend(suspended) {
-      runtime.setState({ isRemote: suspended })
+      isSuspended = suspended
       enhancer?.suspend(suspended)
     },
     dispose() {

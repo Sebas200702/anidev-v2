@@ -31,6 +31,8 @@ export interface EnhanceRuntime {
   isActive: boolean
   /** The video plays on another screen; filters are paused. */
   isRemote: boolean
+  /** Filters wait for the charger (the "On battery" preference). */
+  isBatteryPaused: boolean
   /** Live figures; `null` unless the performance overlay is on. */
   stats: EnhanceStats | null
   notice: EnhanceNotice
@@ -43,6 +45,7 @@ export const createIdleRuntime = (): EnhanceRuntime => ({
   caps: null,
   isActive: false,
   isRemote: false,
+  isBatteryPaused: false,
   stats: null,
   notice: null,
   still: createIdleStillStatus(),

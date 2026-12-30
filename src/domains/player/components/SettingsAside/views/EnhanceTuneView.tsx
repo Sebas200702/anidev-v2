@@ -41,6 +41,7 @@ export interface EnhanceTuneViewProps {
   onPreset: (preset: (typeof MENU_PRESETS)[number]) => void
   onToggle: (change: Partial<FilterSettings>) => void
   onRecheck: () => void
+  onUseOnBattery: () => void
   onReset: () => void
 }
 
@@ -52,7 +53,7 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
       ? props.settings
       : { ...props.settings, ...PRESET_SETTINGS[preset] }
   const copy = BANNER_COPY[banner]
-  const isBlocked = banner !== 'ready'
+  const isBlocked = banner !== 'ready' && banner !== 'battery'
   return (
     <>
       <OptionGroup
@@ -73,6 +74,12 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
           <SettingsOption
             label={clientText('Check again')}
             onPick={props.onRecheck}
+          />
+        ) : null}
+        {banner === 'battery' ? (
+          <SettingsOption
+            label={clientText('Use it on battery')}
+            onPick={props.onUseOnBattery}
           />
         ) : null}
       </OptionGroup>
