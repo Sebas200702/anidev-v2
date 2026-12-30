@@ -88,4 +88,8 @@ export const BANNER_COPY = {
     title: 'Filters paused.',
     body: 'Unavailable while you cast to another screen. They return when you stop.',
   },
+  battery: {
+    title: 'Filters paused to save battery.',
+    body: 'Your settings apply when you plug in the charger.',
+  },
 } as const

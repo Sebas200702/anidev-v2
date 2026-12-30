@@ -17,31 +17,47 @@ export interface SuspendGate {
   setBattery(isOnBattery: boolean): void
 }
 
-/** Creates a gate that calls `apply(isSuspended)` on every change. */
+/** The reasons the viewer is told about; PiP needs no explanation. */
+export interface SuspendCauses {
+  isRemote: boolean
+  isBatteryPaused: boolean
+}
+
+/**
+ * Creates a gate that calls `apply(isSuspended)` and `report(causes)` on every
+ * change.
+ */
 export const createSuspendGate = (
-  apply: (isSuspended: boolean) => void
+  apply: (isSuspended: boolean) => void,
+  report: (causes: SuspendCauses) => void = () => {}
 ): SuspendGate => {
   let isRemote = false
   let isCasting = false
   let isPip = false
   let isOnBattery = false
-  const suspended = () => isRemote || isCasting || isPip || isOnBattery
+  const update = () => {
+    report({
+      isRemote: isRemote || isCasting,
+      isBatteryPaused: isOnBattery,
+    })
+    apply(isRemote || isCasting || isPip || isOnBattery)
+  }
   return {
     setRemote(value) {
       isRemote = value
-      apply(suspended())
+      update()
     },
     setCasting(value) {
       isCasting = value
-      apply(suspended())
+      update()
     },
     setPip(value) {
       isPip = value
-      apply(suspended())
+      update()
     },
     setBattery(value) {
       isOnBattery = value
-      apply(suspended())
+      update()
     },
   }
 }

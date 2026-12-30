@@ -18,4 +18,6 @@ export interface EnhanceTicketProps {
   notice?: string | null
   menu: EnhanceMenuModel
   onChoose: (choice: EnhanceChoice) => void
+  /** Set while the filters wait for the charger. */
+  onUseOnBattery?: () => void
 }

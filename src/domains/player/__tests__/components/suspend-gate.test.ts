@@ -25,6 +25,27 @@ describe('createSuspendGate', () => {
     expect(apply).toHaveBeenLastCalledWith(false)
   })
 
+  it('reports another screen only for casting or remote playback', () => {
+    const report = vi.fn()
+    const gate = createSuspendGate(vi.fn(), report)
+    gate.setBattery(true)
+    expect(report).toHaveBeenLastCalledWith({
+      isRemote: false,
+      isBatteryPaused: true,
+    })
+    gate.setBattery(false)
+    gate.setPip(true)
+    expect(report).toHaveBeenLastCalledWith({
+      isRemote: false,
+      isBatteryPaused: false,
+    })
+    gate.setCasting(true)
+    expect(report).toHaveBeenLastCalledWith({
+      isRemote: true,
+      isBatteryPaused: false,
+    })
+  })
+
   it('suspends while the Document PiP window is open and resumes on close', () => {
     const apply = vi.fn()
     const gate = createSuspendGate(apply)

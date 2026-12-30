@@ -12,7 +12,10 @@ import { EnhanceTune } from './EnhanceTune'
 import { EnhanceView } from './EnhanceView'
 
 export const buildEnhanceViews = (
-  enhance: Pick<EnhanceTicketProps, 'menu' | 'notice' | 'onChoose'>
+  enhance: Pick<
+    EnhanceTicketProps,
+    'menu' | 'notice' | 'onChoose' | 'onUseOnBattery'
+  >
 ): Record<'enhance' | 'enhance-tune', SettingsViewSpec> => ({
   enhance: {
     title: clientText('Image enhancement'),
@@ -20,6 +23,7 @@ export const buildEnhanceViews = (
       <EnhanceView
         menu={enhance.menu}
         notice={enhance.notice}
+        onUseOnBattery={enhance.onUseOnBattery}
         onChoose={enhance.onChoose}
         onTune={() => pushSettingsView('enhance-tune')}
       />
