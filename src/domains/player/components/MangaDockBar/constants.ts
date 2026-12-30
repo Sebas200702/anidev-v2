@@ -44,14 +44,3 @@ export const FIT_TICKETS: Record<FitMode, string> = {
   height: 'Height',
   original: '1:1',
 }
-
-/** Language names shown in the menu; unknown codes show the code. */
-export const LANGUAGE_NAMES: Record<string, string> = {
-  es: 'Spanish',
-  en: 'English',
-  pt: 'Portuguese',
-  fr: 'French',
-  it: 'Italian',
-  de: 'German',
-  ja: '日本語',
-}
