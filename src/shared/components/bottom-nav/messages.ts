@@ -35,8 +35,8 @@ export const bottomNavMessages = defineMessages(
       Anime: 'Anime',
       Manga: 'Manga',
       Music: 'Musique',
-      Calendar: 'Calendrier',
-      News: 'Actualités',
+      Calendar: 'Agenda',
+      News: 'Actus',
     },
   }
 )
