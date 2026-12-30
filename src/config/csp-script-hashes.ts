@@ -53,7 +53,7 @@ export const CSP_SCRIPT_HASHES: readonly string[] = [
   // settings-boot/display-marks.astro (define:vars).
   "'sha256-rQFuAWpqZjeaHucbz6oQJWEVAW4joOnqr/oGQiKrzhU='",
   // settings-boot/language-marks.astro (define:vars).
-  "'sha256-mfV50AW4c1x4jk9/11qwW4i2onZIU175QY5i1kSNj44='",
+  "'sha256-Je7/xOMj4LvOcPPwAJN3Pffoa6KQzXvhF/U5hRJ1nkA='",
   // room-redirect/room-redirect.astro (define:vars).
   "'sha256-IfTh9O9hntkq8pgBAcOFyyDlEjt1kHzqXgJnBPA5td8='",
   // navigation-progress.astro: serialized function, hashed where it renders.

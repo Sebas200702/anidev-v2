@@ -7,6 +7,7 @@ import ROLES_ALL_ES from './roles-all.es.json'
 import ROLES_ALL_FR from './roles-all.fr.json'
 import ROLES_ALL_DE from './roles-all.de.json'
 import ROLES_ALL_ID from './roles-all.id.json'
+import ROLES_ALL_IT from './roles-all.it.json'
 import ROLES_ALL_PT from './roles-all.pt.json'
 import { catalogDictionary } from './util'
 
@@ -17,6 +18,7 @@ const ALL_ROLES: Partial<Record<Locale, Record<string, string>>> = {
   fr: ROLES_ALL_FR,
   id: ROLES_ALL_ID,
   de: ROLES_ALL_DE,
+  it: ROLES_ALL_IT,
 }
 
 const roleLabel = (locale: Locale | undefined, name: string): string => {

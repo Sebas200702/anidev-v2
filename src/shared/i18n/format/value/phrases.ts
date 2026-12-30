@@ -55,6 +55,14 @@ const WORDS: Record<Exclude<Locale, 'en'>, string[]> = {
     '$1 Episoden',
     '$1 Bände',
   ],
+  it: [
+    '(giorno da definire)',
+    '(data da definire)',
+    '– oggi',
+    ' a ep.',
+    '$1 episodi',
+    '$1 volumi',
+  ],
 }
 
 export const localizePhrases = (

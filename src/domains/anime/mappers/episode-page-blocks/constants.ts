@@ -22,4 +22,5 @@ export const AIRED_DATE_FORMATS: Record<Locale, Intl.DateTimeFormat> = {
   fr: airedDateFormat('fr'),
   id: airedDateFormat('id'),
   de: airedDateFormat('de'),
+  it: airedDateFormat('it'),
 }

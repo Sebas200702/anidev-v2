@@ -2,6 +2,7 @@ import { defineMessages } from '@shared/i18n/messages'
 import { fieldsGerman } from './messages.de'
 import { fieldsFrench } from './messages.fr'
 import { fieldsIndonesian } from './messages.id'
+import { fieldsItalian } from './messages.it'
 import { fieldsSpanish } from './messages.es'
 import { fieldsPortuguese } from './messages.pt'
 
@@ -59,5 +60,6 @@ export const fieldMessages = defineMessages(
     fr: fieldsFrench,
     id: fieldsIndonesian,
     de: fieldsGerman,
+    it: fieldsItalian,
   }
 )

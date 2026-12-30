@@ -1,5 +1,6 @@
 import { defineMessages } from '@shared/i18n/messages'
 import { footerGerman } from './messages.de'
+import { footerItalian } from './messages.it'
 
 export const footerMessages = defineMessages(
   {
@@ -139,5 +140,6 @@ export const footerMessages = defineMessages(
         'Situs web ini tidak menyimpan file apa pun di servernya. Situs ini hanya menyediakan tautan ke konten media yang dihosting oleh layanan pihak ketiga.',
     },
     de: footerGerman,
+    it: footerItalian,
   }
 )

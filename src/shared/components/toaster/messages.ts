@@ -17,4 +17,7 @@ export const toasterMessages = defineMessages(toasterEnglish, {
   de: {
     dismiss: 'Schließen: {title}',
   },
+  it: {
+    dismiss: 'Chiudi: {title}',
+  },
 })

@@ -105,6 +105,11 @@ const UNITS: Record<
     hour: ['Std.', 'Stunde', 'Stunden'],
     day: ['T.', 'Tag', 'Tagen'],
   },
+  it: {
+    minute: ['min', 'minuto', 'minuti'],
+    hour: ['h', 'ora', 'ore'],
+    day: ['g', 'giorno', 'giorni'],
+  },
 }
 
 const AGO: Record<Exclude<Locale, 'en'>, (span: string) => string> = {
@@ -113,6 +118,7 @@ const AGO: Record<Exclude<Locale, 'en'>, (span: string) => string> = {
   fr: (span) => `il y a ${span}`,
   id: (span) => `${span} yang lalu`,
   de: (span) => `vor ${span}`,
+  it: (span) => `${span} fa`,
 }
 
 const STORIES: Record<Locale, [string, string]> = {
@@ -122,6 +128,7 @@ const STORIES: Record<Locale, [string, string]> = {
   fr: ['actualité', 'actualités'],
   id: ['berita', 'berita'],
   de: ['Meldung', 'Meldungen'],
+  it: ['notizia', 'notizie'],
 }
 
 export const storyCount = (count: number, locale: Locale = 'en'): string =>

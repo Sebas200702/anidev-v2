@@ -8,6 +8,7 @@ import { TITLE_WORDS_DE } from './de'
 import { TITLE_WORDS_ES } from './es'
 import { TITLE_WORDS_FR } from './fr'
 import { TITLE_WORDS_ID } from './id'
+import { TITLE_WORDS_IT } from './it'
 import { TITLE_WORDS_PT } from './pt'
 import type { TitleWords } from './types'
 
@@ -17,4 +18,5 @@ export const TITLE_WORDS: Record<Exclude<Locale, 'en'>, TitleWords> = {
   fr: TITLE_WORDS_FR,
   id: TITLE_WORDS_ID,
   de: TITLE_WORDS_DE,
+  it: TITLE_WORDS_IT,
 }

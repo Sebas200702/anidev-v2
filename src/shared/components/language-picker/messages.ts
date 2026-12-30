@@ -8,5 +8,6 @@ export const languagePickerMessages = defineMessages(
     fr: { title: 'Langue', button: 'Langue : {language}' },
     id: { title: 'Bahasa', button: 'Bahasa: {language}' },
     de: { title: 'Sprache', button: 'Sprache: {language}' },
+    it: { title: 'Lingua', button: 'Lingua: {language}' },
   }
 )

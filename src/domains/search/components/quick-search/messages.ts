@@ -3,6 +3,7 @@ import { quickSearchGerman } from './messages.de'
 import { quickSearchEnglish } from './messages.en'
 import { quickSearchFrench } from './messages.fr'
 import { quickSearchIndonesian } from './messages.id'
+import { quickSearchItalian } from './messages.it'
 import { quickSearchSpanish } from './messages.es'
 import { quickSearchPortuguese } from './messages.pt'
 
@@ -12,4 +13,5 @@ export const quickSearchMessages = defineMessages(quickSearchEnglish, {
   fr: quickSearchFrench,
   id: quickSearchIndonesian,
   de: quickSearchGerman,
+  it: quickSearchItalian,
 })

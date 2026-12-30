@@ -8,6 +8,7 @@ import { spanishTexts } from './es'
 import { germanTexts } from './de'
 import { frenchTexts } from './fr'
 import { indonesianTexts } from './id'
+import { italianTexts } from './it'
 import { portugueseTexts } from './pt'
 
 export const TEXTS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
@@ -16,4 +17,5 @@ export const TEXTS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
   fr: frenchTexts,
   id: indonesianTexts,
   de: germanTexts,
+  it: italianTexts,
 }
