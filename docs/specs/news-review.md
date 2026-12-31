@@ -38,9 +38,16 @@ the sentence, or of the line that introduces its list:
 
 ## Reading the sources
 
-A story with something to stand on (a sure catalog entry or a labelled main
-claim, and no business news) is read on its own pages and written in one request
-(`@news/services/source-pages`, `@ai/agents/news-author`):
+A story with a page to read is read on its own pages and written in one request
+(`@news/services/source-pages`, `@ai/agents/news-author`), even when its labels
+hold no main claim, as with a headline code did not understand: the claim then
+comes from the reading. Only business news of a studio with no claim is not read:
+it waits for a person and costs no model. When the reading gives no main claim
+either, there is no draft (`too-few-facts`). A page that cannot be fetched, a
+failed model or a spent quota leaves such a story `waiting`: a fetch is tried
+after 1 h and 6 h, and only the third failure ends it as `too-few-facts`. The
+pending queue lists first the stories with an event, then those without one that
+have a signal on a readable outlet and no article.
 
 - Only Anime News Network, Anime Corner and Anmo Sugoi, two pages at most:
   HTTPS, robots.txt and host checked on every hop, a public address that is the
@@ -343,7 +350,8 @@ publishes nothing and discards nothing:
 
 - Every written article is stored as a draft in Waiting, whatever its topic, its
   age or what the checks say.
-- Nothing goes from the text in silence. Only what code proves false is removed
+- Nothing but a repeated sentence goes from the text in silence. Else only what
+  code proves false is removed
   (`services/composer/trim`), and shown as a detail. What the readers or code
   doubt goes once to the editor; what still fails stays in the text, marked.
 - The readers inform: "Both checks agree with the sources" (`checked`), "Nobody
@@ -396,6 +404,19 @@ In both modes:
 - A headline with the words of an outlet's in the same order, four or more,
   goes to the editor; if it still repeats it, the template's takes its place
   (`utils/headline-copied`). A full stop at its end is removed.
+- A title a model wrote has at most 100 characters and names its work, by any of
+  its names, or the event (`services/composer/headline`). The editor is told
+  when it does not, and no rewrite of the editor or the repair that fails is
+  kept. Before the readers see the draft, a title that still fails gives way to
+  the template's, if that one passes; else it stays. A grave title of ours is
+  left as it is, since it holds the draft whole. Text a person wrote is never
+  touched.
+- After the last change by a model, and before the doubts are computed, a
+  sentence of the body goes when one earlier sentence of the body holds every
+  content word of it (`utils/headline-repeats`). Articles and words like
+  "series", "manga" or "it" do not count. A new name, number or other word keeps
+  it, as does quoted speech or a denial only the earlier sentence has. Code
+  removes it although nothing false is in it, and no note says so.
 - A page request that fails is tried after 1 h and 6 h; then the plain draft is
   stored. A spent quota waits an hour each time, up to 3 days. Reasons are logged
   as codes, never text.

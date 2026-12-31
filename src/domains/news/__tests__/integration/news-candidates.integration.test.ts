@@ -140,7 +140,7 @@ describe.skipIf(!enabled)('stories with candidates', () => {
   })
 
   it('marks the draft of before when the facts change, and keeps its text', async () => {
-    m.writer().mockReset().mockResolvedValue(answer('Before'))
+    m.writer().mockReset().mockResolvedValue(answer('Zz Death Game before'))
     const id = await held('again', { about: [], eventPart: 'volume 11' })
     await m.composeStory(id)
     expect(await m.newsDraftRepository.pendingStoryIds(50)).not.toContain(id)
@@ -150,12 +150,12 @@ describe.skipIf(!enabled)('stories with candidates', () => {
       .set({ facts: { ...ending, reader: 2 } })
       .where(eq(newsSignal.storyId, id))
     expect(await m.newsDraftRepository.pendingStoryIds(50)).toContain(id)
-    m.writer().mockResolvedValue(answer('After'))
+    m.writer().mockResolvedValue(answer('Zz Death Game after'))
     await m.composeStory(id)
 
     const drafts = await m.stored(id)
     expect(drafts).toHaveLength(1)
-    expect(drafts[0].title).toBe('Before')
+    expect(drafts[0].title).toBe('Zz Death Game before')
     expect(drafts[0].doubts).toContainEqual({ code: 'facts-changed' })
     expect(m.writer()).toHaveBeenCalledTimes(1)
   })
@@ -202,5 +202,29 @@ describe.skipIf(!enabled)('stories with candidates', () => {
       pageOld,
       feedNew,
     ])
+  })
+
+  it('reads a page of a story without an event, after the others', async () => {
+    const add = async (url: string, signalFacts: object) => {
+      const id = await m.s.addStory()
+      await m.s.addSignal(id, url, signalFacts)
+      const publishedAt = new Date('2099-02-01T00:00:00Z')
+      await m.db
+        .update(newsSignal)
+        .set({ publishedAt })
+        .where(eq(newsSignal.storyId, id))
+      return id
+    }
+    const told = await add('https://myanimelist.net/news/3', facts)
+    const page = await add('https://animecorner.me/unread', { labelled: true })
+    const feed = await add('https://myanimelist.net/news/4', { labelled: true })
+    const done = await add('https://animecorner.me/done', { labelled: true })
+    await m.s.addArticle(done, { slug: `unread-${done}` })
+
+    const mine = [told, page, feed, done]
+    const found = await m.newsDraftRepository.pendingStoryIds(100, [
+      'animecorner.me',
+    ])
+    expect(found.filter((id) => mine.includes(id))).toEqual([told, page])
   })
 })

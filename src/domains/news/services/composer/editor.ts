@@ -12,6 +12,7 @@ import { editSentences } from '@ai/agents/news-editor'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import type { StoryInput } from '@news/utils/story-input'
 import { keptFixes } from './edit-kept'
+import { headlineProblem } from './headline'
 import { noteEdit } from './edit-note'
 import type { Ledger } from './ledger'
 import { namelessIn } from './nameless'
@@ -42,6 +43,23 @@ const scan = (
   return [...found].slice(0, MAX_SENTENCES)
 }
 
+/** A sentence that already has a problem is told this one beside it. */
+const addTo = (
+  all: [string, Problem][],
+  sentence: string,
+  problem: Problem
+) => {
+  const known = all.find(([from]) => from === sentence)?.[1]
+  if (!known) {
+    all.unshift([sentence, problem])
+    return
+  }
+  known.reasons.push(...problem.reasons)
+  known.facts.push(...problem.facts)
+  known.mayAdd = problem.mayAdd ?? known.mayAdd
+  known.mayRewrite = problem.mayRewrite ?? known.mayRewrite
+}
+
 export interface Edited {
   story: StoryInput
   sources: string[]
@@ -65,16 +83,9 @@ const editOnce = async (
   const texts = [headline, standfirst, ...body.map((part) => part.text)]
   const all = scan(texts, find, dated)
   const unnamed = namelessIn(story, body[0]?.text)
-  if (unnamed) {
-    const [sentence, problem] = unnamed
-    const known = all.find(([from]) => from === sentence)?.[1]
-    if (!known) all.unshift(unnamed)
-    else {
-      known.reasons.push(...problem.reasons)
-      known.facts.push(...problem.facts)
-      known.mayAdd = problem.mayAdd
-    }
-  }
+  if (unnamed) addTo(all, ...unnamed)
+  const unfit = headlineProblem(story, headline)
+  if (unfit) addTo(all, headline, unfit)
   const found = isRetry ? all.filter(([, problem]) => isAgain(problem)) : all
   const isRun = ledger?.decide('editor', { marked: found.length })
   if (!(isRun ?? found.length > 0)) return null

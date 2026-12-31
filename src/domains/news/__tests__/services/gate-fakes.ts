@@ -102,6 +102,8 @@ export const director: QuotedClaim = {
 export const state = {
   isAlone: false,
   facts: null as object | null,
+  /** In place of the catalog entry of the story. */
+  entries: null as object[] | null,
   decided: [] as Doubt[],
 }
 
@@ -110,7 +112,11 @@ const signalsNow = () => {
   return state.isAlone ? [signal()] : twoOutlets()
 }
 
-export const loadMaterial = async () => material({ signals: signalsNow() })
+export const loadMaterial = async () =>
+  material({
+    signals: signalsNow(),
+    ...(state.entries && { entries: state.entries as never }),
+  })
 
 export const sure = { type: 'anime', id: 10, confidence: 1, isMain: true }
 export const evidence: Evidence = {
@@ -133,6 +139,7 @@ export const reset = () => {
   env.NEWS_AUTO_PUBLISH = 'true'
   state.isAlone = false
   state.facts = null
+  state.entries = null
   repo.readStory.mockResolvedValue({
     ...story(),
     type: 'announcement',

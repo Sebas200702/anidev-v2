@@ -9,12 +9,14 @@ import { addsDate } from '@news/utils/added-dates'
 import { slipIn } from '@news/utils/fact-slips'
 import { copiedHeadline, plainHeadline } from '@news/utils/headline-copied'
 import type { NewsBlock, NewsDraft } from '@news/types'
+import type { StoryInput } from '@news/utils/story-input'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { isFaithful } from '@news/utils/reworded'
 import { copiesSource } from '@news/utils/source-claims'
 import { wordsOf } from '@news/utils/source-claims/words'
 import { type Place, withYears } from '@news/utils/support'
 import { noteEdit } from './edit-note'
+import { headlineProblem } from './headline'
 import type { Ledger } from './ledger'
 
 /** Of one request, and of the lines each sentence is given. */
@@ -62,7 +64,11 @@ export const repairDraft = async (
   draft: NewsDraft,
   failing: readonly Failing[],
   places: readonly Place[],
-  { ledger, names }: { ledger: Ledger; names: string[] }
+  {
+    ledger,
+    story,
+    names,
+  }: { ledger: Ledger; story: StoryInput; names: string[] }
 ): Promise<NewsDraft | null> => {
   const asked = failing.slice(0, MAX_SENTENCES).map((one) => ({
     sentence: one.quote.slice(0, 600),
@@ -91,6 +97,7 @@ export const repairDraft = async (
         !addsDate(sentence, to, dated) &&
         !slipIn(to, dated) &&
         !(isTitle && copiedHeadline(to, texts, names)) &&
+        !(isTitle && headlineProblem(story, to)) &&
         !copiesSource([to], texts, names)
       if (isKept) fixed.set(failing[at].quote, to)
     }

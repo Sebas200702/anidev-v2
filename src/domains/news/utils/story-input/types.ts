@@ -128,6 +128,8 @@ export interface StoryInput extends ReportedFacts {
   input: NewsWriterInput
   main: MainClaim
   sourceNames: string[]
+  /** Every title the catalog has for the main work of the news. */
+  entryTitles?: string[]
   /** What the story is about, for the plain template. */
   subject: string | null
   /** Main link is an anime, so the page can show its songs. */

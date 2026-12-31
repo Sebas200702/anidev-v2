@@ -46,6 +46,21 @@ export const noteShort = async (
   return next.until > 0
 }
 
+/**
+ * Apart from the failures of the model: a page that was never read must not
+ * count as a request made about the story.
+ */
+export const unfetchedKey = (urls: string[]) => [...urls, '#unfetched']
+
+/** @returns Whether pages that could not be fetched will be tried again */
+export const noteUnfetched = async (urls: string[]): Promise<boolean> => {
+  const key = unfetchedKey(urls)
+  const known = await pageReading.get(key)
+  const next = failed(known ?? { hash: '', failures: 0, until: 0 })
+  await pageReading.set(key, next)
+  return next.until > 0
+}
+
 /** `reason` is that of the failed run. */
 export const afterFailure = (
   known: PageReading,

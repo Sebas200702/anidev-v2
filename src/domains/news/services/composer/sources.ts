@@ -19,6 +19,7 @@ import {
 } from '@news/utils/story-input'
 import { mustWait, readPages } from './reader'
 import { type ReadStory, unread } from './read-story'
+import { noteUnfetched, unfetchedKey } from './tries'
 
 export type { PageDraft, ReadStory, StorySources } from './read-story'
 
@@ -36,16 +37,24 @@ export const readStorySources = async (
 ): Promise<ReadStory> => {
   const labelled = buildStoryInput(material)
   const { signals } = material
+  // Labels that hold no claim leave it to the page to tell one.
+  const isUnlabelled = !labelled.main.isFound
   // Studio news waits for a person, and costs no model.
-  if (!labelled.main.isFound || !hasArticlePage(signals)) {
-    return unread(labelled)
-  }
+  const isBusiness = isUnlabelled && labelled.events[0] === 'business'
+  if (isBusiness || !hasArticlePage(signals)) return unread(labelled)
   const urls = signals.flatMap(({ url }) => (url ? [url] : []))
-  if (await mustWait(urls)) return unread(labelled, { isWaiting: true })
+  const isHeldBack =
+    (await mustWait(urls)) ||
+    (isUnlabelled && (await mustWait(unfetchedKey(urls))))
+  if (isHeldBack) return unread(labelled, { isWaiting: true })
   const found = await readSourcePages(signals)
   const { isSuspicious } = found
   const pages = withoutRepeats(found.pages)
-  if (pages.length === 0) return unread(labelled, { isSuspicious })
+  if (pages.length === 0) {
+    // With no claim to stand on, one passing failure must not end the story.
+    const isWaiting = isUnlabelled && (await noteUnfetched(urls))
+    return unread(labelled, { isSuspicious, isWaiting })
+  }
   const looked = await lookUp(material, labelled)
   const texts = pages.flatMap((page) => page.paragraphs)
   // Looked up by code: the author has no tool, so the pages are sent once.

@@ -88,7 +88,11 @@ const judged = async (look: Look, heard: Heard[]): Promise<Judged> => {
   const once = [...new Map(failing.map((one) => [one.quote, one])).values()]
   const repaired =
     once.length > 0 &&
-    (await repairDraft(draft, once, places, { ledger, names: namesOf(built) }))
+    (await repairDraft(draft, once, places, {
+      ledger,
+      story: built,
+      names: namesOf(built),
+    }))
   let [last, verdicts] = [draft, first]
   if (repaired) {
     const fresh = piecesOf(textsOf(repaired)).filter(

@@ -67,7 +67,8 @@ describe('text that may not be stored', () => {
     expect(stored().composedBy).toBe('model')
     expect(stored().body[0]).toEqual({
       type: 'paragraph',
-      text: `${WHO} ${TOLD} ${WHO}`,
+      // The last one only says the first again.
+      text: `${WHO} ${TOLD}`,
     })
     expect(state.decided).toContainEqual({
       code: 'cut',
@@ -79,7 +80,7 @@ describe('text that may not be stored', () => {
     answerWith({}, `${WHO} ${TOLD} ${COPIED} ${WHO}`)
     await composeStory(7)
 
-    expect(stored().body[0].text).toBe(`${WHO} ${TOLD} ${COPIED} ${WHO}`)
+    expect(stored().body[0].text).toBe(`${WHO} ${TOLD} ${COPIED}`)
     expect(state.decided).toContainEqual(
       expect.objectContaining({ code: 'flag', quote: COPIED })
     )
@@ -165,7 +166,7 @@ describe('a sentence that leans on a removed one', () => {
     answerWith({}, `${some} ${LIE} It airs weekly. ${WHO}`)
     await composeStory(7)
 
-    expect(stored().body[0].text).toBe(`${some} It airs weekly. ${WHO}`)
+    expect(stored().body[0].text).toBe(`${WHO} ${TOLD} It airs weekly.`)
     expect(state.decided).toContainEqual(
       expect.objectContaining({ kind: 'leans', quote: 'It airs weekly.' })
     )
