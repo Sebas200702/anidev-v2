@@ -81,7 +81,7 @@ describe('claim lines of real answers', () => {
     ['two places', AS_EXTRAS.replace('place=', 'place=S1P3;place=')],
     ['a place with no key', AS_EXTRAS.replace('place=', '')],
     ['no quote', AS_EXTRAS.replace(/;quote=.*/, '')],
-    ['an open quote', AS_EXTRAS.replaceAll('"', '')],
+    ['an open quote', AS_EXTRAS.replace(/"([^"]*)$/, '$1')],
     ['an empty quote', AS_EXTRAS.replace(/"[^"]*"/, '""')],
     ['a long quote', AS_EXTRAS.replace('Bus"', `${'word '.repeat(40)}"`)],
     ['a URL', AS_EXTRAS.replace('The Bar;', 'www.a.test;')],

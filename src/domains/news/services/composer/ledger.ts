@@ -3,6 +3,7 @@
  *
  * @module domains/news/services/composer/ledger
  */
+import type { Reading } from '@ai/agents'
 import { type Agent, planSteps, type StoryState } from '@news/utils/newsroom'
 import { logger } from '@utils/logger-util'
 
@@ -15,6 +16,8 @@ export interface Spent {
   changed: number
   /** Which model answered. */
   model?: string
+  /** Claim lines of the author no code could read, by reason. */
+  dropped?: Reading['dropped']
 }
 
 /** A sentence taken out of the draft. */

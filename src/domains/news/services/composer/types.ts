@@ -1,7 +1,7 @@
 /**
  * @module domains/news/services/composer/types
  */
-import type { NewsWriterInput } from '@ai/agents'
+import type { NewsWriterInput, Reading } from '@ai/agents'
 import type { NewsCheckFlag } from '@news/types'
 
 export type ComposeSkipReason =
@@ -38,7 +38,12 @@ export type ComposeResult = {
       /** Stored for a person without facts to write from; no model. */
       needsFacts?: true
     }
-  | { status: 'skipped'; reason: ComposeSkipReason }
+  | {
+      status: 'skipped'
+      reason: ComposeSkipReason
+      /** Claim lines the author wrote and no code could read: counts only. */
+      dropped?: Reading['dropped']
+    }
 )
 
 /** Held drafts judged again, and those of them that published. */

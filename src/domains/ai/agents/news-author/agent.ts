@@ -119,5 +119,5 @@ export const authorNewsArticle = async (
     standfirst: withWrittenDates(standfirst),
     body: body.map((part) => ({ ...part, text: withWrittenDates(part.text) })),
   }
-  return { ...result, output: { ...parseReading(claims), article } }
+  return { ...result, output: { ...parseReading(claims, sources), article } }
 }

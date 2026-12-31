@@ -9,6 +9,7 @@ import type { SourcePage } from '@ai/tools'
 import type { ReportedFacts } from '@news/utils/story-input'
 import { oneVoiceEach } from '@news/utils/story-input/roles'
 import { SEASON } from './about'
+import { withAnnounced } from './announced-episode'
 import { clashesOf } from './clashes'
 import { creditClaims } from './credits'
 import { leadOf } from './lead'
@@ -44,10 +45,11 @@ export interface ReadFacts {
  * @returns `null` when no claim that is news stands on its quote
  */
 export const factsOfReading = (
-  reading: Reading,
+  given: Reading,
   pages: readonly SourcePage[],
   labelled: ReportedFacts & Pick<KnownWork, 'subject'>
 ): ReadFacts | null => {
+  const reading = withAnnounced(given, pages, labelled.events)
   // The model returns some credits and not others: code reads the listed ones.
   const claimed = new Set(reading.claims.map(({ value }) => value))
   const listed = creditClaims(pages).filter(

@@ -177,7 +177,7 @@ describe('parseClaimLine', () => {
     ['a URL', LINE.replace('Night Bus|', 'https://a.test|')],
     ['markup', LINE.replace('Night Bus|', '<b>Bus</b>|')],
     ['Markdown', LINE.replace('Night Bus|', '[Bus](x)|')],
-    ['no quotes', LINE.replaceAll('"', '')],
+    ['an open quote', LINE.replace(/"$/, '')],
     ['no place', LINE.replace('S1P2', 'P2')],
     ['a long quote', LINE.replace('Night Bus"', `${'word '.repeat(40)}"`)],
     ['a long value', LINE.replace('Night Bus|', `${'a'.repeat(200)}|`)],

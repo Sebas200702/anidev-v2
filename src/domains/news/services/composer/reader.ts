@@ -5,6 +5,7 @@
  * @module domains/news/services/composer/reader
  */
 import { authorNewsArticle, type PageArticle } from '@ai/agents/news-author'
+import type { Reading } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import { pageReading } from '@news/cache/page-reading'
 import { withoutPastTeam } from '@news/utils/past-team'
@@ -22,6 +23,7 @@ export interface Answer {
   spent?: { requests: number; tokens: number }
   /** The catalog lines the author was given. */
   lines?: { text: string }[]
+  dropped?: Reading['dropped']
 }
 
 export interface PagesRead {
@@ -91,6 +93,7 @@ export const readPages = async ({
     requests,
     tokens: (usage?.inputTokens ?? 0) + (usage?.outputTokens ?? 0),
   }
-  const answer = { found, article, provider, model, spent, lines }
+  const { dropped } = reading
+  const answer = { found, article, provider, model, spent, lines, dropped }
   return { answer, isWaiting: false }
 }

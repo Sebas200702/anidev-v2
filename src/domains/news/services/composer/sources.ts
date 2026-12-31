@@ -89,7 +89,14 @@ export const readStorySources = async (
   const modelName = `${provider}/${model}`
   const article = { written, catalog: lines, modelName }
   const { requests = 1, tokens = 0 } = answer.spent ?? {}
-  ledger.note('author', { requests, tokens, changed: 0 })
+  const { dropped } = answer
+  const isLossy = Object.keys(dropped ?? {}).length > 0
+  ledger.note('author', {
+    requests,
+    tokens,
+    changed: 0,
+    ...(isLossy && { dropped }),
+  })
   const sources = {
     pages,
     seen: found.seen,

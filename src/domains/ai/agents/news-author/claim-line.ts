@@ -1,8 +1,11 @@
 /**
- * One claim per line, read strictly: a malformed line is dropped.
+ * One claim per line: what cannot be read as one is dropped, and counted.
  *
  * @module domains/ai/agents/news-author/claim-line
  */
+import { type Extra, extrasOf, isPlain, pairsOf } from './claim-extras'
+import { asAsked } from './claim-forms'
+
 export const CLAIM_KINDS = [
   'new-season',
   'new-anime',
@@ -32,9 +35,6 @@ export const CLAIM_KINDS = [
 ] as const
 export type ClaimKind = (typeof CLAIM_KINDS)[number]
 
-const EXTRAS = ['about', 'role', 'artist', 'region', 'relation'] as const
-type Extra = (typeof EXTRAS)[number]
-
 export interface QuotedClaim {
   novelty: 'new' | 'background'
   kind: ClaimKind
@@ -48,10 +48,7 @@ export interface QuotedClaim {
 }
 
 const MAX_CLAIMS = 10
-const MAX_VALUE = 120
 const MAX_QUOTE_WORDS = 32
-/** Addresses, markup and Markdown: no value holds any. */
-const UNSAFE = /https?:|www\.|@|[<>`{}[\]]|\*\*|__/i
 const PLACE = /^S(\d{1,2})P(\d{1,2})$/
 /** `...|S1P2|"quote"`, the place maybe written as an extra. */
 const LAST = /^([^]*?[|;]\s*(?:place=\s*)?S\d{1,2}P\d{1,2})\s*\|\s*"(.+)"$/
@@ -62,28 +59,6 @@ const LABELLED = /^([^]*?)[|;]\s*quote=\s*"(.+)"((?:\s*[|;][^"]*)?)$/
 const spelled = (kind: string) => kind.replaceAll('-', '_')
 const KINDS = new Map(CLAIM_KINDS.map((kind) => [spelled(kind), kind]))
 
-const isPlain = (text: string, max: number) =>
-  text.length > 0 && text.length <= max && !UNSAFE.test(text)
-
-const pairsOf = (field: string) =>
-  field
-    .split(';')
-    .map((pair) => [
-      pair.slice(0, pair.indexOf('=')).trim(),
-      pair.slice(pair.indexOf('=') + 1).trim(),
-    ])
-
-/**
- * A key we do not know is ignored; a bad value of one we do is an error. Of a
- * key given twice the last one counts.
- */
-const extrasOf = (pairs: string[][]): QuotedClaim['extras'] | null => {
-  const known = pairs.filter(([key]) => EXTRAS.includes(key as Extra))
-  return known.every(([, value]) => isPlain(value, MAX_VALUE))
-    ? Object.fromEntries(known)
-    : null
-}
-
 /** The quote goes first: it may hold any mark of the line. */
 const quoteOf = (line: string) => {
   const last = LAST.exec(line)
@@ -92,25 +67,34 @@ const quoteOf = (line: string) => {
   return quote ? { fields: `${before}${after}`, quote } : null
 }
 
-export const parseClaimLine = (line: string): QuotedClaim | null => {
-  const found = quoteOf(line.trim())
-  if (!found) return null
+/** Why a line was dropped: a code, never its text. */
+export type DropReason =
+  'fields' | 'kind' | 'place' | 'quote' | 'extras' | 'value'
+
+const strictly = (line: string): QuotedClaim | DropReason => {
+  const found = quoteOf(line)
+  if (!found) {
+    if (line.split('|').length < 4) return 'fields'
+    return /S\d{1,2}\s?P\d/i.test(line) ? 'quote' : 'place'
+  }
   const [novelty, kind, value, ...rest] = found.fields
     .split('|')
     .map((field) => field.trim())
   const own = PLACE.test(rest.at(-1) ?? '') ? rest.pop() : undefined
-  if (!rest.length) return null
+  if (!rest.length) return 'fields'
   // Some models part the extras with the field mark.
   const pairs = pairsOf(rest.join(';'))
   const said = pairs.filter(([key]) => key === 'place')
   const at = PLACE.exec(own ?? (said.length === 1 ? said[0][1] : ''))
   const extras = extrasOf(pairs)
   const known = KINDS.get(spelled(kind ?? ''))
-  if (!at || !extras || !known) return null
-  if (novelty !== 'new' && novelty !== 'background') return null
-  if (!isPlain(value, MAX_VALUE)) return null
+  if (novelty !== 'new' && novelty !== 'background') return 'fields'
+  if (!known) return 'kind'
+  if (!at) return 'place'
+  if (!extras) return 'extras'
+  if (!isPlain(value)) return 'value'
   const quote = found.quote.replaceAll('\\"', '"')
-  if (quote.split(/\s+/).length > MAX_QUOTE_WORDS) return null
+  if (quote.split(/\s+/).length > MAX_QUOTE_WORDS) return 'quote'
   return {
     novelty,
     kind: known,
@@ -122,16 +106,40 @@ export const parseClaimLine = (line: string): QuotedClaim | null => {
   }
 }
 
+/** As it was asked for, or else in another form with one reading. */
+const readLine = (line: string, only?: number): QuotedClaim | DropReason => {
+  const text = line.trim()
+  const asked = strictly(text)
+  if (typeof asked !== 'string') return asked
+  const again = asAsked(text, only)
+  return again ? strictly(again) : asked
+}
+
+export const parseClaimLine = (line: string): QuotedClaim | null => {
+  const read = readLine(line)
+  return typeof read === 'string' ? null : read
+}
+
 export interface Reading {
   /** The first line; `null` when it was malformed. */
   main: QuotedClaim | null
   claims: QuotedClaim[]
+  /** How many lines were dropped, by reason. */
+  dropped?: Partial<Record<DropReason, number>>
 }
 
-export const parseReading = (lines: readonly string[]): Reading => {
-  const [first, ...rest] = lines.slice(0, MAX_CLAIMS).map(parseClaimLine)
-  return {
-    main: first ?? null,
-    claims: [first, ...rest].filter((claim) => !!claim),
+/** @param sources - The numbers of the pages the model was given */
+export const parseReading = (
+  lines: readonly string[],
+  sources: readonly number[] = []
+): Reading => {
+  const only = sources.length === 1 ? sources[0] : undefined
+  const read = lines.slice(0, MAX_CLAIMS).map((line) => readLine(line, only))
+  const claims = read.filter((one) => typeof one !== 'string')
+  const dropped: Reading['dropped'] = {}
+  for (const one of read) {
+    if (typeof one === 'string') dropped[one] = (dropped[one] ?? 0) + 1
   }
+  const [first] = read
+  return { main: claims[0] === first ? (first ?? null) : null, claims, dropped }
 }

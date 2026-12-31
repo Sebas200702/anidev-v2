@@ -92,6 +92,13 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   the page (`utils/past-team/episode`); their numbers stay, and the length asked
   follows what is left. Checks and readers see the whole page. In doubt a
   paragraph stays.
+- On such a page, when the author gave no usable main claim, code builds the
+  `new-episode` claim from the page (`source-claims/announced-episode`) and
+  checks it like any other. A main claim of another new event is left alone.
+- A claim line in another form is read when it has one possible reading
+  (`news-author/claim-forms`): list marks, bold, JSON, other quotes or none, the
+  quote before its place, `[S1 P2]`, or `P2` with one source. Every check on the
+  value and the quote stays.
 - Code also reads the listed credits itself ("Director: X", "X as Y", "anime by
   X Animation"), so the gate does not depend on which ones the model returned.
 - Time counted from today ("this year", "soon", "recently", "upcoming", "now")
@@ -661,7 +668,10 @@ entry has another one. Each sentence has one alert, with its reasons merged.
 Code coordinates; no model decides the order. `utils/newsroom` (`planSteps`)
 says which agents a story needs and why not the others; the worker log has, per
 article, the agents that ran with their requests, tokens and count of changes,
-and those skipped with a reason code. No text is logged.
+and those skipped with a reason code. The author's step counts the claim lines
+that could not be read (`dropped`: `fields`, `kind`, `place`, `quote`, `extras`,
+`value`); a story skipped as `too-few-facts` after a reading is logged too, and
+its result carries the same counts. No text is logged.
 
 - **Catalog, by code.** The linked entry, and for a death without one the one
   person `findSubject` (`services/subject-lookup`) answers as `sure`, are read
