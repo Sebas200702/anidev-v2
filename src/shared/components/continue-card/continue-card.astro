@@ -65,24 +65,51 @@ const picture = {
 
 <article
   data-continue-card={kind}
-  class:list={['group/continue relative flex min-w-0', !isTile ? 'card-row border-border w-full self-start border-b' : ['card-tile', isBook ? 'continue-book' : 'w-full']]}
+  class:list={[
+    'group/continue relative flex min-w-0',
+    !isTile
+      ? 'card-row border-border w-full self-start border-b'
+      : ['card-tile', isBook ? 'continue-book' : 'w-full'],
+  ]}
 >
   <a
     data-continue-link
     href={href}
-    class:list={['focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 focus-visible:outline-2', isTile ? 'flex-col gap-2 focus-visible:outline-offset-4' : 'items-center gap-3 p-2 focus-visible:-outline-offset-2']}
+    class:list={[
+      'focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 focus-visible:outline-2',
+      isTile
+        ? 'flex-col gap-2 focus-visible:outline-offset-4'
+        : 'items-center gap-3 p-2 focus-visible:-outline-offset-2',
+    ]}
   >
     {isTile ? (
       <span class="card-frame">
         <span class:list={['block', isBook && 'card-vol']}>
-          {isBook && <span data-continue-spine {...titles} aria-hidden="true" class="card-spine">{title}</span>}
+          {isBook && (
+            <span
+              data-continue-spine
+              {...titles}
+              aria-hidden="true"
+              class="card-spine"
+            >
+              {title}
+            </span>
+          )}
           <span class:list={['card-art', !isBook && 'card-wide']}>
             <MediaPlaceholder kind={plate} />
             <Picture {...picture} />
             <span class="absolute inset-x-2 bottom-1.5">
               <ProgressBar percent={percent} label={progress} />
             </span>
-            {!isBook && <span data-continue-duration hidden={!duration} class="card-chip card-chip-end bottom-4!">{duration}</span>}
+            {!isBook && (
+              <span
+                data-continue-duration
+                hidden={!duration}
+                class="card-chip card-chip-end bottom-4!"
+              >
+                {duration}
+              </span>
+            )}
           </span>
         </span>
       </span>
@@ -99,12 +126,20 @@ const picture = {
       <p data-continue-meta class="card-meta">
         {isBook ? (
           <>
-            <span data-continue-label class="block truncate">{label}</span>
-            <span data-continue-detail class="block truncate">{detail}</span>
+            <span data-continue-label class="block truncate">
+              {label}
+            </span>
+            <span data-continue-detail class="block truncate">
+              {detail}
+            </span>
           </>
-        ) : meta}
+        ) : (
+          meta
+        )}
       </p>
-      {!isTile && <ProgressBar percent={percent} label={progress} class="mt-1" />}
+      {!isTile && (
+        <ProgressBar percent={percent} label={progress} class="mt-1" />
+      )}
     </div>
   </a>
   <button
@@ -112,9 +147,22 @@ const picture = {
     data-continue-dismiss
     aria-label={t('Remove from the list')}
     title={t('Remove from the list')}
-    class:list={['bg-shade/75 focus-visible:outline-focus rounded-editorial flex size-11 shrink-0 cursor-pointer items-center justify-center text-neutral-50 focus-visible:outline-2 md:size-8', isTile && 'absolute top-2 right-2 opacity-0 group-hover/continue:opacity-100 group-focus-within/continue:opacity-100 [@media(hover:none)]:opacity-100']}
+    class:list={[
+      'bg-shade/75 focus-visible:outline-focus rounded-editorial flex size-11 shrink-0 cursor-pointer items-center justify-center text-neutral-50 focus-visible:outline-2 md:size-8',
+      isTile &&
+        'absolute top-2 right-2 opacity-0 group-hover/continue:opacity-100 group-focus-within/continue:opacity-100 [@media(hover:none)]:opacity-100',
+    ]}
   >
-    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      class="size-4"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+      aria-hidden="true"
+    >
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   </button>

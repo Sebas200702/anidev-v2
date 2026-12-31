@@ -11,9 +11,8 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheSet: vi.fn(),
 }))
 
-const { descriptionLinksCache } = await import(
-  '@people/cache/description-links'
-)
+const { descriptionLinksCache } =
+  await import('@people/cache/description-links')
 const { cacheSet } = await import('@lib/cache/cache-primitives')
 
 describe('descriptionLinksCache', () => {

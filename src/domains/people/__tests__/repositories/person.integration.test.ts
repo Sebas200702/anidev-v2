@@ -22,10 +22,10 @@ describe.skipIf(!enabled)('person repositories (integration)', () => {
   let pool: PgPool
   let artistId: number
   let repos: {
-    search: typeof import('@people/repositories/person-search')['personSearchRepository']
-    profile: typeof import('@people/repositories/person-profile')['personProfileRepository']
-    voices: typeof import('@people/repositories/person-voices')['personVoicesRepository']
-    credits: typeof import('@people/repositories/person-credits')['personCreditsRepository']
+    search: (typeof import('@people/repositories/person-search'))['personSearchRepository']
+    profile: (typeof import('@people/repositories/person-profile'))['personProfileRepository']
+    voices: (typeof import('@people/repositories/person-voices'))['personVoicesRepository']
+    credits: (typeof import('@people/repositories/person-credits'))['personCreditsRepository']
   }
 
   beforeAll(async () => {

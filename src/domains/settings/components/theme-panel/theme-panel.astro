@@ -12,7 +12,10 @@ import { translator } from '@shared/i18n/translate'
 import AccentPicker from '@user/components/onboarding-theme/accent-picker.astro'
 import ModePicker from '@user/components/onboarding-theme/mode-picker.astro'
 import ThemeEditor from '@user/components/onboarding-theme/theme-editor.astro'
-import { type OnboardingThemeProps, ThemeOption } from '@user/components/onboarding-theme'
+import {
+  type OnboardingThemeProps,
+  ThemeOption,
+} from '@user/components/onboarding-theme'
 import { MAX_CUSTOM_THEMES, resolveTheme, THEME_PRESETS } from '@utils/theme'
 
 const t = translator(Astro.locals.locale)
@@ -26,25 +29,40 @@ const { userId, appearance } = Astro.props
 const { customThemes, mode } = appearance
 const theme = resolveTheme(appearance)
 const scheme = mode === 'light' ? 'light' : 'dark'
-const HEADING = 'font-heading border-border-strong border-b-2 pb-2 text-lg font-bold'
+const HEADING =
+  'font-heading border-border-strong border-b-2 pb-2 text-lg font-bold'
 ---
 
 <form data-theme-panel data-user-id={userId} novalidate class="group/form">
-  <div data-appearance={JSON.stringify(appearance)} class="group-data-editing/form:hidden">
+  <div
+    data-appearance={JSON.stringify(appearance)}
+    class="group-data-editing/form:hidden"
+  >
     <section>
       <h3 class={HEADING}>{t('Mode')}</h3>
       <div class="pt-4 pb-5">
-        <ModePicker name="mode" label={t('Mode')} mode={mode} hasHour class="[&>legend]:sr-only" />
+        <ModePicker
+          name="mode"
+          label={t('Mode')}
+          mode={mode}
+          hasHour
+          class="[&>legend]:sr-only"
+        />
       </div>
     </section>
     <section class="mt-9">
       <h3 class={HEADING}>{t('Theme')}</h3>
-      <div class="grid grid-cols-2 gap-2.5 pt-4 pb-5 sm:grid-cols-4" data-theme-list>
-        {
-          [...THEME_PRESETS, ...customThemes].map((item) => (
-            <ThemeOption theme={item} scheme={scheme} isChecked={item.id === theme.id} />
-          ))
-        }
+      <div
+        class="grid grid-cols-2 gap-2.5 pt-4 pb-5 sm:grid-cols-4"
+        data-theme-list
+      >
+        {[...THEME_PRESETS, ...customThemes].map((item) => (
+          <ThemeOption
+            theme={item}
+            scheme={scheme}
+            isChecked={item.id === theme.id}
+          />
+        ))}
         <button
           type="button"
           data-theme-create
@@ -56,9 +74,13 @@ const HEADING = 'font-heading border-border-strong border-b-2 pb-2 text-lg font-
       </div>
       <AccentPicker accent={theme.accent} isRow />
     </section>
-    <template data-theme-template><ThemeOption /></template>
+    <template data-theme-template>
+      <ThemeOption />
+    </template>
   </div>
-  <div class="max-w-112"><ThemeEditor /></div>
+  <div class="max-w-112">
+    <ThemeEditor />
+  </div>
 </form>
 
 <script>

@@ -21,9 +21,8 @@
     left: 0;
     width: 520px;
     height: 300px;
-    background:
-      radial-gradient(var(--color-brand-800) 3px, transparent 4px) 0 0 / 22px
-      22px;
+    background: radial-gradient(var(--color-brand-800) 3px, transparent 4px) 0
+      0 / 22px 22px;
     mask-image: linear-gradient(135deg, black, transparent 65%);
   }
 

@@ -16,20 +16,48 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 const { posters } = Astro.props as Props
-const STATUSES = ['Watching', 'Completed', 'Plan to watch', 'On hold', 'Dropped']
-const TILTS = ['-rotate-6 top-0 left-0', 'rotate-4 top-[6%] left-[12%]', '-rotate-2 top-[12%] left-[24%]']
+const STATUSES = [
+  'Watching',
+  'Completed',
+  'Plan to watch',
+  'On hold',
+  'Dropped',
+]
+const TILTS = [
+  '-rotate-6 top-0 left-0',
+  'rotate-4 top-[6%] left-[12%]',
+  '-rotate-2 top-[12%] left-[24%]',
+]
 const at = (index: number) => posters[index % posters.length]
 ---
 
-<section aria-labelledby="welcome-lists-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
-  <WelcomeHead id="welcome-lists-heading" kicker={t('Your lists')} title={t('Keep track of everything you watch.')} />
+<section
+  aria-labelledby="welcome-lists-heading"
+  class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8"
+>
+  <WelcomeHead
+    id="welcome-lists-heading"
+    kicker={t('Your lists')}
+    title={t('Keep track of everything you watch.')}
+  />
   <ul class="grid grid-cols-2 gap-5 lg:grid-cols-5 lg:gap-8">
     {STATUSES.map((status, place) => (
       <li class="flex min-w-0 flex-col gap-4">
         <span aria-hidden="true" class="relative block aspect-[23/27]">
-          {TILTS.map((tilt, index) => <WelcomeArt src={at(place * 3 + index).posterUrl} alt="" width={240} height={360} sizes="(min-width: 64rem) 13vw, 34vw" class:list={['wl-lift absolute! h-[88%] w-[72%]', tilt]} />)}
+          {TILTS.map((tilt, index) => (
+            <WelcomeArt
+              src={at(place * 3 + index).posterUrl}
+              alt=""
+              width={240}
+              height={360}
+              sizes="(min-width: 64rem) 13vw, 34vw"
+              class:list={['wl-lift absolute! h-[88%] w-[72%]', tilt]}
+            />
+          ))}
         </span>
-        <p class="font-heading border-border border-t-2 pt-2 text-sm font-bold tracking-wider uppercase">{t(status)}</p>
+        <p class="font-heading border-border border-t-2 pt-2 text-sm font-bold tracking-wider uppercase">
+          {t(status)}
+        </p>
       </li>
     ))}
   </ul>

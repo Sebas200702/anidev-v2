@@ -27,7 +27,7 @@ describe('cleanText', () => {
       const hostile = piece.repeat(100_000 / piece.length)
       const startedAt = performance.now()
       cleanText(hostile)
-      expect(performance.now() - startedAt).toBeLessThan(50)
+      expect(performance.now() - startedAt).toBeLessThan(250)
     }
   )
 

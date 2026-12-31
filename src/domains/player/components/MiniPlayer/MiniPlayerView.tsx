@@ -80,10 +80,9 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
       aria-label={clientText('Mini player')}
       data-mini-player
       style={{ '--mini-w': `${props.width ?? 320}px` } as never}
-      className="group/mini border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 w-(--mini-w) touch-none max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
+      className="group/mini border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus rounded-editorial fixed top-0 left-0 z-30 w-(--mini-w) touch-none border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out max-md:hidden"
     >
       {props.banner}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer shortcut; the resize handle has keys */}
       <div
         data-mini-drag
         data-mini-media

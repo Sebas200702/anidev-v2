@@ -54,36 +54,72 @@ const isVolume = placeholder === 'manga-cover'
 ---
 
 <div class="grid grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-x-4 gap-y-3 sm:gap-x-5">
-  <span class:list={['block w-23 sm:row-span-4 sm:w-35', isVolume && 'card-vol']}>
-    {isVolume && <span aria-hidden="true" class="card-spine">{title}</span>}
-    <EntityPoster imageUrl={imageUrl} name={placeholder === 'staff-photo' ? title : undefined} placeholder={placeholder} />
+  <span
+    class:list={['block w-23 sm:row-span-4 sm:w-35', isVolume && 'card-vol']}
+  >
+    {isVolume && (
+      <span aria-hidden="true" class="card-spine">
+        {title}
+      </span>
+    )}
+    <EntityPoster
+      imageUrl={imageUrl}
+      name={placeholder === 'staff-photo' ? title : undefined}
+      placeholder={placeholder}
+    />
   </span>
   <div class="flex min-w-0 flex-col gap-2">
     <h3 class="font-heading text-on-surface text-22 leading-tight font-bold wrap-anywhere">
-      <EntityTitle title={title} titleEnglish={titleEnglish} titleJapanese={titleJapanese} class="" />
+      <EntityTitle
+        title={title}
+        titleEnglish={titleEnglish}
+        titleJapanese={titleJapanese}
+        class=""
+      />
     </h3>
     {altTitle && <p class="text-13 text-neutral-400">{altTitle}</p>}
-    {facts && <p class="font-label text-on-surface-muted text-11 leading-5 tracking-[0.06em] uppercase">{facts}</p>}
+    {facts && (
+      <p class="font-label text-on-surface-muted text-11 leading-5 tracking-[0.06em] uppercase">
+        {facts}
+      </p>
+    )}
   </div>
-  {text && <p class="col-span-2 line-clamp-3 max-w-[70ch] text-sm leading-relaxed text-neutral-200 sm:col-span-1 sm:col-start-2">{text}</p>}
-  {
-    shownThumbs.length > 0 && (
-      <ul class="col-span-2 flex gap-1.5 sm:col-span-1 sm:col-start-2">
-        {shownThumbs.map((thumb) => (
-          <li>
-            <a href={thumb.href} title={thumb.title} class="bg-surface focus-visible:outline-focus block size-13 overflow-hidden rounded-editorial focus-visible:outline-2 focus-visible:outline-offset-2">
-              {thumb.imageUrl ? (
-                <Picture imageUrl={thumb.imageUrl} alt={thumb.title} width={52} height={52} sizes="52px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" />
-              ) : (
-                <MediaPlaceholder kind="music-cover" tier="small" />
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  <a href={href} class="button-tertiary col-span-2 min-h-11 sm:col-span-1 sm:col-start-2 sm:justify-self-start">
+  {text && (
+    <p class="col-span-2 line-clamp-3 max-w-[70ch] text-sm leading-relaxed text-neutral-200 sm:col-span-1 sm:col-start-2">
+      {text}
+    </p>
+  )}
+  {shownThumbs.length > 0 && (
+    <ul class="col-span-2 flex gap-1.5 sm:col-span-1 sm:col-start-2">
+      {shownThumbs.map((thumb) => (
+        <li>
+          <a
+            href={thumb.href}
+            title={thumb.title}
+            class="bg-surface focus-visible:outline-focus block size-13 overflow-hidden rounded-editorial focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {thumb.imageUrl ? (
+              <Picture
+                imageUrl={thumb.imageUrl}
+                alt={thumb.title}
+                width={52}
+                height={52}
+                sizes="52px"
+                widths={MEDIA_THUMB_WIDTHS}
+                imageStyles="size-full"
+              />
+            ) : (
+              <MediaPlaceholder kind="music-cover" tier="small" />
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  <a
+    href={href}
+    class="button-tertiary col-span-2 min-h-11 sm:col-span-1 sm:col-start-2 sm:justify-self-start"
+  >
     {cta}
     <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
   </a>

@@ -25,8 +25,8 @@ const OPENING_TITLE = 'E2E Advanced Opening'
 
 describe.skipIf(!enabled)('music advanced filters (integration)', () => {
   let pool: PgPool
-  let list: typeof import('@music/repositories/music-list')['musicListRepository']
-  let artists: typeof import('@music/repositories/artist-search')['artistSearchRepository']
+  let list: (typeof import('@music/repositories/music-list'))['musicListRepository']
+  let artists: (typeof import('@music/repositories/artist-search'))['artistSearchRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

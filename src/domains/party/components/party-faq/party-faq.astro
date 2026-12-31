@@ -13,23 +13,55 @@ import { translator } from '@shared/i18n/translate'
 const t = translator(Astro.locals.locale)
 
 const questions = [
-  [t('Do I need an account?'), t('Yes. Rooms are for people with an account, so everyone knows who is in. It is free, and you come back to the room after creating it.')],
-  [t('Can I keep a room private?'), t('Yes. An invite room is reached by its code only, and a password room asks for the password as well. Public rooms are listed here.')],
-  [t('What can a room play?'), t('Episodes, music, trailers and manga, in one queue.')],
-  [t('What happens if the host leaves?'), t('The member who has been in the room longest becomes host. When nobody is left, the room closes.')],
+  [
+    t('Do I need an account?'),
+    t(
+      'Yes. Rooms are for people with an account, so everyone knows who is in. It is free, and you come back to the room after creating it.'
+    ),
+  ],
+  [
+    t('Can I keep a room private?'),
+    t(
+      'Yes. An invite room is reached by its code only, and a password room asks for the password as well. Public rooms are listed here.'
+    ),
+  ],
+  [
+    t('What can a room play?'),
+    t('Episodes, music, trailers and manga, in one queue.'),
+  ],
+  [
+    t('What happens if the host leaves?'),
+    t(
+      'The member who has been in the room longest becomes host. When nobody is left, the room closes.'
+    ),
+  ],
 ]
 ---
 
 <section aria-labelledby="party-faq">
-  <SectionHeading variant="lobby" headingId="party-faq" title={t('Questions')} kanji="質問">
-    <span slot="meta" class="plate-label">{t('Before you start')}</span>
+  <SectionHeading
+    variant="lobby"
+    headingId="party-faq"
+    title={t('Questions')}
+    kanji="質問"
+  >
+    <span slot="meta" class="plate-label">
+      {t('Before you start')}
+    </span>
   </SectionHeading>
   <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-3 pt-5 md:grid-cols-2 md:gap-4">
     {questions.map(([question, answer], index) => (
-      <details open={index === 0} class="group border-border bg-surface-raised rounded-editorial border">
+      <details
+        open={index === 0}
+        class="group border-border bg-surface-raised rounded-editorial border"
+      >
         <summary class="focus-visible:outline-focus rounded-editorial flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
           {question}
-          <Icon icon={IconChevronDown} class="size-4 shrink-0" aria-hidden="true" />
+          <Icon
+            icon={IconChevronDown}
+            class="size-4 shrink-0"
+            aria-hidden="true"
+          />
         </summary>
         <p class="text-on-surface-muted px-4 pb-4">{answer}</p>
       </details>

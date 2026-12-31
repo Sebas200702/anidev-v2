@@ -30,32 +30,33 @@ import Picture from '@components/picture/picture.astro'
   data-auth-artwork
   data-paused="false"
 >
-  <div class="fade-out-down lg:fade-in-right absolute inset-0" aria-hidden="true">
-    {
-      slides.map(({ bannerUrl }, index) => {
-        const isFirst = index === 0
-        return (
-          <Picture
-            imageUrl={isFirst ? bannerUrl : ''}
-            alt=""
-            sizes={isFirst ? ARTWORK_SIZES : undefined}
-            loading="eager"
-            fetchPriority={isFirst ? 'high' : 'auto'}
-            placeholder={false}
-            imageStyles="absolute inset-0"
-            fit="object-cover object-[68%_40%]"
-            imgStyles={SLIDE}
-            imgAttrs={{
-              'data-artwork-slide': true,
-              'data-state': isFirst ? 'active' : 'idle',
-              sizes: ARTWORK_SIZES,
-              'data-src': isFirst ? undefined : bannerUrl,
-              'data-srcset': isFirst ? undefined : toMediaSrcSet(bannerUrl),
-            }}
-          />
-        )
-      })
-    }
+  <div
+    class="fade-out-down lg:fade-in-right absolute inset-0"
+    aria-hidden="true"
+  >
+    {slides.map(({ bannerUrl }, index) => {
+      const isFirst = index === 0
+      return (
+        <Picture
+          imageUrl={isFirst ? bannerUrl : ''}
+          alt=""
+          sizes={isFirst ? ARTWORK_SIZES : undefined}
+          loading="eager"
+          fetchPriority={isFirst ? 'high' : 'auto'}
+          placeholder={false}
+          imageStyles="absolute inset-0"
+          fit="object-cover object-[68%_40%]"
+          imgStyles={SLIDE}
+          imgAttrs={{
+            'data-artwork-slide': true,
+            'data-state': isFirst ? 'active' : 'idle',
+            sizes: ARTWORK_SIZES,
+            'data-src': isFirst ? undefined : bannerUrl,
+            'data-srcset': isFirst ? undefined : toMediaSrcSet(bannerUrl),
+          }}
+        />
+      )
+    })}
   </div>
   {slides.length > 0 && <ArtworkCard slides={slides} />}
 </div>

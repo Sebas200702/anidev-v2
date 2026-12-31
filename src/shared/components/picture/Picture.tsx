@@ -39,7 +39,6 @@ export function Picture(props: Readonly<ReactPictureProps>) {
   const imageRef = useRef<HTMLImageElement>(null)
   const [loaded, setLoaded] = useState(false)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new source restarts loading
   useEffect(() => {
     initPictures()
     const node = imageRef.current

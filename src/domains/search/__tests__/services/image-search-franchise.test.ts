@@ -26,12 +26,10 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
-const { buildFranchise } = await import(
-  '@search/services/image-search/franchise-block'
-)
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
+const { buildFranchise } =
+  await import('@search/services/image-search/franchise-block')
 
 const row = (
   malId: number,

@@ -20,14 +20,8 @@
  * ```
  */
 
-export {
-  UserNotFoundError,
-  userNotFound,
-} from './user-not-found-error'
-export {
-  UserInvalidIdError,
-  userInvalidId,
-} from './user-invalid-id-error'
+export { UserNotFoundError, userNotFound } from './user-not-found-error'
+export { UserInvalidIdError, userInvalidId } from './user-invalid-id-error'
 export {
   UserUnauthorizedError,
   userUnauthorized,

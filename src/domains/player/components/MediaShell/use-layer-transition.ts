@@ -20,7 +20,6 @@ export const useLayerTransition = (mode: LayerMode): LayerTransitionState => {
     phase: 'steady',
   })
   const machine = useRef<LayerTransition | null>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: created once; later modes go through `request`
   useEffect(() => {
     const created = createLayerTransition({
       initial: mode,

@@ -30,7 +30,6 @@ export function createPassDrawer(gl: WebGL2RenderingContext) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
       gl.viewport(0, 0, step.width, step.height)
       const program = programFor(step.pass)
-      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram, not a React hook
       gl.useProgram(program.program)
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, input)

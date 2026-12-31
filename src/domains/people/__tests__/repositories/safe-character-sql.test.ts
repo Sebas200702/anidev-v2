@@ -11,9 +11,8 @@ vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
 }))
 
-const { safeCharacterSql, safeCharacterIdSql } = await import(
-  '@people/repositories/shared'
-)
+const { safeCharacterSql, safeCharacterIdSql } =
+  await import('@people/repositories/shared')
 
 describe('safeCharacterSql', () => {
   it('hides characters whose only appearances are adult anime', () => {

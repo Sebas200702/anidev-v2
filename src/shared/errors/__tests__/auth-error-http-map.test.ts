@@ -11,9 +11,8 @@ vi.mock('@config/env', () => ({
 
 const { mapErrorToHttp } = await import('@shared/errors/map-error-to-http')
 const { RegistrationFailedError } = await import('@auth/errors')
-const { userUnauthorized } = await import(
-  '@user/errors/user-unauthorized-error'
-)
+const { userUnauthorized } =
+  await import('@user/errors/user-unauthorized-error')
 
 describe('mapErrorToHttp for AuthError subclasses', () => {
   it('maps RegistrationFailedError to 400 VALIDATION_ERROR', () => {

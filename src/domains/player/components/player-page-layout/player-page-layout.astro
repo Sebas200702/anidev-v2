@@ -68,44 +68,40 @@ const hasBelow = Astro.slots.has('below')
 
 <div class="page-gutter flex w-full flex-col gap-5 py-7">
   <PageBreadcrumb crumbs={crumbs} />
-  {
-    isUnavailable ? (
-      <UnavailableDock item={item} message={unavailableMessage}>
-        {Astro.slots.has('unavailable-detail') && (
-          <Fragment slot="detail">
-            <slot name="unavailable-detail" />
-          </Fragment>
-        )}
-        {!hasBelow && (
-          <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
-            <slot />
-            <slot name="entity" />
-          </div>
-        )}
-      </UnavailableDock>
-    ) : (
-      <PlayerDock
-        item={item}
-        previousHref={previousHref}
-        next={next}
-        upcoming={upcoming}
-        upcomingItems={upcomingItems}
-        class={hasBelow ? 'lg:gap-8 song-dock' : 'lg:gap-8'}
-      >
-        {!hasBelow && (
-          <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
-            <slot />
-            <slot name="entity" />
-          </div>
-        )}
-      </PlayerDock>
-    )
-  }
-  {
-    hasBelow && (
-      <div class="flex min-w-0 flex-col gap-5 border-t border-neutral-800 pt-2">
-        <slot name="below" />
-      </div>
-    )
-  }
+  {isUnavailable ? (
+    <UnavailableDock item={item} message={unavailableMessage}>
+      {Astro.slots.has('unavailable-detail') && (
+        <Fragment slot="detail">
+          <slot name="unavailable-detail" />
+        </Fragment>
+      )}
+      {!hasBelow && (
+        <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
+          <slot />
+          <slot name="entity" />
+        </div>
+      )}
+    </UnavailableDock>
+  ) : (
+    <PlayerDock
+      item={item}
+      previousHref={previousHref}
+      next={next}
+      upcoming={upcoming}
+      upcomingItems={upcomingItems}
+      class={hasBelow ? 'lg:gap-8 song-dock' : 'lg:gap-8'}
+    >
+      {!hasBelow && (
+        <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
+          <slot />
+          <slot name="entity" />
+        </div>
+      )}
+    </PlayerDock>
+  )}
+  {hasBelow && (
+    <div class="flex min-w-0 flex-col gap-5 border-t border-neutral-800 pt-2">
+      <slot name="below" />
+    </div>
+  )}
 </div>

@@ -10,9 +10,8 @@ vi.mock('@media/mappers/media-url', () => ({
     `/media/anime/${entity_id}`,
 }))
 
-const { mapTimelineBranches, TIMELINE_MAX_BRANCHES } = await import(
-  '@anime/mappers/anime-timeline'
-)
+const { mapTimelineBranches, TIMELINE_MAX_BRANCHES } =
+  await import('@anime/mappers/anime-timeline')
 
 const row = (malId: number, overrides: Record<string, unknown> = {}) => ({
   malId,

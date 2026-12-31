@@ -27,8 +27,12 @@ const { anime } = Astro.props as Props
     genres={anime.genres.slice(0, 2)}
     wide
   >
-    <span slot="head"><PremiereDate airedFrom={anime.airedFrom} precision={anime.precision} /></span>
+    <span slot="head">
+      <PremiereDate airedFrom={anime.airedFrom} precision={anime.precision} />
+    </span>
     <Slot anime={anime} class="text-on-surface-muted text-13" />
-    {anime.studio && <span class="text-on-surface-muted text-13">{anime.studio}</span>}
+    {anime.studio && (
+      <span class="text-on-surface-muted text-13">{anime.studio}</span>
+    )}
   </CalendarCard>
 </li>

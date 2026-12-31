@@ -72,7 +72,7 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
             {clientText('Chapter complete')}
           </p>
           {total ? (
-            <p className="flex items-center gap-2 text-13 text-neutral-300">
+            <p className="text-13 flex items-center gap-2 text-neutral-300">
               <IconCheck aria-hidden="true" className="text-success size-4" />
               {clientText('Progress saved ·')}{' '}
               {clientText('{done} / {total} pages', { done: total, total })}

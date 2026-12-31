@@ -30,4 +30,11 @@ const { tab, media, name, href } = Astro.props as Props
 const gallery = getMediaSectionProps(tab, media, href)
 ---
 
-{gallery && <AnimeMediaGallery media={toPortraitItems(media, Astro.locals.locale)} title={name} backdropUrl="" {...gallery} />}
+{gallery && (
+  <AnimeMediaGallery
+    media={toPortraitItems(media, Astro.locals.locale)}
+    title={name}
+    backdropUrl=""
+    {...gallery}
+  />
+)}

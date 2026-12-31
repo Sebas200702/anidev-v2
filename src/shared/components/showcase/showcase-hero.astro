@@ -27,7 +27,9 @@ const { total } = Astro.props as Props
       {t('Component showcase')}
     </h1>
     <p class="text-on-surface-muted max-w-[52ch] text-lg leading-relaxed text-pretty">
-      {t('Every presentational component, rendered by the server and driven by its own props.')}
+      {t(
+        'Every presentational component, rendered by the server and driven by its own props.'
+      )}
     </p>
     <div data-showcase-filter hidden>
       <TextField
@@ -42,8 +44,12 @@ const { total } = Astro.props as Props
       <p class="sr-only" role="status" data-filter-status></p>
     </div>
     <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <a href="/design-system" class="button-rule min-h-11">{t('Design system')}</a>
-      <a href="/docs" class="button-rule min-h-11">{t('API docs')}</a>
+      <a href="/design-system" class="button-rule min-h-11">
+        {t('Design system')}
+      </a>
+      <a href="/docs" class="button-rule min-h-11">
+        {t('API docs')}
+      </a>
     </p>
   </div>
   <PixelScene name="showcase" class="w-48 max-md:hidden" />

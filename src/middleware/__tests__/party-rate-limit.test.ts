@@ -14,9 +14,8 @@ vi.mock('@config/env', () => ({
 }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: vi.fn() } }))
 
-const { resolveRateLimit, PARTY_RATE_LIMIT, GENERAL_RATE_LIMIT } = await import(
-  '@middleware/rate-limit'
-)
+const { resolveRateLimit, PARTY_RATE_LIMIT, GENERAL_RATE_LIMIT } =
+  await import('@middleware/rate-limit')
 
 describe('resolveRateLimit for /api/party-rooms', () => {
   it('puts every party route in one per-IP bucket above the general budget', () => {

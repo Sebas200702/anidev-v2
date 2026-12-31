@@ -18,7 +18,7 @@ const ANIME = 999_007_101
 
 describe.skipIf(!enabled)('animeEpisodesRepository (integration)', () => {
   let pool: PgPool
-  let repo: typeof import('@anime/repositories/anime-episodes')['animeEpisodesRepository']
+  let repo: (typeof import('@anime/repositories/anime-episodes'))['animeEpisodesRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')
@@ -37,9 +37,8 @@ describe.skipIf(!enabled)('animeEpisodesRepository (integration)', () => {
         [ANIME, number, `Episode ${number}`, `Synopsis ${number}`]
       )
     }
-    ;({ animeEpisodesRepository: repo } = await import(
-      '@anime/repositories/anime-episodes'
-    ))
+    ;({ animeEpisodesRepository: repo } =
+      await import('@anime/repositories/anime-episodes'))
   })
 
   afterAll(async () => {

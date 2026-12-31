@@ -49,9 +49,8 @@ vi.mock('@manga/services/manga-backdrop', () => ({
   mangaBackdropService: { getSeriesBackdropUrl: vi.fn() },
 }))
 
-const { producerMagazineService } = await import(
-  '@producer/services/producer-magazine'
-)
+const { producerMagazineService } =
+  await import('@producer/services/producer-magazine')
 
 const company = {
   malId: 1,

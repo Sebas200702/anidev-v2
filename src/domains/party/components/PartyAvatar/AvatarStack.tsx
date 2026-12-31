@@ -39,7 +39,7 @@ export function AvatarStack({
       ))}
       {rest > 0 ? (
         <span
-          className={`font-label bg-surface-overlay text-on-surface-muted grid size-7 place-items-center rounded-full text-10 ${RING}`}
+          className={`font-label bg-surface-overlay text-on-surface-muted text-10 grid size-7 place-items-center rounded-full ${RING}`}
         >
           +{rest}
         </span>

@@ -14,20 +14,41 @@ const t = translator(Astro.locals.locale)
 
 <fieldset data-start-with hidden class="flex flex-col gap-2 [[hidden]]:hidden">
   <legend class="plate-label mb-2">{t('Start with')}</legend>
-  <label
-    class="group/start border-border rounded-editorial has-focus-visible:outline-focus flex cursor-pointer items-center gap-3.5 border p-2.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-  >
-    <span data-start-image hidden class="rounded-editorial h-13.5 w-24 shrink-0 overflow-hidden group-has-[:not(:checked)]/start:opacity-40 [[hidden]]:hidden"></span>
+  <label class="group/start border-border rounded-editorial has-focus-visible:outline-focus flex cursor-pointer items-center gap-3.5 border p-2.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+    <span
+      data-start-image
+      hidden
+      class="rounded-editorial h-13.5 w-24 shrink-0 overflow-hidden group-has-[:not(:checked)]/start:opacity-40 [[hidden]]:hidden"
+    ></span>
     <span class="hidden min-w-0 flex-1 group-has-checked/start:block">
-      <span data-start-kind class="font-label text-editorial-ink block text-11 uppercase">{t('From your player')}</span>
+      <span
+        data-start-kind
+        class="font-label text-editorial-ink block text-11 uppercase"
+      >
+        {t('From your player')}
+      </span>
       <span data-start-title class="block truncate text-15 font-bold"></span>
       <span data-start-count class="text-on-surface-muted block text-13"></span>
     </span>
     <span class="min-w-0 flex-1 group-has-checked/start:hidden">
       <span class="block text-15 font-bold">{t('An empty room')}</span>
-      <span class="text-on-surface-muted block text-13">{t('Pick what to play once you are in')}</span>
+      <span class="text-on-surface-muted block text-13">
+        {t('Pick what to play once you are in')}
+      </span>
     </span>
-    <input type="checkbox" name="bringQueue" value="yes" checked aria-label={t('Bring what your player has')} class="sr-only" />
-    <span aria-hidden="true" class="font-label text-editorial-ink shrink-0 px-1 text-11 font-bold tracking-[0.18em] uppercase">{t('Change')}</span>
+    <input
+      type="checkbox"
+      name="bringQueue"
+      value="yes"
+      checked
+      aria-label={t('Bring what your player has')}
+      class="sr-only"
+    />
+    <span
+      aria-hidden="true"
+      class="font-label text-editorial-ink shrink-0 px-1 text-11 font-bold tracking-[0.18em] uppercase"
+    >
+      {t('Change')}
+    </span>
   </label>
 </fieldset>

@@ -139,7 +139,7 @@ describe('manga page sections', () => {
   it('files the relation under each related card', () => {
     const related = read('components/manga-related/manga-related.astro')
     expect(related.indexOf('<AnimeCard')).toBeLessThan(
-      related.indexOf('label)}</span>')
+      related.indexOf('localizeValue(Astro.locals.locale, label)')
     )
   })
 

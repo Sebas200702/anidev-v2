@@ -24,37 +24,50 @@ interface Props {
 
 const { view } = Astro.props as Props
 const t = translator(Astro.locals.locale)
-const count = view.kind === 'ranges' ? t('{count} adaptations', { count: view.ranges.length }) : ''
+const count =
+  view.kind === 'ranges'
+    ? t('{count} adaptations', { count: view.ranges.length })
+    : ''
 ---
 
 <DetailSection id="adaptation" title={t('Anime adaptation')}>
-  {count && <p slot="meta" class="plate-label">{count}</p>}
-  {
-    view.kind === 'ranges' ? (
-      <div>
-        <ol class="flex flex-col">
-          {view.ranges.map((range, index) => (
-            <AdaptationRow range={range} volumes={view.volumes} current={index === view.ranges.length - 1} />
-          ))}
-        </ol>
-        {view.footnote && (
-          <p class="font-label text-on-surface-muted pt-2.5 text-xs tracking-[0.06em]">{view.footnote}</p>
-        )}
-      </div>
-    ) : (
-      <div class="grid gap-4 sm:grid-cols-2">
-        {[
-          { label: t('Starts'), lines: view.starts },
-          { label: t('Ends'), lines: view.ends },
-        ].map(({ label, lines }) => (
-          <div>
-            <p class="plate-label">{label}</p>
-            <ul class="text-on-surface mt-2 flex flex-col gap-1.5 text-sm">
-              {lines.map((line) => <li>{line}</li>)}
-            </ul>
-          </div>
+  {count && (
+    <p slot="meta" class="plate-label">
+      {count}
+    </p>
+  )}
+  {view.kind === 'ranges' ? (
+    <div>
+      <ol class="flex flex-col">
+        {view.ranges.map((range, index) => (
+          <AdaptationRow
+            range={range}
+            volumes={view.volumes}
+            current={index === view.ranges.length - 1}
+          />
         ))}
-      </div>
-    )
-  }
+      </ol>
+      {view.footnote && (
+        <p class="font-label text-on-surface-muted pt-2.5 text-xs tracking-[0.06em]">
+          {view.footnote}
+        </p>
+      )}
+    </div>
+  ) : (
+    <div class="grid gap-4 sm:grid-cols-2">
+      {[
+        { label: t('Starts'), lines: view.starts },
+        { label: t('Ends'), lines: view.ends },
+      ].map(({ label, lines }) => (
+        <div>
+          <p class="plate-label">{label}</p>
+          <ul class="text-on-surface mt-2 flex flex-col gap-1.5 text-sm">
+            {lines.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )}
 </DetailSection>

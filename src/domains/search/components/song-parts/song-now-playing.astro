@@ -15,7 +15,12 @@ const { class: className } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 ---
 
-<span class:list={['font-label text-editorial-ink hidden items-center gap-2 text-10 tracking-[0.2em] whitespace-nowrap uppercase group-has-[[data-theme-play][aria-pressed=true]]/song:inline-flex', className]}>
+<span
+  class:list={[
+    'font-label text-editorial-ink hidden items-center gap-2 text-10 tracking-[0.2em] whitespace-nowrap uppercase group-has-[[data-theme-play][aria-pressed=true]]/song:inline-flex',
+    className,
+  ]}
+>
   <span aria-hidden="true" class="eq-pulse"></span>
   <slot>{t('Now playing')}</slot>
 </span>

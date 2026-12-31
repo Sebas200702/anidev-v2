@@ -3,11 +3,7 @@
  *
  * @module domains/player/services/coordinator
  */
-export {
-  localControls,
-  playbackControls,
-  setActiveControls,
-} from './controls'
+export { localControls, playbackControls, setActiveControls } from './controls'
 export type { PlaybackControls } from './controls'
 export {
   fitFadeSeconds,

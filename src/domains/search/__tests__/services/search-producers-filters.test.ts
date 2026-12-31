@@ -28,9 +28,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { searchProducersService } = await import(
-  '@search/services/search-producers'
-)
+const { searchProducersService } =
+  await import('@search/services/search-producers')
 
 const query = producersQuery
 

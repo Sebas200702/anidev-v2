@@ -47,7 +47,7 @@ export function TrailerLinkPanelView(
       }}
     >
       <label
-        className={`bg-surface flex h-11 items-center gap-2 rounded-editorial border-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${getBorder(feedback.status)}`}
+        className={`bg-surface rounded-editorial has-focus-visible:outline-focus flex h-11 items-center gap-2 border-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${getBorder(feedback.status)}`}
       >
         <IconLink
           aria-hidden="true"
@@ -64,7 +64,7 @@ export function TrailerLinkPanelView(
           aria-invalid={feedback.status === 'invalid'}
           placeholder={clientText('Paste a YouTube link…')}
           onChange={(event) => props.onChange(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 focus-visible:outline-none placeholder:text-neutral-400"
+          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-none"
         />
       </label>
       <TrailerLinkFeedback id={hintId} feedback={feedback} />
@@ -72,7 +72,7 @@ export function TrailerLinkPanelView(
         <button
           type="submit"
           disabled={!isValid}
-          className={`${ACTION} flex-1 border-border-strong bg-neutral-50 text-surface shadow-hard-sm`}
+          className={`${ACTION} border-border-strong text-surface shadow-hard-sm flex-1 bg-neutral-50`}
         >
           {clientText('Play now')}
         </button>

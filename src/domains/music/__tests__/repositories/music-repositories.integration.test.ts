@@ -24,11 +24,11 @@ const ADULT_MUSIC = 999_002_502
 describe.skipIf(!enabled)('music repositories (integration)', () => {
   let pool: PgPool
   let repos: {
-    music: typeof import('@music/repositories/music')['musicRepository']
-    list: typeof import('@music/repositories/music-list')['musicListRepository']
-    relation: typeof import('@music/repositories/music-relation')['musicRelationRepository']
-    version: typeof import('@music/repositories/music-version')['musicVersionRepository']
-    animeMusic: typeof import('@music/repositories/anime-music')['animeMusicRepository']
+    music: (typeof import('@music/repositories/music'))['musicRepository']
+    list: (typeof import('@music/repositories/music-list'))['musicListRepository']
+    relation: (typeof import('@music/repositories/music-relation'))['musicRelationRepository']
+    version: (typeof import('@music/repositories/music-version'))['musicVersionRepository']
+    animeMusic: (typeof import('@music/repositories/anime-music'))['animeMusicRepository']
   }
 
   beforeAll(async () => {

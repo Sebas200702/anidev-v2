@@ -60,9 +60,8 @@ describe('createEngineRegistry', () => {
   })
 
   it('keeps the trailer volume on the audio preferences', async () => {
-    const { playerStore } = await import(
-      '@player/stores/use-player-store/store'
-    )
+    const { playerStore } =
+      await import('@player/stores/use-player-store/store')
     vi.stubGlobal('window', { location: { origin: 'https://anidev.test' } })
     const engine = (await defaultEngineLoaders.trailer?.()) as unknown as {
       refreshVolume: () => void

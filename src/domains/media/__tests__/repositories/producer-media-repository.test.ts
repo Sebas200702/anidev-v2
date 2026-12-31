@@ -23,9 +23,8 @@ vi.mock('@db/client', () => ({
   db: { select: () => ({ from: () => ({ orderBy }) }) },
 }))
 
-const { producerMediaRepository: repo } = await import(
-  '@media/repositories/producer-media'
-)
+const { producerMediaRepository: repo } =
+  await import('@media/repositories/producer-media')
 
 const params = { mediaType: 'logo', producerId: 11 }
 

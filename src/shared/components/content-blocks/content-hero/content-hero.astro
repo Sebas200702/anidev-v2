@@ -30,20 +30,20 @@ const hasArt = Astro.slots.has('art')
 ---
 
 <header class="border-border relative isolate grid items-center gap-x-10 gap-y-8 overflow-x-clip border-b py-10 md:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-  {
-    kanji && (
-      <span
-        aria-hidden="true"
-        lang="ja"
-        class:list={[
-          'text-editorial-accent pointer-events-none absolute -z-10 text-[clamp(120px,22vw,300px)] leading-none font-black whitespace-nowrap select-none',
-          hasArt ? '-top-2 -left-2 opacity-[0.05]' : '-top-2 right-0 opacity-[0.06]',
-        ]}
-      >
-        {kanji}
-      </span>
-    )
-  }
+  {kanji && (
+    <span
+      aria-hidden="true"
+      lang="ja"
+      class:list={[
+        'text-editorial-accent pointer-events-none absolute -z-10 text-[clamp(120px,22vw,300px)] leading-none font-black whitespace-nowrap select-none',
+        hasArt
+          ? '-top-2 -left-2 opacity-[0.05]'
+          : '-top-2 right-0 opacity-[0.06]',
+      ]}
+    >
+      {kanji}
+    </span>
+  )}
   <div class="flex min-w-0 flex-col gap-5">
     <p class="kicker">{eyebrow}</p>
     <h1 class="font-heading text-on-surface max-w-[22ch] text-[clamp(34px,5.4vw,68px)] leading-[1.04] font-bold tracking-tight text-balance">
@@ -52,18 +52,22 @@ const hasArt = Astro.slots.has('art')
     <p class="text-on-surface-muted max-w-[56ch] text-lg leading-relaxed text-pretty">
       {lede}
     </p>
-    {
-      meta.length > 0 && (
-        <ul class="flex flex-wrap gap-2">
-          {meta.map((item) => (
-            <li class="plate-label border-border bg-surface-raised rounded-editorial border px-3 py-1.5">
-              {item}
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {meta.length > 0 && (
+      <ul class="flex flex-wrap gap-2">
+        {meta.map((item) => (
+          <li class="plate-label border-border bg-surface-raised rounded-editorial border px-3 py-1.5">
+            {item}
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
-  {hasArt && <div class="flex justify-center lg:justify-end"><slot name="art" /></div>}
-  <div class="empty:hidden lg:col-span-2"><slot /></div>
+  {hasArt && (
+    <div class="flex justify-center lg:justify-end">
+      <slot name="art" />
+    </div>
+  )}
+  <div class="empty:hidden lg:col-span-2">
+    <slot />
+  </div>
 </header>

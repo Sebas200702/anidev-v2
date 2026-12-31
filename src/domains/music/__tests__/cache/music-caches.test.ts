@@ -18,9 +18,8 @@ const { cacheGet, cacheSet } = vi.hoisted(() => ({
 vi.mock('@lib/cache/cache-primitives', () => ({ cacheGet, cacheSet }))
 
 const { musicCache } = await import('@music/cache/music')
-const { musicListCache, musicListItemsCache } = await import(
-  '@music/cache/music-list'
-)
+const { musicListCache, musicListItemsCache } =
+  await import('@music/cache/music-list')
 const { animeMusicCache } = await import('@music/cache/anime-music')
 const { artistSearchCache } = await import('@music/cache/artist-search')
 const { musicSourcesCache } = await import('@music/cache/music-sources')

@@ -18,9 +18,8 @@
     border-radius: inherit;
     pointer-events: none;
     box-shadow: inset 0 0 0 2px var(--color-brand-300);
-    background:
-      linear-gradient(var(--color-brand-300), var(--color-brand-300)) left
-      bottom / var(--preview-progress, 0%) 3px no-repeat;
+    background: linear-gradient(var(--color-brand-300), var(--color-brand-300))
+      left bottom / var(--preview-progress, 0%) 3px no-repeat;
   }
 
   /* The bar glides between updates only for people who accept motion. */

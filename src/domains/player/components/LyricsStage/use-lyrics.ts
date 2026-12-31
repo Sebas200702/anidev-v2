@@ -23,7 +23,6 @@ export const useLyrics = (musicId?: number, versionId?: number) => {
   const [attempt, setAttempt] = useState(0)
   const loadedFor = useRef<number | undefined>(undefined)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is the manual retry
   useEffect(() => {
     if (musicId === undefined) return
     if (loadedFor.current !== musicId) {

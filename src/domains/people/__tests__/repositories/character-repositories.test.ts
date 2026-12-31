@@ -8,15 +8,12 @@ import {
 
 await vi.hoisted(() => import('@/test-utils/select-execute-db-env'))
 
-const { characterSearchRepository } = await import(
-  '@people/repositories/character-search'
-)
-const { characterProfileRepository } = await import(
-  '@people/repositories/character-profile'
-)
-const { characterAppearancesRepository } = await import(
-  '@people/repositories/character-appearances'
-)
+const { characterSearchRepository } =
+  await import('@people/repositories/character-search')
+const { characterProfileRepository } =
+  await import('@people/repositories/character-profile')
+const { characterAppearancesRepository } =
+  await import('@people/repositories/character-appearances')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const lastSql = () => new PgDialect().sqlToQuery(execute.mock.calls.at(-1)?.[0])

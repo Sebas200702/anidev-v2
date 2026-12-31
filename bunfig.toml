@@ -1,0 +1,98 @@
+# Run every `bun run` / `bunx` tool on the Bun runtime, even when its shebang
+# asks for Node, so local, CI and production share one runtime.
+[run]
+bun = true
+
+[test]
+preload = ["./scripts/test/preload.ts"]
+# Specs assert on calls made at import time.
+clearMocks = false
+coverageReporter = ["text", "lcov"]
+coverageSkipTestFiles = true
+# Totals are gated by scripts/test/coverage-gate.ts (Bun counts no branches).
+coveragePathIgnorePatterns = [
+  "**/__tests__/**",
+  "**/node_modules/**",
+  "e2e/**",
+  "scripts/**",
+  "server/**",
+  "src/test-utils/**",
+  "src/**/*-types.ts",
+  "src/**/types/**",
+  # DDL, covered by the integration specs.
+  "src/lib/db/schemas/**",
+  # Third-party wiring bound at import, covered by e2e.
+  "src/lib/auth/**",
+  "src/lib/db/client.ts",
+  "src/lib/db/config.ts",
+  "src/config/env.ts",
+]
+
+[lint]
+plugins = ["jsx-a11y"]
+ignorePatterns = ["drizzle/", "docs/mockups/"]
+
+[lint.rules]
+"no-console" = "error"
+"node/no-process-env" = "error"
+"no-nested-ternary" = "error"
+"import/no-cycle" = "error"
+"complexity" = "off"
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@lib/ai", "@lib/ai/**"] }] }]
+
+[[lint.overrides]]
+files = ["src/shared/**", "src/lib/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "@middleware/*", "@middleware", "@anime/*", "@auth/*", "@media/*", "@music/*", "@user/*", "@settings/*", "@search/*", "@producer/*", "@seo/*", "@people/*", "@news/*", "@manga/*", "@player/*", "@party/*", "@streaming/*", "@layouts/*", "@anime", "@auth", "@manga", "@media", "@music", "@people", "@news", "@player", "@party", "@producer", "@search", "@seo", "@settings", "@streaming", "@layouts", "@user", "../*", "..", "../**", "@lib/ai", "@lib/ai/**", "@ai/*", "@ai"] }] }]
+
+[[lint.overrides]]
+files = ["src/domains/*/tools/**"]
+excludeFiles = ["src/domains/ai/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@lib/ai", "@lib/ai/**"] }, { group = ["@db", "@db/*", "@db/**", "@lib/db/**", "@lib/cache", "@lib/cache/**", "**/repositories", "**/repositories/**"] }] }]
+
+[[lint.overrides]]
+files = ["src/domains/*/components/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@lib/ai", "@lib/ai/**"] }, { group = ["@db", "@db/*", "@lib/cache", "@lib/cache/*", "**/repositories", "**/repositories/**"] }] }]
+
+[[lint.overrides]]
+files = ["src/pages/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@lib/ai", "@lib/ai/**"] }, { group = ["**/repositories", "**/repositories/**"] }] }]
+
+[[lint.overrides]]
+files = ["src/pages/api/health/readiness.ts"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@lib/ai", "@lib/ai/**"] }] }]
+
+[[lint.overrides]]
+files = ["**/mappers/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@lib/ai", "@lib/ai/**"] }, { group = ["**/repositories", "**/repositories/**", "**/services", "**/services/**"] }] }]
+
+[[lint.overrides]]
+files = ["src/lib/ai/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "@middleware/*", "@middleware", "@anime/*", "@auth/*", "@media/*", "@music/*", "@user/*", "@settings/*", "@search/*", "@producer/*", "@seo/*", "@people/*", "@news/*", "@manga/*", "@player/*", "@party/*", "@streaming/*", "@layouts/*", "@anime", "@auth", "@manga", "@media", "@music", "@people", "@news", "@player", "@party", "@producer", "@search", "@seo", "@settings", "@streaming", "@layouts", "@user", "../*", "..", "../**", "@ai/*", "@ai"] }] }]
+
+[[lint.overrides]]
+files = ["src/domains/ai/**"]
+[lint.overrides.rules]
+"no-restricted-imports" = ["error", { patterns = [{ group = ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*", "../*", "..", "../**", "@anime/*", "@auth/*", "@media/*", "@music/*", "@user/*", "@settings/*", "@search/*", "@producer/*", "@seo/*", "@people/*", "@news/*", "@manga/*", "@player/*", "@party/*", "@streaming/*", "@anime", "@auth", "@manga", "@media", "@music", "@people", "@news", "@player", "@party", "@producer", "@search", "@seo", "@settings", "@streaming", "@user"] }] }]
+
+[[lint.overrides]]
+files = ["**/__tests__/**", "**/*.test.ts"]
+[lint.overrides.rules]
+"no-restricted-imports" = "off"
+
+[[lint.overrides]]
+files = ["**/__tests__/**", "**/*.test.ts", "**/*.test.tsx", "src/config/env.ts", "src/config/env-schema.ts", "scripts/**", "**/*.config.*", "e2e/**"]
+[lint.overrides.rules]
+"no-console" = "off"
+"node/no-process-env" = "off"
+
+[[lint.overrides]]
+files = ["scripts/**", "e2e/**", "**/*.config.*", "*.config.*"]
+[lint.overrides.rules]
+"no-restricted-imports" = "off"

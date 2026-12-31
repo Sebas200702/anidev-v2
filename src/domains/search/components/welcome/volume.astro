@@ -19,6 +19,15 @@ const { title, src, sizes, class: className } = Astro.props as Props
 ---
 
 <span class:list={['card-vol wl-lift', className]}>
-  <span aria-hidden="true" class="card-spine">{title}</span>
-  <WelcomeArt src={src} alt={t('{title}, manga cover', { title })} width={400} height={600} sizes={sizes} class="size-full [clip-path:none]!" />
+  <span aria-hidden="true" class="card-spine">
+    {title}
+  </span>
+  <WelcomeArt
+    src={src}
+    alt={t('{title}, manga cover', { title })}
+    width={400}
+    height={600}
+    sizes={sizes}
+    class="size-full [clip-path:none]!"
+  />
 </span>

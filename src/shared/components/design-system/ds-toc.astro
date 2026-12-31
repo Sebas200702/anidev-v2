@@ -20,8 +20,14 @@ const t = translator(Astro.locals.locale)
     <ol data-ds-rail>
       {DS_SECTIONS.map((section, index) => (
         <li>
-          <a href={`#${section.id}`} class={railLink} aria-current={index === 0 ? 'location' : undefined}>
-            <span class="font-label text-brand-300 text-11">{String(index + 1).padStart(2, '0')}</span>
+          <a
+            href={`#${section.id}`}
+            class={railLink}
+            aria-current={index === 0 ? 'location' : undefined}
+          >
+            <span class="font-label text-brand-300 text-11">
+              {String(index + 1).padStart(2, '0')}
+            </span>
             {t(section.label)}
           </a>
         </li>
@@ -31,12 +37,16 @@ const t = translator(Astro.locals.locale)
 </nav>
 
 <details class="border-border rounded-editorial border min-[1100px]:hidden">
-  <summary class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2">{t('On this page')}</summary>
+  <summary class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2">
+    {t('On this page')}
+  </summary>
   <ol class="px-4 pb-2">
     {DS_SECTIONS.map((section, index) => (
       <li>
         <a href={`#${section.id}`} class={`${link} min-h-11`}>
-          <span class="font-label text-brand-300 text-11">{String(index + 1).padStart(2, '0')}</span>
+          <span class="font-label text-brand-300 text-11">
+            {String(index + 1).padStart(2, '0')}
+          </span>
           {t(section.label)}
         </a>
       </li>

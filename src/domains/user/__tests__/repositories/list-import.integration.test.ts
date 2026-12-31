@@ -22,7 +22,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
 })
 
 describe.skipIf(!enabled)('list import repository (integration)', () => {
-  let repo: typeof import('@user/repositories/list-import')['importListRepository']
+  let repo: (typeof import('@user/repositories/list-import'))['importListRepository']
   let pool: PoolType
 
   const stored = async () =>

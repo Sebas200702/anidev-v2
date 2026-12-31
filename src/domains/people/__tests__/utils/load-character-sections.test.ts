@@ -27,9 +27,8 @@ vi.mock('@people/services', () => ({
 }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: m.warn } }))
 
-const { loadCharacterSections } = await import(
-  '@people/utils/load-character-sections'
-)
+const { loadCharacterSections } =
+  await import('@people/utils/load-character-sections')
 
 const head = {
   value: { list: [{ role: 'Main' }, { role: 'Cameo' }], total: 7 },

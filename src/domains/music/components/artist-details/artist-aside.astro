@@ -28,7 +28,12 @@ const voicesHref = buildArtistTabHref({ id: artist.id, slug, tab: 'voices' })
 
 <InfoCard
   label={t('Artist information')}
-  groups={buildArtistInfoGroups(artist, voiceRoles, voicesHref, Astro.locals.locale)}
+  groups={buildArtistInfoGroups(
+    artist,
+    voiceRoles,
+    voicesHref,
+    Astro.locals.locale
+  )}
 >
   {isTmdbSourced && <TmdbCredit />}
 </InfoCard>

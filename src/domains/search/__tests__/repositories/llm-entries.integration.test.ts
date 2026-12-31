@@ -56,15 +56,12 @@ describe.skipIf(!enabled)('resolveEntries (integration)', () => {
   })
 
   async function load() {
-    const { resolveEntries } = await import(
-      '@search/services/image-search/entry-resolve'
-    )
-    const { defaultEntryProviders } = await import(
-      '@search/services/image-search/entry-providers'
-    )
-    const { imageSearchRepository } = await import(
-      '@search/repositories/image-search'
-    )
+    const { resolveEntries } =
+      await import('@search/services/image-search/entry-resolve')
+    const { defaultEntryProviders } =
+      await import('@search/services/image-search/entry-providers')
+    const { imageSearchRepository } =
+      await import('@search/repositories/image-search')
     const rows = await imageSearchRepository.findByTitles([TITLE])
     return { resolveEntries, providers: defaultEntryProviders(), rows }
   }

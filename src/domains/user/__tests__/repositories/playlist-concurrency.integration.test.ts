@@ -12,13 +12,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('playlist repository concurrency', () => {
-  let repo: typeof import('@user/repositories/playlist')['playlistRepository']
-  let db: typeof import('@db/client')['db']
+  let repo: (typeof import('@user/repositories/playlist'))['playlistRepository']
+  let db: (typeof import('@db/client'))['db']
   let tables: {
-    user: typeof import('@db/schemas/auth-schema')['user']
-    playlist: typeof import('@db/schemas/playlist')['playlist']
-    playlistLike: typeof import('@db/schemas/playlist-like')['playlistLike']
-    music: typeof import('@db/schemas/music')['music']
+    user: (typeof import('@db/schemas/auth-schema'))['user']
+    playlist: (typeof import('@db/schemas/playlist'))['playlist']
+    playlistLike: (typeof import('@db/schemas/playlist-like'))['playlistLike']
+    music: (typeof import('@db/schemas/music'))['music']
   }
   const musicIds = Array.from({ length: 6 }, (_, i) => 999_030_001 + i)
   const stamp = Date.now()

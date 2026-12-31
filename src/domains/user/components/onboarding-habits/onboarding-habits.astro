@@ -32,18 +32,23 @@ const { userId, links, habits, profile } = Astro.props
   isPanelWide
 >
   <div data-habits>
-    {
-      HABIT_QUESTIONS.map(({ name, label, options }) => (
-        <fieldset class="mt-5.5 min-w-0">
-          <legend class="font-label mb-2.5 text-13 font-semibold">{t(label)}</legend>
-          <div class="grid grid-cols-3 gap-2.5">
-            {options.map((option) => (
-              <ChoiceOption name={name} {...option} label={t(option.label)} isChecked={habits[name] === option.value} />
-            ))}
-          </div>
-        </fieldset>
-      ))
-    }
+    {HABIT_QUESTIONS.map(({ name, label, options }) => (
+      <fieldset class="mt-5.5 min-w-0">
+        <legend class="font-label mb-2.5 text-13 font-semibold">
+          {t(label)}
+        </legend>
+        <div class="grid grid-cols-3 gap-2.5">
+          {options.map((option) => (
+            <ChoiceOption
+              name={name}
+              {...option}
+              label={t(option.label)}
+              isChecked={habits[name] === option.value}
+            />
+          ))}
+        </div>
+      </fieldset>
+    ))}
   </div>
   <ProfileCard slot="panel" habits={habits} profile={profile} />
 </OnboardingStep>

@@ -13,16 +13,22 @@ import { HOME_SECTION_OPTIONS } from '@settings/catalog/pages/home'
 const t = translator(Astro.locals.locale)
 ---
 
-<div inert class="absolute inset-0 grid grid-cols-2 content-center gap-3 p-4 md:px-7">
-  {
-    HOME_SECTION_OPTIONS.map(({ value, label, icon: SectionIcon }) => (
-      <div
-        data-home-section={String(value)}
-        class="border-border-strong bg-surface rounded-editorial flex items-center gap-3 border-2 px-3.5 py-3 md:py-4"
-      >
-        {SectionIcon && <SectionIcon aria-hidden="true" className="text-brand-300 size-5 shrink-0" />}
-        <span class="min-w-0 truncate text-sm font-semibold">{t(label)}</span>
-      </div>
-    ))
-  }
+<div
+  inert
+  class="absolute inset-0 grid grid-cols-2 content-center gap-3 p-4 md:px-7"
+>
+  {HOME_SECTION_OPTIONS.map(({ value, label, icon: SectionIcon }) => (
+    <div
+      data-home-section={String(value)}
+      class="border-border-strong bg-surface rounded-editorial flex items-center gap-3 border-2 px-3.5 py-3 md:py-4"
+    >
+      {SectionIcon && (
+        <SectionIcon
+          aria-hidden="true"
+          className="text-brand-300 size-5 shrink-0"
+        />
+      )}
+      <span class="min-w-0 truncate text-sm font-semibold">{t(label)}</span>
+    </div>
+  ))}
 </div>

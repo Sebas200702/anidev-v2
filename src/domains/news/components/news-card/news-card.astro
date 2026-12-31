@@ -32,7 +32,13 @@ interface Props {
 }
 
 const t = translator(Astro.locals.locale)
-const { story, view = 'row', isCompact = false, isDated = true, level = 'h3' } = Astro.props as Props
+const {
+  story,
+  view = 'row',
+  isCompact = false,
+  isDated = true,
+  level = 'h3',
+} = Astro.props as Props
 const { card, subject } = story
 const drawing = newsDrawing(card.type, card.mainEntity?.type)
 const section = t(newsTabLabel(newsTabOf(card.type, card.mainEntity?.type)))
@@ -42,40 +48,84 @@ const widths = isTile ? [320, 480, 640] : [160]
 const sizes = isTile ? '(min-width: 768px) 240px, 50vw' : '48px'
 ---
 
-{
-  isTile ? (
-    <CardTile title={card.title} href={href} class="w-full">
-      {subject ? (
-        <Picture imageUrl={subject.coverUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" sizes={sizes} widths={widths} />
-      ) : (
-        <span aria-hidden="true" class="flex size-full flex-col items-center justify-center gap-2 p-2">
-          <PixelScene name={drawing.scene} class="w-[86%]" />
-          <span class="card-meta max-w-full">{t(drawing.label)}</span>
-        </span>
+{isTile ? (
+  <CardTile title={card.title} href={href} class="w-full">
+    {subject ? (
+      <Picture
+        imageUrl={subject.coverUrl}
+        alt=""
+        imageStyles="size-full"
+        imgStyles="size-full object-cover"
+        sizes={sizes}
+        widths={widths}
+      />
+    ) : (
+      <span
+        aria-hidden="true"
+        class="flex size-full flex-col items-center justify-center gap-2 p-2"
+      >
+        <PixelScene name={drawing.scene} class="w-[86%]" />
+        <span class="card-meta max-w-full">{t(drawing.label)}</span>
+      </span>
+    )}
+    <p slot="under" class="card-meta whitespace-normal!">
+      {section}
+      {isDated && (
+        <Fragment>
+          {' '}
+          ·{' '}
+          <time datetime={card.publishedAt} data-news-ago="long">
+            {longDate(card.publishedAt, Astro.locals.locale)}
+          </time>
+        </Fragment>
       )}
-      <p slot="under" class="card-meta whitespace-normal!">
-        {section}
-        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt, Astro.locals.locale)}</time></Fragment>}
+    </p>
+    {!isCompact && subject && (
+      <p
+        slot="under"
+        class="card-meta"
+        data-title-en={subject.titleEnglish || undefined}
+        data-title-ja={subject.titleJapanese || undefined}
+      >
+        {subject.name}
       </p>
-      {!isCompact && subject && (
-        <p slot="under" class="card-meta" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</p>
-      )}
-    </CardTile>
-  ) : (
-    <div class="w-full min-w-0 flex-1">
-      <CardRow title={card.title} href={href} level={level === 'h2' ? 2 : 3} arrow>
-        {subject ? (
-          <Picture slot="thumb" imageUrl={subject.coverUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" sizes={sizes} widths={widths} />
-        ) : (
-          <span slot="thumb" class="block w-full p-0.5">
-            <PixelScene name={drawing.scene} class="w-full" />
-          </span>
-        )}
-        <span slot="status" class="card-meta">
-          {section}
-        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt, Astro.locals.locale)}</time></Fragment>}
+    )}
+  </CardTile>
+) : (
+  <div class="w-full min-w-0 flex-1">
+    <CardRow
+      title={card.title}
+      href={href}
+      level={level === 'h2' ? 2 : 3}
+      arrow
+    >
+      {subject ? (
+        <Picture
+          slot="thumb"
+          imageUrl={subject.coverUrl}
+          alt=""
+          imageStyles="size-full"
+          imgStyles="size-full object-cover"
+          sizes={sizes}
+          widths={widths}
+        />
+      ) : (
+        <span slot="thumb" class="block w-full p-0.5">
+          <PixelScene name={drawing.scene} class="w-full" />
         </span>
-      </CardRow>
-    </div>
-  )
-}
+      )}
+      <span slot="status" class="card-meta">
+        {section}
+        {isDated && (
+          <Fragment>
+            {' '}
+            ·{' '}
+            <time datetime={card.publishedAt} data-news-ago="long">
+              {longDate(card.publishedAt, Astro.locals.locale)}
+            </time>
+          </Fragment>
+        )}
+      </span>
+    </CardRow>
+  </div>
+)}

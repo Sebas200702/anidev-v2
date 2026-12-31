@@ -28,9 +28,8 @@ vi.mock('@db/client', () => ({
 }))
 
 const { continueRepository } = await import('@user/repositories/continue')
-const { mangaProgressRepository } = await import(
-  '@user/repositories/manga-progress'
-)
+const { mangaProgressRepository } =
+  await import('@user/repositories/manga-progress')
 
 const entry = {
   mangaId: 13,

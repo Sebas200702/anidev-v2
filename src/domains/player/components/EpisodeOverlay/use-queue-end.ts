@@ -71,7 +71,6 @@ export const useEpisodeQueueEnd = (
   }, [isLookingUp, item])
 
   const hasJustEnded = useRef(status === 'ended')
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on the end, once
   useEffect(() => {
     const justEnded = status === 'ended' && !hasJustEnded.current
     hasJustEnded.current = status === 'ended'

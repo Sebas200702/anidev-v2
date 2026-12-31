@@ -76,10 +76,8 @@
   font-style: normal;
   font-weight: 600;
   font-size: calc(
-    var(--lyric-size) *
-    var(--lyric-tr-ratio) *
-    var(--lyrics-scale, 1) *
-    var(--lyrics-tr-scale, 1)
+    var(--lyric-size) * var(--lyric-tr-ratio) * var(--lyrics-scale, 1) *
+      var(--lyrics-tr-scale, 1)
   );
   line-height: 1.4;
   color: var(--lyrics-tr-color, var(--color-neutral-50));

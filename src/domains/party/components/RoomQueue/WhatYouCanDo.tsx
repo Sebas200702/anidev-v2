@@ -55,10 +55,10 @@ export function WhatYouCanDo({
     )
   return (
     <div className={BOX}>
-      <p className="plate-label mb-2 text-10">
+      <p className="plate-label text-10 mb-2">
         {clientText('What you can do')}
       </p>
-      <ul className="flex flex-col gap-1 text-13">
+      <ul className="text-13 flex flex-col gap-1">
         {PERMISSION_LEVELS.flatMap((level) => {
           const LevelIcon = LEVEL_ICONS[level]
           return PARTY_PERMISSIONS.filter((name) => levels[name] === level).map(

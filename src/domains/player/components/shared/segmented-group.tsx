@@ -17,8 +17,9 @@ export interface ChoiceFieldProps<T extends string> {
 }
 
 /** Props of {@link SegmentedGroup}. */
-export interface SegmentedGroupProps<T extends string>
-  extends ChoiceFieldProps<T> {
+export interface SegmentedGroupProps<
+  T extends string,
+> extends ChoiceFieldProps<T> {
   /** Classes of the surrounding fieldset. */
   groupClassName: string
   /** Classes of every option button. */

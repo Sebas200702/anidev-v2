@@ -27,29 +27,33 @@ const { segments } = Astro.props as Props
 const visible = segments.filter(({ count }) => count > 0)
 ---
 
-{
-  visible.length > 0 && (
-    <div class="flex flex-col gap-4">
-      <div
-        role="img"
-        aria-label={getStatusSummary(segments, Astro.locals.locale)}
-        class="flex h-3 w-full gap-0.5 overflow-hidden rounded-full"
-      >
-        {visible.map(({ key, count }) => (
-          <span class:list={['block h-full min-w-1', STATUS_FILL[key]]} style={`flex: ${count}`} />
-        ))}
-      </div>
-      <ul class="flex flex-wrap gap-x-6 gap-y-2">
-        {visible.map(({ key, label, count }) => (
-          <li class="text-on-surface-muted flex items-center gap-2 text-sm">
-            <span aria-hidden="true" class:list={['size-2.5 rounded-full', STATUS_FILL[key]]} />
-            {catalogLabel(catalogDictionary(Astro.locals.locale), label)}
-            <span class="font-label text-on-surface text-xs tabular-nums">
-              {groupNumber(Astro.locals.locale, count)}
-            </span>
-          </li>
-        ))}
-      </ul>
+{visible.length > 0 && (
+  <div class="flex flex-col gap-4">
+    <div
+      role="img"
+      aria-label={getStatusSummary(segments, Astro.locals.locale)}
+      class="flex h-3 w-full gap-0.5 overflow-hidden rounded-full"
+    >
+      {visible.map(({ key, count }) => (
+        <span
+          class:list={['block h-full min-w-1', STATUS_FILL[key]]}
+          style={`flex: ${count}`}
+        />
+      ))}
     </div>
-  )
-}
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+      {visible.map(({ key, label, count }) => (
+        <li class="text-on-surface-muted flex items-center gap-2 text-sm">
+          <span
+            aria-hidden="true"
+            class:list={['size-2.5 rounded-full', STATUS_FILL[key]]}
+          />
+          {catalogLabel(catalogDictionary(Astro.locals.locale), label)}
+          <span class="font-label text-on-surface text-xs tabular-nums">
+            {groupNumber(Astro.locals.locale, count)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

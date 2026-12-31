@@ -40,9 +40,9 @@ describe.skipIf(!enabled)('system playlists + for you (integration)', () => {
   let pool: PgPool
   let lock: PoolClient | undefined
   let artistId: number
-  let playlistRepository: typeof import('@user/repositories/playlist')['playlistRepository']
-  let forYouService: typeof import('@user/services/for-you')['forYouService']
-  let generateSeasonPlaylists: typeof import('@user/services/system-playlists/season')['generateSeasonPlaylists']
+  let playlistRepository: (typeof import('@user/repositories/playlist'))['playlistRepository']
+  let forYouService: (typeof import('@user/services/for-you'))['forYouService']
+  let generateSeasonPlaylists: (typeof import('@user/services/system-playlists/season'))['generateSeasonPlaylists']
   const users: string[] = []
 
   const newUser = async (label: string) => {

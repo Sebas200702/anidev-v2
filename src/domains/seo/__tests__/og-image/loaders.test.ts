@@ -21,12 +21,10 @@ vi.mock('@music/services/artist-detail', () => ({
   artistDetailService: { getDetail: getArtist },
 }))
 
-const { loadStudioSource, loadMagazineSource } = await import(
-  '@seo/services/og-image/loaders/producer'
-)
-const { loadArtistSource } = await import(
-  '@seo/services/og-image/loaders/music'
-)
+const { loadStudioSource, loadMagazineSource } =
+  await import('@seo/services/og-image/loaders/producer')
+const { loadArtistSource } =
+  await import('@seo/services/og-image/loaders/music')
 const { OgNotFoundError } = await import('@seo/services/og-image')
 const { InfraError } = await import('@shared/errors/app-error')
 const { ErrorCodes } = await import('@shared/errors/codes')

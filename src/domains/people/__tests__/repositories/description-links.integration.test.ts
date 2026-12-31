@@ -32,7 +32,7 @@ const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('descriptionLinksRepository (integration)', () => {
   let pool: PgPool
-  let repository: typeof import('@people/repositories/description-links')['descriptionLinksRepository']
+  let repository: (typeof import('@people/repositories/description-links'))['descriptionLinksRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

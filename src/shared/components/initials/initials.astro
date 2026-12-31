@@ -22,4 +22,6 @@ interface Props {
 const { name } = Astro.props as Props
 ---
 
-<span aria-hidden="true" class="media-initials"><span data-letters={getInitials(name)}></span></span>
+<span aria-hidden="true" class="media-initials">
+  <span data-letters={getInitials(name)}></span>
+</span>

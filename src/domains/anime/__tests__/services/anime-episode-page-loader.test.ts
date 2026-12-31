@@ -27,9 +27,8 @@ vi.mock('@anime/services/anime-full', () => ({
 }))
 
 const { animeNotFound } = await import('@anime/errors')
-const { loadEpisodePage } = await import(
-  '@anime/services/anime-episodes/page-loader'
-)
+const { loadEpisodePage } =
+  await import('@anime/services/anime-episodes/page-loader')
 
 const input = { malId: 1, episodeNumber: 2 }
 

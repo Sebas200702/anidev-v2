@@ -22,23 +22,45 @@ const { stats } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 ---
 
-<section aria-labelledby="about-hero-heading" class="relative isolate grid items-center gap-10 overflow-x-clip py-10 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
-  <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute -top-2 -left-2 -z-10 text-[clamp(120px,22vw,300px)] leading-none font-black whitespace-nowrap opacity-[0.06] select-none">概要</span>
+<section
+  aria-labelledby="about-hero-heading"
+  class="relative isolate grid items-center gap-10 overflow-x-clip py-10 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14"
+>
+  <span
+    aria-hidden="true"
+    lang="ja"
+    class="text-editorial-accent pointer-events-none absolute -top-2 -left-2 -z-10 text-[clamp(120px,22vw,300px)] leading-none font-black whitespace-nowrap opacity-[0.06] select-none"
+  >
+    概要
+  </span>
   <div class="flex min-w-0 flex-col gap-6">
     <p class="kicker">{t('About AniDev')}</p>
-    <h1 id="about-hero-heading" class="font-heading text-on-surface text-[clamp(34px,5.4vw,68px)] leading-[1.04] font-bold tracking-tight text-balance">
+    <h1
+      id="about-hero-heading"
+      class="font-heading text-on-surface text-[clamp(34px,5.4vw,68px)] leading-[1.04] font-bold tracking-tight text-balance"
+    >
       {t('Every anime, manga and song,')}
       <span class="text-editorial-ink block">{t('in one open catalog.')}</span>
     </h1>
     <p class="text-on-surface-muted max-w-[56ch] text-lg leading-relaxed text-pretty">
-      {t('Discover what to watch, read and listen to, then play it without leaving the page. Free, ad-free and open source.')}
+      {t(
+        'Discover what to watch, read and listen to, then play it without leaving the page. Free, ad-free and open source.'
+      )}
     </p>
     {stats.length > 0 && (
-      <ul aria-label={t('The catalog in numbers')} class="border-border grid grid-cols-2 gap-px overflow-hidden rounded-editorial border bg-border sm:grid-cols-4">
+      <ul
+        aria-label={t('The catalog in numbers')}
+        class="border-border grid grid-cols-2 gap-px overflow-hidden rounded-editorial border bg-border sm:grid-cols-4"
+      >
         {stats.map(({ value, label, href }) => (
           <li class="bg-surface-raised">
-            <a href={href} class="focus-visible:outline-focus hover:bg-surface-overlay flex min-h-20 flex-col justify-center gap-1 px-4 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2">
-              <b class="font-label text-on-surface text-2xl leading-none tabular-nums md:text-28">{localizeNumber(Astro.locals.locale, value)}</b>
+            <a
+              href={href}
+              class="focus-visible:outline-focus hover:bg-surface-overlay flex min-h-20 flex-col justify-center gap-1 px-4 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              <b class="font-label text-on-surface text-2xl leading-none tabular-nums md:text-28">
+                {localizeNumber(Astro.locals.locale, value)}
+              </b>
               <span class="plate-label">{t(label)}</span>
             </a>
           </li>
@@ -46,8 +68,18 @@ const t = translator(Astro.locals.locale)
       </ul>
     )}
     <div class="flex flex-wrap gap-3.5">
-      <a href="/search/anime" class="button-primary">{t('Start browsing')}<Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" /></a>
-      <a href={ABOUT_REPO_URL} rel="noopener noreferrer" class="button-secondary"><Icon icon={IconBrandGithub} aria-hidden="true" class="size-4.5" />{t('View the code')}</a>
+      <a href="/search/anime" class="button-primary">
+        {t('Start browsing')}
+        <Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" />
+      </a>
+      <a
+        href={ABOUT_REPO_URL}
+        rel="noopener noreferrer"
+        class="button-secondary"
+      >
+        <Icon icon={IconBrandGithub} aria-hidden="true" class="size-4.5" />
+        {t('View the code')}
+      </a>
     </div>
   </div>
   <div class="flex justify-center">

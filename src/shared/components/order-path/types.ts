@@ -24,7 +24,7 @@ export type OrderPathShape = 'poster' | 'disc'
 
 /** A component drawn under one node, with its props. */
 export interface OrderStepCard {
-  // biome-ignore lint/suspicious/noExplicitAny: each component has its own props
+  // eslint-disable-next-line typescript/no-explicit-any -- each component has its own props
   component: (props: any) => unknown
   props: Record<string, unknown>
 }

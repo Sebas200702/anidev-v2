@@ -35,9 +35,8 @@ describe.skipIf(!enabled)(
       pool = new Pool({ connectionString: process.env.DATABASE_URL })
       const { db } = await import('@db/client')
       const { anime } = await import('@db/schemas/anime')
-      const { safeAnimeFloor } = await import(
-        '@anime/repositories/parental-floor'
-      )
+      const { safeAnimeFloor } =
+        await import('@anime/repositories/parental-floor')
       const { and } = await import('drizzle-orm')
       newIds = async (extra, order, limit) => {
         const rows = await db

@@ -37,49 +37,69 @@ const aired = localizeDate(Astro.locals.locale, episode.aired)
     class="group rounded-editorial focus-visible:outline-focus list-view:flex-row list-view:items-center list-view:gap-3 list-view:p-2 list-view:pr-15 list-view:hover:bg-surface-raised list-view:aria-[current=true]:shadow-[inset_2px_0_0_var(--color-brand-400)] flex flex-col gap-2 focus-visible:outline-2"
   >
     <span class="card-frame list-view:shrink-0 list-view:[filter:none]!">
-      <span data-spoiler="thumb" class="card-art card-wide list-view:w-24 list-view:md:w-32 list-view:rounded-[2px] list-view:[clip-path:none]!">
+      <span
+        data-spoiler="thumb"
+        class="card-art card-wide list-view:w-24 list-view:md:w-32 list-view:rounded-[2px] list-view:[clip-path:none]!"
+      >
         <Picture
           imageUrl={episode.imageUrl}
           smallImageUrl={toLqipUrl(episode.imageUrl)}
           sizes="(min-width: 768px) 320px, 100vw"
           widths={[320, 480, 640, 960]}
           alt={episode.altImageText}
-          imageStyles={isLocked ? 'size-full opacity-40 grayscale' : 'size-full'}
+          imageStyles={
+            isLocked ? 'size-full opacity-40 grayscale' : 'size-full'
+          }
         />
         {episode.duration && (
-          <span class="card-chip card-chip-end list-view:hidden">{episode.duration}</span>
+          <span class="card-chip card-chip-end list-view:hidden">
+            {episode.duration}
+          </span>
         )}
-        <span data-continue-bar hidden aria-hidden="true" class="list-view:inset-x-1 list-view:bottom-1 absolute inset-x-2 bottom-1 h-0.5 bg-neutral-50/30">
+        <span
+          data-continue-bar
+          hidden
+          aria-hidden="true"
+          class="list-view:inset-x-1 list-view:bottom-1 absolute inset-x-2 bottom-1 h-0.5 bg-neutral-50/30"
+        >
           <span data-continue-fill class="block h-full bg-neutral-50"></span>
         </span>
       </span>
     </span>
     <span class="flex min-w-0 flex-col items-start gap-1">
-      <span data-spoiler="title" class:list={['card-title line-clamp-2', isLocked && 'text-on-surface-muted!']}>
+      <span
+        data-spoiler="title"
+        class:list={[
+          'card-title line-clamp-2',
+          isLocked && 'text-on-surface-muted!',
+        ]}
+      >
         {episode.title || t('Episode {number}', { number: episode.number })}
       </span>
       <span class="card-meta list-view:whitespace-normal! max-w-full">
         EP {episode.number}
         {aired && !isLocked && <> · {aired}</>}
-        {episode.duration && <span class="list-view:inline hidden"> · {episode.duration}</span>}
+        {episode.duration && (
+          <span class="list-view:inline hidden"> · {episode.duration}</span>
+        )}
       </span>
       {isLocked && <ComingSoon release={episode.release} />}
     </span>
   </Tag>
   {!isLocked && (
-  <div class="list-view:bottom-0 list-view:left-auto list-view:flex list-view:aspect-auto list-view:items-center pointer-events-none absolute inset-x-0 top-0 aspect-video">
-    <QueueAddButton
-      request={{
-        kind: 'episode',
-        malId,
-        number: episode.number,
-        title: episode.title || undefined,
-        animeTitle,
-        artworkUrl: episode.imageUrl || undefined,
-      }}
-      variant="overlay"
-      class="list-view:static list-view:mr-2 list-view:size-11 list-view:border-transparent list-view:bg-transparent list-view:text-on-surface-muted list-view:pointer-fine:opacity-100 pointer-events-auto absolute top-2 right-2"
-    />
-  </div>
+    <div class="list-view:bottom-0 list-view:left-auto list-view:flex list-view:aspect-auto list-view:items-center pointer-events-none absolute inset-x-0 top-0 aspect-video">
+      <QueueAddButton
+        request={{
+          kind: 'episode',
+          malId,
+          number: episode.number,
+          title: episode.title || undefined,
+          animeTitle,
+          artworkUrl: episode.imageUrl || undefined,
+        }}
+        variant="overlay"
+        class="list-view:static list-view:mr-2 list-view:size-11 list-view:border-transparent list-view:bg-transparent list-view:text-on-surface-muted list-view:pointer-fine:opacity-100 pointer-events-auto absolute top-2 right-2"
+      />
+    </div>
   )}
 </li>

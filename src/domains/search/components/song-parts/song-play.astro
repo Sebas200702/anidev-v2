@@ -23,7 +23,12 @@ interface Props {
 const { audioUrl, title, artist, coverUrl } = Astro.props as Props
 ---
 
-<ThemeCardPlay audioUrl={audioUrl} title={title} artist={artist} coverUrl={coverUrl} />
+<ThemeCardPlay
+  audioUrl={audioUrl}
+  title={title}
+  artist={artist}
+  coverUrl={coverUrl}
+/>
 
 <script>
   // One delegated listener drives every play button on the page (shared

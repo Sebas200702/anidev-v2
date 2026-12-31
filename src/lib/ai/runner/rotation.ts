@@ -15,8 +15,7 @@ export const DEFAULT_TIMEOUT_MS = 30_000
 const DEFAULT_MIN_ATTEMPT_MS = 3_000
 
 export type Rotation<T> = { attempts: number } & (
-  | { model: ActiveModel; output: T; usage: AiUsage }
-  | { code: AiFailureCode }
+  { model: ActiveModel; output: T; usage: AiUsage } | { code: AiFailureCode }
 )
 
 const budgetOf = <I>(job: AiJob<I>, startedAt: number): Budget => ({

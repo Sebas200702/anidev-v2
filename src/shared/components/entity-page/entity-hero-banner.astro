@@ -9,15 +9,8 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { bannerSizes } from '@components/picture/priority'
-import {
-  toLqipUrl,
-  toMediaSrcSet,
-  toNoStandInUrl,
-} from '@utils/media-variant'
-import {
-  ENTITY_BANNER_ART_WIDTHS,
-  ENTITY_BANNER_WIDTHS,
-} from './constants'
+import { toLqipUrl, toMediaSrcSet, toNoStandInUrl } from '@utils/media-variant'
+import { ENTITY_BANNER_ART_WIDTHS, ENTITY_BANNER_WIDTHS } from './constants'
 
 interface Props {
   bannerUrl?: string
@@ -29,27 +22,30 @@ interface Props {
   initials?: string
 }
 
-const { bannerUrl: source, isBackdropArt, isTintSource = false, initials } = Astro.props as Props
+const {
+  bannerUrl: source,
+  isBackdropArt,
+  isTintSource = false,
+  initials,
+} = Astro.props as Props
 const bannerUrl = source && initials ? toNoStandInUrl(source) : source
 const sizes = bannerSizes(bannerUrl ?? '')
-const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WIDTHS
+const bannerWidths = isBackdropArt
+  ? ENTITY_BANNER_ART_WIDTHS
+  : ENTITY_BANNER_WIDTHS
 ---
 
-{
-  /* Same candidates as the <Picture>s below, so the preloaded copy is the one drawn. */
-}
-{
-  bannerUrl && (
-    <link
-      rel="preload"
-      as="image"
-      href={bannerUrl}
-      imagesrcset={toMediaSrcSet(bannerUrl, bannerWidths)}
-      imagesizes={sizes}
-      fetchpriority="high"
-    />
-  )
-}
+{/* Same candidates as the <Picture>s below, so the preloaded copy is the one drawn. */}
+{bannerUrl && (
+  <link
+    rel="preload"
+    as="image"
+    href={bannerUrl}
+    imagesrcset={toMediaSrcSet(bannerUrl, bannerWidths)}
+    imagesizes={sizes}
+    fetchpriority="high"
+  />
+)}
 <div
   data-art
   data-tint-art={isTintSource ? '' : 'fallback'}
@@ -60,33 +56,27 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
       : 'from-brand-900/50 via-surface-raised to-surface-raised bg-linear-to-br',
   ]}
 >
-  {
-    bannerUrl ? (
-      <Picture
-        imageUrl={bannerUrl}
-        smallImageUrl={toLqipUrl(bannerUrl)}
-        sizes={sizes}
-        widths={bannerWidths}
-        imageStyles={
-          isBackdropArt
-            ? 'h-full w-full scale-125 opacity-60 blur-md'
-            : 'h-full w-full'
-        }
-        fit={isBackdropArt ? 'object-cover object-top' : undefined}
-        alt=""
-        isBanner
-        placeholder={initials ? false : undefined}
-      />
-    ) : (
-      <div
-        aria-hidden="true"
-        class="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_oklab,var(--color-brand-400)_9%,transparent)_14px_15px)] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
-      />
-    )
-  }
-  <div
-    aria-hidden="true"
-    class="absolute inset-0 bg-(image:--fade-hero)"
-  >
-  </div>
+  {bannerUrl ? (
+    <Picture
+      imageUrl={bannerUrl}
+      smallImageUrl={toLqipUrl(bannerUrl)}
+      sizes={sizes}
+      widths={bannerWidths}
+      imageStyles={
+        isBackdropArt
+          ? 'h-full w-full scale-125 opacity-60 blur-md'
+          : 'h-full w-full'
+      }
+      fit={isBackdropArt ? 'object-cover object-top' : undefined}
+      alt=""
+      isBanner
+      placeholder={initials ? false : undefined}
+    />
+  ) : (
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_oklab,var(--color-brand-400)_9%,transparent)_14px_15px)] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
+    />
+  )}
+  <div aria-hidden="true" class="absolute inset-0 bg-(image:--fade-hero)"></div>
 </div>

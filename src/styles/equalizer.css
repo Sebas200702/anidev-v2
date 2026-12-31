@@ -27,20 +27,32 @@
   color: var(--color-brand-400);
   background:
     linear-gradient(
-      color-mix(in oklab, currentColor calc(var(--eq-pa) * 100%), transparent),
-      color-mix(in oklab, currentColor calc(var(--eq-pa) * 100%), transparent)
-    )
-    0 100% / var(--eq-w) 50% no-repeat,
+        color-mix(
+          in oklab,
+          currentColor calc(var(--eq-pa) * 100%),
+          transparent
+        ),
+        color-mix(in oklab, currentColor calc(var(--eq-pa) * 100%), transparent)
+      )
+      0 100% / var(--eq-w) 50% no-repeat,
     linear-gradient(
-      color-mix(in oklab, currentColor calc(var(--eq-pb) * 100%), transparent),
-      color-mix(in oklab, currentColor calc(var(--eq-pb) * 100%), transparent)
-    )
-    var(--eq-step) 100% / var(--eq-w) 100% no-repeat,
+        color-mix(
+          in oklab,
+          currentColor calc(var(--eq-pb) * 100%),
+          transparent
+        ),
+        color-mix(in oklab, currentColor calc(var(--eq-pb) * 100%), transparent)
+      )
+      var(--eq-step) 100% / var(--eq-w) 100% no-repeat,
     linear-gradient(
-      color-mix(in oklab, currentColor calc(var(--eq-pc) * 100%), transparent),
-      color-mix(in oklab, currentColor calc(var(--eq-pc) * 100%), transparent)
-    )
-    calc(2 * var(--eq-step)) 100% / var(--eq-w) 67% no-repeat;
+        color-mix(
+          in oklab,
+          currentColor calc(var(--eq-pc) * 100%),
+          transparent
+        ),
+        color-mix(in oklab, currentColor calc(var(--eq-pc) * 100%), transparent)
+      )
+      calc(2 * var(--eq-step)) 100% / var(--eq-w) 67% no-repeat;
 }
 
 @media (prefers-reduced-motion: no-preference) {

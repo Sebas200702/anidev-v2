@@ -21,16 +21,14 @@ const { voices, showLanguage = false } = Astro.props as Props
 ---
 
 <ul data-view="list" class={ENTITY_ROW_LIST}>
-  {
-    voices.map((voice) => (
-      <li class="min-w-0">
-        <MediaRow
-          title={formatPersonName(voice.character.name)}
-          href={buildCharacterHref(voice.character)}
-          imageUrl={voice.character.imageUrl}
-          meta={getRoleLine(voice, showLanguage, Astro.locals.locale)}
-        />
-      </li>
-    ))
-  }
+  {voices.map((voice) => (
+    <li class="min-w-0">
+      <MediaRow
+        title={formatPersonName(voice.character.name)}
+        href={buildCharacterHref(voice.character)}
+        imageUrl={voice.character.imageUrl}
+        meta={getRoleLine(voice, showLanguage, Astro.locals.locale)}
+      />
+    </li>
+  ))}
 </ul>

@@ -21,4 +21,10 @@ const label = words.text(kind)
 const total = count && localizeRowMeta(words, count)
 ---
 
-<MediaRow title={row.title} href={row.href ?? ''} imageUrl={row.imageUrl} badge={label} meta={total} />
+<MediaRow
+  title={row.title}
+  href={row.href ?? ''}
+  imageUrl={row.imageUrl}
+  badge={label}
+  meta={total}
+/>

@@ -32,54 +32,62 @@ const { side, aspect, card, fallback, spoilers = false } = Astro.props as Props
 const Chevron = side === 'previous' ? IconChevronLeft : IconChevronRight
 const t = translator(Astro.locals.locale)
 const sideLabel = side === 'previous' ? t('Previous') : t('Next')
-const box = 'border-border flex min-h-20 min-w-0 items-center gap-3 border-b p-2 sm:min-h-26'
+const box =
+  'border-border flex min-h-20 min-w-0 items-center gap-3 border-b p-2 sm:min-h-26'
 const chevron = 'text-on-surface-muted size-4 flex-none'
 ---
 
 <div class="contents" data-nav-side={side}>
-    <a
-      href={card?.href}
-      hidden={!card}
-      aria-label={`${sideLabel}: ${card?.title ?? ''}`}
+  <a
+    href={card?.href}
+    hidden={!card}
+    aria-label={`${sideLabel}: ${card?.title ?? ''}`}
+    class:list={[
+      box,
+      'hover:bg-surface-raised focus-visible:outline-focus rounded-editorial focus-visible:outline-2 focus-visible:-outline-offset-2',
+    ]}
+  >
+    <span
+      data-nav-thumb
+      data-spoiler={spoilers ? 'thumb' : undefined}
       class:list={[
-        box,
-        'hover:bg-surface-raised focus-visible:outline-focus rounded-editorial focus-visible:outline-2 focus-visible:-outline-offset-2',
+        'bg-surface relative flex-none overflow-hidden rounded-editorial',
+        NAV_THUMB_CLASSES[aspect],
       ]}
     >
+      {card?.imageUrl ? (
+        <Picture
+          imageUrl={toSizedMediaUrl(card.imageUrl, 160)}
+          alt=""
+          imageStyles="size-full"
+        />
+      ) : (
+        <MediaPlaceholder
+          kind={getArtworkFrame(aspect).placeholder}
+          tier="small"
+        />
+      )}
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span
-        data-nav-thumb
-        data-spoiler={spoilers ? 'thumb' : undefined}
-        class:list={[
-          'bg-surface relative flex-none overflow-hidden rounded-editorial',
-          NAV_THUMB_CLASSES[aspect],
-        ]}
+        data-nav-title
+        data-spoiler={spoilers ? 'title' : undefined}
+        class="card-title line-clamp-2"
       >
-        {card?.imageUrl ? (
-          <Picture
-            imageUrl={toSizedMediaUrl(card.imageUrl, 160)}
-            alt=""
-            imageStyles="size-full"
-          />
-        ) : (
-          <MediaPlaceholder kind={getArtworkFrame(aspect).placeholder} tier="small" />
-        )}
+        {card?.title}
       </span>
-      <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span
-          data-nav-title
-          data-spoiler={spoilers ? 'title' : undefined}
-          class="card-title line-clamp-2"
-        >{card?.title}</span>
-        <span data-nav-label class="card-meta">
-          {card?.label}
-        </span>
-      </span>
-      <Icon icon={Chevron} class={chevron} aria-hidden="true" />
-    </a>
-    <span data-nav-empty hidden={!!card} class={box} aria-disabled="true">
-      <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="card-meta">{sideLabel}</span>
-        <span class="font-heading text-on-surface-muted text-sm font-bold">{fallback}</span>
+      <span data-nav-label class="card-meta">
+        {card?.label}
       </span>
     </span>
+    <Icon icon={Chevron} class={chevron} aria-hidden="true" />
+  </a>
+  <span data-nav-empty hidden={!!card} class={box} aria-disabled="true">
+    <span class="flex min-w-0 flex-1 flex-col gap-1">
+      <span class="card-meta">{sideLabel}</span>
+      <span class="font-heading text-on-surface-muted text-sm font-bold">
+        {fallback}
+      </span>
+    </span>
+  </span>
 </div>

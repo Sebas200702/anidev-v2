@@ -21,24 +21,54 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 const [lead, ...rest] = (Astro.props as Props).songs
-const rows = mapSearchResultRows({ type: 'music', list: rest.slice(0, 4), total: 4 })
-const credit = [lead.artists.map(({ name }) => name).join(', '), lead.anime?.title].filter(Boolean).join(' · ')
+const rows = mapSearchResultRows({
+  type: 'music',
+  list: rest.slice(0, 4),
+  total: 4,
+})
+const credit = [
+  lead.artists.map(({ name }) => name).join(', '),
+  lead.anime?.title,
+]
+  .filter(Boolean)
+  .join(' · ')
 ---
 
-<section aria-labelledby="welcome-listen-heading" class="page-gutter mx-auto grid w-full max-w-[90rem] items-start gap-8 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+<section
+  aria-labelledby="welcome-listen-heading"
+  class="page-gutter mx-auto grid w-full max-w-[90rem] items-start gap-8 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]"
+>
   <div class="flex min-w-0 flex-col gap-6">
-    <WelcomeHead id="welcome-listen-heading" kicker={t('Listen')} title={t('The openings you never skip.')}>
+    <WelcomeHead
+      id="welcome-listen-heading"
+      kicker={t('Listen')}
+      title={t('The openings you never skip.')}
+    >
       <p>{t('Openings and endings, with audio or video.')}</p>
       <p>{t('Synced lyrics where available.')}</p>
     </WelcomeHead>
-    <a href={buildCatalogHref('music', lead.id, lead.title)} class="focus-visible:outline-focus flex flex-col gap-2 focus-visible:outline-2">
-      <WelcomeArt src={lead.coverUrl} alt="" width={512} height={512} sizes="(min-width: 64rem) 32rem, 92vw" class="aspect-square w-full" />
+    <a
+      href={buildCatalogHref('music', lead.id, lead.title)}
+      class="focus-visible:outline-focus flex flex-col gap-2 focus-visible:outline-2"
+    >
+      <WelcomeArt
+        src={lead.coverUrl}
+        alt=""
+        width={512}
+        height={512}
+        sizes="(min-width: 64rem) 32rem, 92vw"
+        class="aspect-square w-full"
+      />
       <b class="font-heading text-2xl">{lead.title}</b>
       <span class="text-on-surface-muted">{credit}</span>
     </a>
   </div>
   {rest.length > 0 && <SongWall songs={rest.slice(0, 9)} />}
   <ul class="grid grid-cols-2 gap-3 lg:hidden">
-    {rows.map((row) => <li class="flex min-w-0"><SearchSongTile row={row} sizes="46vw" /></li>)}
+    {rows.map((row) => (
+      <li class="flex min-w-0">
+        <SearchSongTile row={row} sizes="46vw" />
+      </li>
+    ))}
   </ul>
 </section>

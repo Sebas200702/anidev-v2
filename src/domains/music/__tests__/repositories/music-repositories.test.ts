@@ -21,12 +21,10 @@ await vi.hoisted(() => import('@/test-utils/select-db-env'))
 const { animeMusicRepository } = await import('@music/repositories/anime-music')
 const { musicRepository } = await import('@music/repositories/music')
 const { musicListRepository } = await import('@music/repositories/music-list')
-const { musicRelationRepository } = await import(
-  '@music/repositories/music-relation'
-)
-const { musicVersionRepository } = await import(
-  '@music/repositories/music-version'
-)
+const { musicRelationRepository } =
+  await import('@music/repositories/music-relation')
+const { musicVersionRepository } =
+  await import('@music/repositories/music-version')
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -76,7 +74,9 @@ describe('musicRepository', () => {
   })
 
   it('wraps async rejections as DB_ERROR (missing-await regression)', async () => {
-    select.mockReturnValue(Promise.reject(new Error('connection lost')))
+    const lost = Promise.reject(new Error('connection lost'))
+    lost.catch(() => {})
+    select.mockReturnValue(lost)
     await expect(musicRepository.findByType('OP')).rejects.toMatchObject({
       code: ErrorCodes.DB_ERROR,
     })

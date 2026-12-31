@@ -121,7 +121,7 @@ export function RoomQueue() {
         </button>
       )}
       {isHost ? (
-        <p className="text-on-surface-subtle hidden shrink-0 text-13 md:block">
+        <p className="text-on-surface-subtle text-13 hidden shrink-0 md:block">
           {describeRules(rolePermissions.listener.add, djs)}{' '}
           <RulesButton className="text-editorial-ink focus-visible:outline-focus cursor-pointer underline underline-offset-4 focus-visible:outline-2">
             {clientText('Change permissions')}

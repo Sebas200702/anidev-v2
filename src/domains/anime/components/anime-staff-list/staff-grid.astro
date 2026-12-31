@@ -32,7 +32,13 @@ const columns = isRow
     )
     return (
       <li class="flex min-w-0">
-        <PortraitCard name={formatPersonName(person.name)} href={buildPersonHref(person)} imageUrl={person.imageUrl} meta={meta} detail={detail} />
+        <PortraitCard
+          name={formatPersonName(person.name)}
+          href={buildPersonHref(person)}
+          imageUrl={person.imageUrl}
+          meta={meta}
+          detail={detail}
+        />
       </li>
     )
   })}

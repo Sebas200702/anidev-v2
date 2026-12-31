@@ -22,19 +22,45 @@ const PLACES = [
   'bottom-0 left-[8%] rotate-3 max-lg:hidden',
   'right-[8%] bottom-0 -rotate-3 max-lg:hidden',
 ]
-const LINK = 'focus-visible:outline-focus absolute block focus-visible:outline-2'
+const LINK =
+  'focus-visible:outline-focus absolute block focus-visible:outline-2'
 ---
 
 <ul class="relative aspect-[76/54] w-full">
   <li class="contents">
-    <a href={lead.href} class:list={[LINK, 'top-[2%] left-[27%] z-1 w-[46%] lg:top-[9%] lg:left-[31%] lg:w-[38%]']}>
-      <WelcomeArt src={lead.coverUrl} alt={t('{title}, manga', { title: lead.title })} width={480} height={720} sizes="(min-width: 64rem) 22vw, 46vw" fit="object-contain" class="wl-lift aspect-[2/3]" />
+    <a
+      href={lead.href}
+      class:list={[
+        LINK,
+        'top-[2%] left-[27%] z-1 w-[46%] lg:top-[9%] lg:left-[31%] lg:w-[38%]',
+      ]}
+    >
+      <WelcomeArt
+        src={lead.coverUrl}
+        alt={t('{title}, manga', { title: lead.title })}
+        width={480}
+        height={720}
+        sizes="(min-width: 64rem) 22vw, 46vw"
+        fit="object-contain"
+        class="wl-lift aspect-[2/3]"
+      />
     </a>
   </li>
   {around.slice(0, PLACES.length).map((manga, index) => (
     <li class="contents">
-      <a href={manga.href} class:list={[LINK, 'w-[26%] lg:w-[22%]', PLACES[index]]}>
-        <WelcomeArt src={manga.coverUrl} alt={t('{title}, manga', { title: manga.title })} width={320} height={480} sizes="(min-width: 64rem) 13vw, 28vw" fit="object-contain" class="wl-lift aspect-[2/3]" />
+      <a
+        href={manga.href}
+        class:list={[LINK, 'w-[26%] lg:w-[22%]', PLACES[index]]}
+      >
+        <WelcomeArt
+          src={manga.coverUrl}
+          alt={t('{title}, manga', { title: manga.title })}
+          width={320}
+          height={480}
+          sizes="(min-width: 64rem) 13vw, 28vw"
+          fit="object-contain"
+          class="wl-lift aspect-[2/3]"
+        />
       </a>
     </li>
   ))}

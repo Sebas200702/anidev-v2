@@ -27,7 +27,10 @@
  * @see {@link initCarousel}
  */
 import { translator } from '@shared/i18n/translate'
-import type { CarouselItem as CarouselItemData, CarouselTheme } from '@anime/types'
+import type {
+  CarouselItem as CarouselItemData,
+  CarouselTheme,
+} from '@anime/types'
 import CarouselItem from './carousel-item/carousel-item.astro'
 import CarouselRail from './carousel-rail.astro'
 import { AUTOPLAY_INTERVAL_MS, CAROUSEL_ID } from './consts'
@@ -67,25 +70,26 @@ const t = translator(Astro.locals.locale)
   aria-label={t('Featured anime')}
 >
   <div class="grid md:absolute md:inset-0 md:block">
-    {
-      items.map((item, index) => (
-        <div
-          class="col-start-1 row-start-1 transition-opacity duration-700 md:absolute md:inset-0"
-          class:list={{
-            'opacity-100 z-10': index === 0,
-            'opacity-0 z-0 pointer-events-none': index !== 0,
-          }}
-          aria-hidden={index !== 0}
-          inert={index !== 0}
-          aria-roledescription="slide"
-          aria-label={t('{index} of {total}', { index: index + 1, total: items.length })}
-          data-carousel-slide
-          data-index={index}
-        >
-          <CarouselItem item={item} theme={theme} priority={index === 0} />
-        </div>
-      ))
-    }
+    {items.map((item, index) => (
+      <div
+        class="col-start-1 row-start-1 transition-opacity duration-700 md:absolute md:inset-0"
+        class:list={{
+          'opacity-100 z-10': index === 0,
+          'opacity-0 z-0 pointer-events-none': index !== 0,
+        }}
+        aria-hidden={index !== 0}
+        inert={index !== 0}
+        aria-roledescription="slide"
+        aria-label={t('{index} of {total}', {
+          index: index + 1,
+          total: items.length,
+        })}
+        data-carousel-slide
+        data-index={index}
+      >
+        <CarouselItem item={item} theme={theme} priority={index === 0} />
+      </div>
+    ))}
   </div>
 
   {items.length > 1 && <CarouselRail items={items} />}

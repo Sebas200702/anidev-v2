@@ -19,9 +19,9 @@ const GENRE = 999_004_201
 
 describe.skipIf(!enabled)('anime carousel (integration)', () => {
   let pool: PgPool
-  let carousel: typeof import('@anime/repositories/anime-carousel')['animeCarouselRepository']
-  let taxonomy: typeof import('@anime/repositories/anime-taxonomy')['animeTaxonomyRepository']
-  let media: typeof import('@media/repositories/anime-media')['animeMediaRepository']
+  let carousel: (typeof import('@anime/repositories/anime-carousel'))['animeCarouselRepository']
+  let taxonomy: (typeof import('@anime/repositories/anime-taxonomy'))['animeTaxonomyRepository']
+  let media: (typeof import('@media/repositories/anime-media'))['animeMediaRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

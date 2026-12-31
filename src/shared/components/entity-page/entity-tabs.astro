@@ -39,30 +39,28 @@ const items = tabs.map((tab) => ({
   watchTabBars()
 </script>
 
-{
-  tabs.length > 1 && (
-    <nav aria-label={label} data-scroll-tabs class="border-border border-b">
-      <ul data-tab-bar class="-mb-px flex gap-1 overflow-x-auto">
-        {items.map(({ id, label: tabLabel, href, count, Icon }) => (
-          <li class="shrink-0">
-            <a
-              href={href}
-              aria-current={id === activeTab ? 'page' : undefined}
-              class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
-            >
-              <Icon
-                aria-hidden="true"
-                className="size-4 shrink-0"
-                strokeWidth={2}
-              />
-              {tabLabel}
-              {count !== undefined && (
-                <span class="text-on-surface-subtle font-normal">{count}</span>
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
+{tabs.length > 1 && (
+  <nav aria-label={label} data-scroll-tabs class="border-border border-b">
+    <ul data-tab-bar class="-mb-px flex gap-1 overflow-x-auto">
+      {items.map(({ id, label: tabLabel, href, count, Icon }) => (
+        <li class="shrink-0">
+          <a
+            href={href}
+            aria-current={id === activeTab ? 'page' : undefined}
+            class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            <Icon
+              aria-hidden="true"
+              className="size-4 shrink-0"
+              strokeWidth={2}
+            />
+            {tabLabel}
+            {count !== undefined && (
+              <span class="text-on-surface-subtle font-normal">{count}</span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

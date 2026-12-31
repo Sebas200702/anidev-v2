@@ -26,12 +26,10 @@ export const usePan = (
   anchorKey: string
 ) => {
   const [pan, setPan] = useState<Point>({ x: 0, y: 0 })
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-anchor on key
   useEffect(() => {
     setPan(getTopPan(content.height * zoom, viewport.height))
   }, [anchorKey, viewport.height, content.height])
   // An external reset to the fit (bar ticket, minimap pill) must re-anchor too.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only the zoom reset matters
   useEffect(() => {
     if (zoom === 1) setPan(getTopPan(content.height, viewport.height))
   }, [zoom])

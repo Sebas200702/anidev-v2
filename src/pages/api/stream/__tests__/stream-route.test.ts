@@ -31,9 +31,8 @@ vi.mock('@streaming/services/streaming', () => ({
   streamingService: { handleStreamRequest },
 }))
 
-const { GET: streamRoute, OPTIONS: optionsRoute } = await import(
-  '@/pages/api/stream/[...path]'
-)
+const { GET: streamRoute, OPTIONS: optionsRoute } =
+  await import('@/pages/api/stream/[...path]')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 

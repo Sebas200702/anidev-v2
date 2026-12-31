@@ -37,7 +37,7 @@ export function LyricsList(props: Readonly<LyricsListProps>) {
     <div
       ref={props.scrollRef}
       data-karaoke-lyrics={props.isKaraoke || undefined}
-      className="relative flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] overflow-y-auto px-8 py-3 [scrollbar-width:none] data-[karaoke-lyrics]:mb-24 max-sm:px-4"
+      className="relative flex-1 [scrollbar-width:none] overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] px-8 py-3 data-[karaoke-lyrics]:mb-24 max-sm:px-4"
     >
       <ol
         className={`mx-auto flex flex-col gap-2.5 ${
@@ -45,7 +45,7 @@ export function LyricsList(props: Readonly<LyricsListProps>) {
         }`}
       >
         {props.lines.map((line, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: lines have no id and never reorder
+          // eslint-disable-next-line react/no-array-index-key -- lines have no id and never reorder
           <li key={`${index}-${line.timeMs ?? 0}`}>
             <LyricsLine
               lines={props.lines}

@@ -86,9 +86,8 @@ describe('createMangaProgressSync', () => {
       canSync: () => true,
     }).record(record(10_000))
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const { isSignedIn, resetAuthState } = await import(
-      '@player/engines/episode/progress/auth-state'
-    )
+    const { isSignedIn, resetAuthState } =
+      await import('@player/engines/episode/progress/auth-state')
     expect(isSignedIn()).toBe(false)
     resetAuthState()
   })

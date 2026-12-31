@@ -11,26 +11,49 @@ import { translator } from '@shared/i18n/translate'
 const t = translator(Astro.locals.locale)
 
 const options = [
-  { value: 'public', icon: IconWorld, title: t('Public'), hint: t('Listed in Open rooms. Anyone can walk in.') },
-  { value: 'invite', icon: IconTicket, title: t('Invite'), hint: t('Hidden. Only people with the code get in.') },
-  { value: 'password', icon: IconLock, title: t('Password'), hint: t('They need the code and a password.') },
+  {
+    value: 'public',
+    icon: IconWorld,
+    title: t('Public'),
+    hint: t('Listed in Open rooms. Anyone can walk in.'),
+  },
+  {
+    value: 'invite',
+    icon: IconTicket,
+    title: t('Invite'),
+    hint: t('Hidden. Only people with the code get in.'),
+  },
+  {
+    value: 'password',
+    icon: IconLock,
+    title: t('Password'),
+    hint: t('They need the code and a password.'),
+  },
 ]
 ---
 
 <fieldset class="flex flex-col gap-2">
   <legend class="plate-label mb-2">{t('Who can get in')}</legend>
   <div class="grid gap-3 sm:grid-cols-3">
-    {
-      options.map(({ value, icon, title, hint }, index) => (
-        <label class="group/access border-border-strong rounded-editorial has-checked:border-focus has-checked:bg-brand-700/20 has-focus-visible:outline-focus flex cursor-pointer flex-col gap-1 border-2 p-3.5 transition-colors hover:border-neutral-500 has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
-          <input type="radio" name="accessType" value={value} checked={index === 0} class="sr-only" />
-          <span class="font-heading flex items-center gap-3 text-sm font-bold">
-            <Icon icon={icon} class="group-has-checked/access:text-editorial-ink size-5" aria-hidden="true" />
-            {title}
-          </span>
-          <span class="text-on-surface-muted text-13 leading-snug">{hint}</span>
-        </label>
-      ))
-    }
+    {options.map(({ value, icon, title, hint }, index) => (
+      <label class="group/access border-border-strong rounded-editorial has-checked:border-focus has-checked:bg-brand-700/20 has-focus-visible:outline-focus flex cursor-pointer flex-col gap-1 border-2 p-3.5 transition-colors hover:border-neutral-500 has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+        <input
+          type="radio"
+          name="accessType"
+          value={value}
+          checked={index === 0}
+          class="sr-only"
+        />
+        <span class="font-heading flex items-center gap-3 text-sm font-bold">
+          <Icon
+            icon={icon}
+            class="group-has-checked/access:text-editorial-ink size-5"
+            aria-hidden="true"
+          />
+          {title}
+        </span>
+        <span class="text-on-surface-muted text-13 leading-snug">{hint}</span>
+      </label>
+    ))}
   </div>
 </fieldset>

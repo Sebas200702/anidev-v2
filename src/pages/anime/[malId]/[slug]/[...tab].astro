@@ -20,7 +20,10 @@ import {
   isAnimeTabAvailable,
 } from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailPage } from '@anime/utils/load-anime-detail-page'
-import { buildAnimePageJsonLd, buildAnimePageMeta } from '@anime/utils/page-meta'
+import {
+  buildAnimePageJsonLd,
+  buildAnimePageMeta,
+} from '@anime/utils/page-meta'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { AddToMenu } from '@components/add-to-menu'
@@ -43,7 +46,10 @@ if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolution.location, Astro.url.search),
+    301
+  )
 }
 if (resolution.kind === 'degraded') Astro.response.status = 503
 if (
@@ -52,7 +58,10 @@ if (
   !isAnimeTabAvailable(resolution.tab, getAvailableTabs(sections))
 ) {
   const { malId, slug } = resolution.anime
-  return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
+  return Astro.redirect(
+    buildAnimeTabHref({ malId, slug, tab: 'overview' }),
+    302
+  )
 }
 if (resolution.kind === 'ok' && sections) {
   applyReleaseCache(
@@ -64,86 +73,84 @@ if (resolution.kind === 'ok' && sections) {
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  resolution.kind === 'degraded' ? (
-    <Base
-      title={t('Service unavailable - AniDev')}
-      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-      imageUrl=""
-      url={Astro.url.pathname}
-      noIndex
-    >
-      <ServiceUnavailable
-        title={t('We could not load this anime right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    </Base>
-  ) : (
-    <Base
-      {...buildAnimePageMeta({
-        anime: resolution.anime,
-        tab: resolution.tab,
-        format: sections?.full.type,
-      })}
-      jsonLd={
-        sections
-          ? buildAnimePageJsonLd({
-              baseUrl: config.baseUrl,
-              anime: resolution.anime,
-              full: sections.full,
-              tab: resolution.tab,
-            })
-          : undefined
-      }
-    >
-      {sections && (
-        <AnimeDetails
-          tab={resolution.tab}
-          details={resolution.anime}
-          full={sections.full}
-          episodes={sections.episodes}
-          characters={sections.characters}
-          staff={sections.staff}
-          media={sections.media}
-          related={sections.related}
-          timeline={sections.timeline}
-          sourceMangaHref={
-            sections.sourceManga
-              ? buildCatalogHref(
-                  'manga',
-                  sections.sourceManga.malId,
-                  sections.sourceManga.title
-                )
-              : undefined
-          }
-        >
-          <Fragment slot="actions">
-            <AddToMenu
-              queue={{
-                kind: 'anime',
-                malId: resolution.anime.malId,
-                title: resolution.anime.title,
-                artworkUrl: resolution.anime.imageUrl,
-              }}
-            >
-              <AddToList
-                variant="menu"
-                malId={resolution.anime.malId}
-                isAuthenticated={false}
-                entry={null}
-              />
-            </AddToMenu>
-            <ShareButton
-              url={resolution.anime.url}
-              title={resolution.anime.title}
-              text={t('Check out {title} on AniDev!', {
-                title: resolution.anime.title,
-              })}
+{resolution.kind === 'degraded' ? (
+  <Base
+    title={t('Service unavailable - AniDev')}
+    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
+    imageUrl=""
+    url={Astro.url.pathname}
+    noIndex
+  >
+    <ServiceUnavailable
+      title={t('We could not load this anime right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  </Base>
+) : (
+  <Base
+    {...buildAnimePageMeta({
+      anime: resolution.anime,
+      tab: resolution.tab,
+      format: sections?.full.type,
+    })}
+    jsonLd={
+      sections
+        ? buildAnimePageJsonLd({
+            baseUrl: config.baseUrl,
+            anime: resolution.anime,
+            full: sections.full,
+            tab: resolution.tab,
+          })
+        : undefined
+    }
+  >
+    {sections && (
+      <AnimeDetails
+        tab={resolution.tab}
+        details={resolution.anime}
+        full={sections.full}
+        episodes={sections.episodes}
+        characters={sections.characters}
+        staff={sections.staff}
+        media={sections.media}
+        related={sections.related}
+        timeline={sections.timeline}
+        sourceMangaHref={
+          sections.sourceManga
+            ? buildCatalogHref(
+                'manga',
+                sections.sourceManga.malId,
+                sections.sourceManga.title
+              )
+            : undefined
+        }
+      >
+        <Fragment slot="actions">
+          <AddToMenu
+            queue={{
+              kind: 'anime',
+              malId: resolution.anime.malId,
+              title: resolution.anime.title,
+              artworkUrl: resolution.anime.imageUrl,
+            }}
+          >
+            <AddToList
+              variant="menu"
+              malId={resolution.anime.malId}
+              isAuthenticated={false}
+              entry={null}
             />
-          </Fragment>
-        </AnimeDetails>
-      )}
-    </Base>
-  )
-}
+          </AddToMenu>
+          <ShareButton
+            url={resolution.anime.url}
+            title={resolution.anime.title}
+            text={t('Check out {title} on AniDev!', {
+              title: resolution.anime.title,
+            })}
+          />
+        </Fragment>
+      </AnimeDetails>
+    )}
+  </Base>
+)}

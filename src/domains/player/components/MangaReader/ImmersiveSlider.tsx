@@ -32,9 +32,9 @@ export function ImmersiveSlider(props: Readonly<ImmersiveSliderProps>) {
         onSeek,
         rectOf: (event) => event.currentTarget.getBoundingClientRect(),
       })}
-      className="focus-visible:outline-focus relative flex h-4 cursor-pointer touch-none items-center focus-visible:-outline-offset-2 focus-visible:outline-2"
+      className="focus-visible:outline-focus relative flex h-4 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:-outline-offset-2"
     >
-      <i className="absolute inset-x-0 h-1 bg-veil/30" />
+      <i className="bg-veil/30 absolute inset-x-0 h-1" />
       <i
         style={{ width: `${percent}%` }}
         className="bg-brand-700 absolute inset-y-1.5 start-0"

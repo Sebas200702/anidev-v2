@@ -21,12 +21,10 @@ const m = vi.hoisted(() => ({
 vi.mock('@auth/services/social-sign-in', () => ({ socialSignInService: m }))
 
 const { GET: startRoute } = await import('@/pages/api/auth/sign-in/[provider]')
-const { GET: callbackRoute } = await import(
-  '@/pages/api/auth/callback/[provider]'
-)
-const { POST: linkRoute, ...linkModule } = await import(
-  '@/pages/api/auth/link/[provider]'
-)
+const { GET: callbackRoute } =
+  await import('@/pages/api/auth/callback/[provider]')
+const { POST: linkRoute, ...linkModule } =
+  await import('@/pages/api/auth/link/[provider]')
 
 const redirect = new Response(null, {
   status: 302,

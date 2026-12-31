@@ -33,7 +33,12 @@ const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
-  <SectionHeading headingId={headingId} {...DOSSIER_HEADING} title={t(DOSSIER_HEADING.title)} size="lg" />
+  <SectionHeading
+    headingId={headingId}
+    {...DOSSIER_HEADING}
+    title={t(DOSSIER_HEADING.title)}
+    size="lg"
+  />
   <div data-dossier>
     <article class="relative flex min-w-0 flex-col gap-1 lg:flex-row">
       {entries.map((_, index) => (
@@ -51,33 +56,78 @@ const t = translator(Astro.locals.locale)
           <div
             data-dossier-panel={index}
             id={`${headingId}-panel-${index}`}
-            data-dossier-src={index === 0 ? undefined : `/partials/home/dossier/${entry.kind}`}
+            data-dossier-src={
+              index === 0 ? undefined : `/partials/home/dossier/${entry.kind}`
+            }
             class="hidden h-full lg:min-h-130"
           >
             {index === 0 && <DossierPanel entry={entry} />}
           </div>
         ))}
       </div>
-      <div role="radiogroup" aria-label={t('Catalog')} class="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+      <div
+        role="radiogroup"
+        aria-label={t('Catalog')}
+        class="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]"
+      >
         {entries.map((entry, index) => {
           const { label } = DOSSIER_KINDS[entry.kind]
           const logo = logoOf(entry)
           const thumb = entry.imageUrl ?? entry.workUrls[0]
-          const fit = entry.kind === 'studio' ? 'object-contain object-center' : PORTRAITS.includes(entry.kind) ? 'portrait-crop' : 'object-cover object-top'
+          const fit =
+            entry.kind === 'studio'
+              ? 'object-contain object-center'
+              : PORTRAITS.includes(entry.kind)
+                ? 'portrait-crop'
+                : 'object-cover object-top'
           return (
-            <label for={`${headingId}-tab-${index}`} data-dossier-tab={index} class="trend-slice on-media">
+            <label
+              for={`${headingId}-tab-${index}`}
+              data-dossier-tab={index}
+              class="trend-slice on-media"
+            >
               <span aria-hidden="true" class="trend-slice-art">
                 {logo ? (
-                  <PictureFallback imageUrl={logo} alt="" imageStyles={`size-full ${LOGO_ART_PLATE_CLASS}`} fit="object-contain object-center" sizes="112px" widths={[240]}>
-                    {thumb && <Picture imageUrl={thumb} alt="" imageStyles="size-full" fit={fit} sizes="112px" widths={[240]} />}
+                  <PictureFallback
+                    imageUrl={logo}
+                    alt=""
+                    imageStyles={`size-full ${LOGO_ART_PLATE_CLASS}`}
+                    fit="object-contain object-center"
+                    sizes="112px"
+                    widths={[240]}
+                  >
+                    {thumb && (
+                      <Picture
+                        imageUrl={thumb}
+                        alt=""
+                        imageStyles="size-full"
+                        fit={fit}
+                        sizes="112px"
+                        widths={[240]}
+                      />
+                    )}
                   </PictureFallback>
                 ) : (
-                  thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={fit} sizes="112px" widths={[240]} />
+                  thumb && (
+                    <Picture
+                      imageUrl={thumb}
+                      smallImageUrl={toLqipUrl(thumb)}
+                      alt=""
+                      imageStyles="size-full"
+                      fit={fit}
+                      sizes="112px"
+                      widths={[240]}
+                    />
+                  )
                 )}
               </span>
               <span class="trend-slice-name">
-                <small class="font-label text-brand-300 text-10 font-bold tracking-[0.2em] uppercase lg:text-11">{t(label)}</small>
-                <span class="font-heading text-on-surface text-13 leading-tight font-bold lg:text-17 lg:whitespace-nowrap">{entry.title}</span>
+                <small class="font-label text-brand-300 text-10 font-bold tracking-[0.2em] uppercase lg:text-11">
+                  {t(label)}
+                </small>
+                <span class="font-heading text-on-surface text-13 leading-tight font-bold lg:text-17 lg:whitespace-nowrap">
+                  {entry.title}
+                </span>
               </span>
             </label>
           )

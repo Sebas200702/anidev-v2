@@ -17,7 +17,7 @@ const PROBE_GROUP = 'Zqxw Reader Group'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('manga reader groups (integration)', () => {
-  let repo: typeof import('@manga/repositories/manga-list')['mangaListRepository']
+  let repo: (typeof import('@manga/repositories/manga-list'))['mangaListRepository']
   let pool: PgPool
 
   const cleanup = async () => {
@@ -35,9 +35,8 @@ describe.skipIf(!enabled)('manga reader groups (integration)', () => {
 
   beforeAll(async () => {
     await import('dotenv/config')
-    ;({ mangaListRepository: repo } = await import(
-      '@manga/repositories/manga-list'
-    ))
+    ;({ mangaListRepository: repo } =
+      await import('@manga/repositories/manga-list'))
     const { Pool } = await import('pg')
     pool = new Pool({ connectionString: process.env.DATABASE_URL })
     await cleanup()

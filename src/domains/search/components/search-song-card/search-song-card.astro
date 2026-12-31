@@ -50,38 +50,65 @@ const queueRequest = getRowQueueRequest(row)
 const title = localizeUnknown(Astro.locals.locale, row.title)
 ---
 
-<article {...{ [THEME_CARD_ATTRIBUTE]: '' }} data-preview-card={row.audioUrl ? '' : undefined} class="song-row group/song">
+<article
+  {...{ [THEME_CARD_ATTRIBUTE]: '' }}
+  data-preview-card={row.audioUrl ? '' : undefined}
+  class="song-row group/song"
+>
   {row.audioUrl && musicId !== undefined && (
     <span class="song-row-cover">
-      <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="song-row-play" />
+      <PreviewButton
+        musicId={musicId}
+        audioUrl={row.audioUrl}
+        class="song-row-play"
+      />
     </span>
   )}
-  <CardRow title={title} titleHref={row.href} meta={getSongMetaLine(row)
+  <CardRow
+    title={title}
+    titleHref={row.href}
+    meta={getSongMetaLine(row)
       .split(' · ')
       .map((part) =>
         part.replace(/^(Opening|Ending|Theme)\b/, (word) => words.text(word))
       )
-      .join(' · ')} thumb="square">
-    <SongArt slot="thumb" imageUrl={row.imageUrl} size={64} priority={priority} />
+      .join(' · ')}
+    thumb="square"
+  >
+    <SongArt
+      slot="thumb"
+      imageUrl={row.imageUrl}
+      size={64}
+      priority={priority}
+    />
     <Fragment slot="tag">
       {row.isPlayable === false && <SongNoAudio />}
       <SongNowPlaying class="song-row-now" />
     </Fragment>
     <span slot="end" class="song-row-wave">
-      {
-        row.audioUrl && (
-          <>
-            <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
-            <span data-theme-time="0:00" class="song-row-clock">0:00</span>
-          </>
-        )
-      }
+      {row.audioUrl && (
+        <>
+          <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
+          <span data-theme-time="0:00" class="song-row-clock">
+            0:00
+          </span>
+        </>
+      )}
     </span>
     <span class="song-row-actions">
-      {queueRequest && <QueueAddButton request={queueRequest} class="song-row-action" />}
+      {queueRequest && (
+        <QueueAddButton request={queueRequest} class="song-row-action" />
+      )}
       <SongStoresMenu stores={stores} title={title} class="song-row-action" />
     </span>
   </CardRow>
   {row.audioUrl && <span class="song-row-progress" aria-hidden="true"></span>}
-  {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={title} artist={row.subtitle} coverUrl={row.imageUrl} />}
+  {row.audioUrl && (
+    <SongPlay
+      audioUrl={row.audioUrl}
+      title={title}
+      artist={row.subtitle}
+      coverUrl={row.imageUrl}
+    />
+  )}
 </article>

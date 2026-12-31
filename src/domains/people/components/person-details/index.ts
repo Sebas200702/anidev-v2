@@ -5,11 +5,7 @@
  */
 
 export { default as PersonDetails } from './person-details.astro'
-export {
-  getDecadeBars,
-  getPersonAbout,
-  getPersonInfoRows,
-} from './facts'
+export { getDecadeBars, getPersonAbout, getPersonInfoRows } from './facts'
 export {
   getCreditCount,
   getPersonKicker,

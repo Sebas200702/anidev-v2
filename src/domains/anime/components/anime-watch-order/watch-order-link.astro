@@ -35,20 +35,23 @@ const label = short
   : t('Watch order')
 ---
 
-{
-  entries.length >= 2 && (
-    <a
-      href="#watch-order"
-      data-watch-order-link
-      class="button-secondary"
-      aria-label={label}
-    >
-      <Icon icon={IconListNumbers} aria-hidden="true" class="size-4" strokeWidth={2} />
-      <span>{t('Watch order')}</span>
-      {short && <span class="text-editorial-ink tabular-nums">{short}</span>}
-    </a>
-  )
-}
+{entries.length >= 2 && (
+  <a
+    href="#watch-order"
+    data-watch-order-link
+    class="button-secondary"
+    aria-label={label}
+  >
+    <Icon
+      icon={IconListNumbers}
+      aria-hidden="true"
+      class="size-4"
+      strokeWidth={2}
+    />
+    <span>{t('Watch order')}</span>
+    {short && <span class="text-editorial-ink tabular-nums">{short}</span>}
+  </a>
+)}
 
 <script>
   import { initWatchOrderLink } from './script'

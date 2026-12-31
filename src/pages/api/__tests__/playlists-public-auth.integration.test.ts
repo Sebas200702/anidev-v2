@@ -42,7 +42,7 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
   let item: typeof import('@/pages/api/playlists/[playlistId]/index')
   let like: typeof import('@/pages/api/playlists/[playlistId]/like')
   let ownerList: typeof import('@/pages/api/user/playlists/index')
-  let db: typeof import('@db/client')['db']
+  let db: (typeof import('@db/client'))['db']
   let ids: { private: number; unlisted: number; published: number }
   const tag = `zq${stamp}`
   const named: number[] = []

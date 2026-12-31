@@ -38,9 +38,8 @@ vi.mock('@db/client', () => ({
   db: { insert: () => chain, select: () => chain },
 }))
 
-const { searchQueryStatsRepository: repo } = await import(
-  '@search/repositories/search-query-stats'
-)
+const { searchQueryStatsRepository: repo } =
+  await import('@search/repositories/search-query-stats')
 
 const resolveWith = (value: unknown) => {
   state.result = Promise.resolve(value)

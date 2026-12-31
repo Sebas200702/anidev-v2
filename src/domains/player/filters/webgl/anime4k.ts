@@ -120,7 +120,6 @@ export function createGraphRunner(gl: WebGL2RenderingContext) {
         )
         gl.viewport(0, 0, step.width, step.height)
         const { program, samplers, flip } = programFor(step.hook)
-        // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram, not a React hook
         gl.useProgram(program)
         gl.uniform1f(flip, last && finalFramebuffer === null ? -1 : 1)
         step.inputs.forEach((bound, unit) => {

@@ -38,26 +38,24 @@ if (hasBrokenImage) {
 ---
 
 <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4" role="list">
-  {
-    samples.map((sample) => (
-      <li>
-        <a
-          href={sample.href}
-          data-viewer-group={group}
-          data-viewer-title={sample.title}
-          aria-label={`Open ${sample.title}`}
-          class="border-border hover:border-border-strong focus-visible:outline-focus rounded-editorial block aspect-[427/600] overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <Picture
-            imageUrl={sample.thumbnail}
-            alt=""
-            width={427}
-            height={600}
-            imageStyles="size-full"
-          />
-        </a>
-      </li>
-    ))
-  }
+  {samples.map((sample) => (
+    <li>
+      <a
+        href={sample.href}
+        data-viewer-group={group}
+        data-viewer-title={sample.title}
+        aria-label={`Open ${sample.title}`}
+        class="border-border hover:border-border-strong focus-visible:outline-focus rounded-editorial block aspect-[427/600] overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <Picture
+          imageUrl={sample.thumbnail}
+          alt=""
+          width={427}
+          height={600}
+          imageStyles="size-full"
+        />
+      </a>
+    </li>
+  ))}
 </ul>
 <ImageViewer group={group} label={label} />

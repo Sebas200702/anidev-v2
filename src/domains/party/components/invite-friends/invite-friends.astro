@@ -26,8 +26,16 @@ const t = translator(Astro.locals.locale)
 const room = Astro.props as Props
 ---
 
-<section aria-labelledby="party-invite-title" class="flex min-w-0 flex-col gap-5 max-md:hidden">
-  <SectionHeading headingId="party-invite-title" title={t('Invite friends')} kanji="招待" size="lg" />
+<section
+  aria-labelledby="party-invite-title"
+  class="flex min-w-0 flex-col gap-5 max-md:hidden"
+>
+  <SectionHeading
+    headingId="party-invite-title"
+    title={t('Invite friends')}
+    kanji="招待"
+    size="lg"
+  />
   <InviteCard {...room} />
 </section>
 <Modal id={INVITE_MODAL_ID} label={t('Invite friends')} placement="bottom">

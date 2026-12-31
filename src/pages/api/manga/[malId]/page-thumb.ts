@@ -39,24 +39,24 @@ type PageThumbContext = APIContext & {
  * | 302 | Valid params: page or cover in `Location`, `private, max-age=300` |
  * | 400 | `malId`, `source`, `chapter` or `page` malformed |
  */
-export const GET: APIRoute = withZodValidation(getMangaPageThumbSchema)(
-  async ({ validated }: PageThumbContext) => {
-    try {
-      const location = await mangaPageThumbService.resolve(
-        validated.params.malId,
-        validated.query.chapter,
-        validated.query.page
-      )
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: location,
-          'Cache-Control': 'private, max-age=300',
-        },
-      })
-    } catch (error) {
-      const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
-    }
+export const GET: APIRoute = withZodValidation(getMangaPageThumbSchema)(async ({
+  validated,
+}: PageThumbContext) => {
+  try {
+    const location = await mangaPageThumbService.resolve(
+      validated.params.malId,
+      validated.query.chapter,
+      validated.query.page
+    )
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: location,
+        'Cache-Control': 'private, max-age=300',
+      },
+    })
+  } catch (error) {
+    const { payload, headers } = createErrorResponse(error)
+    return jsonResponse(payload, headers, payload.status)
   }
-)
+})

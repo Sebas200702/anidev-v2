@@ -16,11 +16,14 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
 ---
 
 <script is:inline define:vars={{ names }}>
-  (() => {
+  ;(() => {
     const root = document.documentElement
     const TOKEN = /^[A-Za-z0-9-]+$/
     const EPISODE_PARTS = ['thumb', 'title', 'synopsis']
-    const tokens = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && TOKEN.test(item)) : [])
+    const tokens = (value) =>
+      Array.isArray(value)
+        ? value.filter((item) => typeof item === 'string' && TOKEN.test(item))
+        : []
     const group = (value) => (value && typeof value === 'object' ? value : {})
     const setData = (name, value) => {
       if (value) root.dataset[name] = value
@@ -31,11 +34,13 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
       const seen = new Set()
       const entries = []
       for (const item of Array.isArray(stored) ? stored : []) {
-        if (!item || !names.homeKeys.includes(item.key) || seen.has(item.key)) continue
+        if (!item || !names.homeKeys.includes(item.key) || seen.has(item.key))
+          continue
         seen.add(item.key)
         entries.push({ key: item.key, on: item.on !== false })
       }
-      for (const key of names.homeKeys) if (!seen.has(key)) entries.push({ key, on: true })
+      for (const key of names.homeKeys)
+        if (!seen.has(key)) entries.push({ key, on: true })
       return entries
     }
     const applyHome = (stored) => {
@@ -44,7 +49,11 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
         entries.some(({ key }, index) => key !== keys[index])
       )
       const css = entries
-        .map(({ key, on }, index) => (!moved && on ? '' : `[data-home-section="${key}"]{${moved ? `order:${index};` : ''}${on ? '' : 'display:none'}}`))
+        .map(({ key, on }, index) =>
+          !moved && on
+            ? ''
+            : `[data-home-section="${key}"]{${moved ? `order:${index};` : ''}${on ? '' : 'display:none'}}`
+        )
         .join('')
       let style = document.getElementById(names.style)
       if (!css) return style?.remove()
@@ -58,7 +67,9 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
     window.applyDiscoverMarks = (site) => {
       const spoilers = group(site.spoilers)
       const hidden = group(site.hidden)
-      const covered = tokens(spoilers.episodes).filter((part) => EPISODE_PARTS.includes(part))
+      const covered = tokens(spoilers.episodes).filter((part) =>
+        EPISODE_PARTS.includes(part)
+      )
       if (spoilers.cast === true) covered.push('cast')
       setData('spoilers', covered.join(' '))
       setData('hideFormat', tokens(hidden.formats).join(' '))

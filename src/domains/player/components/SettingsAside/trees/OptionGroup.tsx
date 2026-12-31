@@ -33,7 +33,7 @@ export function OptionGroup({
     >
       <GroupKicker title={title} icon={icon} />
       {note ? (
-        <p className="border-warning/50 bg-warning/10 text-warning flex items-start gap-2 rounded-editorial border mx-2 p-2 text-11">
+        <p className="border-warning/50 bg-warning/10 text-warning rounded-editorial text-11 mx-2 flex items-start gap-2 border p-2">
           <IconAlertTriangle
             aria-hidden="true"
             className="mt-px size-4 shrink-0"
@@ -43,7 +43,7 @@ export function OptionGroup({
       ) : null}
       <div className="flex flex-col">{children}</div>
       {caption ? (
-        <p className="px-2 text-11 leading-snug text-neutral-400">{caption}</p>
+        <p className="text-11 px-2 leading-snug text-neutral-400">{caption}</p>
       ) : null}
     </div>
   )

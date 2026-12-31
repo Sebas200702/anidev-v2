@@ -29,7 +29,7 @@ export function SettingsSegmented<T extends string | number>({
       className="flex min-w-0 flex-col gap-1.5 disabled:opacity-50"
     >
       {title ? (
-        <legend className="font-label mb-1.5 text-10 tracking-[0.16em] text-neutral-400 uppercase">
+        <legend className="font-label text-10 mb-1.5 tracking-[0.16em] text-neutral-400 uppercase">
           {title}
         </legend>
       ) : null}
@@ -40,7 +40,7 @@ export function SettingsSegmented<T extends string | number>({
             type="button"
             aria-pressed={option === value}
             onClick={() => onChange(option)}
-            className="focus-visible:outline-focus font-label h-8 min-w-0 flex-auto cursor-pointer truncate rounded-editorial border border-neutral-600 px-2 text-11 tracking-[0.06em] text-neutral-300 transition-colors hover:border-neutral-300 hover:text-neutral-100 focus-visible:outline-2 pointer-coarse:h-10 disabled:cursor-not-allowed aria-pressed:border-brand-300 aria-pressed:bg-brand-950 aria-pressed:text-brand-300"
+            className="focus-visible:outline-focus font-label rounded-editorial text-11 aria-pressed:border-brand-300 aria-pressed:bg-brand-950 aria-pressed:text-brand-300 h-8 min-w-0 flex-auto cursor-pointer truncate border border-neutral-600 px-2 tracking-[0.06em] text-neutral-300 transition-colors hover:border-neutral-300 hover:text-neutral-100 focus-visible:outline-2 disabled:cursor-not-allowed pointer-coarse:h-10"
           >
             {clientText(label)}
           </button>

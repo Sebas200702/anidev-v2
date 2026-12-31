@@ -93,9 +93,8 @@ describe('PUT /api/user/manga-progress', () => {
   })
 
   it('maps a service failure to its error response', async () => {
-    const { mangaNotFound } = await import(
-      '@manga/errors/manga-not-found-error'
-    )
+    const { mangaNotFound } =
+      await import('@manga/errors/manga-not-found-error')
     save.mockRejectedValue(mangaNotFound(13))
     const response = await call(PUT, { method: 'PUT', body: body() })
     expect(response.status).toBe(404)

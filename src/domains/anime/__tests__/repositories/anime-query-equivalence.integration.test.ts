@@ -39,8 +39,8 @@ const LEGACY_LIST = `
 
 describe.skipIf(!enabled)('anime query equivalence (integration)', () => {
   let pool: PgPool
-  let carousel: typeof import('@anime/repositories/anime-carousel')['animeCarouselRepository']
-  let list: typeof import('@anime/repositories/anime-list')['animeListRepository']
+  let carousel: (typeof import('@anime/repositories/anime-carousel'))['animeCarouselRepository']
+  let list: (typeof import('@anime/repositories/anime-list'))['animeListRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

@@ -58,14 +58,14 @@ export const note = (stage: string, detail?: unknown): void => {
   state.stage = stage
   state.log = [...state.log.slice(-9), `${stage} ${safe(detail)}`]
   if (!isDev()) return
-  // biome-ignore lint/suspicious/noConsole: DEV-only client diagnostics (guarded by isDev above)
+  // eslint-disable-next-line no-console -- DEV-only client diagnostics (guarded by isDev above)
   console.debug('[scene-contribute]', stage, detail ?? '')
 }
 
 /** High-frequency DEV-only line; never recorded, so it cannot evict notes. */
 export const trace = (stage: string, detail?: unknown): void => {
   if (!isDev()) return
-  // biome-ignore lint/suspicious/noConsole: DEV-only client diagnostics (guarded by isDev above)
+  // eslint-disable-next-line no-console -- DEV-only client diagnostics (guarded by isDev above)
   console.debug('[scene-contribute]', stage, detail ?? '')
 }
 

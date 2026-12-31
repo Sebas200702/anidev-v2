@@ -15,8 +15,8 @@ const OWNER = 'party-idle-owner'
 
 describe.skipIf(!enabled)('party idle rooms (integration)', () => {
   let pool: PgPool
-  let roomRepository: typeof import('@party/repositories/room')['roomRepository']
-  let idle: typeof import('@party/repositories/room')['roomIdleRepository']
+  let roomRepository: (typeof import('@party/repositories/room'))['roomRepository']
+  let idle: (typeof import('@party/repositories/room'))['roomIdleRepository']
 
   const newRoom = async (idleSeconds: number) => {
     const { code } = await roomRepository.create({
@@ -44,9 +44,8 @@ describe.skipIf(!enabled)('party idle rooms (integration)', () => {
        VALUES ($1,'Idle','party-idle-owner@example.test') ON CONFLICT (id) DO NOTHING`,
       [OWNER]
     )
-    ;({ roomRepository, roomIdleRepository: idle } = await import(
-      '@party/repositories/room'
-    ))
+    ;({ roomRepository, roomIdleRepository: idle } =
+      await import('@party/repositories/room'))
   })
 
   // Rooms are capped per owner: free the slots between tests.

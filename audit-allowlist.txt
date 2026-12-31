@@ -32,7 +32,7 @@ GHSA-rgw5-rvv9-x895 # brace-expansion :: same (F.5)
 GHSA-73wf-gq98-2v4g # browserslist :: build-time queries on static config (F.5)
 GHSA-c83g-rgw3-j3cx # browserslist :: same (F.5)
 GHSA-c2c7-rcm5-vvqj # picomatch :: build-time globbing (F.5)
-# --- source-map-js via vitest (test-time only) ---
+# --- source-map-js (build and test stack mapping only) ---
 GHSA-68fv-2mgg-jv7q # source-map-js :: test runner stack mapping (F.5)
 # --- http-cache-semantics via astro (no shared cross-user HTTP cache in app paths) ---
 GHSA-ch52-4w7c-c8xp # http-cache-semantics :: /media uses native fetch without shared cache (F.5)

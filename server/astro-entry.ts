@@ -1,5 +1,5 @@
-// biome-ignore-all lint/style/noProcessEnv: the Bun server runs outside the app, so it has no env schema or logger
-// biome-ignore-all lint/suspicious/noConsole: the Bun server runs outside the app, so it has no env schema or logger
+/* eslint-disable node/no-process-env -- the Bun server runs outside the app, so it has no env schema or logger */
+/* eslint-disable no-console -- the Bun server runs outside the app, so it has no env schema or logger */
 /**
  * Server entrypoint of the production build (`dist/server/entry.mjs`).
  *

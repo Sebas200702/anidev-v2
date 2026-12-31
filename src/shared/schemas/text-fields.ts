@@ -20,7 +20,7 @@ export const EMAIL_MAX = 254
 /** Longest opaque id accepted in a URL path. */
 export const PATH_ID_MAX = 128
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: this is the point
+// eslint-disable-next-line no-control-regex -- this is the point
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/
 
 const noControlChars = (value: string) => !CONTROL_CHARS.test(value)

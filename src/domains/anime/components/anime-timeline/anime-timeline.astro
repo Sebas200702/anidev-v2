@@ -35,24 +35,22 @@ const isStory = timeline.order.active === 'story'
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  entries.length > 0 && (
-    <DetailSection id="timeline" title={t('Watch order')}>
-      <div slot="meta" class="flex flex-wrap items-center gap-3">
-        {current && (
-          <TimelineOrderToggle
-            order={timeline.order}
-            baseHref={`${current.href}/timeline`}
-            size="lg"
-          />
-        )}
-        <p class="plate-label">
-          {isStory
-            ? t('{total} titles, in story order', { total })
-            : t('{total} titles, in airing order', { total })}
-        </p>
-      </div>
-      <OrderList entries={entries} />
-    </DetailSection>
-  )
-}
+{entries.length > 0 && (
+  <DetailSection id="timeline" title={t('Watch order')}>
+    <div slot="meta" class="flex flex-wrap items-center gap-3">
+      {current && (
+        <TimelineOrderToggle
+          order={timeline.order}
+          baseHref={`${current.href}/timeline`}
+          size="lg"
+        />
+      )}
+      <p class="plate-label">
+        {isStory
+          ? t('{total} titles, in story order', { total })
+          : t('{total} titles, in airing order', { total })}
+      </p>
+    </div>
+    <OrderList entries={entries} />
+  </DetailSection>
+)}

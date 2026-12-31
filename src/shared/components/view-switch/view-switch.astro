@@ -32,11 +32,23 @@ const views = [
   data-view-switch
   role="radiogroup"
   aria-label={t('View')}
-  class:list={['border-border-strong rounded-editorial flex shrink-0 overflow-hidden border', className]}
+  class:list={[
+    'border-border-strong rounded-editorial flex shrink-0 overflow-hidden border',
+    className,
+  ]}
 >
   {views.map(({ value, label, icon: Glyph }) => (
     <label class="border-border-strong relative flex border-l first:border-l-0">
-      <input type="radio" data-view-radio autocomplete="off" name={name} id={`${name}-${value}`} value={value} checked={checked === value} class="peer sr-only" />
+      <input
+        type="radio"
+        data-view-radio
+        autocomplete="off"
+        name={name}
+        id={`${name}-${value}`}
+        value={value}
+        checked={checked === value}
+        class="peer sr-only"
+      />
       <span class="text-on-surface-muted hover:text-on-surface peer-checked:bg-brand-700 peer-checked:text-on-brand peer-focus-visible:outline-focus grid min-h-11 min-w-11 cursor-pointer place-items-center peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 md:min-h-8.5 md:min-w-9">
         <Glyph aria-hidden="true" className="size-4" />
       </span>

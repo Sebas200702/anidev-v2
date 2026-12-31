@@ -14,11 +14,10 @@ import type { PartyEvent } from '@party/schemas'
 import { type RoomFeedOptions, createRoomFeed } from './room-feed'
 import { SSE_KEEP_ALIVE, formatSseEvent } from './sse-format'
 
-interface PartyEventStreamOptions
-  extends Pick<
-    RoomFeedOptions,
-    'code' | 'getInitialEvents' | 'userId' | 'isMember' | 'watch'
-  > {
+interface PartyEventStreamOptions extends Pick<
+  RoomFeedOptions,
+  'code' | 'getInitialEvents' | 'userId' | 'isMember' | 'watch'
+> {
   /** The request's abort signal; aborting ends the stream and unsubscribes. */
   signal: AbortSignal
 }

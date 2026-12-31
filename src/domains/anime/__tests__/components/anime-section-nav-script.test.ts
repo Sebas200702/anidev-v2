@@ -65,9 +65,8 @@ beforeEach(async () => {
   `
   const nav = document.querySelector('nav') as HTMLElement
   nav.getBoundingClientRect = () => ({ top: navTop }) as DOMRect
-  const { initAnimeTabs } = await import(
-    '@anime/components/anime-section-nav/script'
-  )
+  const { initAnimeTabs } =
+    await import('@anime/components/anime-section-nav/script')
   dispose = initAnimeTabs()
 })
 

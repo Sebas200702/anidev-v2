@@ -20,35 +20,47 @@ interface Props {
 const { caption, head, rows, icons } = Astro.props as Props
 ---
 
-<div class="border-border rounded-editorial overflow-x-auto border" role="region" aria-label={caption} tabindex="0">
+<div
+  class="border-border rounded-editorial overflow-x-auto border"
+  role="region"
+  aria-label={caption}
+  tabindex="0"
+>
   <table class="w-full min-w-md border-collapse text-left text-sm">
     <caption class="sr-only">{caption}</caption>
     <thead>
       <tr class="border-border bg-surface-raised border-b">
-        {head.map((cell) => <th scope="col" class="plate-label px-4 py-2.5 font-normal">{cell}</th>)}
+        {head.map((cell) => (
+          <th scope="col" class="plate-label px-4 py-2.5 font-normal">
+            {cell}
+          </th>
+        ))}
       </tr>
     </thead>
     <tbody>
-      {
-        rows.map((row, index) => (
-          <tr class="border-border border-b last:border-b-0">
-            {row.map((cell, column) => (
-              <td class="text-on-surface-muted px-4 py-3 align-top">
-                {column === 0 && icons?.[index] ? (
-                  <span class="flex items-start gap-3">
-                    <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-8 shrink-0 place-items-center border">
-                      <Icon icon={icons[index]} class="size-4.5" />
-                    </span>
-                    <span class="pt-1"><InlineText text={cell} /></span>
+      {rows.map((row, index) => (
+        <tr class="border-border border-b last:border-b-0">
+          {row.map((cell, column) => (
+            <td class="text-on-surface-muted px-4 py-3 align-top">
+              {column === 0 && icons?.[index] ? (
+                <span class="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-8 shrink-0 place-items-center border"
+                  >
+                    <Icon icon={icons[index]} class="size-4.5" />
                   </span>
-                ) : (
-                  <InlineText text={cell} />
-                )}
-              </td>
-            ))}
-          </tr>
-        ))
-      }
+                  <span class="pt-1">
+                    <InlineText text={cell} />
+                  </span>
+                </span>
+              ) : (
+                <InlineText text={cell} />
+              )}
+            </td>
+          ))}
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

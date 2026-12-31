@@ -70,7 +70,7 @@ export function PickerChecklist({
           return (
             <li key={entry.key}>
               <label
-                className={`flex cursor-pointer items-center select-none gap-3 rounded-editorial border px-3 py-2 transition-colors ${isOn ? 'border-brand-700 bg-brand-950' : 'border-transparent hover:bg-veil/5'}`}
+                className={`rounded-editorial flex cursor-pointer items-center gap-3 border px-3 py-2 transition-colors select-none ${isOn ? 'border-brand-700 bg-brand-950' : 'hover:bg-veil/5 border-transparent'}`}
               >
                 <input
                   type="checkbox"
@@ -85,13 +85,13 @@ export function PickerChecklist({
                 />
                 <span
                   aria-hidden="true"
-                  className={`peer-focus-visible:outline-focus grid size-[18px] shrink-0 place-items-center rounded-editorial border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${isOn ? 'border-brand-300 bg-brand-300 text-surface' : 'border-neutral-500'}`}
+                  className={`peer-focus-visible:outline-focus rounded-editorial grid size-[18px] shrink-0 place-items-center border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${isOn ? 'border-brand-300 bg-brand-300 text-surface' : 'border-neutral-500'}`}
                 >
                   {isOn ? (
                     <IconCheck className="size-3" strokeWidth={3} />
                   ) : null}
                 </span>
-                <span className="font-label w-16 shrink-0 text-11 tracking-[0.12em] text-brand-300">
+                <span className="font-label text-11 text-brand-300 w-16 shrink-0 tracking-[0.12em]">
                   {entry.label}
                 </span>
                 <span

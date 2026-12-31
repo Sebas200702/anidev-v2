@@ -40,9 +40,8 @@ vi.mock('@music/repositories/safe-music', async () => {
   return { safeMusicFilter: () => sql`safe_music_floor` }
 })
 
-const { artistSearchRepository: repo } = await import(
-  '@music/repositories/artist-search'
-)
+const { artistSearchRepository: repo } =
+  await import('@music/repositories/artist-search')
 
 const resolveWith = (value: unknown) => {
   state.result = Promise.resolve(value)

@@ -12,9 +12,8 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheSet: vi.fn(),
 }))
 
-const { sitemapLayoutCache, sitemapRowsCache, sitemapXmlCache } = await import(
-  '@seo/cache/sitemap-cache'
-)
+const { sitemapLayoutCache, sitemapRowsCache, sitemapXmlCache } =
+  await import('@seo/cache/sitemap-cache')
 const { cacheSet } = await import('@lib/cache/cache-primitives')
 
 describe('sitemap caches', () => {

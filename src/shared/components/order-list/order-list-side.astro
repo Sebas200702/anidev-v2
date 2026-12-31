@@ -16,33 +16,31 @@ const { side } = Astro.props as Props
 ---
 
 <ul class="grid grid-cols-[minmax(0,1fr)] gap-1.5 sm:grid-cols-2">
-  {
-    side.map((work) => (
-      <li class="min-w-0">
-        <a
-          href={work.href}
-          title={work.titleEnglish ?? undefined}
-          class="focus-visible:outline-focus bg-surface-raised rounded-editorial hover:border-border-strong flex h-full min-h-11 items-center gap-2.5 border-2 border-transparent p-1 focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <OrderThumb
-            imageUrl={work.imageUrl}
-            width={30}
-            height={42}
-            class="h-[42px] w-[30px]"
-          />
-          <span class="flex min-w-0 flex-col">
-            <span class="font-label text-on-surface-muted text-10 font-bold tracking-[0.14em] uppercase">
-              {localizeValue(Astro.locals.locale, work.meta)}
-            </span>
-            <span
-              data-title-en={work.titleEnglish || undefined}
-              class="font-heading text-on-surface text-xs leading-snug font-bold"
-            >
-              {work.title}
-            </span>
+  {side.map((work) => (
+    <li class="min-w-0">
+      <a
+        href={work.href}
+        title={work.titleEnglish ?? undefined}
+        class="focus-visible:outline-focus bg-surface-raised rounded-editorial hover:border-border-strong flex h-full min-h-11 items-center gap-2.5 border-2 border-transparent p-1 focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <OrderThumb
+          imageUrl={work.imageUrl}
+          width={30}
+          height={42}
+          class="h-[42px] w-[30px]"
+        />
+        <span class="flex min-w-0 flex-col">
+          <span class="font-label text-on-surface-muted text-10 font-bold tracking-[0.14em] uppercase">
+            {localizeValue(Astro.locals.locale, work.meta)}
           </span>
-        </a>
-      </li>
-    ))
-  }
+          <span
+            data-title-en={work.titleEnglish || undefined}
+            class="font-heading text-on-surface text-xs leading-snug font-bold"
+          >
+            {work.title}
+          </span>
+        </span>
+      </a>
+    </li>
+  ))}
 </ul>

@@ -17,13 +17,11 @@ const { select, selectDistinct } = vi.hoisted(() => ({
 vi.mock('@db/client', () => ({ db: { select, selectDistinct } }))
 
 const { mangaListRepository } = await import('@manga/repositories/manga-list')
-const { mangaDetailsRepository } = await import(
-  '@manga/repositories/manga-details'
-)
+const { mangaDetailsRepository } =
+  await import('@manga/repositories/manga-details')
 const { mangaCastRepository } = await import('@manga/repositories/manga-cast')
-const { mangaTaxonomyRepository } = await import(
-  '@manga/repositories/manga-taxonomy'
-)
+const { mangaTaxonomyRepository } =
+  await import('@manga/repositories/manga-taxonomy')
 
 beforeEach(() => {
   vi.clearAllMocks()

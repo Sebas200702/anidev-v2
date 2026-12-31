@@ -22,9 +22,8 @@ const { select, selectDistinct, execute } = vi.hoisted(() => ({
 vi.mock('@db/client', () => ({ db: { select, selectDistinct, execute } }))
 
 const { sitemapRepository } = await import('@seo/repositories/sitemap')
-const { sitemapEntitiesRepository: repo } = await import(
-  '@seo/repositories/sitemap-entities'
-)
+const { sitemapEntitiesRepository: repo } =
+  await import('@seo/repositories/sitemap-entities')
 
 const lastQuery = () =>
   new PgDialect().sqlToQuery(execute.mock.calls.at(-1)?.[0])

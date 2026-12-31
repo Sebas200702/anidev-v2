@@ -54,22 +54,30 @@ const t = translator(Astro.locals.locale)
     >
       {t(copy.title)}
     </h2>
-    {
-      canUpload && (
-        <label class="font-label rounded-editorial hover:border-on-surface has-focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
-          <Icon icon={IconUpload} aria-hidden="true" class="size-4.5" />
-          <span>
-            {t('Upload')}<span class="max-md:hidden">{` ${t(copy.upload)}`}</span>
-          </span>
-          <input type="file" accept={UPLOAD_TYPES.join(',')} data-picker-file class="sr-only" />
-        </label>
-      )
-    }
+    {canUpload && (
+      <label class="font-label rounded-editorial hover:border-on-surface has-focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+        <Icon icon={IconUpload} aria-hidden="true" class="size-4.5" />
+        <span>
+          {t('Upload')}
+          <span class="max-md:hidden">{` ${t(copy.upload)}`}</span>
+        </span>
+        <input
+          type="file"
+          accept={UPLOAD_TYPES.join(',')}
+          data-picker-file
+          class="sr-only"
+        />
+      </label>
+    )}
     <p
       role="alert"
       class="flex basis-full items-center gap-2 text-sm [&:not(:has([data-picker-error]:not(:empty)))]:hidden"
     >
-      <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-danger size-4 shrink-0" />
+      <Icon
+        icon={IconAlertTriangle}
+        aria-hidden="true"
+        class="text-danger size-4 shrink-0"
+      />
       <span data-picker-error></span>
     </p>
   </div>
@@ -81,7 +89,12 @@ const t = translator(Astro.locals.locale)
     <section hidden data-picker-upload>
       <h3 class={HEADING}>{t('Your upload')}</h3>
       <div class={GRID}>
-        <PickerOption kind={kind} imageKey="upload" name={t('Your image')} from={t('Uploaded by you')} />
+        <PickerOption
+          kind={kind}
+          imageKey="upload"
+          name={t('Your image')}
+          from={t('Uploaded by you')}
+        />
       </div>
     </section>
   </div>
@@ -96,14 +109,25 @@ const t = translator(Astro.locals.locale)
       imgAttrs={{ 'data-picker-current': true }}
     />
     <p class="text-on-surface-muted min-w-0 flex-1 text-15 leading-snug">
-      <b class="text-on-surface block truncate font-semibold" data-picker-name></b>
+      <b
+        class="text-on-surface block truncate font-semibold"
+        data-picker-name
+      ></b>
       <span class="block truncate" data-picker-from></span>
     </p>
     <div class="grid w-full grid-cols-2 gap-3 md:w-auto">
-      <button type="button" data-picker-cancel class="button-secondary min-h-12 md:min-w-33">
+      <button
+        type="button"
+        data-picker-cancel
+        class="button-secondary min-h-12 md:min-w-33"
+      >
         {t('Cancel')}
       </button>
-      <button type="button" data-picker-save class="button-primary min-h-12 md:min-w-33">
+      <button
+        type="button"
+        data-picker-save
+        class="button-primary min-h-12 md:min-w-33"
+      >
         {t('Save')}
       </button>
     </div>

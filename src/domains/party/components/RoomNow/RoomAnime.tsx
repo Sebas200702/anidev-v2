@@ -31,7 +31,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
         kanji="作品"
       />
       <div className="border-border bg-surface-raised rounded-editorial grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-3.5 border p-4 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]">
-        <span className="aspect-2/3 rounded-editorial overflow-hidden sm:row-span-3">
+        <span className="rounded-editorial aspect-2/3 overflow-hidden sm:row-span-3">
           {entity.imageUrl ? (
             <Picture
               imageUrl={entity.imageUrl}
@@ -66,7 +66,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
           {entity.genres.map((genre) => (
             <li
               key={genre}
-              className="font-label border-border-strong bg-surface/50 rounded-editorial border px-2 text-11 leading-5 tracking-[0.06em] text-neutral-300"
+              className="font-label border-border-strong bg-surface/50 rounded-editorial text-11 border px-2 leading-5 tracking-[0.06em] text-neutral-300"
             >
               {catalogLabel(readMessages('catalog', {}), genre)}
             </li>

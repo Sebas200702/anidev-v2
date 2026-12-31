@@ -43,7 +43,6 @@ export const useActiveLine = (
 ): number => {
   const [index, setIndex] = useState(-1)
   const previous = useRef(-1)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `position` re-checks after a seek while paused
   useEffect(() => {
     if (!isSynced) return setIndex(-1)
     const check = () => {

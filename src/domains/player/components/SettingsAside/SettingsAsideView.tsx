@@ -69,7 +69,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
         inert={isClosing}
         className={`${PANEL_SURFACE} ${motion} ${placement}`}
       >
-        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
+        <header className="border-border flex h-12 shrink-0 items-center gap-1 border-b pr-1 pl-3">
           {detail ? (
             <button
               type="button"
@@ -81,11 +81,11 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
             </button>
           ) : null}
           <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-            <h2 className="font-heading truncate text-13 font-bold tracking-[0.08em] text-neutral-50 uppercase">
+            <h2 className="font-heading text-13 truncate font-bold tracking-[0.08em] text-neutral-50 uppercase">
               {detail?.title ?? clientText('Settings')}
             </h2>
             {detail ? null : (
-              <span className="font-label shrink-0 text-10 tracking-[0.12em] text-neutral-400 uppercase">
+              <span className="font-label text-10 shrink-0 tracking-[0.12em] text-neutral-400 uppercase">
                 {tree.crumb}
               </span>
             )}
@@ -101,7 +101,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
         </header>
         <div
           key={view ?? 'root'}
-          className={`scrollbar-plain flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${detail ? 'gap-3 p-2' : 'divide-y divide-border'} ${viewMotion}`}
+          className={`scrollbar-plain flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${detail ? 'gap-3 p-2' : 'divide-border divide-y'} ${viewMotion}`}
         >
           {detail
             ? detail.render()

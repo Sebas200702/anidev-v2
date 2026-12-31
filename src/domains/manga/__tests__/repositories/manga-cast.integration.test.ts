@@ -22,10 +22,10 @@ const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('manga cast and coverage (integration)', () => {
   let pool: PgPool
-  let cast: typeof import('@manga/repositories/manga-cast')['mangaCastRepository']
-  let taxonomy: typeof import('@manga/repositories/manga-taxonomy')['mangaTaxonomyRepository']
-  let details: typeof import('@manga/repositories/manga-details')['mangaDetailsRepository']
-  let media: typeof import('@media/repositories')['mangaMediaRepository']
+  let cast: (typeof import('@manga/repositories/manga-cast'))['mangaCastRepository']
+  let taxonomy: (typeof import('@manga/repositories/manga-taxonomy'))['mangaTaxonomyRepository']
+  let details: (typeof import('@manga/repositories/manga-details'))['mangaDetailsRepository']
+  let media: (typeof import('@media/repositories'))['mangaMediaRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

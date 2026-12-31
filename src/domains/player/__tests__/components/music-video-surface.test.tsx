@@ -17,9 +17,8 @@ vi.mock('@player/components/MediaShell/browser', () => ({
   toggleFullscreen: vi.fn(),
 }))
 
-const { MusicVideoSurface } = await import(
-  '@player/components/MusicVideoSurface'
-)
+const { MusicVideoSurface } =
+  await import('@player/components/MusicVideoSurface')
 
 describe('MusicVideoSurface', () => {
   it('toggles playback from a press on the picture', () => {

@@ -39,7 +39,7 @@ export function PresetCards({ current, onChange }: Readonly<PresetCardsProps>) {
           return (
             <label
               key={id}
-              className="group/preset bg-surface hover:bg-surface-overlay rounded-editorial has-checked:shadow-[inset_2px_0_0_var(--color-brand-400)] has-focus-visible:outline-focus flex min-h-20 cursor-pointer flex-col gap-1.5 p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="group/preset bg-surface hover:bg-surface-overlay rounded-editorial has-focus-visible:outline-focus flex min-h-20 cursor-pointer flex-col gap-1.5 p-4 transition-colors has-checked:shadow-[inset_2px_0_0_var(--color-brand-400)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <input
                 type="radio"

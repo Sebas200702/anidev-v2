@@ -31,7 +31,6 @@ let userCounter = 0
 
 /** Test object extended with `authedUser` and an authenticated `authedRequest`. */
 export const test = base.extend<AuthFixtures>({
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright parses the fixture signature; a no-dependency fixture must use an empty destructure.
   authedUser: async ({}, use, testInfo) => {
     userCounter += 1
     const unique = `${testInfo.workerIndex}-${userCounter}-${Date.now()}`

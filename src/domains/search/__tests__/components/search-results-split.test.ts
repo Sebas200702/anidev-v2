@@ -11,12 +11,10 @@ vi.mock('@search/mappers/search-result-row', () => ({
 }))
 
 const { splitResults } = await import('@search/components/search-results/split')
-const { ROW_GRIDS, POSTER_GRID, PORTRAIT_GRID } = await import(
-  '@search/components/search-results/constants'
-)
-const { getCoverPriority } = await import(
-  '@search/components/search-results/priority'
-)
+const { ROW_GRIDS, POSTER_GRID, PORTRAIT_GRID } =
+  await import('@search/components/search-results/constants')
+const { getCoverPriority } =
+  await import('@search/components/search-results/priority')
 const { formatTabCount } = await import('@search/utils/format-count')
 
 const result = (type: string) => ({ type, list: [{ id: 1 }] }) as never

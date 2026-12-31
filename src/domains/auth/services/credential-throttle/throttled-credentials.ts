@@ -27,9 +27,7 @@ interface ThrottledCredentialsOptions {
   /** Performs the credential exchange. */
   exchange: () => Promise<CredentialResult>
   /** Errors that count as a failed credential attempt. */
-  failureError: new (
-    ...args: never[]
-  ) => Error
+  failureError: new (...args: never[]) => Error
 }
 
 /** Drops the session `token` from an object payload, keeps anything else. */

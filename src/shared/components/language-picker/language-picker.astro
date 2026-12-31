@@ -20,7 +20,11 @@ const current = localeInfo(Astro.locals.locale)
 const page = `${Astro.url.pathname}${Astro.url.search}`
 ---
 
-<details data-language-picker name="header-menu" class="group/language relative">
+<details
+  data-language-picker
+  name="header-menu"
+  class="group/language relative"
+>
   <summary
     aria-label={format(t.button, { language: current.label })}
     title={t.title}
@@ -30,14 +34,19 @@ const page = `${Astro.url.pathname}${Astro.url.search}`
     <span class="text-xs font-bold">{current.tag.slice(0, 2)}</span>
   </summary>
   <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute top-full right-0 z-30 mt-2 w-max border py-1 whitespace-nowrap">
-    {
-      LOCALES.map(({ tag, label }) => (
-        <li>
-          <a href={localizeHref(page, tag)} hreflang={tag} lang={tag} aria-current={tag === current.tag ? 'true' : undefined} data-astro-reload class="font-label text-on-surface hover:bg-surface-raised aria-current:bg-surface-overlay focus-visible:outline-focus flex min-h-11 items-center px-4 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2">
-            {label}
-          </a>
-        </li>
-      ))
-    }
+    {LOCALES.map(({ tag, label }) => (
+      <li>
+        <a
+          href={localizeHref(page, tag)}
+          hreflang={tag}
+          lang={tag}
+          aria-current={tag === current.tag ? 'true' : undefined}
+          data-astro-reload
+          class="font-label text-on-surface hover:bg-surface-raised aria-current:bg-surface-overlay focus-visible:outline-focus flex min-h-11 items-center px-4 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2"
+        >
+          {label}
+        </a>
+      </li>
+    ))}
   </ul>
 </details>

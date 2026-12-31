@@ -3,9 +3,5 @@
  *
  * @module domains/music/mappers/artist-detail
  */
-export {
-  buildYearBars,
-  extractArtistBio,
-  parseArtistAbout,
-} from './helpers'
+export { buildYearBars, extractArtistBio, parseArtistAbout } from './helpers'
 export * from './mapper'

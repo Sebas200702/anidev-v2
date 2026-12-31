@@ -31,27 +31,25 @@ const links = [
 ] as const
 ---
 
-{
-  slug === 'header' ? (
-    <div class="font-heading bg-surface flex items-center justify-between gap-6 px-4 py-3">
-      <span class="flex items-center gap-3">
-        <Isotipo className="h-9 w-auto" />
-        <span class="text-22 leading-none font-bold tracking-tight">AniDev</span>
-      </span>
-      <span class="flex items-center gap-7 text-sm font-semibold">
-        {links.map(([label, icon]) => (
-          <span class="flex items-center gap-2 whitespace-nowrap">
-            <Icon icon={icon} aria-hidden="true" class="size-4 max-md:hidden" />
-            {t(label)}
-          </span>
-        ))}
-      </span>
-    </div>
-  ) : (
-    <div class="flex flex-col items-center gap-2">
-      <span class="button-primary min-h-11">{t('Watch now')}</span>
-      <span class="button-secondary min-h-11">{t('More info')}</span>
-      <span class="button-rule min-h-11">{t('View all')}</span>
-    </div>
-  )
-}
+{slug === 'header' ? (
+  <div class="font-heading bg-surface flex items-center justify-between gap-6 px-4 py-3">
+    <span class="flex items-center gap-3">
+      <Isotipo className="h-9 w-auto" />
+      <span class="text-22 leading-none font-bold tracking-tight">AniDev</span>
+    </span>
+    <span class="flex items-center gap-7 text-sm font-semibold">
+      {links.map(([label, icon]) => (
+        <span class="flex items-center gap-2 whitespace-nowrap">
+          <Icon icon={icon} aria-hidden="true" class="size-4 max-md:hidden" />
+          {t(label)}
+        </span>
+      ))}
+    </span>
+  </div>
+) : (
+  <div class="flex flex-col items-center gap-2">
+    <span class="button-primary min-h-11">{t('Watch now')}</span>
+    <span class="button-secondary min-h-11">{t('More info')}</span>
+    <span class="button-rule min-h-11">{t('View all')}</span>
+  </div>
+)}

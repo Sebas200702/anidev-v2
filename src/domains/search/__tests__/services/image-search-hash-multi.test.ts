@@ -26,9 +26,8 @@ vi.mock('@search/services/image-search/normalize-image', () => ({
   normalizeImageInput: async (i: unknown) => i,
 }))
 
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
 
 const members: Record<number, number> = { 1: 100, 2: 900, 3: 50, 4: 500, 5: 10 }
 const row = (malId: number) =>

@@ -22,7 +22,11 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
-import { IconArrowRight, IconChevronLeft, IconChevronRight } from '@components/icon/icons'
+import {
+  IconArrowRight,
+  IconChevronLeft,
+  IconChevronRight,
+} from '@components/icon/icons'
 import { SectionHeading } from '@components/section-heading'
 import { getOrderPathNote } from './helpers'
 import OrderStep from './order-step.astro'
@@ -50,59 +54,80 @@ const current = entries.find(({ isCurrent }) => isCurrent)?.position ?? 0
 const note =
   customNote ?? getOrderPathNote(entries, orderName, Astro.locals.locale)
 const isBeside = notePlacement === 'title'
-const control = ['button-secondary button-icon', !appearance && 'button-icon-sm']
+const control = [
+  'button-secondary button-icon',
+  !appearance && 'button-icon-sm',
+]
 ---
 
-{
-  entries.length >= 2 && (
-    <section aria-labelledby={headingId} data-shelf-rail data-order-path class="flex min-w-0 flex-col gap-4">
-      <SectionHeading
-        headingId={headingId}
-        title={title}
-        kanji={kanji}
-        size={size}
-        variant={appearance}
-        count={isBeside ? note : undefined}
-        viewAllHref={viewAllHref}
-        viewAllLabel={viewAllLabel}
-      >
-        {!isBeside && <p slot="meta" class="plate-label">{note}</p>}
-        {
-          isBeside && viewAllHref && (
-            <span slot="meta" class="ml-auto md:hidden">
-              <a href={viewAllHref} class="button-rule min-h-11">
-                {viewAllLabel ?? t('View all')}
-                <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
-              </a>
-            </span>
-          )
-        }
-        <Fragment slot="controls">
-          <button type="button" data-rail-scroll="prev" aria-label={t('Previous: {title}', { title })} class:list={control}>
-            <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
-          </button>
-          <button type="button" data-rail-scroll="next" aria-label={t('Next: {title}', { title })} class:list={control}>
-            <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
-          </button>
-        </Fragment>
-      </SectionHeading>
-      <slot name="lead" />
-      <ol data-rail-track class="flex overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none]">
-        {entries.map((entry) => (
-          <OrderStep
-            entry={entry}
-            isPast={entry.position < current}
-            nowLabel={t(nowLabel)}
-            shape={shape}
-            volume={volume}
-            card={card && { component: card.component, props: card.props(entry) }}
-          />
-        ))}
-      </ol>
-      <slot name="tail" />
-    </section>
-  )
-}
+{entries.length >= 2 && (
+  <section
+    aria-labelledby={headingId}
+    data-shelf-rail
+    data-order-path
+    class="flex min-w-0 flex-col gap-4"
+  >
+    <SectionHeading
+      headingId={headingId}
+      title={title}
+      kanji={kanji}
+      size={size}
+      variant={appearance}
+      count={isBeside ? note : undefined}
+      viewAllHref={viewAllHref}
+      viewAllLabel={viewAllLabel}
+    >
+      {!isBeside && (
+        <p slot="meta" class="plate-label">
+          {note}
+        </p>
+      )}
+      {isBeside && viewAllHref && (
+        <span slot="meta" class="ml-auto md:hidden">
+          <a href={viewAllHref} class="button-rule min-h-11">
+            {viewAllLabel ?? t('View all')}
+            <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+          </a>
+        </span>
+      )}
+      <Fragment slot="controls">
+        <button
+          type="button"
+          data-rail-scroll="prev"
+          aria-label={t('Previous: {title}', { title })}
+          class:list={control}
+        >
+          <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
+        </button>
+        <button
+          type="button"
+          data-rail-scroll="next"
+          aria-label={t('Next: {title}', { title })}
+          class:list={control}
+        >
+          <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
+        </button>
+      </Fragment>
+    </SectionHeading>
+    <slot name="lead" />
+    <ol
+      data-rail-track
+      class="flex overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none]"
+    >
+      {entries.map((entry) => (
+        <OrderStep
+          entry={entry}
+          isPast={entry.position < current}
+          nowLabel={t(nowLabel)}
+          shape={shape}
+          volume={volume}
+          card={card && { component: card.component, props: card.props(entry) }}
+        />
+      ))}
+    </ol>
+    <slot name="tail" />
+  </section>
+)}
 
 <script>
   import '@components/shelf-rail/client'

@@ -15,6 +15,11 @@ const { class: className } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 ---
 
-<span class:list={['font-label border-border-strong bg-surface text-on-surface-muted rounded-editorial inline-flex shrink-0 items-center gap-1 border px-1.5 py-0.5 text-10 leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase', className]}>
+<span
+  class:list={[
+    'font-label border-border-strong bg-surface text-on-surface-muted rounded-editorial inline-flex shrink-0 items-center gap-1 border px-1.5 py-0.5 text-10 leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase',
+    className,
+  ]}
+>
   {t('No audio')}
 </span>

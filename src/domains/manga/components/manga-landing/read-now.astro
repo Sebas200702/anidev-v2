@@ -21,24 +21,54 @@ const t = translator(Astro.locals.locale)
 const { items, allHref } = Astro.props as Props
 ---
 
-{
-  items.length > 0 && (
-    <section aria-labelledby="manga-read-now" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="manga-read-now" title={t('Read it now')} kanji="読む" viewAllHref={allHref} viewAllVariant="text" viewAllLabel={t('All readable')} />
-      <p class="plate-label">{t('Chapters you can open here, in your language')}</p>
-      <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
-        <ul class="grid content-start gap-x-10 md:grid-cols-2">
-          {items.map((work) => (
-            <li class="border-border border-b">
-              <CardRow title={work.title} href={`${buildCatalogHref('manga', work.malId, work.title)}/chapters`} meta={readFacts(work, Astro.locals.locale)} arrow>
-                <Picture slot="thumb" imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" />
-              </CardRow>
-            </li>
-          ))}
-        </ul>
-        <PixelSceneFile name="manga-landing" class="w-62 justify-self-center sm:w-93" />
-      </div>
-      <SectionViewAll title={t('Readable manga')} href={allHref} label={t('All readable')} placement="below" variant="text" />
-    </section>
-  )
-}
+{items.length > 0 && (
+  <section aria-labelledby="manga-read-now" class="flex min-w-0 flex-col gap-4">
+    <SectionHeading
+      headingId="manga-read-now"
+      title={t('Read it now')}
+      kanji="読む"
+      viewAllHref={allHref}
+      viewAllVariant="text"
+      viewAllLabel={t('All readable')}
+    />
+    <p class="plate-label">
+      {t('Chapters you can open here, in your language')}
+    </p>
+    <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+      <ul class="grid content-start gap-x-10 md:grid-cols-2">
+        {items.map((work) => (
+          <li class="border-border border-b">
+            <CardRow
+              title={work.title}
+              href={`${buildCatalogHref('manga', work.malId, work.title)}/chapters`}
+              meta={readFacts(work, Astro.locals.locale)}
+              arrow
+            >
+              <Picture
+                slot="thumb"
+                imageUrl={work.imageUrl}
+                smallImageUrl={toLqipUrl(work.imageUrl)}
+                alt=""
+                imageStyles="size-full object-cover"
+                width={40}
+                height={56}
+                sizes="40px"
+              />
+            </CardRow>
+          </li>
+        ))}
+      </ul>
+      <PixelSceneFile
+        name="manga-landing"
+        class="w-62 justify-self-center sm:w-93"
+      />
+    </div>
+    <SectionViewAll
+      title={t('Readable manga')}
+      href={allHref}
+      label={t('All readable')}
+      placement="below"
+      variant="text"
+    />
+  </section>
+)}

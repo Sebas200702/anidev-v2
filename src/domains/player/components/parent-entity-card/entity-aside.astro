@@ -20,30 +20,58 @@ type Props = EntityContent & {
 }
 import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 
-const { title, titleEnglish, titleJapanese, href, imageUrl, meta, synopsis: text, cta, placeholder } =
-  Astro.props as Props
+const {
+  title,
+  titleEnglish,
+  titleJapanese,
+  href,
+  imageUrl,
+  meta,
+  synopsis: text,
+  cta,
+  placeholder,
+} = Astro.props as Props
 const facts = meta.map(({ label }) => label).join(' · ')
 ---
 
 <div class="flex min-w-0 flex-col gap-3">
   <div class="flex min-w-0 items-center gap-2">
     <span class="bg-surface-raised rounded-editorial relative block h-21 w-14 flex-none overflow-hidden">
-      {
-        imageUrl ? (
-          <Picture imageUrl={imageUrl} alt="" width={56} height={84} sizes="56px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full object-cover" />
-        ) : (
-          <MediaPlaceholder kind={placeholder} tier="small" />
-        )
-      }
+      {imageUrl ? (
+        <Picture
+          imageUrl={imageUrl}
+          alt=""
+          width={56}
+          height={84}
+          sizes="56px"
+          widths={MEDIA_THUMB_WIDTHS}
+          imageStyles="size-full object-cover"
+        />
+      ) : (
+        <MediaPlaceholder kind={placeholder} tier="small" />
+      )}
     </span>
     <div class="flex min-w-0 flex-col gap-1">
       <h3 class="font-heading text-on-surface text-base leading-tight font-bold wrap-anywhere">
-        <EntityTitle title={title} titleEnglish={titleEnglish} titleJapanese={titleJapanese} class="" />
+        <EntityTitle
+          title={title}
+          titleEnglish={titleEnglish}
+          titleJapanese={titleJapanese}
+          class=""
+        />
       </h3>
-      {facts && <p class="font-label text-on-surface-muted text-11 leading-5 tracking-[0.06em] uppercase">{facts}</p>}
+      {facts && (
+        <p class="font-label text-on-surface-muted text-11 leading-5 tracking-[0.06em] uppercase">
+          {facts}
+        </p>
+      )}
     </div>
   </div>
-  {text && <p class="line-clamp-5 max-w-[70ch] text-sm leading-relaxed text-neutral-200">{text}</p>}
+  {text && (
+    <p class="line-clamp-5 max-w-[70ch] text-sm leading-relaxed text-neutral-200">
+      {text}
+    </p>
+  )}
   <a href={href} class="button-tertiary min-h-11 lg:self-start">
     {cta}
   </a>

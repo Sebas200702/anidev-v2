@@ -7,8 +7,8 @@
  */
 import { useNextChapterEnqueue } from '@player/components/MediaShell/use-next-chapter-enqueue'
 import { act } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook } from '@player/__tests__/helpers/render-hook'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderHook, unmountAll } from '@player/__tests__/helpers/render-hook'
 
 const m = vi.hoisted(() => ({
   dispatch: vi.fn(),
@@ -65,6 +65,9 @@ beforeEach(() => {
   m.isTopUpDue.mockReturnValue(true)
   m.pick.mockReturnValue([{ id: 'x' }])
 })
+
+// A hook left mounted re-renders after this file's DOM is torn down.
+afterEach(unmountAll)
 
 describe('useNextChapterEnqueue', () => {
   it('enqueues the picked chapters marked as automatic', () => {

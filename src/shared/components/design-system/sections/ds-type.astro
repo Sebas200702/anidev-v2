@@ -8,26 +8,60 @@ import { translator } from '@shared/i18n/translate'
 
 const t = translator(Astro.locals.locale)
 const faces = [
-  { name: 'Aa Kode Mono', family: 'font-heading', title: 'Kode Mono', job: 'Titles, labels, buttons and numbers.' },
-  { name: 'Nunito Sans', family: 'font-body', title: 'Nunito Sans', job: 'Synopses, descriptions and settings.' },
+  {
+    name: 'Aa Kode Mono',
+    family: 'font-heading',
+    title: 'Kode Mono',
+    job: 'Titles, labels, buttons and numbers.',
+  },
+  {
+    name: 'Nunito Sans',
+    family: 'font-body',
+    title: 'Nunito Sans',
+    job: 'Synopses, descriptions and settings.',
+  },
 ]
 const scale = [
-  { cls: 'title', size: '32 · 50 from 1280', sample: 'Fullmetal Alchemist: Brotherhood' },
-  { cls: 'subtitle', size: '24 · 32 from 768', sample: 'Frieren: Beyond Journey’s End' },
+  {
+    cls: 'title',
+    size: '32 · 50 from 1280',
+    sample: 'Fullmetal Alchemist: Brotherhood',
+  },
+  {
+    cls: 'subtitle',
+    size: '24 · 32 from 768',
+    sample: 'Frieren: Beyond Journey’s End',
+  },
   { cls: 'text-l', size: '16 · 20 from 1280', sample: 'Violet Evergarden' },
-  { cls: 'text-m', size: '14 · 16 from 1280', sample: 'Cowboy Bebop. TV, 26 episodes, Spring 1998' },
+  {
+    cls: 'text-m',
+    size: '14 · 16 from 1280',
+    sample: 'Cowboy Bebop. TV, 26 episodes, Spring 1998',
+  },
   { cls: 'text-s', size: '12 · 14 from 1280', sample: 'Berserk. Manga, 1989' },
-  { cls: 'text-sx', size: '10 · 12 from 1280', sample: 'Attack on Titan · Episode 4' },
-  { cls: 'plate-label', size: '11, mono, tracked', sample: 'TV · Fall 2023 · 28 ep' },
+  {
+    cls: 'text-sx',
+    size: '10 · 12 from 1280',
+    sample: 'Attack on Titan · Episode 4',
+  },
+  {
+    cls: 'plate-label',
+    size: '11, mono, tracked',
+    sample: 'TV · Fall 2023 · 28 ep',
+  },
 ]
 ---
 
 <div class="grid gap-6 md:grid-cols-2">
   {faces.map((face) => (
     <div class={`${face.family} min-w-0`}>
-      <p aria-hidden="true" class="text-6xl leading-none font-bold">Aa</p>
+      <p aria-hidden="true" class="text-6xl leading-none font-bold">
+        Aa
+      </p>
       <p class="mt-2 mb-1 text-lg font-bold">{face.title}</p>
-      <p class="[overflow-wrap:anywhere]">ABCDEFGHIJKLM abcdefghijklm 0123456789</p>
+      <p class="[overflow-wrap:anywhere]">
+        ABCDEFGHIJKLM abcdefghijklm 0123456789
+      </p>
       <p class="font-body text-on-surface-muted mt-1">{t(face.job)}</p>
     </div>
   ))}
@@ -38,17 +72,29 @@ const scale = [
     <li class="border-border grid gap-1 border-b py-3 md:grid-cols-[9rem_minmax(0,1fr)] md:items-baseline md:gap-4">
       <span class="font-label text-brand-300 text-xs">
         .{row.cls}
-        <small class="text-on-surface-subtle text-11 block">{t(row.size)}</small>
+        <small class="text-on-surface-subtle text-11 block">
+          {t(row.size)}
+        </small>
       </span>
-      <span class={`${row.cls} min-w-0 [overflow-wrap:anywhere]`}>{t(row.sample)}</span>
+      <span class={`${row.cls} min-w-0 [overflow-wrap:anywhere]`}>
+        {t(row.sample)}
+      </span>
     </li>
   ))}
 </ul>
 
 <div class="flex items-center gap-6">
-  <span lang="ja" aria-hidden="true" class="font-label text-brand-300 text-18 font-bold tracking-[0.14em] [writing-mode:vertical-rl]">作品</span>
+  <span
+    lang="ja"
+    aria-hidden="true"
+    class="font-label text-brand-300 text-18 font-bold tracking-[0.14em] [writing-mode:vertical-rl]"
+  >
+    作品
+  </span>
   <p class="text-on-surface-muted text-sm">
     <b class="text-on-surface block">{t('Japanese word style')}</b>
-    {t('Kode Mono 700, 18px, tracking 0.14em, brand-300. Vertical beside a header from 1100px, small under the title below that. Decorative: always aria-hidden.')}
+    {t(
+      'Kode Mono 700, 18px, tracking 0.14em, brand-300. Vertical beside a header from 1100px, small under the title below that. Decorative: always aria-hidden.'
+    )}
   </p>
 </div>

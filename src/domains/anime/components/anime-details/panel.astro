@@ -55,9 +55,7 @@ const limitOf = (section: keyof typeof OVERVIEW_SUMMARY_LIMITS) =>
 const phoneOf = <S extends keyof typeof OVERVIEW_PHONE_LIMITS>(section: S) =>
   isOverview ? OVERVIEW_PHONE_LIMITS[section] : undefined
 const hrefOf = (section: AnimeDetailTab) =>
-  isOverview
-    ? buildAnimeTabHref({ ...details, tab: section })
-    : undefined
+  isOverview ? buildAnimeTabHref({ ...details, tab: section }) : undefined
 const trailer = isOverview
   ? mapAnimeTrailerToMediaItem({
       animeTitle: details.title,
@@ -73,16 +71,26 @@ const relatedShown = shows('related') ? overviewRelated : []
 const hasMusic = full.music.openings.length + full.music.endings.length > 0
 const hasSynopsis = Boolean(full.synopsis?.trim())
 const hasOrder = Boolean(timeline && hasAnimeTimeline(timeline))
-const isBare = isOverview && ![
-  hasSynopsis, hasOrder, trailer, characters?.length, relatedShown.length,
-  staff?.length, media?.length, hasMusic,
-].some(Boolean)
+const isBare =
+  isOverview &&
+  ![
+    hasSynopsis,
+    hasOrder,
+    trailer,
+    characters?.length,
+    relatedShown.length,
+    staff?.length,
+    media?.length,
+    hasMusic,
+  ].some(Boolean)
 const t = translator(Astro.locals.locale)
 ---
 
 <div class="flex min-w-0 flex-col gap-16">
   {isBare && (
-    <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">{t('There is nothing more about this anime yet.')}</p>
+    <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">
+      {t('There is nothing more about this anime yet.')}
+    </p>
   )}
   {isOverview && hasSynopsis && (
     <AnimeSynopsis synopsis={full.synopsis ?? ''} />

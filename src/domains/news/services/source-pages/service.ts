@@ -17,7 +17,7 @@ const MAX_PAGES = 2
 const reader = createPageReader()
 
 /** The scraper's switch: it leaves every outlet on its feed. */
-// biome-ignore lint/style/noProcessEnv: shared with the scraper, optional
+// eslint-disable-next-line node/no-process-env -- shared with the scraper, optional
 const isOn = () => process.env.NEWS_PAGES?.toLowerCase() !== 'off'
 
 export interface SourcePages {

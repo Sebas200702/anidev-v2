@@ -15,9 +15,8 @@ const envMock = vi.hoisted(() => ({
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
-const { mangaProviderClient } = await import(
-  '@manga/services/manga-provider-client'
-)
+const { mangaProviderClient } =
+  await import('@manga/services/manga-provider-client')
 
 const fetchMock = vi.fn()
 const json = (body: unknown, status = 200) =>

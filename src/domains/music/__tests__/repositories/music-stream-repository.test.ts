@@ -24,9 +24,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { musicStreamRepository } = await import(
-  '@music/repositories/music-stream'
-)
+const { musicStreamRepository } =
+  await import('@music/repositories/music-stream')
 
 const stream = {
   id: 1,

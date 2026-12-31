@@ -7,8 +7,7 @@ import type { ActiveModel } from '@lib/ai/providers/types'
 import type { AiUsage } from '@lib/ai/types'
 
 export type CallOutcome<T> = { usage: Partial<AiUsage> } & (
-  | { ok: true; output: T }
-  | { ok: false }
+  { ok: true; output: T } | { ok: false }
 )
 
 export interface CallContext {

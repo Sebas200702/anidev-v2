@@ -41,7 +41,7 @@ export function CardBody({
     <>
       {imageUrl ? (
         <span
-          className={`bg-surface relative block overflow-hidden rounded-editorial ${
+          className={`bg-surface rounded-editorial relative block overflow-hidden ${
             isPoster
               ? 'h-18 w-12 sm:h-24 sm:w-16'
               : 'h-13.5 w-24 sm:h-18 sm:w-32'

@@ -32,9 +32,9 @@ describe.skipIf(!enabled)('linkAnonymousAccount (real database)', () => {
   const mangaIds = [base + 1, base + 2, base + 3]
   const musicId = base + 1
 
-  let db: typeof import('@db/client')['db']
-  let sql: typeof import('drizzle-orm')['sql']
-  let link: typeof import('@lib/auth/link-anonymous')['linkAnonymousAccount']
+  let db: (typeof import('@db/client'))['db']
+  let sql: (typeof import('drizzle-orm'))['sql']
+  let link: (typeof import('@lib/auth/link-anonymous'))['linkAnonymousAccount']
 
   const rows = async <T extends Record<string, unknown>>(
     query: ReturnType<typeof sql>

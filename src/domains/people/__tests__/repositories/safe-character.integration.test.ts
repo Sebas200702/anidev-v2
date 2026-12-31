@@ -30,9 +30,8 @@ describe.skipIf(!enabled)('character parental floor (integration)', () => {
     await import('dotenv/config')
     const { db } = await import('@db/client')
     const { character } = await import('@db/schemas/character')
-    const { safeCharacterSql, safeCharacterIdSql } = await import(
-      '@people/repositories/shared'
-    )
+    const { safeCharacterSql, safeCharacterIdSql } =
+      await import('@people/repositories/shared')
     const probes = sql.join(
       Object.values(ID).map((id) => sql`${id}`),
       sql`, `
@@ -107,9 +106,8 @@ describe.skipIf(!enabled)('character parental floor (integration)', () => {
   })
 
   it('gives no quick-search preview to a hidden character', async () => {
-    const { searchPreviewRepository } = await import(
-      '@search/repositories/search-preview'
-    )
+    const { searchPreviewRepository } =
+      await import('@search/repositories/search-preview')
     expect(
       await searchPreviewRepository.getPreviewRow(
         'characters',

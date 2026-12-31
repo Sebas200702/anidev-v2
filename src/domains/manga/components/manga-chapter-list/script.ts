@@ -85,7 +85,6 @@ const rememberLanguage = (event: MouseEvent): void => {
   )
   const language = link?.dataset.mangaLang
   if (!language) return
-  // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
   document.cookie = `${MANGA_LANGUAGE_COOKIE}=${encodeURIComponent(language)}; path=/; max-age=${MANGA_LANGUAGE_COOKIE_MAX_AGE}; samesite=lax`
 }
 

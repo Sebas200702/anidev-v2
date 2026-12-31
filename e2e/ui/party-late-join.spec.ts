@@ -86,7 +86,6 @@ const read = (page: Page): Promise<Sample | null> =>
       const heading = [...document.querySelectorAll('h1,h2,h3')]
         .map((node) => node.textContent?.trim() ?? '')
         .find((text) => /^E2E Episode/.test(text))
-      // biome-ignore lint/performance/useDomNodeTextContent: only what is visible counts
       const shown = document.body.innerText
       const sync = /\b(In sync|Catching up)\b/i.exec(shown)?.[1]
       const store = window as unknown as {

@@ -36,18 +36,14 @@ vi.mock('@anime/services/skip-times', () => ({
   skipTimesService: { getSegments },
 }))
 
-const { GET: listRoute } = await import(
-  '@/pages/api/anime/[malId]/episodes/index'
-)
-const { GET: detailRoute } = await import(
-  '@/pages/api/anime/[malId]/episodes/[number]'
-)
-const { GET: playbackRoute } = await import(
-  '@/pages/api/anime/[malId]/episodes/[number]/playback'
-)
-const { GET: skipTimesRoute } = await import(
-  '@/pages/api/anime/[malId]/episodes/[number]/skip-times'
-)
+const { GET: listRoute } =
+  await import('@/pages/api/anime/[malId]/episodes/index')
+const { GET: detailRoute } =
+  await import('@/pages/api/anime/[malId]/episodes/[number]')
+const { GET: playbackRoute } =
+  await import('@/pages/api/anime/[malId]/episodes/[number]/playback')
+const { GET: skipTimesRoute } =
+  await import('@/pages/api/anime/[malId]/episodes/[number]/skip-times')
 const { animeNotFound, episodeNotFound } = await import('@anime/errors')
 
 type RouteFn = (ctx: unknown) => Promise<Response>

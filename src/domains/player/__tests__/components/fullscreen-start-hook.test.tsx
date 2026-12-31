@@ -13,8 +13,7 @@ const m = vi.hoisted(() => ({
     playback: { status: string }
   },
   item: { uid: 'e1', kind: 'episode' } as
-    | { uid: string; kind: string }
-    | undefined,
+    { uid: string; kind: string } | undefined,
   listeners: new Set<() => void>(),
   isFullscreen: false,
 }))

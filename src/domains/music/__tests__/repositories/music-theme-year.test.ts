@@ -19,12 +19,10 @@ vi.mock('@db/client', async () => {
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { music } = await import('@db/schemas/music')
-const { buildMusicListFilters, buildMusicListSort } = await import(
-  '@music/repositories/music-list'
-)
-const { artistDetailRepository } = await import(
-  '@music/repositories/artist-detail'
-)
+const { buildMusicListFilters, buildMusicListSort } =
+  await import('@music/repositories/music-list')
+const { artistDetailRepository } =
+  await import('@music/repositories/artist-detail')
 
 const whereSql = (filters: Parameters<typeof buildMusicListFilters>[0]) =>
   db

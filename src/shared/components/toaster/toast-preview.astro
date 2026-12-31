@@ -47,13 +47,20 @@ const ICONS = {
 <div class="flex w-full max-w-110 flex-col items-start gap-6">
   <div class={css.CARD} data-kind={kind}>
     <div class:list={[css.SLOT, css.SLOT_INK[kind]]}>
-      {
-        image ? (
-          <PictureImage imageUrl={image} alt="" optimize={false} imageStyles={css.IMAGE} />
-        ) : (
-          <Icon icon={ICONS[icon || KIND_ICONS[kind]]} class="size-6" aria-hidden="true" />
-        )
-      }
+      {image ? (
+        <PictureImage
+          imageUrl={image}
+          alt=""
+          optimize={false}
+          imageStyles={css.IMAGE}
+        />
+      ) : (
+        <Icon
+          icon={ICONS[icon || KIND_ICONS[kind]]}
+          class="size-6"
+          aria-hidden="true"
+        />
+      )}
     </div>
     <div class={css.BODY}>
       <p class={css.TITLE}>{title}</p>
@@ -62,7 +69,9 @@ const ICONS = {
     <span class={css.CLOSE} aria-hidden="true">
       <Icon icon={IconX} class="size-4" />
     </span>
-    {actionLabel && <span class={css.ACTION + ' grid place-items-center'}>{actionLabel}</span>}
+    {actionLabel && (
+      <span class={css.ACTION + ' grid place-items-center'}>{actionLabel}</span>
+    )}
     {actionLabel && kind !== 'error' && kind !== 'working' && (
       <span class={css.COUNTDOWN} aria-hidden="true" />
     )}
@@ -86,7 +95,9 @@ const ICONS = {
   import { toast, type ToastIcon, type ToastKind } from '@components/toaster'
 
   document.addEventListener('click', (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-toast-try]')
+    const button = (event.target as Element | null)?.closest<HTMLElement>(
+      '[data-toast-try]'
+    )
     if (!button) return
     const { kind, title = '', detail, image, icon, action } = button.dataset
     toast({
@@ -96,7 +107,10 @@ const ICONS = {
       image: image || undefined,
       icon: (icon || undefined) as ToastIcon | undefined,
       action: action
-        ? { label: action, run: () => toast({ kind: 'success', title: `${action} done` }) }
+        ? {
+            label: action,
+            run: () => toast({ kind: 'success', title: `${action} done` }),
+          }
         : undefined,
     })
   })

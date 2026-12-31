@@ -48,7 +48,7 @@ export const candidateRefs = (
 
 const isOneFranchise = (pool: Candidate[], kin: Kinship[]) => {
   const reached = new Set([keyOf(pool[0])])
-  for (let size = 0; size < reached.size; ) {
+  for (let size = 0; size < reached.size;) {
     size = reached.size
     for (const pair of kin) {
       const keys = pair.map(keyOf)

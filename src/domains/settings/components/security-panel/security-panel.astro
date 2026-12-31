@@ -9,7 +9,20 @@ import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import type { AccountSecurity } from '@auth/services/account-security'
 import { PanelRow } from '@settings/components/panel-row'
-import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandGoogleFilled, IconBrandTwitch, IconCircleCheck, IconDeviceDesktop, IconDeviceMobile, IconLink, IconLogout, IconMail, IconMailCheck, IconUnlink } from '@components/icon/icons'
+import {
+  IconBrandDiscordFilled,
+  IconBrandGithubFilled,
+  IconBrandGoogleFilled,
+  IconBrandTwitch,
+  IconCircleCheck,
+  IconDeviceDesktop,
+  IconDeviceMobile,
+  IconLink,
+  IconLogout,
+  IconMail,
+  IconMailCheck,
+  IconUnlink,
+} from '@components/icon/icons'
 import { localizeDevice } from './device-label'
 import PasswordForm from './password-form.astro'
 
@@ -32,7 +45,8 @@ const ICONS = {
   github: IconBrandGithubFilled,
 } as const
 const RETURN = encodeURIComponent('/preferences/security')
-const HEADING = 'font-heading border-border-strong mt-9 border-b-2 pb-2 text-lg font-bold'
+const HEADING =
+  'font-heading border-border-strong mt-9 border-b-2 pb-2 text-lg font-bold'
 const GOOD = 'text-success flex items-center gap-1.5 text-sm font-semibold'
 const { locale } = Astro.locals
 const usedAt = new Intl.DateTimeFormat(intlTag(locale), {
@@ -41,88 +55,109 @@ const usedAt = new Intl.DateTimeFormat(intlTag(locale), {
 ---
 
 <div data-security-panel>
-  <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">{t('Sign-in')}</h2>
+  <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">
+    {t('Sign-in')}
+  </h2>
   <PanelRow icon={IconMail} title={email} text={t('Your email')}>
-    {
-      isVerified ? (
-        <span class={GOOD}>
-          <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
-          {t('Verified')}
-        </span>
-      ) : (
-        canVerify && (
-          <a href={`/onboarding/verify-email?callbackURL=${RETURN}`} class="button-secondary min-h-11">
-            <Icon icon={IconMailCheck} aria-hidden="true" class="size-4.5" />
-            {t('Verify')}
-          </a>
-        )
+    {isVerified ? (
+      <span class={GOOD}>
+        <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
+        {t('Verified')}
+      </span>
+    ) : (
+      canVerify && (
+        <a
+          href={`/onboarding/verify-email?callbackURL=${RETURN}`}
+          class="button-secondary min-h-11"
+        >
+          <Icon icon={IconMailCheck} aria-hidden="true" class="size-4.5" />
+          {t('Verify')}
+        </a>
       )
-    }
+    )}
   </PanelRow>
   <PasswordForm hasPassword={hasPassword} email={email} />
 
-  {
-    providers.length > 0 && (
-      <>
-        <h2 class={HEADING}>{t('Linked accounts')}</h2>
-        {providers.map(({ id, label, isLinked }) => (
-          <PanelRow icon={ICONS[id]} title={label} text={isLinked ? t('Linked') : t('Not linked')}>
-            {isLinked ? (
-              <button
-                type="button"
-                data-security-action={`/api/auth/link/${id}`}
-                data-security-name={label}
-                disabled={!canUnlink}
-                title={canUnlink ? undefined : t('It is your only way to sign in')}
-                class="button-secondary min-h-11"
-              >
-                <Icon icon={IconUnlink} aria-hidden="true" class="size-4.5" />
-                {t('Unlink')}
+  {providers.length > 0 && (
+    <>
+      <h2 class={HEADING}>{t('Linked accounts')}</h2>
+      {providers.map(({ id, label, isLinked }) => (
+        <PanelRow
+          icon={ICONS[id]}
+          title={label}
+          text={isLinked ? t('Linked') : t('Not linked')}
+        >
+          {isLinked ? (
+            <button
+              type="button"
+              data-security-action={`/api/auth/link/${id}`}
+              data-security-name={label}
+              disabled={!canUnlink}
+              title={
+                canUnlink ? undefined : t('It is your only way to sign in')
+              }
+              class="button-secondary min-h-11"
+            >
+              <Icon icon={IconUnlink} aria-hidden="true" class="size-4.5" />
+              {t('Unlink')}
+            </button>
+          ) : (
+            <form
+              method="post"
+              action={`/api/auth/link/${id}?callbackURL=${RETURN}`}
+              data-security-link={label}
+              data-astro-reload
+            >
+              <button type="submit" class="button-secondary min-h-11">
+                <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
+                {t('Link')}
               </button>
-            ) : (
-              <form method="post" action={`/api/auth/link/${id}?callbackURL=${RETURN}`} data-security-link={label} data-astro-reload>
-                <button type="submit" class="button-secondary min-h-11">
-                  <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
-                  {t('Link')}
-                </button>
-              </form>
-            )}
-          </PanelRow>
-        ))}
-      </>
-    )
-  }
+            </form>
+          )}
+        </PanelRow>
+      ))}
+    </>
+  )}
 
   <h2 class={HEADING}>{t('Open sessions')}</h2>
-  {
-    sessions.map(({ id, name, isPhone, isCurrent, usedAt: date }) => (
-      <PanelRow
-        icon={isPhone ? IconDeviceMobile : IconDeviceDesktop}
-        title={localizeDevice(locale, name)}
-        text={isCurrent ? t('This device') : t('Last used on {date}', { date: usedAt.format(new Date(date)) })}
-      >
-        {isCurrent ? (
-          <span class={GOOD}>
-            <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
-            {t('Active now')}
-          </span>
-        ) : (
-          <button type="button" data-security-action={`/api/auth/sessions/${id}`} data-security-name={localizeDevice(locale, name)} class="button-secondary min-h-11">
-            <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
-            {t('Sign out')}
-          </button>
-        )}
-      </PanelRow>
-    ))
-  }
-  {
-    sessions.length > 2 && (
-      <button type="button" data-security-action="/api/auth/sessions" class="button-secondary mt-4 min-h-11">
-        <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
-        {t('Sign out everywhere else')}
-      </button>
-    )
-  }
+  {sessions.map(({ id, name, isPhone, isCurrent, usedAt: date }) => (
+    <PanelRow
+      icon={isPhone ? IconDeviceMobile : IconDeviceDesktop}
+      title={localizeDevice(locale, name)}
+      text={
+        isCurrent
+          ? t('This device')
+          : t('Last used on {date}', { date: usedAt.format(new Date(date)) })
+      }
+    >
+      {isCurrent ? (
+        <span class={GOOD}>
+          <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
+          {t('Active now')}
+        </span>
+      ) : (
+        <button
+          type="button"
+          data-security-action={`/api/auth/sessions/${id}`}
+          data-security-name={localizeDevice(locale, name)}
+          class="button-secondary min-h-11"
+        >
+          <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
+          {t('Sign out')}
+        </button>
+      )}
+    </PanelRow>
+  ))}
+  {sessions.length > 2 && (
+    <button
+      type="button"
+      data-security-action="/api/auth/sessions"
+      class="button-secondary mt-4 min-h-11"
+    >
+      <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
+      {t('Sign out everywhere else')}
+    </button>
+  )}
 </div>
 
 <script>

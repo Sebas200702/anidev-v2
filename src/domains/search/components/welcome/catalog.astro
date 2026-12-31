@@ -21,17 +21,54 @@ const t = translator(Astro.locals.locale)
 const { work, cover, song } = Astro.props as Props
 ---
 
-<section aria-labelledby="welcome-catalog-heading" class="page-gutter mx-auto grid w-full max-w-[90rem] items-start gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-  <WelcomeHead id="welcome-catalog-heading" kicker={t('Catalog')} title={t('Thousands of anime, manga and songs, all in one place.')} class="lg:pt-12">
+<section
+  aria-labelledby="welcome-catalog-heading"
+  class="page-gutter mx-auto grid w-full max-w-[90rem] items-start gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
+>
+  <WelcomeHead
+    id="welcome-catalog-heading"
+    kicker={t('Catalog')}
+    title={t('Thousands of anime, manga and songs, all in one place.')}
+    class="lg:pt-12"
+  >
     <p>{t('Anime, manga and their openings and endings.')}</p>
   </WelcomeHead>
   <div class="relative aspect-[10/8] w-full lg:aspect-[91/66]">
-    <WelcomeArt src={work.anime.bannerUrl} alt={t('A scene from {title}', { title: work.anime.title })} width={960} height={632} sizes="(min-width: 64rem) 55vw, 92vw" class="absolute! top-0 right-0 h-[86%] w-[94%] lg:w-[93%]" />
-    <WelcomeVolume title={cover.title} src={cover.coverUrl} sizes="(min-width: 64rem) 14vw, 26vw" class="absolute! bottom-0 left-0 w-[26%] -rotate-6 lg:w-[22%]" />
+    <WelcomeArt
+      src={work.anime.bannerUrl}
+      alt={t('A scene from {title}', { title: work.anime.title })}
+      width={960}
+      height={632}
+      sizes="(min-width: 64rem) 55vw, 92vw"
+      class="absolute! top-0 right-0 h-[86%] w-[94%] lg:w-[93%]"
+    />
+    <WelcomeVolume
+      title={cover.title}
+      src={cover.coverUrl}
+      sizes="(min-width: 64rem) 14vw, 26vw"
+      class="absolute! bottom-0 left-0 w-[26%] -rotate-6 lg:w-[22%]"
+    />
     {song && (
       <span class="absolute right-0 bottom-[2%] block w-[30%] lg:w-[24%]">
-        <i aria-hidden="true" class="wl-disc absolute top-[6%] left-[28%] w-[88%]" />
-        <WelcomeArt src={song.coverUrl} alt={song.anime ? t('{song} from {title}', { song: song.title, title: song.anime.title }) : song.title} width={320} height={320} sizes="(min-width: 64rem) 16vw, 30vw" class="wl-lift aspect-square -rotate-6" />
+        <i
+          aria-hidden="true"
+          class="wl-disc absolute top-[6%] left-[28%] w-[88%]"
+        />
+        <WelcomeArt
+          src={song.coverUrl}
+          alt={
+            song.anime
+              ? t('{song} from {title}', {
+                  song: song.title,
+                  title: song.anime.title,
+                })
+              : song.title
+          }
+          width={320}
+          height={320}
+          sizes="(min-width: 64rem) 16vw, 30vw"
+          class="wl-lift aspect-square -rotate-6"
+        />
       </span>
     )}
   </div>

@@ -20,7 +20,11 @@ import DisplayMarks from './display-marks.astro'
 import LanguageMarks from './language-marks.astro'
 
 interface Props {
-  account?: { userId: string; hasLook: boolean; settings: AccountSettings | null } | null
+  account?: {
+    userId: string
+    hasLook: boolean
+    settings: AccountSettings | null
+  } | null
 }
 
 const { account } = Astro.props
@@ -31,9 +35,16 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
 
 <DiscoverMarks />
 <DisplayMarks />
-{!isVisitor && <script is:inline type="application/json" id={ACCOUNT_ELEMENT_ID} set:html={json} />}
+{!isVisitor && (
+  <script
+    is:inline
+    type="application/json"
+    id={ACCOUNT_ELEMENT_ID}
+    set:html={json}
+  />
+)}
 <script is:inline define:vars={{ names }}>
-  (() => {
+  ;(() => {
     const root = document.documentElement
     const parse = (text) => {
       try {
@@ -53,7 +64,8 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
       )
     const restore = (settings) => {
       for (const [group, key] of Object.entries(names.keys)) {
-        if (settings[group]) localStorage.setItem(key, JSON.stringify(settings[group]))
+        if (settings[group])
+          localStorage.setItem(key, JSON.stringify(settings[group]))
         else localStorage.removeItem(key)
       }
     }
@@ -66,7 +78,8 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
       if (!element && !fresh) {
         if (!owner || hasHint()) return
         restore(parse(localStorage.getItem(names.visitor)))
-        for (const key of [names.owner, names.visitor, names.synced]) localStorage.removeItem(key)
+        for (const key of [names.owner, names.visitor, names.synced])
+          localStorage.removeItem(key)
         return
       }
       const account = fresh ?? JSON.parse(element.textContent)
@@ -79,7 +92,8 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
         localStorage.removeItem(names.synced)
       }
       // An account without settings takes the ones already chosen here.
-      if (!account.settings || localStorage.getItem(names.mode) === 'off') return
+      if (!account.settings || localStorage.getItem(names.mode) === 'off')
+        return
       const synced = localStorage.getItem(names.synced)
       if (!isNew && synced && synced !== snapshot()) return
       restore(account.settings)
@@ -94,16 +108,28 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
     // Cards and search: the page is the same for everybody, these only mark
     // <html> and the styles and the card and toolbar scripts do the rest.
     const applyCards = ({ cards = {}, search = {} }) => {
-      setData('cardSize', cards.size === 'small' || cards.size === 'large' ? cards.size : '')
+      setData(
+        'cardSize',
+        cards.size === 'small' || cards.size === 'large' ? cards.size : ''
+      )
       const shown = Array.isArray(cards.show) ? cards.show : CARD_PARTS
-      setData('cardHide', CARD_PARTS.filter((part) => !shown.includes(part)).join(' '))
-      setData('searchView', search.view === 'list' || search.view === 'grid' ? search.view : '')
+      setData(
+        'cardHide',
+        CARD_PARTS.filter((part) => !shown.includes(part)).join(' ')
+      )
+      setData(
+        'searchView',
+        search.view === 'list' || search.view === 'grid' ? search.view : ''
+      )
       setData('searchSort', SORTS.includes(search.sort) ? search.sort : '')
       document.dispatchEvent(new CustomEvent('settings:applied'))
     }
     const apply = () => {
       const site = parse(localStorage.getItem(names.keys.site))
-      window.applyDisplayMarks?.(site, parse(localStorage.getItem(names.keys.player)))
+      window.applyDisplayMarks?.(
+        site,
+        parse(localStorage.getItem(names.keys.player))
+      )
       window.applyDiscoverMarks?.(site)
       applyCards(site)
       const hour = new Date().getHours()

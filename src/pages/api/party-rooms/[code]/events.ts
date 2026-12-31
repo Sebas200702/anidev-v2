@@ -17,25 +17,23 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { withZodValidation } from '@http/with-validation'
 
-export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(
-  async ({
-    locals,
-    request,
-    validated,
-  }: APIContext & { validated: { params: { code: string } } }) => {
-    try {
-      const userId = requireAuthSession(locals)
-      const { code } = validated.params
-      const seat = await partyRoomService.authorizeStream(userId, code)
-      return createPartyEventStream({
-        code,
-        signal: request.signal,
-        userId,
-        ...seat,
-      })
-    } catch (error) {
-      const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
-    }
+export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(async ({
+  locals,
+  request,
+  validated,
+}: APIContext & { validated: { params: { code: string } } }) => {
+  try {
+    const userId = requireAuthSession(locals)
+    const { code } = validated.params
+    const seat = await partyRoomService.authorizeStream(userId, code)
+    return createPartyEventStream({
+      code,
+      signal: request.signal,
+      userId,
+      ...seat,
+    })
+  } catch (error) {
+    const { payload, headers } = createErrorResponse(error)
+    return jsonResponse(payload, headers, payload.status)
   }
-)
+})

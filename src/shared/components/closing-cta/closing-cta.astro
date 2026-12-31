@@ -17,7 +17,12 @@ import type { ClosingCtaProps as Props } from './types'
 const { headingId, tone = 'brand' } = Astro.props as Props
 ---
 
-<section aria-labelledby={headingId} data-closing-cta data-tone={tone} class="closing-cta">
+<section
+  aria-labelledby={headingId}
+  data-closing-cta
+  data-tone={tone}
+  class="closing-cta"
+>
   <div class="page-gutter py-10 lg:py-16">
     <slot />
   </div>

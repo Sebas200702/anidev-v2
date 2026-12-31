@@ -13,7 +13,10 @@ import { PixelEmblem } from '@components/pixel-emblem'
 const t = translator(Astro.locals.locale)
 ---
 
-<span aria-hidden="true" class="text-on-surface-muted text-10 absolute inset-0 flex flex-col items-center justify-center gap-1.5 tracking-widest uppercase">
+<span
+  aria-hidden="true"
+  class="text-on-surface-muted text-10 absolute inset-0 flex flex-col items-center justify-center gap-1.5 tracking-widest uppercase"
+>
   <PixelEmblem name="tv" class="size-9 max-w-[60%] grayscale" />
   {t('No image')}
 </span>

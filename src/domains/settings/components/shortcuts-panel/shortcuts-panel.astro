@@ -13,20 +13,18 @@ const t = translator(Astro.locals.locale)
 ---
 
 <section data-shortcuts-panel>
-  {
-    ROWS.map(([action, label, icon]) => (
-      <PanelRow icon={icon} title={t(label)}>
-        <button
-          type="button"
-          data-shortcut={action}
-          aria-label={t('{label}: change the key', { label: t(label) })}
-          class="font-label rounded-editorial border-border-strong bg-surface-raised hover:border-focus focus-visible:outline-focus data-listening:border-focus data-listening:text-focus min-h-11 min-w-28 cursor-pointer border-2 border-b-4 px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {formatKey(PANEL_DEFAULT_KEYS[action])}
-        </button>
-      </PanelRow>
-    ))
-  }
+  {ROWS.map(([action, label, icon]) => (
+    <PanelRow icon={icon} title={t(label)}>
+      <button
+        type="button"
+        data-shortcut={action}
+        aria-label={t('{label}: change the key', { label: t(label) })}
+        class="font-label rounded-editorial border-border-strong bg-surface-raised hover:border-focus focus-visible:outline-focus data-listening:border-focus data-listening:text-focus min-h-11 min-w-28 cursor-pointer border-2 border-b-4 px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        {formatKey(PANEL_DEFAULT_KEYS[action])}
+      </button>
+    </PanelRow>
+  ))}
 </section>
 
 <script>

@@ -34,9 +34,8 @@ vi.mock('@user/services/playlist/helpers', async (importOriginal) => ({
 }))
 
 const { playlistService } = await import('@user/services/playlist')
-const { MAX_PLAYLISTS_PER_USER, MAX_TRACKS_PER_PLAYLIST } = await import(
-  '@user/constants'
-)
+const { MAX_PLAYLISTS_PER_USER, MAX_TRACKS_PER_PLAYLIST } =
+  await import('@user/constants')
 
 const date = new Date('2026-01-01T00:00:00.000Z')
 const owned = {

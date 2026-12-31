@@ -11,11 +11,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('userListRepository.advanceFromProgress', () => {
-  let repo: typeof import('@user/repositories/user-list')['userListRepository']
-  let db: typeof import('@db/client')['db']
+  let repo: (typeof import('@user/repositories/user-list'))['userListRepository']
+  let db: (typeof import('@db/client'))['db']
   let tables: {
-    user: typeof import('@db/schemas/auth-schema')['user']
-    list: typeof import('@db/schemas/user-media')['userAnimeList']
+    user: (typeof import('@db/schemas/auth-schema'))['user']
+    list: (typeof import('@db/schemas/user-media'))['userAnimeList']
   }
   let animeId = 0
   const userId = `advance-${Date.now()}`

@@ -4,9 +4,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { mapProfileGallery, pickDefaultImages } = await import(
-  '@user/mappers/profile-gallery'
-)
+const { mapProfileGallery, pickDefaultImages } =
+  await import('@user/mappers/profile-gallery')
 
 const show = (malId: number, title: string) => ({
   malId,

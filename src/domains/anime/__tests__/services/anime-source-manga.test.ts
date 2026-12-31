@@ -23,9 +23,8 @@ vi.mock('@anime/repositories/anime-source-manga', () => ({
   animeSourceMangaRepository: { findSourceManga },
 }))
 
-const { animeSourceMangaService } = await import(
-  '@anime/services/anime-source-manga'
-)
+const { animeSourceMangaService } =
+  await import('@anime/services/anime-source-manga')
 
 beforeEach(() => {
   store.clear()

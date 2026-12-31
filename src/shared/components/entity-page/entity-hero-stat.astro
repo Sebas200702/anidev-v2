@@ -19,7 +19,8 @@ const { stat } = Astro.props as Props
   <p class="plate-label">{stat.label}</p>
   <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none font-bold md:text-4xl">
     {stat.isScore && (
-      <Icon icon={IconStarFilled}
+      <Icon
+        icon={IconStarFilled}
         aria-hidden="true"
         class="text-warning size-7 shrink-0"
       />

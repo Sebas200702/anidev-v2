@@ -62,7 +62,7 @@ const TITLE =
 export function MobileBarView(props: Readonly<MobileBarViewProps>) {
   const text = (
     <>
-      <span className="font-heading text-on-surface block truncate text-13 font-bold">
+      <span className="font-heading text-on-surface text-13 block truncate font-bold">
         {props.title}
       </span>
       {props.lyricLine || props.subtitle ? (

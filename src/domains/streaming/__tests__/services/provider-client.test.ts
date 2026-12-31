@@ -17,9 +17,8 @@ vi.mock('@config/env', () => ({ env: envMock.env }))
 const logMock = vi.hoisted(() => ({ warn: vi.fn() }))
 vi.mock('@utils/logger-util', () => ({ logger: logMock }))
 
-const { providerClient, resetProviderClientInFlight } = await import(
-  '@streaming/services/provider-client'
-)
+const { providerClient, resetProviderClientInFlight } =
+  await import('@streaming/services/provider-client')
 
 const fetchMock = vi.fn()
 

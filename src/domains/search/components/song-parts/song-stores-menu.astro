@@ -29,50 +29,60 @@ const button =
   'rounded-editorial text-on-surface-muted grid size-8 place-items-center border border-transparent transition-colors'
 ---
 
-{
-  hasStores ? (
-    <span class:list={['relative', className]}>
-      <button
-        type="button"
-        popovertarget={id}
-        aria-expanded="false"
-        aria-label={t('Listen to {title} on…', { title })}
-        class:list={[
-          button,
-          'hover:border-border-strong hover:text-on-surface focus-visible:outline-focus aria-expanded:border-border-strong aria-expanded:bg-surface cursor-pointer focus-visible:outline-2',
-        ]}
-      >
-        <Icon icon={IconDotsVertical} aria-hidden="true" class="size-4.5" />
-      </button>
-      <div id={id} popover="auto" data-song-stores-menu class="border-border-strong bg-surface rounded-editorial shadow-hard m-0 w-max max-w-[calc(100vw-1rem)] min-w-48 flex-col border py-1 open:flex">
-        <span class="font-label text-on-surface-subtle px-3 py-1.5 text-10 tracking-[0.18em] uppercase">
-          {t('Listen on')}
-        </span>
-        {stores.map(({ icon: StoreIcon, name, url }) => (
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t('{title} on {name} (opens in a new tab)', { title, name })}
-            class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
-          >
-            <Icon icon={StoreIcon} aria-hidden="true" class="size-4.5 stroke-[1.75]" />
-            <span class="flex-1">{name}</span>
-            <Icon icon={IconArrowUpRight} aria-hidden="true" class="size-3.5" />
-          </a>
-        ))}
-      </div>
-    </span>
-  ) : (
-    <span
-      aria-label={t('No store links')}
-      role="img"
-      class:list={[button, 'opacity-40', className]}
+{hasStores ? (
+  <span class:list={['relative', className]}>
+    <button
+      type="button"
+      popovertarget={id}
+      aria-expanded="false"
+      aria-label={t('Listen to {title} on…', { title })}
+      class:list={[
+        button,
+        'hover:border-border-strong hover:text-on-surface focus-visible:outline-focus aria-expanded:border-border-strong aria-expanded:bg-surface cursor-pointer focus-visible:outline-2',
+      ]}
     >
       <Icon icon={IconDotsVertical} aria-hidden="true" class="size-4.5" />
-    </span>
-  )
-}
+    </button>
+    <div
+      id={id}
+      popover="auto"
+      data-song-stores-menu
+      class="border-border-strong bg-surface rounded-editorial shadow-hard m-0 w-max max-w-[calc(100vw-1rem)] min-w-48 flex-col border py-1 open:flex"
+    >
+      <span class="font-label text-on-surface-subtle px-3 py-1.5 text-10 tracking-[0.18em] uppercase">
+        {t('Listen on')}
+      </span>
+      {stores.map(({ icon: StoreIcon, name, url }) => (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('{title} on {name} (opens in a new tab)', {
+            title,
+            name,
+          })}
+          class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+        >
+          <Icon
+            icon={StoreIcon}
+            aria-hidden="true"
+            class="size-4.5 stroke-[1.75]"
+          />
+          <span class="flex-1">{name}</span>
+          <Icon icon={IconArrowUpRight} aria-hidden="true" class="size-3.5" />
+        </a>
+      ))}
+    </div>
+  </span>
+) : (
+  <span
+    aria-label={t('No store links')}
+    role="img"
+    class:list={[button, 'opacity-40', className]}
+  >
+    <Icon icon={IconDotsVertical} aria-hidden="true" class="size-4.5" />
+  </span>
+)}
 
 <script>
   // One set of document listeners places every store menu of every page.

@@ -28,8 +28,6 @@ Astro.response.headers.set('Cache-Control', 'no-store')
 const byId = new Map(hand.facts.map((fact) => [fact.malId, fact]))
 ---
 
-{
-  hand.items.map((anime, index) => (
-    <AnimeCtaCard anime={anime} fact={byId.get(anime.malId)} index={index} />
-  ))
-}
+{hand.items.map((anime, index) => (
+  <AnimeCtaCard anime={anime} fact={byId.get(anime.malId)} index={index} />
+))}

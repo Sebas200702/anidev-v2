@@ -18,16 +18,49 @@ const t = translator(Astro.locals.locale)
 const { shot, found } = Astro.props as Props
 ---
 
-<section aria-labelledby="welcome-find-heading" class="relative mx-auto grid w-full max-w-[90rem] gap-4 max-lg:px-(--page-gutter) lg:min-h-126 lg:grid-cols-2">
+<section
+  aria-labelledby="welcome-find-heading"
+  class="relative mx-auto grid w-full max-w-[90rem] gap-4 max-lg:px-(--page-gutter) lg:min-h-126 lg:grid-cols-2"
+>
   <span class="on-media relative flex min-w-0 flex-col justify-between gap-6 lg:py-10 lg:pl-(--page-gutter)">
-    <WelcomeArt src={shot.bannerUrl} alt="" width={960} height={540} sizes="(min-width: 64rem) 58vw, 92vw" fit="object-cover brightness-40" class="absolute! inset-0" />
-    <WelcomeHead id="welcome-find-heading" kicker={t('Find')} title={t('Find it, even if you forgot the name.')} class="relative max-w-96">
+    <WelcomeArt
+      src={shot.bannerUrl}
+      alt=""
+      width={960}
+      height={540}
+      sizes="(min-width: 64rem) 58vw, 92vw"
+      fit="object-cover brightness-40"
+      class="absolute! inset-0"
+    />
+    <WelcomeHead
+      id="welcome-find-heading"
+      kicker={t('Find')}
+      title={t('Find it, even if you forgot the name.')}
+      class="relative max-w-96"
+    >
       <p>{t('A name or a screenshot is enough.')}</p>
     </WelcomeHead>
-    <a href="/search/anime" class="border-brand-700 font-heading focus-visible:outline-focus relative flex min-h-14 max-w-96 items-center border-l-10 bg-neutral-50 px-5 text-base font-bold text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 max-lg:order-last">{t('A name, or drop a screenshot')}</a>
+    <a
+      href="/search/anime"
+      class="border-brand-700 font-heading focus-visible:outline-focus relative flex min-h-14 max-w-96 items-center border-l-10 bg-neutral-50 px-5 text-base font-bold text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 max-lg:order-last"
+    >
+      {t('A name, or drop a screenshot')}
+    </a>
   </span>
-  <a href={found.href} class="on-media focus-visible:outline-focus relative flex min-h-60 min-w-0 items-end p-4 focus-visible:outline-2 focus-visible:-outline-offset-4 lg:justify-end lg:p-10">
-    <WelcomeArt src={found.bannerUrl} alt={t('A scene from {title}', { title: found.title })} width={960} height={540} sizes="(min-width: 64rem) 50vw, 92vw" class="absolute! inset-0" />
-    <b class="font-heading bg-surface/70 relative max-w-md px-2 text-3xl leading-none font-bold uppercase lg:text-6xl">{found.title}</b>
+  <a
+    href={found.href}
+    class="on-media focus-visible:outline-focus relative flex min-h-60 min-w-0 items-end p-4 focus-visible:outline-2 focus-visible:-outline-offset-4 lg:justify-end lg:p-10"
+  >
+    <WelcomeArt
+      src={found.bannerUrl}
+      alt={t('A scene from {title}', { title: found.title })}
+      width={960}
+      height={540}
+      sizes="(min-width: 64rem) 50vw, 92vw"
+      class="absolute! inset-0"
+    />
+    <b class="font-heading bg-surface/70 relative max-w-md px-2 text-3xl leading-none font-bold uppercase lg:text-6xl">
+      {found.title}
+    </b>
   </a>
 </section>

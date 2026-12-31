@@ -26,19 +26,17 @@ const tiles = Array.from(
 ---
 
 <ShelfRail {...rail}>
-  {
-    tiles.map((index) => (
-      <li class="snap-start">
-        <span
-          class:list={[
-            'border-border rounded-editorial relative block overflow-hidden border',
-            isSquare ? 'aspect-square' : 'aspect-[2/3]',
-          ]}
-        >
-          <MediaPlaceholder kind={isSquare ? 'music-cover' : 'anime-poster'} />
-          <span class="sr-only">Sample card {index + 1}</span>
-        </span>
-      </li>
-    ))
-  }
+  {tiles.map((index) => (
+    <li class="snap-start">
+      <span
+        class:list={[
+          'border-border rounded-editorial relative block overflow-hidden border',
+          isSquare ? 'aspect-square' : 'aspect-[2/3]',
+        ]}
+      >
+        <MediaPlaceholder kind={isSquare ? 'music-cover' : 'anime-poster'} />
+        <span class="sr-only">Sample card {index + 1}</span>
+      </span>
+    </li>
+  ))}
 </ShelfRail>

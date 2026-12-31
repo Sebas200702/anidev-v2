@@ -88,43 +88,35 @@ const column = getPageColumnProps(
       next={next}
       upcoming={upcoming}
     />
-    {
-      hasBar && (
-        // Reserves the one-row bar (82px) and its phone form with the
-        // timeline strip above (103px), so hydration does not shift the page.
-        <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]">
-          <BarPlaceholder item={item} />
+    {hasBar && (
+      // Reserves the one-row bar (82px) and its phone form with the
+      // timeline strip above (103px), so hydration does not shift the page.
+      <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]">
+        <BarPlaceholder item={item} />
+      </div>
+    )}
+    {isManga && (
+      <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]" />
+    )}
+    {hasQueue && (
+      <div data-player-queue-peek class="lg:hidden">
+        <div data-queue-peek-static>
+          <QueuePeekView {...getPeekData(column.upcoming)} />
         </div>
-      )
-    }
-    {
-      isManga && (
-        <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]" />
-      )
-    }
-    {
-      hasQueue && (
-        <div data-player-queue-peek class="lg:hidden">
-          <div data-queue-peek-static>
-            <QueuePeekView {...getPeekData(column.upcoming)} />
-          </div>
-        </div>
-      )
-    }
+      </div>
+    )}
     <slot />
   </div>
-  {
-    hasQueue && (
-      <aside
-        data-player-queue
-        tabindex="-1"
-        aria-label={t('Queue')}
-        class="focus-visible:outline-focus hidden max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:flex lg:max-h-none lg:self-start lg:w-[365px] lg:flex-none lg:border-l lg:border-border lg:pl-6"
-      >
-        <div data-queue-prerender class="flex min-h-0 flex-1 flex-col">
-          <QueueColumnView {...column} />
-        </div>
-      </aside>
-    )
-  }
+  {hasQueue && (
+    <aside
+      data-player-queue
+      tabindex="-1"
+      aria-label={t('Queue')}
+      class="focus-visible:outline-focus hidden max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:flex lg:max-h-none lg:self-start lg:w-[365px] lg:flex-none lg:border-l lg:border-border lg:pl-6"
+    >
+      <div data-queue-prerender class="flex min-h-0 flex-1 flex-col">
+        <QueueColumnView {...column} />
+      </div>
+    </aside>
+  )}
 </section>

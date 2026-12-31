@@ -16,21 +16,19 @@ const format = (value: number) => groupNumber(Astro.locals.locale, value)
 ---
 
 <div aria-hidden="true" class="absolute inset-x-0 top-6 bottom-6">
-  {
-    ticks.map(({ value, percent }) => (
-      <div class="absolute inset-x-0" style={`bottom: ${percent}%`}>
-        <span class="font-label text-on-surface-subtle absolute top-0 left-0 w-7 -translate-y-1/2 text-right text-10 leading-none tabular-nums">
-          {format(value)}
-        </span>
-        <span
-          class:list={[
-            'absolute top-0 right-0 left-9 border-t',
-            percent === 0
-              ? 'border-border-strong'
-              : 'border-border border-dashed',
-          ]}
-        />
-      </div>
-    ))
-  }
+  {ticks.map(({ value, percent }) => (
+    <div class="absolute inset-x-0" style={`bottom: ${percent}%`}>
+      <span class="font-label text-on-surface-subtle absolute top-0 left-0 w-7 -translate-y-1/2 text-right text-10 leading-none tabular-nums">
+        {format(value)}
+      </span>
+      <span
+        class:list={[
+          'absolute top-0 right-0 left-9 border-t',
+          percent === 0
+            ? 'border-border-strong'
+            : 'border-border border-dashed',
+        ]}
+      />
+    </div>
+  ))}
 </div>

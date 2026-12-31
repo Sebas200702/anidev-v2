@@ -19,9 +19,8 @@ vi.mock('@streaming/cache/variant-probe', () => ({
   setProbeResult,
 }))
 
-const { probeSiblings, normalizePlaylistQuality } = await import(
-  '@streaming/services/variant-probe'
-)
+const { probeSiblings, normalizePlaylistQuality } =
+  await import('@streaming/services/variant-probe')
 const { buildSiblingCandidates } = await import('@streaming/playlist/quality')
 
 const MEDIA_URL = 'https://cdn.example/hls/720/index.m3u8'

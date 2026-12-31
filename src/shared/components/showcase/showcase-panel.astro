@@ -18,6 +18,14 @@ const t = translator(Astro.locals.locale)
 const { entry, props, params } = Astro.props as Props
 ---
 
-<aside class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-6 border p-4" aria-label={t('Controls')}>
-  <ShowcaseControls slug={entry.slug} controls={entry.controls} params={params} props={props} />
+<aside
+  class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-6 border p-4"
+  aria-label={t('Controls')}
+>
+  <ShowcaseControls
+    slug={entry.slug}
+    controls={entry.controls}
+    params={params}
+    props={props}
+  />
 </aside>

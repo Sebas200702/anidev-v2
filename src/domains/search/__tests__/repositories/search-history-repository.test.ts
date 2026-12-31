@@ -33,9 +33,8 @@ vi.mock('@db/client', () => ({
   db: { select, insert, delete: del, transaction },
 }))
 
-const { searchHistoryRepository } = await import(
-  '@search/repositories/search-history'
-)
+const { searchHistoryRepository } =
+  await import('@search/repositories/search-history')
 
 beforeEach(() => {
   vi.clearAllMocks()

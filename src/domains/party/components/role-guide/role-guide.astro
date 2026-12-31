@@ -6,7 +6,14 @@
  * @remarks Presentational and static. A dashed action asks first.
  */
 import { Icon, type IconComponent } from '@components/icon'
-import { IconArrowRight, IconListDetails, IconPlayerPlay, IconPlaylistAdd, IconSettings, IconTrash } from '@components/icon/icons'
+import {
+  IconArrowRight,
+  IconListDetails,
+  IconPlayerPlay,
+  IconPlaylistAdd,
+  IconSettings,
+  IconTrash,
+} from '@components/icon/icons'
 import { PixelScene } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
 import { translator } from '@shared/i18n/translate'
@@ -24,16 +31,39 @@ const actions = {
 
 type Action = keyof typeof actions
 
-const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] = [
-  { name: t('Host'), text: t('Opened the room. Decides who can add, skip, pause or reorder.'), can: ['add', 'play', 'skip', 'order', 'remove', 'roles'] },
-  { name: t('DJ'), text: t('Runs playback and the queue. The host can switch off any part of it.'), can: ['add', 'play', 'skip', 'order', 'remove'] },
-  { name: t('Listener'), text: t('Follows along, can add to the queue and ask for play or skip.'), can: ['add'], asks: ['play', 'skip'] },
-]
+const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] =
+  [
+    {
+      name: t('Host'),
+      text: t('Opened the room. Decides who can add, skip, pause or reorder.'),
+      can: ['add', 'play', 'skip', 'order', 'remove', 'roles'],
+    },
+    {
+      name: t('DJ'),
+      text: t(
+        'Runs playback and the queue. The host can switch off any part of it.'
+      ),
+      can: ['add', 'play', 'skip', 'order', 'remove'],
+    },
+    {
+      name: t('Listener'),
+      text: t('Follows along, can add to the queue and ask for play or skip.'),
+      can: ['add'],
+      asks: ['play', 'skip'],
+    },
+  ]
 ---
 
 <section aria-labelledby="party-roles">
-  <SectionHeading variant="lobby" headingId="party-roles" title={t('Who does what')} kanji="役割">
-    <span slot="meta" class="plate-label">{t('Set by the host')}</span>
+  <SectionHeading
+    variant="lobby"
+    headingId="party-roles"
+    title={t('Who does what')}
+    kanji="役割"
+  >
+    <span slot="meta" class="plate-label">
+      {t('Set by the host')}
+    </span>
   </SectionHeading>
   <div class="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
     <div>
@@ -49,9 +79,16 @@ const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] = 
                 return (
                   <span
                     role="img"
-                    aria-label={isAsked ? t('{label} (asks first)', { label }) : label}
+                    aria-label={
+                      isAsked ? t('{label} (asks first)', { label }) : label
+                    }
                     title={label}
-                    class:list={['border-border-strong rounded-editorial grid size-8 place-items-center border', isAsked ? 'text-on-surface-muted border-dashed' : 'text-brand-300']}
+                    class:list={[
+                      'border-border-strong rounded-editorial grid size-8 place-items-center border',
+                      isAsked
+                        ? 'text-on-surface-muted border-dashed'
+                        : 'text-brand-300',
+                    ]}
                   >
                     <Icon icon={icon} class="size-4" aria-hidden="true" />
                   </span>

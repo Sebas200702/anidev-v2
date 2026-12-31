@@ -28,9 +28,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { loadManifestSourceRow, loadSubRequestSourceRow } = await import(
-  '@streaming/services/streaming/source-row'
-)
+const { loadManifestSourceRow, loadSubRequestSourceRow } =
+  await import('@streaming/services/streaming/source-row')
 
 const REF = '9.sun.sub'
 const row = {

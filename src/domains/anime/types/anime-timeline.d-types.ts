@@ -9,8 +9,10 @@ import type { AnimeWatchOrderEntry } from './anime-watch-order.d-types'
 export type AnimeTimelineBranchKind = 'side-story' | 'alternative'
 
 /** A title one relation hop away from a main-path entry. */
-export interface AnimeTimelineBranch
-  extends Omit<AnimeWatchOrderEntry, 'position' | 'isCurrent'> {
+export interface AnimeTimelineBranch extends Omit<
+  AnimeWatchOrderEntry,
+  'position' | 'isCurrent'
+> {
   kind: AnimeTimelineBranchKind
   /** `malId` of the main-path entry this branch hangs off. */
   anchorMalId: number

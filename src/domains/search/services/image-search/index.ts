@@ -31,7 +31,4 @@ export type {
   ProxyEntry,
   ProxyFetcher,
 } from './types'
-export type {
-  VisionLlmCandidate,
-  VisionLlmSearchResult,
-} from './vision-llm'
+export type { VisionLlmCandidate, VisionLlmSearchResult } from './vision-llm'

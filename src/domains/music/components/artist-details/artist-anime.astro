@@ -10,7 +10,11 @@
  * switch and pagination.
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
-import { ENTITY_CARD_GRID, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
+import {
+  ENTITY_CARD_GRID,
+  ENTITY_ROW_LIST,
+  EntitySection,
+} from '@components/entity-page'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
 import { SearchListRow } from '@search/components/search-list-row'
 import { mapAnimeListRows } from '@search/mappers/search-result-row'
@@ -40,10 +44,18 @@ const hasMore = total > anime.length
   view={tabHref ? undefined : 'grid'}
   defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
+  viewAllLabel={t('View all {count}', {
+    count: groupNumber(Astro.locals.locale, total),
+  })}
 >
   <div data-view="grid" class="@container">
-    <ul class:list={[tabHref ? 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-6' : ENTITY_CARD_GRID]}>
+    <ul
+      class:list={[
+        tabHref
+          ? 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-6'
+          : ENTITY_CARD_GRID,
+      ]}
+    >
       {anime.map((card) => (
         <li class="min-w-0 [&>.anime-card]:max-w-none">
           <AnimeCard anime={card} />
@@ -58,15 +70,13 @@ const hasMore = total > anime.length
       </li>
     ))}
   </ul>
-  {
-    !tabHref && (
-      <ArtistPagination
-        page={page}
-        total={total}
-        pageSize={ARTIST_PAGE_SIZES.anime}
-        pageHref={pageHref}
-        label={t('Anime pages')}
-      />
-    )
-  }
+  {!tabHref && (
+    <ArtistPagination
+      page={page}
+      total={total}
+      pageSize={ARTIST_PAGE_SIZES.anime}
+      pageHref={pageHref}
+      label={t('Anime pages')}
+    />
+  )}
 </EntitySection>

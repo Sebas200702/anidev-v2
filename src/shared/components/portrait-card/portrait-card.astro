@@ -17,19 +17,36 @@
  */
 import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
-import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import {
+  MEDIA_CARD_SIZES,
+  MEDIA_CARD_WIDTHS,
+  toLqipUrl,
+} from '@utils/media-variant'
 import type { PortraitCardProps } from './types'
 
-const { name, href, label, imageUrl, meta, detail } = Astro.props as PortraitCardProps
+const { name, href, label, imageUrl, meta, detail } =
+  Astro.props as PortraitCardProps
 ---
 
 <CardTile title={name} href={href} label={label} meta={meta}>
-  {
-    imageUrl ? (
-      <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" fit="portrait-crop-tall" width={240} height={360} alt="" />
-    ) : (
-      <CardNoImage />
-    )
-  }
-  {detail && <p slot="under" class="card-meta">{detail}</p>}
+  {imageUrl ? (
+    <Picture
+      imageUrl={imageUrl}
+      smallImageUrl={toLqipUrl(imageUrl)}
+      sizes={MEDIA_CARD_SIZES}
+      widths={MEDIA_CARD_WIDTHS}
+      imageStyles="size-full"
+      fit="portrait-crop-tall"
+      width={240}
+      height={360}
+      alt=""
+    />
+  ) : (
+    <CardNoImage />
+  )}
+  {detail && (
+    <p slot="under" class="card-meta">
+      {detail}
+    </p>
+  )}
 </CardTile>

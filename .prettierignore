@@ -1,5 +1,14 @@
 node_modules/**
 .astro/**
 dist/**
-**/*
-!**/*.astro
+coverage/**
+playwright-report/**
+drizzle/**
+docs/mockups/**
+public/magazines/*.svg
+bun.lock
+# Prose, pipelines and mockups are written by hand.
+*.md
+*.yml
+*.yaml
+*.html

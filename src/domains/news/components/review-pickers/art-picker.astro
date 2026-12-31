@@ -17,29 +17,72 @@ interface Props {
 const t = translator(Astro.locals.locale)
 const { images, opening, inline } = (Astro.props as Props).selected
 const chosen = new Set(inline.map((image) => image.id))
-const GROUPS = [['opening', 'radio', 'Opening image'], ['inline', 'checkbox', 'Between paragraphs, up to two']] as const
+const GROUPS = [
+  ['opening', 'radio', 'Opening image'],
+  ['inline', 'checkbox', 'Between paragraphs, up to two'],
+] as const
 ---
 
 <div id="review-art" popover aria-label={t('Choose images')} class={POPOVER}>
-  <p data-art-later hidden class="mb-3 text-sm">{t('The entry changed. Save first, then choose its images.')}</p>
-  {images.length === 0 && <p class="mb-3 text-sm">{t('The linked entry has no artwork.')}</p>}
-  {images.length > 0 && GROUPS.map(([name, type, legend]) => (
-    <fieldset data-art-options class="mb-4 grid grid-cols-2 gap-2">
-      <legend class="plate-label mb-2">{t(legend)}</legend>
-      {name === 'opening' && (
-        <label class={OPTION}><input type="radio" name="opening" value="" checked={!opening} class="sr-only" />{t('No image')}</label>
-      )}
-      {images.map((image, index) => {
-        const isOn = name === 'opening' ? image.id === opening?.id : chosen.has(image.id)
-        return (
-          <label class:list={[OPTION, 'flex-col']}>
-            <input type={type} name={name} value={image.id} data-url={image.url} checked={isOn} disabled={name === 'inline' && !isOn && chosen.size >= 2} class="sr-only" />
-            <Picture imageUrl={image.url} alt="" aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-contain" sizes="240px" widths={[160, 320, 480]} width={320} height={180} />
-            {t(image.type)} {index + 1}
+  <p data-art-later hidden class="mb-3 text-sm">
+    {t('The entry changed. Save first, then choose its images.')}
+  </p>
+  {images.length === 0 && (
+    <p class="mb-3 text-sm">{t('The linked entry has no artwork.')}</p>
+  )}
+  {images.length > 0 &&
+    GROUPS.map(([name, type, legend]) => (
+      <fieldset data-art-options class="mb-4 grid grid-cols-2 gap-2">
+        <legend class="plate-label mb-2">{t(legend)}</legend>
+        {name === 'opening' && (
+          <label class={OPTION}>
+            <input
+              type="radio"
+              name="opening"
+              value=""
+              checked={!opening}
+              class="sr-only"
+            />
+            {t('No image')}
           </label>
-        )
-      })}
-    </fieldset>
-  ))}
-  <button type="button" popovertarget="review-art" popovertargetaction="hide" class="button-primary min-h-11">{t('Done')}</button>
+        )}
+        {images.map((image, index) => {
+          const isOn =
+            name === 'opening' ? image.id === opening?.id : chosen.has(image.id)
+          return (
+            <label class:list={[OPTION, 'flex-col']}>
+              <input
+                type={type}
+                name={name}
+                value={image.id}
+                data-url={image.url}
+                checked={isOn}
+                disabled={name === 'inline' && !isOn && chosen.size >= 2}
+                class="sr-only"
+              />
+              <Picture
+                imageUrl={image.url}
+                alt=""
+                aspectRatio="16 / 9"
+                imageStyles="w-full"
+                imgStyles="size-full object-contain"
+                sizes="240px"
+                widths={[160, 320, 480]}
+                width={320}
+                height={180}
+              />
+              {t(image.type)} {index + 1}
+            </label>
+          )
+        })}
+      </fieldset>
+    ))}
+  <button
+    type="button"
+    popovertarget="review-art"
+    popovertargetaction="hide"
+    class="button-primary min-h-11"
+  >
+    {t('Done')}
+  </button>
 </div>

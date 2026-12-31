@@ -37,28 +37,43 @@ const EDITION = /^(\d+)(?:st|nd|rd|th)? edition$/
   ]}
 >
   <div class="flex items-start gap-2.5">
-    <Icon icon={GLYPHS[kind]} aria-hidden="true" class="text-on-surface mt-0.5 size-5 shrink-0" />
+    <Icon
+      icon={GLYPHS[kind]}
+      aria-hidden="true"
+      class="text-on-surface mt-0.5 size-5 shrink-0"
+    />
     <h3 class="font-heading text-on-surface min-w-0 flex-1 text-base leading-snug font-bold wrap-anywhere">
       {title}
     </h3>
-    <span class="card-meta shrink-0 pt-1">{count === 1 ? t('1 win') : t('{count} wins', { count })}</span>
+    <span class="card-meta shrink-0 pt-1">
+      {count === 1 ? t('1 win') : t('{count} wins', { count })}
+    </span>
   </div>
   <AwardWins wins={wins} />
-  {
-    categories.length > 0 && (
-      <ul class="flex flex-col gap-3">
-        {categories.map((category, index) => (
-          <li class:list={['flex flex-col gap-1.5 wrap-anywhere', index >= CATEGORY_LIMIT && 'hidden group-has-checked/awards:flex']}>
-            <span class="font-heading text-on-surface text-13 font-bold">{category.name.replace(EDITION, (_, number) => t('Edition {number}', { number }))}</span>
-            <AwardWins wins={category.wins} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {categories.length > 0 && (
+    <ul class="flex flex-col gap-3">
+      {categories.map((category, index) => (
+        <li
+          class:list={[
+            'flex flex-col gap-1.5 wrap-anywhere',
+            index >= CATEGORY_LIMIT && 'hidden group-has-checked/awards:flex',
+          ]}
+        >
+          <span class="font-heading text-on-surface text-13 font-bold">
+            {category.name.replace(EDITION, (_, number) =>
+              t('Edition {number}', { number })
+            )}
+          </span>
+          <AwardWins wins={category.wins} />
+        </li>
+      ))}
+    </ul>
+  )}
   {rest > 0 && (
     <p class="text-on-surface-muted text-xs group-has-checked/awards:hidden">
-      {rest === 1 ? t('+1 more category') : t('+{count} more categories', { count: rest })}
+      {rest === 1
+        ? t('+1 more category')
+        : t('+{count} more categories', { count: rest })}
     </p>
   )}
 </li>

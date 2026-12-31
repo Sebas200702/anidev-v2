@@ -18,9 +18,8 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 
-const { attachFeedbackToken, submitFeedback } = await import(
-  '@search/services/image-search/feedback'
-)
+const { attachFeedbackToken, submitFeedback } =
+  await import('@search/services/image-search/feedback')
 
 const hashes = {
   sha256: 'b'.repeat(64),

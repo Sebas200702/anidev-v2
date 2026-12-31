@@ -21,29 +21,39 @@ const linkClass =
   'font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus inline-flex min-h-11 items-center border px-3 text-xs transition-colors focus-visible:outline-2'
 ---
 
-{
-  pageCount > 1 && (
-    <nav aria-label={t('News pages')} class="border-border flex flex-wrap items-center justify-center gap-2 border-t pt-4">
-      {page > 1 && (
-        <a href={newsListHref(tab, page - 1)} rel="prev" class={linkClass}>← {t('Previous')}</a>
-      )}
-      {getPaginationItems(page, pageCount).map((item) =>
-        item === 'gap' ? (
-          <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
-        ) : (
-          <a
-            href={newsListHref(tab, item)}
-            aria-current={item === page ? 'page' : undefined}
-            aria-label={t('Page {page}', { page: item })}
-            class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-on-brand']}
-          >
-            {item}
-          </a>
-        )
-      )}
-      {page < pageCount && (
-        <a href={newsListHref(tab, page + 1)} rel="next" class={linkClass}>{t('Next')} →</a>
-      )}
-    </nav>
-  )
-}
+{pageCount > 1 && (
+  <nav
+    aria-label={t('News pages')}
+    class="border-border flex flex-wrap items-center justify-center gap-2 border-t pt-4"
+  >
+    {page > 1 && (
+      <a href={newsListHref(tab, page - 1)} rel="prev" class={linkClass}>
+        ← {t('Previous')}
+      </a>
+    )}
+    {getPaginationItems(page, pageCount).map((item) =>
+      item === 'gap' ? (
+        <span aria-hidden="true" class="text-on-surface-subtle px-1">
+          …
+        </span>
+      ) : (
+        <a
+          href={newsListHref(tab, item)}
+          aria-current={item === page ? 'page' : undefined}
+          aria-label={t('Page {page}', { page: item })}
+          class:list={[
+            linkClass,
+            item === page && 'border-brand-700 bg-brand-700 text-on-brand',
+          ]}
+        >
+          {item}
+        </a>
+      )
+    )}
+    {page < pageCount && (
+      <a href={newsListHref(tab, page + 1)} rel="next" class={linkClass}>
+        {t('Next')} →
+      </a>
+    )}
+  </nav>
+)}

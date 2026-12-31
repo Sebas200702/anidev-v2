@@ -103,7 +103,7 @@ export function QueueCrossfade({
         }
         className={RANGE}
       />
-      <span className="font-label w-9 text-right text-11 text-neutral-400 tabular-nums">
+      <span className="font-label text-11 w-9 text-right text-neutral-400 tabular-nums">
         {crossfadeSeconds === 0 ? clientText('Off') : `${crossfadeSeconds} s`}
       </span>
     </label>

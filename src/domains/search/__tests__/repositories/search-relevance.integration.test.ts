@@ -38,9 +38,8 @@ describe.skipIf(!enabled)(
     })
 
     it('ranks anime by best title tier, then members, then similarity', async () => {
-      const { animeListRepository } = await import(
-        '@anime/repositories/anime-list'
-      )
+      const { animeListRepository } =
+        await import('@anime/repositories/anime-list')
       const rows = await animeListRepository.getAnimeList({
         page: 1,
         limit: 10,
@@ -60,9 +59,8 @@ describe.skipIf(!enabled)(
     })
 
     it('ranks staff with the same words in any order as exact', async () => {
-      const { personSearchRepository } = await import(
-        '@people/repositories/person-search'
-      )
+      const { personSearchRepository } =
+        await import('@people/repositories/person-search')
       const query = 'zqvkana zqvhana'
       const rows = await personSearchRepository.search({
         query,
@@ -80,9 +78,8 @@ describe.skipIf(!enabled)(
     })
 
     it('ranks studios by title tier, then works, then similarity', async () => {
-      const { searchProducersRepository } = await import(
-        '@search/repositories/search-producers'
-      )
+      const { searchProducersRepository } =
+        await import('@search/repositories/search-producers')
       const query = { query: 'zqvpierrot', page: 1, limit: 10 }
       const rows = await searchProducersRepository.getStudios(query)
 

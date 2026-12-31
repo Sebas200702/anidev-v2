@@ -64,16 +64,14 @@ describe.skipIf(!enabled)('magazine readers', () => {
   })
 
   const namesOf = async (mangaId: number) => {
-    const { mangaDetailsRepository } = await import(
-      '@manga/repositories/manga-details'
-    )
+    const { mangaDetailsRepository } =
+      await import('@manga/repositories/manga-details')
     const rows = await mangaDetailsRepository.getPublishers(mangaId)
     return rows.map((row) => row.name).sort()
   }
   const search = async (query: string) => {
-    const { searchProducersRepository } = await import(
-      '@search/repositories/search-producers'
-    )
+    const { searchProducersRepository } =
+      await import('@search/repositories/search-producers')
     const rows = await searchProducersRepository.getMagazines({
       query,
       page: 1,

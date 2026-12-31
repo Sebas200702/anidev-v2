@@ -10,12 +10,10 @@ vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
 }))
 
-const { safeCreditsSql } = await import(
-  '@producer/repositories/producer-credits'
-)
-const { producerListFromSql } = await import(
-  '@producer/repositories/producer-list/helpers'
-)
+const { safeCreditsSql } =
+  await import('@producer/repositories/producer-credits')
+const { producerListFromSql } =
+  await import('@producer/repositories/producer-list/helpers')
 
 describe('safeCreditsSql', () => {
   it('counts only non-adult anime and non-adult manga', () => {

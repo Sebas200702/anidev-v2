@@ -16,9 +16,8 @@ vi.mock('@config/env', () => ({
 }))
 vi.mock('@db/client', () => ({ db }))
 
-const { queueSimilarRepository } = await import(
-  '@user/repositories/queue-similar'
-)
+const { queueSimilarRepository } =
+  await import('@user/repositories/queue-similar')
 
 beforeEach(() => vi.clearAllMocks())
 

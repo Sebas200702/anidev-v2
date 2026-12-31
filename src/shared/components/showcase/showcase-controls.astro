@@ -54,13 +54,17 @@ const resetHref = showcaseHref(new URLSearchParams(), {
 >
   <div class="flex items-center justify-between gap-3">
     <h2 class="font-heading text-18 font-bold uppercase">{t('Controls')}</h2>
-    <a href={resetHref} class="button-rule min-h-11">{t('Reset')}</a>
+    <a href={resetHref} class="button-rule min-h-11">
+      {t('Reset')}
+    </a>
   </div>
   <input type="hidden" name="component" value={slug} />
   {width && <input type="hidden" name={SHOWCASE_WIDTH_PARAM} value={width} />}
 
   <fieldset class="flex min-w-0 flex-col gap-3">
-    <legend class="font-heading text-15 mb-3 font-bold uppercase">{t('Record')}</legend>
+    <legend class="font-heading text-15 mb-3 font-bold uppercase">
+      {t('Record')}
+    </legend>
     <TextField
       id="control-record-id"
       name="id"
@@ -72,16 +76,23 @@ const resetHref = showcaseHref(new URLSearchParams(), {
     />
   </fieldset>
 
-  {
-    groups.map((group) => (
-      <fieldset class="flex min-w-0 flex-col gap-3">
-        <legend class="font-heading text-15 mb-3 font-bold uppercase">{t(group.label)}</legend>
-        {group.controls.map((control) => (
-          <ShowcaseField control={control} value={params.has(control.name) ? valueOf(control.name) : propText(props, control.name)} />
-        ))}
-      </fieldset>
-    ))
-  }
+  {groups.map((group) => (
+    <fieldset class="flex min-w-0 flex-col gap-3">
+      <legend class="font-heading text-15 mb-3 font-bold uppercase">
+        {t(group.label)}
+      </legend>
+      {group.controls.map((control) => (
+        <ShowcaseField
+          control={control}
+          value={
+            params.has(control.name)
+              ? valueOf(control.name)
+              : propText(props, control.name)
+          }
+        />
+      ))}
+    </fieldset>
+  ))}
 
   <Button type="submit" title={t('Apply')} variant="button-primary" />
 </form>

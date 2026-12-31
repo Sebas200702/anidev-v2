@@ -34,7 +34,12 @@ interface Props {
   class?: string
 }
 
-const { request, variant = 'row', label, class: className } = Astro.props as Props
+const {
+  request,
+  variant = 'row',
+  label,
+  class: className,
+} = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const named =
   request.kind === 'episode'
@@ -63,7 +68,9 @@ const isLabelled = variant === 'hero' || variant === 'menu'
 >
   <Icon
     icon={IconPlaylistAdd}
-    class={variant === 'hero' ? 'size-5 stroke-2' : 'size-[18px] shrink-0 stroke-2'}
+    class={
+      variant === 'hero' ? 'size-5 stroke-2' : 'size-[18px] shrink-0 stroke-2'
+    }
     aria-hidden="true"
   />
   {variant === 'hero' && t('Add to queue')}

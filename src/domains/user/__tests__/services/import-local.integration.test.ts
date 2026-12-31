@@ -26,9 +26,9 @@ describe.skipIf(!enabled)('importLocalService (real database)', () => {
   const animeId = base + 1
   const mangaIds = [base + 1, base + 2]
 
-  let db: typeof import('@db/client')['db']
-  let sql: typeof import('drizzle-orm')['sql']
-  let service: typeof import('@user/services/import-local')['importLocalService']
+  let db: (typeof import('@db/client'))['db']
+  let sql: (typeof import('drizzle-orm'))['sql']
+  let service: (typeof import('@user/services/import-local'))['importLocalService']
 
   const rows = async <T extends Record<string, unknown>>(
     query: ReturnType<typeof sql>

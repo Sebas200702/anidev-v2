@@ -30,7 +30,7 @@ export function MiniProgress({
   onSeekBy,
 }: Readonly<MiniProgressProps>) {
   const line = (
-    <div className="group-hover/mini:h-[5px] h-[3px] bg-neutral-700 transition-[height]">
+    <div className="h-[3px] bg-neutral-700 transition-[height] group-hover/mini:h-[5px]">
       <div
         style={{ '--progress': `${progress * 100}%` } as never}
         className="bg-brand-700 h-full w-(--progress)"

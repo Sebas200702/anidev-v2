@@ -21,9 +21,8 @@ vi.mock('@anime/repositories/anime-watch-order', () => ({
   animeWatchOrderRepository: { getSequelChain },
 }))
 
-const { animeWatchOrderService } = await import(
-  '@anime/services/anime-watch-order'
-)
+const { animeWatchOrderService } =
+  await import('@anime/services/anime-watch-order')
 
 const row = (malId: number, year: number) => ({
   malId,

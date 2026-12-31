@@ -74,56 +74,66 @@ const gallery = getMediaSectionProps(
   {...buildStudioHeroImage(page, Astro.locals.locale)}
 >
   <slot name="actions" slot="actions" />
-  <InfoCard slot="aside" label={t('Studio information')} groups={buildStudioInfoGroups(page, Astro.locals.locale)} />
+  <InfoCard
+    slot="aside"
+    label={t('Studio information')}
+    groups={buildStudioInfoGroups(page, Astro.locals.locale)}
+  />
   {tab === 'overview' && page.about && <ProducerAbout about={page.about} />}
-  {
-    tab === 'overview' && page.popular.length > 0 && (
-      <EntitySection
-        id="popular"
-        title={t('Most popular')}
-        kanji="人気作品"
-        defaultView="grid"
-        viewAllHref={page.summary.anime > page.popular.length ? animePath : undefined}
-        viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, page.summary.anime) })}
-      >
-        <div data-view="grid" class="@container">
-          <ul class={ENTITY_CARD_GRID_WIDE}>
-            {page.popular.map((anime) => (
-              <li class="min-w-0 [&>article]:max-w-none">
-                <AnimeCard anime={anime} />
-              </li>
-            ))}
-          </ul>
-        </div>
-        <ul data-view="list" class={ENTITY_ROW_LIST}>
-          {mapAnimeListRows(page.popular).map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+  {tab === 'overview' && page.popular.length > 0 && (
+    <EntitySection
+      id="popular"
+      title={t('Most popular')}
+      kanji="人気作品"
+      defaultView="grid"
+      viewAllHref={
+        page.summary.anime > page.popular.length ? animePath : undefined
+      }
+      viewAllLabel={t('View all {count}', {
+        count: groupNumber(Astro.locals.locale, page.summary.anime),
+      })}
+    >
+      <div data-view="grid" class="@container">
+        <ul class={ENTITY_CARD_GRID_WIDE}>
+          {page.popular.map((anime) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <AnimeCard anime={anime} />
+            </li>
+          ))}
         </ul>
-      </EntitySection>
-    )
-  }
-  {
-    tab === 'overview' && yearBars.length > 1 && (
-      <EntitySection id="per-year" title={t('Anime per year')} kanji="制作数">
-        <ColumnChart bars={yearBars} unit={t('anime')} />
-      </EntitySection>
-    )
-  }
-  {
-    gallery && (
-      <AnimeMediaGallery media={page.media} title={page.name} backdropUrl="" isLogoArt {...gallery} />
-    )
-  }
-  {
-    tab === 'anime' && animePage && (
-      <ProducerWorks
-        title={t('Anime')}
-        kind="anime"
-        anime={animePage.list}
-        page={animePage.page}
-        pageCount={animePage.pageCount}
-        total={animePage.total}
-        path={animePath}
-      />
-    )
-  }
+      </div>
+      <ul data-view="list" class={ENTITY_ROW_LIST}>
+        {mapAnimeListRows(page.popular).map((row) => (
+          <li class="min-w-0">
+            <SearchListRow row={row} />
+          </li>
+        ))}
+      </ul>
+    </EntitySection>
+  )}
+  {tab === 'overview' && yearBars.length > 1 && (
+    <EntitySection id="per-year" title={t('Anime per year')} kanji="制作数">
+      <ColumnChart bars={yearBars} unit={t('anime')} />
+    </EntitySection>
+  )}
+  {gallery && (
+    <AnimeMediaGallery
+      media={page.media}
+      title={page.name}
+      backdropUrl=""
+      isLogoArt
+      {...gallery}
+    />
+  )}
+  {tab === 'anime' && animePage && (
+    <ProducerWorks
+      title={t('Anime')}
+      kind="anime"
+      anime={animePage.list}
+      page={animePage.page}
+      pageCount={animePage.pageCount}
+      total={animePage.total}
+      path={animePath}
+    />
+  )}
 </EntityPage>

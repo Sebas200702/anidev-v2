@@ -43,9 +43,8 @@ vi.mock('@anime/services/anime-backdrop', () => ({
   animeBackdropService: { getBackdropUrl: mocks.getBackdropUrl },
 }))
 
-const { ogStudioCardService } = await import(
-  '@producer/services/og-studio-card'
-)
+const { ogStudioCardService } =
+  await import('@producer/services/og-studio-card')
 
 beforeEach(() => {
   vi.clearAllMocks()

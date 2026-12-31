@@ -42,7 +42,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
           <p className="font-label mb-2 text-base text-neutral-50">
             {clientText("This video can't be played here")}
           </p>
-          <p className="mb-3 text-13 text-neutral-400">
+          <p className="text-13 mb-3 text-neutral-400">
             {clientText("The owner doesn't allow viewing it outside YouTube.")}
           </p>
         </div>

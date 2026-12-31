@@ -25,10 +25,18 @@ const published = longDate(card.publishedAt, Astro.locals.locale)
 <span class="font-label text-on-surface-muted text-11 flex flex-wrap items-center gap-x-2 gap-y-1 tracking-[0.08em] uppercase">
   <span class="text-editorial-ink font-bold">{label}</span>
   <span aria-hidden="true">·</span>
-  {date === 'draft' ? <span>{t('Draft')}</span> : (
-  <time datetime={card.publishedAt} data-news-ago={date === 'relative' ? 'long' : undefined} data-news-published={date === 'published' ? '' : undefined}>
-    {date === 'published' ? t('Published {date}', { date: published }) : published}
-  </time>
+  {date === 'draft' ? (
+    <span>{t('Draft')}</span>
+  ) : (
+    <time
+      datetime={card.publishedAt}
+      data-news-ago={date === 'relative' ? 'long' : undefined}
+      data-news-published={date === 'published' ? '' : undefined}
+    >
+      {date === 'published'
+        ? t('Published {date}', { date: published })
+        : published}
+    </time>
   )}
   <span aria-hidden="true">·</span>
   <span>{t('{count} min read', { count: card.readMinutes })}</span>

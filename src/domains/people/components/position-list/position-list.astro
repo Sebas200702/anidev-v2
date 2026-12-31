@@ -37,63 +37,66 @@ import { localizeRole } from '@shared/i18n/catalog'
 import { groupNumber } from '@shared/i18n/format/number'
 ---
 
-{
-  positions.length > 0 && (
-    <ol class="flex flex-col">
-      {positions.map(({ name, count, href }, index) => {
-        const Glyph = getPositionIcon(name)
-        const isAccent = count === max
-        const Row = href ? 'a' : 'div'
-        const share = getPositionShare(count, total)
-        return (
-          <li class="border-border border-b border-dashed first:border-t">
-            <Row
-              href={href}
-              title={localizeRole(Astro.locals.locale, name)}
-              aria-label={href ? getPositionLinkLabel(name, count, Astro.locals.locale) : undefined}
-              tabindex={href ? undefined : 0}
-              class:list={[
-                'group focus-visible:outline-focus hover:bg-surface-raised/60 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
-              ]}
-            >
-              <Icon icon={Glyph}
-                aria-hidden="true"
-                strokeWidth={1.75}
-                class={`row-span-2 size-5 ${isAccent ? 'text-brand-300' : 'text-on-surface-subtle'}`}
-              />
-              <span class="font-label text-on-surface-muted group-hover:text-on-surface text-xs tracking-[0.12em] [overflow-wrap:anywhere] break-words uppercase">
-                {localizeRole(Astro.locals.locale, name)}
-              </span>
-              <span class="font-label row-span-2 flex flex-col items-end gap-0.5 text-right tabular-nums">
-                <span
-                  class:list={[
-                    'text-sm',
-                    isAccent ? 'text-brand-300' : 'text-on-surface',
-                  ]}
-                >
-                  {groupNumber(Astro.locals.locale, count)}
-                </span>
-                <span class="text-on-surface-subtle text-10 tracking-[0.12em]">
-                  {share}%
-                </span>
-              </span>
+{positions.length > 0 && (
+  <ol class="flex flex-col">
+    {positions.map(({ name, count, href }, index) => {
+      const Glyph = getPositionIcon(name)
+      const isAccent = count === max
+      const Row = href ? 'a' : 'div'
+      const share = getPositionShare(count, total)
+      return (
+        <li class="border-border border-b border-dashed first:border-t">
+          <Row
+            href={href}
+            title={localizeRole(Astro.locals.locale, name)}
+            aria-label={
+              href
+                ? getPositionLinkLabel(name, count, Astro.locals.locale)
+                : undefined
+            }
+            tabindex={href ? undefined : 0}
+            class:list={[
+              'group focus-visible:outline-focus hover:bg-surface-raised/60 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
+            ]}
+          >
+            <Icon
+              icon={Glyph}
+              aria-hidden="true"
+              strokeWidth={1.75}
+              class={`row-span-2 size-5 ${isAccent ? 'text-brand-300' : 'text-on-surface-subtle'}`}
+            />
+            <span class="font-label text-on-surface-muted group-hover:text-on-surface text-xs tracking-[0.12em] [overflow-wrap:anywhere] break-words uppercase">
+              {localizeRole(Astro.locals.locale, name)}
+            </span>
+            <span class="font-label row-span-2 flex flex-col items-end gap-0.5 text-right tabular-nums">
               <span
-                aria-hidden="true"
-                class="border-border block h-2 max-w-md border-b border-dashed"
+                class:list={[
+                  'text-sm',
+                  isAccent ? 'text-brand-300' : 'text-on-surface',
+                ]}
               >
-                <span
-                  class:list={[
-                    'motion-safe:animate-bar-grow-x block h-full origin-left transition-colors duration-150',
-                    isAccent ? 'bg-brand-400' : 'bg-brand-700',
-                    'group-hover:bg-brand-300 group-focus-visible:bg-brand-300',
-                  ]}
-                  style={`width: ${getPositionWidth(count, max)}%; animation-delay: ${index * 70}ms`}
-                />
+                {groupNumber(Astro.locals.locale, count)}
               </span>
-            </Row>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
+              <span class="text-on-surface-subtle text-10 tracking-[0.12em]">
+                {share}%
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="border-border block h-2 max-w-md border-b border-dashed"
+            >
+              <span
+                class:list={[
+                  'motion-safe:animate-bar-grow-x block h-full origin-left transition-colors duration-150',
+                  isAccent ? 'bg-brand-400' : 'bg-brand-700',
+                  'group-hover:bg-brand-300 group-focus-visible:bg-brand-300',
+                ]}
+                style={`width: ${getPositionWidth(count, max)}%; animation-delay: ${index * 70}ms`}
+              />
+            </span>
+          </Row>
+        </li>
+      )
+    })}
+  </ol>
+)}

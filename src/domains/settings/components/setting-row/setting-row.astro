@@ -49,8 +49,17 @@ const isList = control.kind === 'list' || control.kind === 'order'
     isList && 'flex-col items-stretch!',
   ]}
 >
-  <div class:list={['flex min-w-0 items-start gap-3.5', !isList && 'flex-1 basis-64']}>
-    <Icon icon={RowIcon} aria-hidden="true" class="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
+  <div
+    class:list={[
+      'flex min-w-0 items-start gap-3.5',
+      !isList && 'flex-1 basis-64',
+    ]}
+  >
+    <Icon
+      icon={RowIcon}
+      aria-hidden="true"
+      class="text-on-surface-muted mt-0.5 size-5.5 shrink-0"
+    />
     <div class="min-w-0">
       <p class="flex items-center gap-2 font-semibold">
         <span id={`${name}-label`}>{t(label)}</span>
@@ -68,21 +77,44 @@ const isList = control.kind === 'list' || control.kind === 'order'
       {hint && <p class="text-on-surface-muted mt-0.5 text-sm">{t(hint)}</p>}
     </div>
   </div>
-  <div class:list={[isList ? 'sm:pl-9' : 'max-sm:has-[[role=radiogroup],select,[type=range]]:w-full']}>
+  <div
+    class:list={[
+      isList
+        ? 'sm:pl-9'
+        : 'max-sm:has-[[role=radiogroup],select,[type=range]]:w-full',
+    ]}
+  >
     {control.kind === 'switch' && <SwitchControl name={name} />}
-    {control.kind === 'segments' && <SegmentsControl name={name} options={control.options} isSignedIn={isSignedIn} />}
-    {control.kind === 'list' && <ListControl name={name} options={control.options} />}
-    {control.kind === 'order' && <OrderControl name={name} options={control.options} />}
-    {control.kind === 'swatches' && <SwatchesControl name={name} options={control.options} />}
-    {control.kind === 'select' && <SelectControl name={name} options={control.options} icon={RowIcon} isSignedIn={isSignedIn} />}
+    {control.kind === 'segments' && (
+      <SegmentsControl
+        name={name}
+        options={control.options}
+        isSignedIn={isSignedIn}
+      />
+    )}
+    {control.kind === 'list' && (
+      <ListControl name={name} options={control.options} />
+    )}
+    {control.kind === 'order' && (
+      <OrderControl name={name} options={control.options} />
+    )}
+    {control.kind === 'swatches' && (
+      <SwatchesControl name={name} options={control.options} />
+    )}
+    {control.kind === 'select' && (
+      <SelectControl
+        name={name}
+        options={control.options}
+        icon={RowIcon}
+        isSignedIn={isSignedIn}
+      />
+    )}
     {control.kind === 'range' && <RangeControl name={name} control={control} />}
   </div>
-  {
-    isLocked && (
-      <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
-        <Icon icon={IconLock} aria-hidden="true" class="size-4.5" />
-        {t('Needs an account')}
-      </span>
-    )
-  }
+  {isLocked && (
+    <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
+      <Icon icon={IconLock} aria-hidden="true" class="size-4.5" />
+      {t('Needs an account')}
+    </span>
+  )}
 </div>

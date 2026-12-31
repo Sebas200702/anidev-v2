@@ -16,11 +16,14 @@ const { number, total } = Astro.props
 
 <div class="font-label text-on-surface-muted flex items-center gap-4 text-13">
   <span aria-hidden="true" class="flex flex-1 gap-1.5">
-    {
-      Array.from({ length: total }, (_, index) => (
-        <i class:list={['h-1 flex-1', index < number ? 'bg-brand-500' : 'bg-border-strong']} />
-      ))
-    }
+    {Array.from({ length: total }, (_, index) => (
+      <i
+        class:list={[
+          'h-1 flex-1',
+          index < number ? 'bg-brand-500' : 'bg-border-strong',
+        ]}
+      />
+    ))}
   </span>
   {t('Step {number} of {total}', { number, total })}
 </div>

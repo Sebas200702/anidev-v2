@@ -18,8 +18,8 @@ const B = 'party-svc-b'
 
 describe.skipIf(!enabled)('party room service (integration)', () => {
   let pool: PgPool
-  let service: typeof import('@party/services/room')['partyRoomService']
-  let people: typeof import('@party/services/member')['partyMemberService']
+  let service: (typeof import('@party/services/room'))['partyRoomService']
+  let people: (typeof import('@party/services/member'))['partyMemberService']
   let events: typeof import('@party/events')
 
   beforeAll(async () => {

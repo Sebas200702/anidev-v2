@@ -8,8 +8,10 @@
   position: relative;
   margin-inline: calc(-1 * var(--band-bleed));
   padding: 44px var(--band-bleed);
-  background:
-    linear-gradient(var(--color-surface-raised), var(--color-surface-raised))
+  background: linear-gradient(
+      var(--color-surface-raised),
+      var(--color-surface-raised)
+    )
     center / 100% calc(100% - 32px) no-repeat;
 
   &::before,

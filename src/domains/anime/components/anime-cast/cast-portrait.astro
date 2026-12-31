@@ -9,7 +9,11 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { PixelEmblem } from '@components/pixel-emblem'
-import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import {
+  MEDIA_CARD_SIZES,
+  MEDIA_CARD_WIDTHS,
+  toLqipUrl,
+} from '@utils/media-variant'
 
 interface Props {
   imageUrl: string | null | undefined
@@ -23,25 +27,23 @@ interface Props {
 const { imageUrl, width, height, name } = Astro.props as Props
 ---
 
-{
-  imageUrl || name ? (
-    <span class="absolute inset-0">
-      <Picture
-        imageUrl={imageUrl ?? ''}
-        initials={name}
-        smallImageUrl={toLqipUrl(imageUrl ?? '')}
-        sizes={MEDIA_CARD_SIZES}
-        widths={MEDIA_CARD_WIDTHS}
-        imageStyles="size-full"
-        fit="portrait-crop-tall"
-        width={width}
-        height={height}
-        alt=""
-      />
-    </span>
-  ) : (
-    <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
-      <PixelEmblem name="star" class="size-9 max-w-[60%] grayscale" />
-    </span>
-  )
-}
+{imageUrl || name ? (
+  <span class="absolute inset-0">
+    <Picture
+      imageUrl={imageUrl ?? ''}
+      initials={name}
+      smallImageUrl={toLqipUrl(imageUrl ?? '')}
+      sizes={MEDIA_CARD_SIZES}
+      widths={MEDIA_CARD_WIDTHS}
+      imageStyles="size-full"
+      fit="portrait-crop-tall"
+      width={width}
+      height={height}
+      alt=""
+    />
+  </span>
+) : (
+  <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
+    <PixelEmblem name="star" class="size-9 max-w-[60%] grayscale" />
+  </span>
+)}

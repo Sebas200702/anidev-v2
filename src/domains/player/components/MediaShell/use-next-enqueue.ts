@@ -53,7 +53,6 @@ export const useNextEpisodeEnqueue = (
   )
   const { nextNumber, nextTitle, nextImageUrl } = links
   const upcomingKey = JSON.stringify(upcoming)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: autoUpcoming re-runs the effect so the next page is queued when the queue runs low
   useEffect(() => {
     if (!isOwnEpisode || isInRoom()) return
     if (isAutoQueueHalted(current?.uid)) return

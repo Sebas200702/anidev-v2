@@ -5,7 +5,10 @@
  *
  * @module domains/player/components/EpisodeFullscreenBar/episode-fullscreen-bar-showcase
  */
-import { EpisodeFullscreenBarView, type EpisodeFullscreenBarViewProps } from './EpisodeFullscreenBarView'
+import {
+  EpisodeFullscreenBarView,
+  type EpisodeFullscreenBarViewProps,
+} from './EpisodeFullscreenBarView'
 import Picture from '@components/picture/picture.astro'
 
 interface Props extends Omit<EpisodeFullscreenBarViewProps, 'isHidden'> {
@@ -16,6 +19,8 @@ const { artworkUrl, ...props } = Astro.props as Props
 ---
 
 <div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
-  {artworkUrl && <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />}
+  {artworkUrl && (
+    <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />
+  )}
   <EpisodeFullscreenBarView {...props} isHidden={false} />
 </div>

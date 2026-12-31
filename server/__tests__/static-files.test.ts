@@ -13,11 +13,15 @@ const get = (path: string, init: RequestInit = {}) =>
   new Request(`http://localhost${path}`, init)
 
 beforeAll(() => {
-  // Vitest runs on Node: a Blob stands in for `Bun.file`.
-  vi.stubGlobal('Bun', {
-    file: (path: string) =>
-      new Blob([readFileSync(path)], { type: 'text/javascript;charset=utf-8' }),
-  })
+  // Under Node there is no `Bun.file`: a Blob stands in. Bun's global is real
+  // and cannot be redefined.
+  if (!('Bun' in globalThis))
+    vi.stubGlobal('Bun', {
+      file: (path: string) =>
+        new Blob([readFileSync(path)], {
+          type: 'text/javascript;charset=utf-8',
+        }),
+    })
   root = mkdtempSync(join(tmpdir(), 'static-files-'))
   mkdirSync(join(root, '_astro'))
   mkdirSync(join(root, 'dir'))

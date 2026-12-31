@@ -13,7 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('searchProducersRepository (integration)', () => {
-  let repo: typeof import('@search/repositories/search-producers')['searchProducersRepository']
+  let repo: (typeof import('@search/repositories/search-producers'))['searchProducersRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

@@ -26,21 +26,47 @@ const t = translator(Astro.locals.locale)
 ---
 
 <div data-home-section="continue" hidden>
-  {
-    RAILS.map(({ id, title, kanji }) => (
-      <div data-continue-rail={id} hidden>
-        <ShelfRail headingId={`home-continue-${id}-heading`} title={t(title)} kanji={kanji} shape="wide" size="lg" />
-      </div>
-    ))
-  }
+  {RAILS.map(({ id, title, kanji }) => (
+    <div data-continue-rail={id} hidden>
+      <ShelfRail
+        headingId={`home-continue-${id}-heading`}
+        title={t(title)}
+        kanji={kanji}
+        shape="wide"
+        size="lg"
+      />
+    </div>
+  ))}
   <template data-continue-template="anime">
-    <ContinueCard kind="anime" href="/" title="" label="" percent={0} sizes={sizes} />
+    <ContinueCard
+      kind="anime"
+      href="/"
+      title=""
+      label=""
+      percent={0}
+      sizes={sizes}
+    />
   </template>
   <template data-continue-template="manga">
-    <ContinueCard kind="manga" href="/" title="" label="" percent={0} sizes="120px" />
+    <ContinueCard
+      kind="manga"
+      href="/"
+      title=""
+      label=""
+      percent={0}
+      sizes="120px"
+    />
   </template>
   <template data-continue-template="manga-row">
-    <ContinueCard kind="manga" layout="row" href="/" title="" label="" percent={0} sizes="40px" />
+    <ContinueCard
+      kind="manga"
+      layout="row"
+      href="/"
+      title=""
+      label=""
+      percent={0}
+      sizes="40px"
+    />
   </template>
 </div>
 

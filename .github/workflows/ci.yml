@@ -30,20 +30,20 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.5.0
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Lint (Biome + Astro format + conventions)
+      - name: Lint + format (bun lint, bun fmt) + conventions
         run: bun run check
 
       - name: Typecheck (Astro)
         run: bun run check:types
 
-      # `test:coverage` runs the whole Vitest suite, so a separate `test` step
+      # `test:coverage` runs the whole `bun test` suite, so a separate `test` step
       # would execute every spec twice.
-      - name: Test + coverage (Vitest)
+      - name: Test + coverage (bun test)
         run: bun run test:coverage
 
       - name: Build
@@ -122,7 +122,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.5.0
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
@@ -179,7 +179,7 @@ jobs:
         # drizzle-kit swallows the underlying pg error. Poll a real TCP query and
         # surface the exact failure so migrate runs only once the DB is truly up.
         run: |
-          node -e '
+          bun -e '
           const { Client } = require("pg");
           (async () => {
             for (let i = 1; i <= 30; i++) {

@@ -9,20 +9,53 @@ import { translator } from '@shared/i18n/translate'
 
 const t = translator(Astro.locals.locale)
 const rows = [
-  { cls: 'button-primary', role: 'The one main action of a view.', label: 'Watch' },
-  { cls: 'button-secondary', role: 'Actions next to the primary.', label: 'My list' },
-  { cls: 'button-tertiary', role: 'Solid light button over art.', label: 'Edit banner' },
-  { cls: 'button-ghost', role: 'Optional or empty-slot actions.', label: 'Add new' },
-  { cls: 'button-destructive', role: 'Deletes or resets something.', label: 'Reset all' },
-  { cls: 'button-terminal', role: 'Utility actions around code.', label: 'Copy::action' },
+  {
+    cls: 'button-primary',
+    role: 'The one main action of a view.',
+    label: 'Watch',
+  },
+  {
+    cls: 'button-secondary',
+    role: 'Actions next to the primary.',
+    label: 'My list',
+  },
+  {
+    cls: 'button-tertiary',
+    role: 'Solid light button over art.',
+    label: 'Edit banner',
+  },
+  {
+    cls: 'button-ghost',
+    role: 'Optional or empty-slot actions.',
+    label: 'Add new',
+  },
+  {
+    cls: 'button-destructive',
+    role: 'Deletes or resets something.',
+    label: 'Reset all',
+  },
+  {
+    cls: 'button-terminal',
+    role: 'Utility actions around code.',
+    label: 'Copy::action',
+  },
   { cls: 'button-rule', role: 'Links in a section header.', label: 'View all' },
-  { cls: 'button-manifesto', role: 'Landing calls to action.', label: 'Start browsing' },
+  {
+    cls: 'button-manifesto',
+    role: 'Landing calls to action.',
+    label: 'Start browsing',
+  },
 ]
 const states = ['Default', 'Hover', 'Focus', 'Disabled', 'Loading']
 ---
 
-<div aria-hidden="true" class="plate-label -mb-3 grid grid-cols-5 gap-x-2 max-md:hidden">
-  {states.map((state) => <span>{t(state)}</span>)}
+<div
+  aria-hidden="true"
+  class="plate-label -mb-3 grid grid-cols-5 gap-x-2 max-md:hidden"
+>
+  {states.map((state) => (
+    <span>{t(state)}</span>
+  ))}
 </div>
 <ul>
   {rows.map((row) => (
@@ -40,7 +73,13 @@ const states = ['Default', 'Hover', 'Focus', 'Disabled', 'Loading']
               tabindex="-1"
               disabled={state === 'Disabled'}
               aria-busy={state === 'Loading' ? 'true' : undefined}
-              class:list={[row.cls, 'max-w-full whitespace-nowrap', state === 'Hover' && 'ds-hover', state === 'Focus' && 'outline-focus outline-2 outline-offset-2', (state === 'Loading' || state === 'Disabled') && 'opacity-50']}
+              class:list={[
+                row.cls,
+                'max-w-full whitespace-nowrap',
+                state === 'Hover' && 'ds-hover',
+                state === 'Focus' && 'outline-focus outline-2 outline-offset-2',
+                (state === 'Loading' || state === 'Disabled') && 'opacity-50',
+              ]}
             >
               {t(row.label)}
             </button>

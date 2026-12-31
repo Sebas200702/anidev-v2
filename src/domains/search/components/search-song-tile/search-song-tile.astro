@@ -62,25 +62,67 @@ const queueRequest = getRowQueueRequest(row)
 >
   <SongArt imageUrl={row.imageUrl} size={240} sizes={sizes} />
   {!row.imageUrl && <CardNoImage />}
-  {row.badge && <span class="card-chip song-chip group-has-[[data-theme-play][aria-pressed=true]]/song:hidden">{row.badge}</span>}
+  {row.badge && (
+    <span class="card-chip song-chip group-has-[[data-theme-play][aria-pressed=true]]/song:hidden">
+      {row.badge}
+    </span>
+  )}
   <SongNowPlaying class="on-media bg-surface rounded-editorial absolute top-2 left-2 px-2 py-1">
     <span data-theme-time="0:00">0:00</span>
   </SongNowPlaying>
   {row.isPlayable === false && <SongNoAudio class="absolute top-2 right-2" />}
-  {rank && <span aria-hidden="true" class:list={['on-media font-label absolute top-2 right-2 leading-none font-bold', rankClass]}>{String(rank).padStart(2, '0')}</span>}
-  <span aria-hidden="true" class="song-progress hidden group-has-[[data-theme-play][aria-pressed=true]]/song:block"></span>
+  {rank && (
+    <span
+      aria-hidden="true"
+      class:list={[
+        'on-media font-label absolute top-2 right-2 leading-none font-bold',
+        rankClass,
+      ]}
+    >
+      {String(rank).padStart(2, '0')}
+    </span>
+  )}
+  <span
+    aria-hidden="true"
+    class="song-progress hidden group-has-[[data-theme-play][aria-pressed=true]]/song:block"
+  ></span>
   <div slot="action" class="song-bar on-media">
-    {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="song-play" /> : <span />}
+    {row.audioUrl && musicId !== undefined ? (
+      <PreviewButton
+        musicId={musicId}
+        audioUrl={row.audioUrl}
+        class="song-play"
+      />
+    ) : (
+      <span />
+    )}
     <span class="song-actions">
-      {queueRequest && <QueueAddButton request={queueRequest} class="song-action" />}
+      {queueRequest && (
+        <QueueAddButton request={queueRequest} class="song-action" />
+      )}
       <SongStoresMenu stores={stores} title={title} class="song-action" />
     </span>
   </div>
   <Fragment slot="under">
-    {row.subtitle && <span data-card-part="meta" class="card-meta -mt-1">{row.subtitle}</span>}
-    {row.meta && <span data-card-part="meta" class="card-meta -mt-1">{row.meta}</span>}
+    {row.subtitle && (
+      <span data-card-part="meta" class="card-meta -mt-1">
+        {row.subtitle}
+      </span>
+    )}
+    {row.meta && (
+      <span data-card-part="meta" class="card-meta -mt-1">
+        {row.meta}
+      </span>
+    )}
   </Fragment>
   <Fragment slot="after">
-    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={title} artist={row.subtitle} coverUrl={row.imageUrl} />}
+    {row.audioUrl && (
+      <SongPlay
+        audioUrl={row.audioUrl}
+        title={title}
+        artist={row.subtitle}
+        coverUrl={row.imageUrl}
+      />
+    )}
   </Fragment>
 </CardTile>

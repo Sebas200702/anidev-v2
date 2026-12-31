@@ -19,16 +19,44 @@ const t = translator(Astro.locals.locale)
 const { subject } = Astro.props as Props
 ---
 
-<section aria-labelledby="news-subject" class="flex items-center gap-4 md:gap-5">
+<section
+  aria-labelledby="news-subject"
+  class="flex items-center gap-4 md:gap-5"
+>
   <span class="w-24 flex-none md:w-35">
     <span class="card-art">
-      <Picture imageUrl={subject.coverUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" sizes="(min-width: 768px) 140px, 96px" widths={[160, 320, 480]} />
+      <Picture
+        imageUrl={subject.coverUrl}
+        alt=""
+        imageStyles="size-full"
+        imgStyles="size-full object-cover"
+        sizes="(min-width: 768px) 140px, 96px"
+        widths={[160, 320, 480]}
+      />
     </span>
   </span>
   <div class="flex min-w-0 flex-col items-start gap-2">
-    <p class="card-meta whitespace-normal">{[t('In this story'), subject.meta && localizeValue(Astro.locals.locale, subject.meta)].filter(Boolean).join(' · ')}</p>
-    <h2 id="news-subject" class="font-heading text-on-surface line-clamp-4 text-lg leading-tight font-bold wrap-anywhere md:text-2xl" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</h2>
-    {subject.company && <p class="text-on-surface-muted text-sm">{subject.company}</p>}
-    <a href={subject.href} class="button-primary mt-1 min-h-11">{t(VIEW_LABELS[subject.type])}</a>
+    <p class="card-meta whitespace-normal">
+      {[
+        t('In this story'),
+        subject.meta && localizeValue(Astro.locals.locale, subject.meta),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+    </p>
+    <h2
+      id="news-subject"
+      class="font-heading text-on-surface line-clamp-4 text-lg leading-tight font-bold wrap-anywhere md:text-2xl"
+      data-title-en={subject.titleEnglish || undefined}
+      data-title-ja={subject.titleJapanese || undefined}
+    >
+      {subject.name}
+    </h2>
+    {subject.company && (
+      <p class="text-on-surface-muted text-sm">{subject.company}</p>
+    )}
+    <a href={subject.href} class="button-primary mt-1 min-h-11">
+      {t(VIEW_LABELS[subject.type])}
+    </a>
   </div>
 </section>

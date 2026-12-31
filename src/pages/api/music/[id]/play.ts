@@ -38,25 +38,27 @@ type PlayContext = APIContext & {
   }
 }
 
-export const POST: APIRoute = withZodValidation(recordMusicPlaySchema)(
-  async ({ validated, request, locals }: PlayContext) => {
-    try {
-      const ip = getClientIp(request)
-      const userId = locals.user?.id ?? null
-      const keys = [`rl:play:ip:${ip}`]
-      if (userId) keys.push(`rl:play:user:${userId}`)
-      const limit = await enforceRateLimit(keys, PLAY_RATE_LIMIT)
-      if (!limit.allowed) throw new RateLimitedError(limit.retryAfter || 1)
-      await musicPlayService.record({
-        musicId: Number(validated.params.id),
-        userId,
-        ip,
-        source: validated.body?.source ?? 'full',
-      })
-      return new Response(null, { status: 204 })
-    } catch (error) {
-      const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
-    }
+export const POST: APIRoute = withZodValidation(recordMusicPlaySchema)(async ({
+  validated,
+  request,
+  locals,
+}: PlayContext) => {
+  try {
+    const ip = getClientIp(request)
+    const userId = locals.user?.id ?? null
+    const keys = [`rl:play:ip:${ip}`]
+    if (userId) keys.push(`rl:play:user:${userId}`)
+    const limit = await enforceRateLimit(keys, PLAY_RATE_LIMIT)
+    if (!limit.allowed) throw new RateLimitedError(limit.retryAfter || 1)
+    await musicPlayService.record({
+      musicId: Number(validated.params.id),
+      userId,
+      ip,
+      source: validated.body?.source ?? 'full',
+    })
+    return new Response(null, { status: 204 })
+  } catch (error) {
+    const { payload, headers } = createErrorResponse(error)
+    return jsonResponse(payload, headers, payload.status)
   }
-)
+})

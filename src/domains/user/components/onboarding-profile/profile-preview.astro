@@ -39,7 +39,10 @@ const t = translator(Astro.locals.locale)
         fetchPriority="auto"
         imageStyles="size-full"
         fit="object-cover object-[50%_35%]"
-        imgAttrs={{ 'data-profile-image': 'banner', 'data-key': images.banner.key }}
+        imgAttrs={{
+          'data-profile-image': 'banner',
+          'data-key': images.banner.key,
+        }}
       />
     </div>
   </div>
@@ -51,9 +54,7 @@ const t = translator(Astro.locals.locale)
     <Icon icon={IconPencil} aria-hidden="true" class="size-4.5" />
     {t('Edit banner')}
   </button>
-  <div
-    class="absolute inset-x-5 bottom-0 mx-auto flex max-w-108 items-end gap-3.5 lg:inset-x-auto lg:right-12 lg:bottom-[max(48px,calc(50vh-345px))] lg:left-18 lg:mx-0 lg:block lg:max-w-none"
-  >
+  <div class="absolute inset-x-5 bottom-0 mx-auto flex max-w-108 items-end gap-3.5 lg:inset-x-auto lg:right-12 lg:bottom-[max(48px,calc(50vh-345px))] lg:left-18 lg:mx-0 lg:block lg:max-w-none">
     <button
       type="button"
       data-edit-image="avatar"
@@ -67,7 +68,10 @@ const t = translator(Astro.locals.locale)
         fetchPriority="auto"
         imageStyles="size-full rounded-full"
         fit="portrait-crop"
-        imgAttrs={{ 'data-profile-image': 'avatar', 'data-key': images.avatar.key }}
+        imgAttrs={{
+          'data-profile-image': 'avatar',
+          'data-key': images.avatar.key,
+        }}
       />
       <span class="bg-surface group-hover/edit:border-on-surface group-hover/edit:bg-surface-raised absolute -right-1.5 -bottom-1 grid size-11 place-items-center rounded-full border-2 border-neutral-400 transition-colors lg:right-[4%] lg:bottom-[4%] lg:size-12">
         <Icon icon={IconPencil} aria-hidden="true" class="size-5" />

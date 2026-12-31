@@ -20,7 +20,12 @@
  */
 import type { ModalProps as Props } from './types'
 
-const { id, label, placement = 'center', class: className } = Astro.props as Props
+const {
+  id,
+  label,
+  placement = 'center',
+  class: className,
+} = Astro.props as Props
 const PLACEMENTS = {
   center: 'm-auto max-h-[90dvh] w-[min(92vw,40rem)]',
   bottom:

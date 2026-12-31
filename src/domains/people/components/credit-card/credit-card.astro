@@ -16,7 +16,11 @@ import { ScoreCorner } from '@components/score-corner'
 import { getCreditLines } from '@people/components/credit-row/helpers'
 import { getWorkHref } from '@people/components/work-card'
 import type { PersonCredit } from '@people/types'
-import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import {
+  MEDIA_CARD_SIZES,
+  MEDIA_CARD_WIDTHS,
+  toLqipUrl,
+} from '@utils/media-variant'
 import { localizeRole } from '@shared/i18n/catalog'
 import { localizeValue } from '@shared/i18n/format'
 
@@ -44,14 +48,27 @@ const meta = [localizeRole(locale, head), localizeValue(locale, kind ?? '')]
     meta={meta}
     volume={credit.medium === 'manga'}
   >
-    {
-      credit.imageUrl ? (
-        <Picture imageUrl={credit.imageUrl} smallImageUrl={toLqipUrl(credit.imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" width={240} height={360} alt="" />
-      ) : (
-        <CardNoImage />
-      )
-    }
-    {credit.score ? <ScoreCorner score={credit.score.toFixed(2)} shape="chip" /> : null}
-    {rest && <p slot="under" class="card-meta">{localizeRole(locale, rest)}</p>}
+    {credit.imageUrl ? (
+      <Picture
+        imageUrl={credit.imageUrl}
+        smallImageUrl={toLqipUrl(credit.imageUrl)}
+        sizes={MEDIA_CARD_SIZES}
+        widths={MEDIA_CARD_WIDTHS}
+        imageStyles="size-full"
+        width={240}
+        height={360}
+        alt=""
+      />
+    ) : (
+      <CardNoImage />
+    )}
+    {credit.score ? (
+      <ScoreCorner score={credit.score.toFixed(2)} shape="chip" />
+    ) : null}
+    {rest && (
+      <p slot="under" class="card-meta">
+        {localizeRole(locale, rest)}
+      </p>
+    )}
   </CardTile>
 </li>

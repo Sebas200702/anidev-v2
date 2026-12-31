@@ -11,9 +11,8 @@ const warn = vi.fn()
 vi.mock('@db/client', () => ({ db: { execute } }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
 
-const { animeFranchiseRepository, FRANCHISE_MAX_ROWS } = await import(
-  '@search/repositories/anime-franchise/repository'
-)
+const { animeFranchiseRepository, FRANCHISE_MAX_ROWS } =
+  await import('@search/repositories/anime-franchise/repository')
 
 describe('groupByFranchise row cap', () => {
   beforeEach(() => vi.clearAllMocks())

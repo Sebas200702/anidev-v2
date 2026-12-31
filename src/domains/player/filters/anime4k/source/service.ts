@@ -23,39 +23,27 @@ export type ShaderTextLoaders = Record<Anime4kPassId, () => Promise<string>>
 const DEFAULT_LOADERS: ShaderTextLoaders = {
   'anime4k-restore-s': async () =>
     (
-      await import(
-        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_S.glsl?raw'
-      )
+      await import('@player/filters/anime4k/vendor/Anime4K_Restore_CNN_S.glsl?raw')
     ).default,
   'anime4k-upscale-s': async () =>
     (
-      await import(
-        '@player/filters/anime4k/vendor/Anime4K_Upscale_CNN_x2_S.glsl?raw'
-      )
+      await import('@player/filters/anime4k/vendor/Anime4K_Upscale_CNN_x2_S.glsl?raw')
     ).default,
   'anime4k-restore-m': async () =>
     (
-      await import(
-        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_M.glsl?raw'
-      )
+      await import('@player/filters/anime4k/vendor/Anime4K_Restore_CNN_M.glsl?raw')
     ).default,
   'anime4k-upscale-m': async () =>
     (
-      await import(
-        '@player/filters/anime4k/vendor/Anime4K_Upscale_CNN_x2_M.glsl?raw'
-      )
+      await import('@player/filters/anime4k/vendor/Anime4K_Upscale_CNN_x2_M.glsl?raw')
     ).default,
   'anime4k-restore-soft-s': async () =>
     (
-      await import(
-        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_Soft_S.glsl?raw'
-      )
+      await import('@player/filters/anime4k/vendor/Anime4K_Restore_CNN_Soft_S.glsl?raw')
     ).default,
   'anime4k-restore-soft-m': async () =>
     (
-      await import(
-        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_Soft_M.glsl?raw'
-      )
+      await import('@player/filters/anime4k/vendor/Anime4K_Restore_CNN_Soft_M.glsl?raw')
     ).default,
 }
 

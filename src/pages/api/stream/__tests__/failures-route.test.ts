@@ -34,9 +34,8 @@ vi.mock('@streaming/services/streaming', async (importOriginal) => ({
 const { POST } = await import('@/pages/api/stream/failures')
 const { GET } = await import('@/pages/api/stream/[...path]')
 const { signStreamSource } = await import('@streaming/signing')
-const { mintFullStreamUrl } = await import(
-  '@streaming/services/streaming/full-variant'
-)
+const { mintFullStreamUrl } =
+  await import('@streaming/services/streaming/full-variant')
 const { resolveRateLimit } = await import('@middleware/rate-limit')
 
 type RouteFn = (ctx: unknown) => Promise<Response>

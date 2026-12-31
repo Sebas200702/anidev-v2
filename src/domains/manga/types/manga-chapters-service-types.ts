@@ -24,13 +24,12 @@ export interface MangaChapterItem {
 }
 
 /** One chapter known from the metadata catalog, with no source stored yet. */
-export interface MangaCatalogItem
-  extends Required<
-    Pick<
-      MangaChapterItem,
-      'number' | 'title' | 'volume' | 'publishedAt' | 'thumbnailUrl'
-    >
-  > {
+export interface MangaCatalogItem extends Required<
+  Pick<
+    MangaChapterItem,
+    'number' | 'title' | 'volume' | 'publishedAt' | 'thumbnailUrl'
+  >
+> {
   /** Numbered id (`n12`): the reader finds its source when opened. */
   id: string
   pageCount: null

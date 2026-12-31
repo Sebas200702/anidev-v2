@@ -66,7 +66,7 @@ export function FullscreenQueuePanel({
         >
           <IconX aria-hidden="true" className="size-5" />
         </button>
-        <div className="scrollbar-plain flex-1 overflow-y-auto overscroll-contain px-3 pb-3 [&_[data-queue-head]]:sticky [&_[data-queue-head]]:top-0 [&_[data-queue-head]]:z-10 [&_[data-queue-head]]:bg-surface [&_[data-queue-head]]:pr-9">
+        <div className="scrollbar-plain [&_[data-queue-head]]:bg-surface flex-1 overflow-y-auto overscroll-contain px-3 pb-3 [&_[data-queue-head]]:sticky [&_[data-queue-head]]:top-0 [&_[data-queue-head]]:z-10 [&_[data-queue-head]]:pr-9">
           {children}
         </div>
       </aside>

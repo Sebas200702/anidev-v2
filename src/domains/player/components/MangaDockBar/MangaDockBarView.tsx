@@ -73,7 +73,7 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
           type="button"
           aria-label={clientText('Next page')}
           onClick={props.onNextPage}
-          className="focus-visible:outline-focus bg-neutral-50 text-surface shadow-hard rounded-editorial grid size-14 shrink-0 cursor-pointer place-items-center border-2 border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-10 max-sm:shadow-hard-sm"
+          className="focus-visible:outline-focus text-surface shadow-hard rounded-editorial max-sm:shadow-hard-sm grid size-14 shrink-0 cursor-pointer place-items-center border-2 border-neutral-50 bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-10"
         >
           <HeroIcon aria-hidden="true" className="size-6" />
         </button>

@@ -55,7 +55,7 @@ export function RoomHeaderView({
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{clientText('Room {code}', { code })}</span>
         </nav>
-        <h1 className="font-heading truncate text-15 leading-tight font-bold md:text-28 md:uppercase">
+        <h1 className="font-heading text-15 md:text-28 truncate leading-tight font-bold md:uppercase">
           {name}
         </h1>
         <p className="font-label text-on-surface-muted text-11 tracking-[0.06em] md:hidden">

@@ -16,11 +16,11 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
       type="button"
       data-queue-peek-open
       aria-label={clientText('Open the queue')}
-      className="focus-visible:outline-focus flex w-full cursor-pointer items-center gap-3 rounded-editorial border-2 border-border-strong p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="focus-visible:outline-focus rounded-editorial border-border-strong flex w-full cursor-pointer items-center gap-3 border-2 p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {next ? (
         <span
-          className={`relative shrink-0 overflow-hidden rounded-editorial bg-neutral-900 ${getPeekThumbClass(next.kind)}`}
+          className={`rounded-editorial relative shrink-0 overflow-hidden bg-neutral-900 ${getPeekThumbClass(next.kind)}`}
         >
           {next.artworkUrl ? (
             <Picture
@@ -45,7 +45,7 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
       </span>
       <span
         aria-hidden="true"
-        className="font-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-editorial bg-neutral-50 px-1.5 text-11 text-surface"
+        className="font-label rounded-editorial text-11 text-surface ml-auto grid h-6 min-w-6 shrink-0 place-items-center bg-neutral-50 px-1.5"
       >
         {count}
       </span>

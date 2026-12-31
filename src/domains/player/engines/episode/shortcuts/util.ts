@@ -66,7 +66,7 @@ const isEditableTarget = (target: unknown): boolean => {
   const element = target as TargetLike | null
   return Boolean(
     element &&
-      (EDITABLE.has(element.tagName ?? '') || element.isContentEditable)
+    (EDITABLE.has(element.tagName ?? '') || element.isContentEditable)
   )
 }
 

@@ -52,7 +52,7 @@ export function MusicFullscreenBarView(
         data-music-fullscreen-bar
         data-fullscreen-bar
         data-hidden={props.isHidden}
-        className="from-shade/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+        className="from-shade/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 motion-reduce:transition-none max-sm:px-3"
       >
         <Timeline
           position={props.position}
@@ -104,7 +104,7 @@ export function MusicFullscreenBarView(
           <span
             aria-hidden="true"
             data-bar-divider
-            className="mx-1 ml-auto h-6 w-px bg-veil/25"
+            className="bg-veil/25 mx-1 ml-auto h-6 w-px"
           />
           <button
             type="button"

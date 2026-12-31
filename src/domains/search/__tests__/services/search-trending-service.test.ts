@@ -19,9 +19,8 @@ vi.mock('@search/repositories/search-query-stats', () => ({
   searchQueryStatsRepository: { listTopSince },
 }))
 
-const { searchTrendingService } = await import(
-  '@search/services/search-trending'
-)
+const { searchTrendingService } =
+  await import('@search/services/search-trending')
 const {
   SEARCH_QUERY_MIN_RUNS,
   TRENDING_SEARCH_SCAN_FACTOR,

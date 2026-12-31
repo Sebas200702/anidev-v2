@@ -29,7 +29,7 @@ export function ProgressRail(props: Readonly<ProgressRailProps>) {
         <div
           aria-hidden="true"
           data-manga-rail
-          className="pointer-events-none absolute inset-y-[8%] right-1 z-[4] w-[3px] bg-veil/25"
+          className="bg-veil/25 pointer-events-none absolute inset-y-[8%] right-1 z-[4] w-[3px]"
         >
           <i
             style={{ height: `${percent}%` }}
@@ -38,7 +38,7 @@ export function ProgressRail(props: Readonly<ProgressRailProps>) {
         </div>
         <span
           data-manga-rail-chip
-          className="font-label bg-surface/75 rounded-editorial pointer-events-none absolute right-2.5 bottom-2.5 z-[4] px-1.5 py-0.5 text-10 tracking-[0.1em] text-neutral-50 uppercase"
+          className="font-label bg-surface/75 rounded-editorial text-10 pointer-events-none absolute right-2.5 bottom-2.5 z-[4] px-1.5 py-0.5 tracking-[0.1em] text-neutral-50 uppercase"
         >
           {clientText('Page')} {position + 1} / {total}
         </span>
@@ -50,7 +50,7 @@ export function ProgressRail(props: Readonly<ProgressRailProps>) {
       aria-hidden="true"
       data-manga-rail
       dir={direction === 'rtl' ? 'rtl' : 'ltr'}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-[3px] bg-veil/25"
+      className="bg-veil/25 pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-[3px]"
     >
       <i
         style={{ width: `${percent}%` }}

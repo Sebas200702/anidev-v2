@@ -51,7 +51,7 @@ arquitectónicas:
    actualiza PostgreSQL en segundo plano.
 7. **Organic Driven Development (ODD) + TDD:** Toda feature grande se rastrea en
    `odd/tasks/<feature>.md` (specs + tasks) antes del primer write, con pruebas en
-   Vitest + Playwright.
+   `bun test` + Playwright.
 
 ---
 

@@ -83,7 +83,6 @@ export function PagedView() {
 
   const baseTransform = `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) scale(${state.zoom})`
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: animate on turns only
   useEffect(() => {
     if (isFirst.current) {
       isFirst.current = false

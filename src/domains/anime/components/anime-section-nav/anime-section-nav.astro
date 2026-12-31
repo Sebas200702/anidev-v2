@@ -73,42 +73,40 @@ const t = translator(Astro.locals.locale)
   })
 </script>
 
-{
-  sections.length > 1 && (
-    <nav
-      aria-label={t('Anime sections')}
-      data-anime-tabs
-      data-mal-id={malId}
-      data-slug={slug}
-      class="group/tabs border-border border-b"
-    >
-      <ul data-tab-bar class="relative -mb-px flex gap-1 overflow-x-auto">
-        {tabs.map(({ id, label, TabIcon }) => (
-          <li class="shrink-0">
-            <a
-              href={buildAnimeTabHref({ malId, slug, tab: id })}
-              data-anime-tab={id}
-              aria-current={id === activeTab ? 'page' : undefined}
-              aria-controls="anime-tab-panel"
-              class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 group-data-indicator/tabs:aria-[current=page]:border-transparent"
-            >
-              {TabIcon && (
-                <TabIcon
-                  aria-hidden="true"
-                  className="size-4 shrink-0"
-                  strokeWidth={2}
-                />
-              )}
-              {t(label)}
-            </a>
-          </li>
-        ))}
-        <span
-          data-anime-tab-indicator
-          aria-hidden="true"
-          class="bg-editorial-accent pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--tab-w) translate-x-(--tab-x) opacity-0 group-data-indicator/tabs:opacity-100 motion-safe:group-data-[indicator=animated]/tabs:transition-[translate,width] motion-safe:group-data-[indicator=animated]/tabs:duration-300 motion-safe:group-data-[indicator=animated]/tabs:ease-out"
-        ></span>
-      </ul>
-    </nav>
-  )
-}
+{sections.length > 1 && (
+  <nav
+    aria-label={t('Anime sections')}
+    data-anime-tabs
+    data-mal-id={malId}
+    data-slug={slug}
+    class="group/tabs border-border border-b"
+  >
+    <ul data-tab-bar class="relative -mb-px flex gap-1 overflow-x-auto">
+      {tabs.map(({ id, label, TabIcon }) => (
+        <li class="shrink-0">
+          <a
+            href={buildAnimeTabHref({ malId, slug, tab: id })}
+            data-anime-tab={id}
+            aria-current={id === activeTab ? 'page' : undefined}
+            aria-controls="anime-tab-panel"
+            class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 group-data-indicator/tabs:aria-[current=page]:border-transparent"
+          >
+            {TabIcon && (
+              <TabIcon
+                aria-hidden="true"
+                className="size-4 shrink-0"
+                strokeWidth={2}
+              />
+            )}
+            {t(label)}
+          </a>
+        </li>
+      ))}
+      <span
+        data-anime-tab-indicator
+        aria-hidden="true"
+        class="bg-editorial-accent pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--tab-w) translate-x-(--tab-x) opacity-0 group-data-indicator/tabs:opacity-100 motion-safe:group-data-[indicator=animated]/tabs:transition-[translate,width] motion-safe:group-data-[indicator=animated]/tabs:duration-300 motion-safe:group-data-[indicator=animated]/tabs:ease-out"
+      ></span>
+    </ul>
+  </nav>
+)}

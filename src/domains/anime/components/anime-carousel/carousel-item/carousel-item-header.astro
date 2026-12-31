@@ -23,7 +23,10 @@ import { IconStarFilled } from '@components/icon/icons'
 import { toNavigableUrl } from '@utils/navigable-url'
 import CarouselKicker from './carousel-kicker.astro'
 import { pickHeroGenres } from './hero-genres'
-import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '@anime/components/anime-carousel/consts'
+import {
+  CAROUSEL_LOGO_SIZES,
+  CAROUSEL_LOGO_WIDTHS,
+} from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 import { localizeNumber } from '@shared/i18n/format/number'
 
@@ -37,38 +40,39 @@ const catalog = catalogDictionary(Astro.locals.locale)
 <header class="flex w-full flex-col items-start gap-3">
   <CarouselKicker theme={theme} />
 
-  {
-    genres.length > 0 && (
-      <ul class="font-heading flex flex-wrap gap-1.5" aria-label={t('Anime genres')}>
-        {genres.map((genre) => (
-          <li>
-            <a
-              href={toNavigableUrl(genre.url ?? '')}
-              class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface rounded-editorial bg-surface/50 inline-block border px-2 py-0.5 text-11 tracking-[0.08em] transition-colors"
-            >
-              #{catalogLabel(catalog, genre.name ?? '')}
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {genres.length > 0 && (
+    <ul
+      class="font-heading flex flex-wrap gap-1.5"
+      aria-label={t('Anime genres')}
+    >
+      {genres.map((genre) => (
+        <li>
+          <a
+            href={toNavigableUrl(genre.url ?? '')}
+            class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface rounded-editorial bg-surface/50 inline-block border px-2 py-0.5 text-11 tracking-[0.08em] transition-colors"
+          >
+            #{catalogLabel(catalog, genre.name ?? '')}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
 
   <div data-title-logo class="contents">
-  <Picture
-    imageUrl={item.clearLogo}
-    smallImageUrl={item.clearLogo}
-    alt={item.title}
-    imageStyles="logo-outline w-64 max-w-full self-center sm:w-80 md:w-110 md:self-auto"
-    aspectRatio="440/165"
-    fit="object-contain object-center md:object-left"
-    sizes={CAROUSEL_LOGO_SIZES}
-    widths={CAROUSEL_LOGO_WIDTHS}
-    loading={priority ? 'eager' : 'lazy'}
-    fetchPriority={priority ? 'high' : 'low'}
-    hideOnError
-    isTitleLogo
-  />
+    <Picture
+      imageUrl={item.clearLogo}
+      smallImageUrl={item.clearLogo}
+      alt={item.title}
+      imageStyles="logo-outline w-64 max-w-full self-center sm:w-80 md:w-110 md:self-auto"
+      aspectRatio="440/165"
+      fit="object-contain object-center md:object-left"
+      sizes={CAROUSEL_LOGO_SIZES}
+      widths={CAROUSEL_LOGO_WIDTHS}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'low'}
+      hideOnError
+      isTitleLogo
+    />
   </div>
   <h4
     data-title-text
@@ -78,16 +82,23 @@ const catalog = catalogDictionary(Astro.locals.locale)
   >
     {item.title}
   </h4>
-  <div
-    class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase"
-  >
-    <span class="text-warning flex items-center gap-1" aria-label={t('Score: {score}', { score: localizeNumber(Astro.locals.locale, item.score) })}>
+  <div class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase">
+    <span
+      class="text-warning flex items-center gap-1"
+      aria-label={t('Score: {score}', {
+        score: localizeNumber(Astro.locals.locale, item.score),
+      })}
+    >
       <Icon icon={IconStarFilled} class="size-3.5" aria-hidden="true" />
       <span>{localizeNumber(Astro.locals.locale, item.score.toFixed(1))}</span>
     </span>
-    <span aria-hidden="true" class="max-md:hidden">·</span>
+    <span aria-hidden="true" class="max-md:hidden">
+      ·
+    </span>
     <time datetime={String(item.year)}>{item.year}</time>
-    <span aria-hidden="true" class="max-md:hidden">·</span>
+    <span aria-hidden="true" class="max-md:hidden">
+      ·
+    </span>
     <span>{localizeValue(Astro.locals.locale, season)}</span>
   </div>
 </header>

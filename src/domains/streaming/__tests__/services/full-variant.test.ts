@@ -14,9 +14,8 @@ vi.mock('@config/env', () => ({
 
 const { mintFullStreamUrl, verifyFullStreamSignature, fullVariantExpiry } =
   await import('@streaming/services/streaming/full-variant')
-const { signStreamSource, verifyStreamSignature } = await import(
-  '@streaming/signing'
-)
+const { signStreamSource, verifyStreamSignature } =
+  await import('@streaming/signing')
 
 const NOW = 1_700_000_000_000
 

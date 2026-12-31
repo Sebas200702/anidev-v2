@@ -37,12 +37,17 @@ const t = quickSearchMessages(Astro.locals.locale)
   placement="free"
   class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none sm:inset-x-0 sm:top-[5dvh] sm:mx-auto sm:h-[min(90dvh,58rem)] [@media(max-height:820px)]:sm:top-[3dvh] [@media(max-height:820px)]:sm:h-[94dvh] sm:max-w-[min(92vw,72rem)]"
 >
-  <div
-    class="bg-surface-raised border-border-strong shadow-hard flex h-full flex-col sm:rounded-editorial sm:border-2"
-  >
+  <div class="bg-surface-raised border-border-strong shadow-hard flex h-full flex-col sm:rounded-editorial sm:border-2">
     <div class="border-border has-focus-visible:outline-focus relative flex items-center gap-3.5 border-b px-5 py-4 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2">
-      <Icon icon={IconSearch} class="text-focus size-5.5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
-      <label for="quick-search-input" class="sr-only">{t.search}</label>
+      <Icon
+        icon={IconSearch}
+        class="text-focus size-5.5 shrink-0"
+        aria-hidden="true"
+        strokeWidth={1.5}
+      />
+      <label for="quick-search-input" class="sr-only">
+        {t.search}
+      </label>
       <input
         id="quick-search-input"
         data-qs-input
@@ -56,9 +61,9 @@ const t = quickSearchMessages(Astro.locals.locale)
         placeholder={t.placeholder}
         class="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-lg focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden sm:text-xl"
       />
-      <kbd
-        class="font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial hidden border border-b-2 px-1.5 py-0.5 text-11 sm:block"
-      >ESC</kbd>
+      <kbd class="font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial hidden border border-b-2 px-1.5 py-0.5 text-11 sm:block">
+        ESC
+      </kbd>
       <button
         type="button"
         data-modal-close
@@ -75,7 +80,11 @@ const t = quickSearchMessages(Astro.locals.locale)
     <div class="min-h-0 flex-1 overflow-y-auto">
       <QuickSearchIdle />
 
-      <div data-qs-body hidden class="grid min-h-full sm:h-full sm:min-h-0 sm:grid-cols-[minmax(0,1fr)_24rem]">
+      <div
+        data-qs-body
+        hidden
+        class="grid min-h-full sm:h-full sm:min-h-0 sm:grid-cols-[minmax(0,1fr)_24rem]"
+      >
         <div class="min-w-0 sm:overflow-y-auto">
           <ul
             id="quick-search-results"
@@ -96,9 +105,21 @@ const t = quickSearchMessages(Astro.locals.locale)
         class="flex min-h-full flex-col items-center justify-center gap-2 px-4 py-6 text-center transition-opacity duration-150 aria-busy:opacity-50"
       >
         <PixelSceneFile name="no-results" class="w-64 max-w-full" />
-        <p data-qs-status-title class="font-heading text-on-surface max-w-full text-base font-semibold break-words"></p>
-        <p data-qs-status-text class="text-on-surface-muted max-w-xs text-sm"></p>
-        <a href="/search/anime" data-qs-status-link class="button-terminal mt-2">{t.advanced} →</a>
+        <p
+          data-qs-status-title
+          class="font-heading text-on-surface max-w-full text-base font-semibold break-words"
+        ></p>
+        <p
+          data-qs-status-text
+          class="text-on-surface-muted max-w-xs text-sm"
+        ></p>
+        <a
+          href="/search/anime"
+          data-qs-status-link
+          class="button-terminal mt-2"
+        >
+          {t.advanced} →
+        </a>
       </section>
     </div>
 

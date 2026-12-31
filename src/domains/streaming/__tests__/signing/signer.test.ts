@@ -16,8 +16,7 @@ const envMock = vi.hoisted(() => ({
     NODE_ENV: 'test',
     MIRURO_SEAL_KEY: 'a54d389c18527d9fd3e7f0643e27edbe',
     STREAM_SIGNING_SECRET: 'test-stream-signing-secret-0123456789abcdef' as
-      | string
-      | undefined,
+      string | undefined,
   },
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))

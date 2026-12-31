@@ -24,15 +24,15 @@ const bars = buildYearChartBars(artist)
 const { undatedThemes } = artist
 ---
 
-{
-  bars.length > 0 && (
-    <EntitySection id="years" title={t('Themes by year')} kanji="年表">
-      {undatedThemes > 0 && (
-        <p slot="meta" class="plate-label">
-          {t('{count} undated', { count: groupNumber(Astro.locals.locale, undatedThemes) })}
-        </p>
-      )}
-      <ColumnChart bars={bars} unit={t('themes')} />
-    </EntitySection>
-  )
-}
+{bars.length > 0 && (
+  <EntitySection id="years" title={t('Themes by year')} kanji="年表">
+    {undatedThemes > 0 && (
+      <p slot="meta" class="plate-label">
+        {t('{count} undated', {
+          count: groupNumber(Astro.locals.locale, undatedThemes),
+        })}
+      </p>
+    )}
+    <ColumnChart bars={bars} unit={t('themes')} />
+  </EntitySection>
+)}

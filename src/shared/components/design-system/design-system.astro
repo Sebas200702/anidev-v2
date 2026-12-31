@@ -37,15 +37,25 @@ const t = translator(Astro.locals.locale)
 
 <div class="mx-auto flex w-full max-w-300 min-w-0 flex-col gap-10">
   <DsHero />
-  <DsFollow><slot name="song" /></DsFollow>
+  <DsFollow>
+    <slot name="song" />
+  </DsFollow>
 
   <div class="grid min-w-0 gap-8 min-[1100px]:grid-cols-[180px_minmax(0,1fr)] min-[1100px]:gap-20">
     <DsToc />
     <div class="flex min-w-0 flex-col gap-14">
-      <DsSection id="color"><DsColors /></DsSection>
-      <DsSection id="type"><DsType /></DsSection>
-      <DsSection id="header"><DsHeader /></DsSection>
-      <DsSection id="buttons"><DsButtons /></DsSection>
+      <DsSection id="color">
+        <DsColors />
+      </DsSection>
+      <DsSection id="type">
+        <DsType />
+      </DsSection>
+      <DsSection id="header">
+        <DsHeader />
+      </DsSection>
+      <DsSection id="buttons">
+        <DsButtons />
+      </DsSection>
       <DsSection id="cards">
         <DsCards>
           <slot name="cards" />
@@ -53,20 +63,32 @@ const t = translator(Astro.locals.locale)
         </DsCards>
       </DsSection>
       <DsSection id="controls">
-        <DsControls><slot name="controls" /></DsControls>
+        <DsControls>
+          <slot name="controls" />
+        </DsControls>
       </DsSection>
-      <DsSection id="pixel"><DsPixel /></DsSection>
+      <DsSection id="pixel">
+        <DsPixel />
+      </DsSection>
       <DsSection id="shape">
-        <DsSurfaces><slot name="band" /></DsSurfaces>
+        <DsSurfaces>
+          <slot name="band" />
+        </DsSurfaces>
       </DsSection>
-      <DsSection id="rules"><DsRules /></DsSection>
+      <DsSection id="rules">
+        <DsRules />
+      </DsSection>
 
       <div class="border-border-strong shadow-hard rounded-editorial flex flex-wrap items-center justify-between gap-4 border-2 p-5">
         <p class="text-on-surface-muted">
           <strong class="text-on-surface">{t('See them live.')}</strong>{' '}
-          {t('Every component, rendered by the server and editable prop by prop.')}
+          {t(
+            'Every component, rendered by the server and editable prop by prop.'
+          )}
         </p>
-        <a href="/showcase" class="button-secondary min-h-11">{t('Component showcase')}</a>
+        <a href="/showcase" class="button-secondary min-h-11">
+          {t('Component showcase')}
+        </a>
       </div>
     </div>
   </div>

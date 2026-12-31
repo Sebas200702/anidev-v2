@@ -21,14 +21,16 @@ const { anime, suffix, class: className } = Astro.props as Props
 const line = slotLine(anime)
 ---
 
-{
-  (line || suffix) && (
-    <span class:list={['flex items-center gap-1.5', className]}>
-      {line && <Icon icon={IconClock} aria-hidden="true" class="size-3.5 flex-none" />}
-      {line && (
-        <span data-slot-day={anime.day} data-slot-minutes={anime.minutes ?? ''}>{line}</span>
-      )}
-      {suffix && <span>{line ? `· ${suffix}` : suffix}</span>}
-    </span>
-  )
-}
+{(line || suffix) && (
+  <span class:list={['flex items-center gap-1.5', className]}>
+    {line && (
+      <Icon icon={IconClock} aria-hidden="true" class="size-3.5 flex-none" />
+    )}
+    {line && (
+      <span data-slot-day={anime.day} data-slot-minutes={anime.minutes ?? ''}>
+        {line}
+      </span>
+    )}
+    {suffix && <span>{line ? `· ${suffix}` : suffix}</span>}
+  </span>
+)}

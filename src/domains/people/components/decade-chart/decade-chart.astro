@@ -36,28 +36,26 @@ const ticks = getTicks(peak)
 const summary = getDecadeSummary(bars, unit, Astro.locals.locale)
 ---
 
-{
-  bars.length > 0 && (
-    <figure class="@container m-0">
-      <div class="relative h-56">
-        <DecadeGrid ticks={ticks} />
-        <ol
-          aria-label={summary}
-          class="absolute inset-y-0 right-0 left-9 grid auto-cols-fr grid-flow-col gap-1.5 @sm:gap-3"
-        >
-          {bars.map((bar, index) => (
-            <DecadeColumn
-              {...bar}
-              index={index}
-              isLast={index === bars.length - 1}
-              niceMax={niceMax}
-              peak={peak}
-              total={total}
-              unit={unit}
-            />
-          ))}
-        </ol>
-      </div>
-    </figure>
-  )
-}
+{bars.length > 0 && (
+  <figure class="@container m-0">
+    <div class="relative h-56">
+      <DecadeGrid ticks={ticks} />
+      <ol
+        aria-label={summary}
+        class="absolute inset-y-0 right-0 left-9 grid auto-cols-fr grid-flow-col gap-1.5 @sm:gap-3"
+      >
+        {bars.map((bar, index) => (
+          <DecadeColumn
+            {...bar}
+            index={index}
+            isLast={index === bars.length - 1}
+            niceMax={niceMax}
+            peak={peak}
+            total={total}
+            unit={unit}
+          />
+        ))}
+      </ol>
+    </div>
+  </figure>
+)}

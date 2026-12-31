@@ -21,21 +21,19 @@ const { imageUrl, placeholder, name } = Astro.props as Props
 ---
 
 <span class="card-art">
-  {
-    imageUrl || name ? (
-      <Picture
-        imageUrl={imageUrl ?? ''}
-        initials={name}
-        smallImageUrl={toLqipUrl(imageUrl ?? '')}
-        imageStyles="size-full object-cover"
-        width={140}
-        height={210}
-        sizes="140px"
-        widths={mediaWidthsUpTo(320)}
-        alt=""
-      />
-    ) : (
-      <MediaPlaceholder kind={placeholder} tier="small" />
-    )
-  }
+  {imageUrl || name ? (
+    <Picture
+      imageUrl={imageUrl ?? ''}
+      initials={name}
+      smallImageUrl={toLqipUrl(imageUrl ?? '')}
+      imageStyles="size-full object-cover"
+      width={140}
+      height={210}
+      sizes="140px"
+      widths={mediaWidthsUpTo(320)}
+      alt=""
+    />
+  ) : (
+    <MediaPlaceholder kind={placeholder} tier="small" />
+  )}
 </span>

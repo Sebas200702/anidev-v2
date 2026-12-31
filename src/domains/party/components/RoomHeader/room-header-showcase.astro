@@ -10,7 +10,6 @@ type Props = Omit<RoomHeaderViewProps, 'onLeave'>
 
 const props = Astro.props as Props
 const noop = () => {}
-
 ---
 
 <RoomHeaderView {...props} onLeave={noop} />

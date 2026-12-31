@@ -32,7 +32,7 @@ const OTHER = 'party-it-other'
 
 describe.skipIf(!enabled)('party room repository (integration)', () => {
   let pool: PgPool
-  let roomRepository: typeof import('@party/repositories/room')['roomRepository']
+  let roomRepository: (typeof import('@party/repositories/room'))['roomRepository']
   let generateRoomCode: ReturnType<typeof vi.fn>
 
   const memberRoles = async (code: string) => {
