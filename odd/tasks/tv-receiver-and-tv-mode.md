@@ -48,6 +48,6 @@ Order: A0 → A1 first (cheap, decides A6). A2–A5 and B1–B2 do not depend on
 - L4: "el APK para tv no me gusta tanto la idea de que sea un cascarón" — shell APK dropped; a native app was discussed and left out.
 - L5: "No importa has el plan de el custom receiver de Chromecast, la versión web optimizada para tv y control ya nada más" — scope reduced to S1 + S2; install button, native app, pairing and other brands removed.
 - L6 (assumptions, mine, pending the user): TV mode is a separate `/tv` section, anime only (home, search, detail, player); the receiver lives on the site origin; filters on the receiver are best-effort and decided by the A1 measurements (Google's guidance describes Cast devices as GPU-limited and the page plane as 720p on Chromecast, 1080p on Android TV).
-- Q1 (open): which Cast device will be used for A1 and the on-device checks?
+- Q1 (answered): the test device is a Kalley Google TV (Chromecast built-in). Its results do not stand for older Chromecast dongles, which are weaker and draw the page at 720p.
 - Q2 (open): does TV mode cover only anime, or also manga, music and news?
 - Q3 (open): sign-in on TV — the normal form (typing with the remote) or leave accounts out of the first version?
