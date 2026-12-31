@@ -27,7 +27,7 @@ export const gravePlotReader = (story: Told) => {
   const premise = premiseOf(story).toLowerCase()
   return (said: string) => {
     const told = said.replace(FRAME, ' ')
-    const jobs = told.match(JOB) ?? []
+    const jobs = Array.from(told.matchAll(JOB), ([job]) => job)
     return (
       isPlot(told) && jobs.every((job) => premise.includes(job.toLowerCase()))
     )

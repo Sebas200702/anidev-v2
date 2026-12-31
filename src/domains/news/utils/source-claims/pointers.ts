@@ -9,8 +9,19 @@ import { without } from './strip'
 import type { Told } from './supported'
 import { titlesOf } from './titles'
 
-export const JOB =
-  /\b(?:directors?|(?:script|screen)?writers?|authors?|creators?|mangakas?|novelists?|illustrators?|composers?|singers?|musicians?|vocalists?|artists?|performers?|actors?|actress(?:es)?|seiyuus?|the (?:star|talent|idol)s?|producers?|designers?|animators?|filmmakers?|showrunners?|editors?|veterans?|newcomers?|celebrit(?:y|ies)|(?:voice|man|woman|people|person|mind|force) behind|(?:lead|main|new|former) voice)\b|['’]s voice\b/gi
+export const JOB = new RegExp(
+  [
+    String.raw`\b(?:directors?|(?:script|screen)?writers?|authors?|creators?|`,
+    String.raw`mangakas?|novelists?|illustrators?|composers?|singers?|`,
+    String.raw`musicians?|vocalists?|artists?|performers?|actors?|`,
+    String.raw`actress(?:es)?|seiyuus?|the (?:star|talent|idol)s?|producers?|`,
+    String.raw`designers?|animators?|filmmakers?|showrunners?|editors?|`,
+    String.raw`veterans?|newcomers?|celebrit(?:y|ies)|(?:voice|man|woman|`,
+    String.raw`people|person|mind|force) behind|(?:lead|main|new|`,
+    String.raw`former) voice)\b|['’]s voice\b`,
+  ].join(''),
+  'gi'
+)
 /** Many people at once: what is said of them is checked, but holds nothing. */
 const GROUP =
   /\b(?:the|its|main|whole|entire|original|production|voice|more|further|additional)(?: voice)? (?:cast|staff|crew|team)\b/i
@@ -20,8 +31,21 @@ const OPENS = /^\W*(?:he|she|his|her|they|their)\b/i
 const OWN_NOUN =
   /\b(?:an?|two|three|four|young|whose)\b[^.]*\b(?:his|her|him|she|he|himself|herself)\b/i
 /** `The pace is slow` tells of a work; `The legend is gone` may not. */
-const OF_WORK =
-  /\b(?:story|stories|series|anime|show|season|episodes?|film|movie|manga|novels?|adaptation|project|production|work|original|source|first|second|third|final|new|next|opening|ending|theme|songs?|music|soundtrack|trailer|teaser|video|visual|premiere|broadcast|releases?|stream(?:ing)?|service|platform|studio|network|channel|magazine|volumes?|chapters?|publisher|announcement|news|details|cast|staff|plot|premise|tale|world|setting|journey|pace|tone|narrative|events?|heroine|hero|protagonist|characters?|titles?|names?|dates?|schedule|list|website|site)\b/i
+const OF_WORK = new RegExp(
+  [
+    String.raw`\b(?:story|stories|series|anime|show|season|episodes?|film|`,
+    String.raw`movie|manga|novels?|adaptation|project|production|work|original|`,
+    String.raw`source|first|second|third|final|new|next|opening|ending|theme|`,
+    String.raw`songs?|music|soundtrack|trailer|teaser|video|visual|premiere|`,
+    String.raw`broadcast|releases?|stream(?:ing)?|service|platform|studio|`,
+    String.raw`network|channel|magazine|volumes?|chapters?|publisher|`,
+    String.raw`announcement|news|details|cast|staff|plot|premise|tale|world|`,
+    String.raw`setting|journey|pace|tone|narrative|events?|heroine|hero|`,
+    String.raw`protagonist|characters?|titles?|names?|dates?|schedule|list|`,
+    String.raw`website|site)\b`,
+  ].join(''),
+  'i'
+)
 /** `This is`, `That follows`: no noun at all. */
 const BARE = /^(?:is|are|was|were|marks|makes|means|comes|follows|will)\b/i
 

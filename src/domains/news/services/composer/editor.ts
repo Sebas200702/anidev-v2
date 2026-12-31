@@ -9,16 +9,13 @@
  */
 import type { PageArticle } from '@ai/agents/news-author'
 import { editSentences } from '@ai/agents/news-editor'
-import { addsDate } from '@news/utils/added-dates'
-import { slipIn } from '@news/utils/fact-slips'
-import { plainHeadline } from '@news/utils/headline-copied'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
-import { isFaithful } from '@news/utils/reworded'
 import { titlesOf } from '@news/utils/source-claims/titles'
 import type { StoryInput } from '@news/utils/story-input'
+import { keptFixes } from './edit-kept'
+import { noteEdit } from './edit-note'
 import type { Ledger } from './ledger'
 import { namelessIn } from './nameless'
-import { namesOf } from './names'
 import { withSlips } from './slips'
 import type { Planned } from './planned'
 import { COPIED, type Problem, problemFinder } from './problems'
@@ -93,34 +90,15 @@ const editOnce = async (
       maxAttempts: ledger?.left('editor'),
     }
   )
-  const fixed = new Map<string, string>()
   const sentences = result.ok ? result.output.sentences : []
-  // Out of step, nothing tells which answers which.
-  if (sentences.length === found.length) {
-    for (const [index, [from, problem]] of found.entries()) {
-      const isTitle = from === headline
-      const to = isTitle
-        ? plainHeadline(sentences[index], namesOf(story))
-        : sentences[index]
-      const isKept =
-        !!to &&
-        isFaithful(from, to, { ...problem, titles: titlesOf(story) }) &&
-        !addsDate([from, ...problem.held].join(' '), to, dated) &&
-        !find(to, [], isTitle) &&
-        !slipIn(to, dated) &&
-        (from !== unnamed?.[0] || !namelessIn(story, to))
-      if (isKept) fixed.set(from, to)
-    }
-  }
-  const { inputTokens = 0, outputTokens = 0 } = result.ok
-    ? result.usage
-    : (result.error?.usage ?? {})
-  ledger?.note('editor', {
-    requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
-    tokens: inputTokens + outputTokens,
-    changed: fixed.size,
-    ...(result.ok && { model: result.model }),
+  const fixed = keptFixes(found, sentences, {
+    story,
+    dated,
+    find,
+    headline,
+    unnamed: unnamed?.[0],
   })
+  noteEdit(ledger, result, fixed.size)
   if (!result.ok) return null
   const apply = (text: string) => {
     const pieces = piecesOf([text])

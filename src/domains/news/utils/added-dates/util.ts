@@ -6,25 +6,27 @@
  */
 import { wordsOf } from '@news/utils/source-claims/words'
 
-const MONTH =
-  '(?:January|February|April|June|July|August|September|October|November|December|Jan\\.?|Feb\\.?|Aug\\.?|Sept?\\.?|Oct\\.?|Nov\\.?|Dec\\.?)'
+const MONTH = String.raw`(?:January|February|April|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Aug\.?|Sept?\.?|Oct\.?|Nov\.?|Dec\.?)`
 /** Verbs too: months only beside a number or after a word of time. */
 const VERB = '(?:March|May)'
-const DAY = '(\\d{1,2})(?:st|nd|rd|th)?'
+const DAY = String.raw`(\d{1,2})(?:st|nd|rd|th)?`
 const DATES = [
-  RegExp(
-    `\\b(${MONTH}|${VERB}) ${DAY}(?:(?:, ?| )((?:19|20)\\d\\d))?(?!\\d)`,
+  new RegExp(
+    String.raw`\b(${MONTH}|${VERB}) ${DAY}(?:(?:, ?| )((?:19|20)\d\d))?(?!\d)`,
     'g'
   ),
-  RegExp(`\\b${DAY} (${MONTH}|${VERB})(?: ((?:19|20)\\d\\d))?\\b`, 'g'),
-  RegExp(
-    `\\b(${MONTH}|${VERB}|[Ss]pring|[Ss]ummer|[Ff]all|[Aa]utumn|[Ww]inter)(?: of)? ((?:19|20)\\d\\d)\\b`,
+  new RegExp(
+    String.raw`\b${DAY} (${MONTH}|${VERB})(?: ((?:19|20)\d\d))?\b`,
+    'g'
+  ),
+  new RegExp(
+    String.raw`\b(${MONTH}|${VERB}|[Ss]pring|[Ss]ummer|[Ff]all|[Aa]utumn|[Ww]inter)(?: of)? ((?:19|20)\d\d)\b`,
     'g'
   ),
   /\b((?:19|20)\d\d)\b/g,
   /\b((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)s?\b/g,
-  RegExp(
-    `\\b(${MONTH})(?![\\p{L}\\d])|\\b(?:in|since|by|until|from|of|this|next|last) (${VERB})\\b`,
+  new RegExp(
+    String.raw`\b(${MONTH})(?![\p{L}\d])|\b(?:in|since|by|until|from|of|this|next|last) (${VERB})\b`,
     'gu'
   ),
 ]

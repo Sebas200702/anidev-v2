@@ -30,12 +30,11 @@ export const findSubjectTool = defineTool({
   timeoutMs: 15_000,
   toLines: ({ list }) =>
     list.length
-      ? list.map(
-          ({ type, id, name, year, match }) =>
-            `${match} ${type} ${id} ${name}${
-              year ? ` (${type === 'staff' ? 'born' : 'from'} ${year})` : ''
-            }`
-        )
+      ? list.map(({ type, id, name, year, match }) => {
+          const word = type === 'staff' ? 'born' : 'from'
+          const dated = year ? ` (${word} ${year})` : ''
+          return `${match} ${type} ${id} ${name}${dated}`
+        })
       : ['nothing has this whole name'],
   run: async (input) => ({ list: await findSubject(input) }),
 })

@@ -23,7 +23,7 @@ type Person = Extract<Subject, { kind: 'person' }>
 /** A title as written, whatever its marks, punctuation and long vowels. */
 export const titleKey = (title: string) =>
   (fold(title).match(/[\p{L}\p{N}]+/gu) ?? [])
-    .map((word) => word.replace(/ou|oo/g, 'o').replace(/uu/g, 'u'))
+    .map((word) => word.replace(/ou|oo/g, 'o').replaceAll('uu', 'u'))
     .join(' ')
 
 /** Facts only a person has. */

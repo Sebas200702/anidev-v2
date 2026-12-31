@@ -37,7 +37,7 @@ export const signed = (
   else {
     const [says] = ROLES.find(([found]) => isOnly(role, found)) ?? []
     if (!says) return null
-    text = text.replace(RegExp(says.source, `${says.flags}g`), (word) =>
+    text = text.replace(new RegExp(says.source, `${says.flags}g`), (word) =>
       VERB.test(word) ? DOES : ROLE
     )
   }
@@ -54,6 +54,6 @@ export const signed = (
 /** The role is the job itself: "Director", "Series Composition". */
 const isOnly = (role: string, says: RegExp) =>
   says.test(role) &&
-  !wordsOf(role.replace(RegExp(says.source, `${says.flags}g`), ' ')).some(
+  !wordsOf(role.replace(new RegExp(says.source, `${says.flags}g`), ' ')).some(
     (word) => word !== 'series'
   )

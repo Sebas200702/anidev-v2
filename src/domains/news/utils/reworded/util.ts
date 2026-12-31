@@ -14,8 +14,14 @@ const PLAIN = new Set(
     ' '
   )
 )
-const NUMBER =
-  /\d|^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)$/i
+const NUMBER = new RegExp(
+  [
+    String.raw`\d|^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|`,
+    String.raw`twelve|first|second|third|fourth|fifth|sixth|seventh|eighth|`,
+    String.raw`ninth|tenth)$`,
+  ].join(''),
+  'i'
+)
 const NEGATION = /^(?:not|no|never|nor|without|except|only|.*n['’]t)$/i
 const HEDGES = [
   /\breportedly|\ballegedly|\baccording to|\brumou?r/i,

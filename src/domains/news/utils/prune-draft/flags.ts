@@ -6,7 +6,7 @@
 import type { NewsBlock, NewsCheckFlag, NewsDraft } from '@news/types'
 
 /** These speak of no sentence: they hold as before. */
-const OF_NO_SENTENCE = ['source-conflict', 'fact-id', 'no-fact']
+const OF_NO_SENTENCE = new Set(['source-conflict', 'fact-id', 'no-fact'])
 
 export const pointsAt = (
   flag: NewsCheckFlag,
@@ -14,7 +14,7 @@ export const pointsAt = (
   text: string
 ) =>
   flag.block === block &&
-  !OF_NO_SENTENCE.includes(flag.kind) &&
+  !OF_NO_SENTENCE.has(flag.kind) &&
   flag.text !== '' &&
   text.toLowerCase().includes(flag.text.toLowerCase())
 

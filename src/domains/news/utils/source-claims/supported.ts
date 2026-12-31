@@ -33,7 +33,7 @@ export interface Lines {
 }
 
 /** A headline may not negate with a word it only found in a line. */
-const NEGATIONS = ['not', 'no', 'never', 'without']
+const NEGATIONS = new Set(['not', 'no', 'never', 'without'])
 
 export const termsOf = (claim: Claim): string[] => {
   if (claim.kind === 'date') return [writtenDate(claim.date.value)]
@@ -103,7 +103,7 @@ export const unsupported = (
   const { facts = [], catalog = [] } = story.input ?? {}
   for (const text of [...[...facts, ...catalog].map((l) => l.text), ...pages]) {
     for (const word of wordsOf(text)) {
-      if (!NEGATIONS.includes(word)) ordinary.add(word)
+      if (!NEGATIONS.has(word)) ordinary.add(word)
     }
   }
   const saysMore = (text: string) => {

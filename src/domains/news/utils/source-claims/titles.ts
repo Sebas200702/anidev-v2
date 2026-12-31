@@ -10,8 +10,15 @@ import { without } from './strip'
 /** Told in our own words: whoever a premise names is a character. */
 export const PREMISE_LINE = /^(?:plot:|premise of )/i
 /** Lines whose names are works, companies and places to read or watch. */
-const THING_LINE =
-  /^(?:(?:context|also new): )?(?:[^:]* publishes |the (?:magazine|imprint|television channels?) of |(?:magazine|studio|type|volumes|anime adaptation) of |source work:|earlier:|adapted from:)/i
+const THING_LINE = new RegExp(
+  [
+    String.raw`^(?:(?:context|also new): )?(?:[^:]* publishes |the (?:magazine|`,
+    String.raw`imprint|television channels?) of |(?:magazine|studio|type|`,
+    String.raw`volumes|anime adaptation) of |source work:|earlier:|`,
+    String.raw`adapted from:)`,
+  ].join(''),
+  'i'
+)
 
 export const titlesOf = ({
   work,

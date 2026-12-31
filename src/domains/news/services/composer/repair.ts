@@ -14,6 +14,7 @@ import { isFaithful } from '@news/utils/reworded'
 import { copiesSource } from '@news/utils/source-claims'
 import { wordsOf } from '@news/utils/source-claims/words'
 import { type Place, withYears } from '@news/utils/support'
+import { noteEdit } from './edit-note'
 import type { Ledger } from './ledger'
 
 /** Of one request, and of the lines each sentence is given. */
@@ -94,15 +95,7 @@ export const repairDraft = async (
       if (isKept) fixed.set(failing[at].quote, to)
     }
   }
-  const { inputTokens = 0, outputTokens = 0 } = result.ok
-    ? result.usage
-    : (result.error?.usage ?? {})
-  ledger.note('editor', {
-    requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
-    tokens: inputTokens + outputTokens,
-    changed: fixed.size,
-    ...(result.ok && { model: result.model }),
-  })
+  noteEdit(ledger, result, fixed.size)
   if (!fixed.size) return null
   const { title, standfirst, body, checkFlags } = draft
   // A flag on words of a sentence that is no more goes with it.

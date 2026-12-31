@@ -50,6 +50,25 @@ export const problemFinder = (
 ) => {
   const names = namesOf(story)
 
+  /** @returns The headline of a page that the sentence copies, if any */
+  const addCopies = (
+    sentence: string,
+    before: string[],
+    isHeadline: boolean,
+    add: (reason: string, given?: string[]) => void
+  ) => {
+    const run = copiedRun([[...before, sentence].join(' ')], pages, names)
+    if (run) add(`${COPIED}: "${run.slice(0, 120)}"`)
+    const theirs = isHeadline ? copiedHeadline(sentence, pages, names) : null
+    if (theirs) {
+      add(
+        `${COPIED}, its headline: "${theirs.slice(0, 90)}". Write another headline, in sentence case`,
+        [theirs]
+      )
+    }
+    return theirs
+  }
+
   return (
     sentence: string,
     before: string[],
@@ -63,15 +82,7 @@ export const problemFinder = (
       reasons.push(reason)
       facts.push(...given)
     }
-    const run = copiedRun([[...before, sentence].join(' ')], pages, names)
-    if (run) add(`${COPIED}: "${run.slice(0, 120)}"`)
-    const theirs = isHeadline ? copiedHeadline(sentence, pages, names) : null
-    if (theirs) {
-      add(
-        `${COPIED}, its headline: "${theirs.slice(0, 90)}". Write another headline, in sentence case`,
-        [theirs]
-      )
-    }
+    const theirs = addCopies(sentence, before, isHeadline, add)
     const bare = without(sentence, titlesOf(story))
     if (isWrongTime(bare, story) && !graveIn([sentence], story).length) {
       add('counts time from today: drop the time phrase, add no date')

@@ -5,8 +5,14 @@
  * @module domains/news/services/composer/speech
  */
 const QUOTED = /["“][^"”]*["”]/g
-const FIRST_PERSON =
-  /(?<!\b(?:Part|Act|Season|Volume|Chapter|Book) )\bI (?=\p{Ll})|\bI['’](?:m|ve|ll|d)\b|\b(?:my|we|our|us|myself)\b|\bWe(?: (?=\p{Ll})|['’])/u
+const FIRST_PERSON = new RegExp(
+  [
+    String.raw`(?<!\b(?:Part|Act|Season|Volume|Chapter|Book) )\bI (?=\p{Ll})|`,
+    String.raw`\bI['’](?:m|ve|ll|d)\b|\b(?:my|we|our|us|myself)\b|`,
+    String.raw`\bWe(?: (?=\p{Ll})|['’])`,
+  ].join(''),
+  'u'
+)
 
 export const isSpeech = (sentence: string): boolean => {
   const ours = sentence.replace(QUOTED, ' ')

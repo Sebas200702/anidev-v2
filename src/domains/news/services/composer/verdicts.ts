@@ -57,20 +57,35 @@ const under = (draft: NewsDraft, flag: NewsCheckFlag) =>
 export const isAllFound = (draft: NewsDraft, found: ReadonlySet<string>) =>
   piecesOf(textsOf(draft)).every((piece) => found.has(piece))
 
+type Read = Extract<SecondReading, { status: 'read' }>
+type Answer = NonNullable<ReturnType<Read['answers']['get']>>
+
+const isBorne = (quote: string, answer: Answer, isHeldBy: Open['isHeldBy']) =>
+  answer.verdict === 'supported' &&
+  isHeldBy(quote, answer.places) &&
+  // One reader's word never publishes.
+  !!answer.alsoIn &&
+  isHeldBy(quote, answer.alsoIn)
+
+/** What code knows by itself needs no reader to be told. */
+const unread = (
+  sentences: Open['sentences'],
+  checkFlags: NewsCheckFlag[],
+  status: Exclude<SecondReading['status'], 'read'>
+): Verdicts => {
+  const unsupported = [...sentences]
+    .filter(([, fault]) => fault)
+    .map(([quote, fault]) => ({ quote, ...(fault && { kind: fault }) }))
+  return { reading: { status }, unsupported, checkFlags, found: new Set() }
+}
+
 export const verdictsOf = (
   draft: NewsDraft,
   { sentences, isHeldBy, hasNumber }: Open,
   seen: SecondReading
 ): Verdicts => {
   const { checkFlags } = draft
-  if (seen.status !== 'read') {
-    // What code knows by itself needs no reader to be told.
-    const unsupported = [...sentences]
-      .filter(([, fault]) => fault)
-      .map(([quote, fault]) => ({ quote, ...(fault && { kind: fault }) }))
-    const { status } = seen
-    return { reading: { status }, unsupported, checkFlags, found: new Set() }
-  }
+  if (seen.status !== 'read') return unread(sentences, checkFlags, seen.status)
   const found = new Set<string>()
   const findings: Extract<Reading, { status: 'read' }>['findings'] = []
   const unsupported: Unsupported[] = []
@@ -101,13 +116,7 @@ export const verdictsOf = (
       })
       continue
     }
-    const isFound =
-      answer?.verdict === 'supported' &&
-      isHeldBy(quote, answer.places) &&
-      // One reader's word never publishes.
-      !!answer.alsoIn &&
-      isHeldBy(quote, answer.alsoIn)
-    if (!isFound) {
+    if (!answer || !isBorne(quote, answer, isHeldBy)) {
       const isHarmful = fault && HARMFUL.has(fault)
       unsupported.push({ quote, kind: isHarmful ? fault : 'unread' })
       continue

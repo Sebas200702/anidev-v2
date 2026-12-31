@@ -50,7 +50,10 @@ export const workDossierTool = defineTool({
     ...line('title', [...new Set([entry.title, ...entry.titles])]),
     ...line('format', entry.format),
     ...line('status', entry.status?.replaceAll('_', ' ')),
-    ...line('dates', from && `from ${from}${to ? ` to ${to}` : ''}`),
+    ...line(
+      'dates',
+      from && [`from ${from}`, to && `to ${to}`].filter(Boolean).join(' ')
+    ),
     ...line('episodes', entry.episodes),
     ...line('volumes', entry.volumes),
     ...line('chapters', entry.chapters),

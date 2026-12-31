@@ -12,7 +12,14 @@ export const ROLES: [RegExp, RegExp][] = [
     /\b(direct(s|ed|ing|ion|ors?)?|helm(s|ed|ing)?)\b/i,
   ],
   [
-    /\b(writ(e|es|er|ers|ing|ten)|(script|screen)writers?|wrote|composition|screenplay|scripts?|authors?|creators?|(manga|novels?) by)\b/i,
+    new RegExp(
+      [
+        String.raw`\b(writ(e|es|er|ers|ing|ten)|(script|screen)writers?|wrote|`,
+        String.raw`composition|screenplay|scripts?|authors?|creators?|(manga|`,
+        String.raw`novels?) by)\b`,
+      ].join(''),
+      'i'
+    ),
     /\b(writ\w*|(script|screen)writ\w*|wrote|author\w*|creator|composition|scripts?|screenplay)\b/i,
   ],
   [
@@ -20,11 +27,24 @@ export const ROLES: [RegExp, RegExp][] = [
     /\b(compos(e|es|ed|ing|ers?)|music)\b/i,
   ],
   [
-    /\b(sing(s|ing|ers?)?|sang|sung|perform(s|ed|ing|ers?)?|(theme|opening|ending|insert)( theme)?( songs?)?|songs?)\b/i,
+    new RegExp(
+      [
+        String.raw`\b(sing(s|ing|ers?)?|sang|sung|perform(s|ed|ing|ers?)?|(theme|`,
+        String.raw`opening|ending|insert)( theme)?( songs?)?|songs?)\b`,
+      ].join(''),
+      'i'
+    ),
     /\b(sing\w*|sang|sung|perform\w*|songs?)\b/i,
   ],
   [
-    /\b(voic(e|es|ed|ing)|play(s|ed|ing)?|star(s|red|ring)?|portray(s|ed|ing)?|actors?|actress(es)?)\b|\b[Aa]s (the |a |an )?["“']?(?=\p{Lu})/u,
+    new RegExp(
+      [
+        String.raw`\b(voic(e|es|ed|ing)|play(s|ed|ing)?|star(s|red|ring)?|`,
+        String.raw`portray(s|ed|ing)?|actors?|actress(es)?)\b|\b[Aa]s (the |a |`,
+        String.raw`an )?["“']?(?=\p{Lu})`,
+      ].join(''),
+      'u'
+    ),
     /\b(cast|voic\w*|play\w*|star\w*|as|actor|actress)\b/i,
   ],
   [/\b(design(s|ed|ing|ers?)?)\b/i, /design/i],
@@ -35,7 +55,13 @@ export const ROLES: [RegExp, RegExp][] = [
   [/\b(cast( members?)?|roles?|characters?)\b/i, /\b(cast|voic\w*|as|role)\b/i],
   [
     /\bstaff\b/i,
-    /\b(staff|direct\w*|music|compos\w*|writ\w*|scripts?|design\w*|art|sound|produc\w*)\b/i,
+    new RegExp(
+      [
+        String.raw`\b(staff|direct\w*|music|compos\w*|writ\w*|scripts?|design\w*|`,
+        String.raw`art|sound|produc\w*)\b`,
+      ].join(''),
+      'i'
+    ),
   ],
 ]
 
@@ -48,7 +74,7 @@ export const withoutJobs = (clause: string, lines: string[]): string | null => {
   for (const [says, ties] of ROLES) {
     if (!says.test(clause)) continue
     if (!lines.some((line) => ties.test(line))) return null
-    left = left.replace(RegExp(says.source, `${says.flags}g`), ' ')
+    left = left.replace(new RegExp(says.source, `${says.flags}g`), ' ')
   }
   return left
 }

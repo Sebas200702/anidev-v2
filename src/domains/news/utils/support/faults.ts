@@ -27,7 +27,7 @@ import { linesOf } from './lines'
 import { POINTED } from './frame'
 import { pagePlotReader } from './page-plot'
 import { plotReader } from './plot'
-import type { Fault, Place } from './types'
+import type { Clause, Fault, Place } from './types'
 
 const DEATH = /\b(?:die[ds]?|dead|death)\b/gi
 const DIED = plain('died')
@@ -53,6 +53,30 @@ export const faultFinder = (places: readonly Place[], story: StoryInput) => {
   )
 
   const { ofPerson, ofDate, ofEvent } = clauseJudge(lines, held)
+
+  const clauseFault = (
+    clauses: Clause[],
+    said: string,
+    people: ReadonlySet<string>,
+    isPointed: boolean
+  ): Fault | null => {
+    for (const clause of clauses) {
+      const isPersonal =
+        clause.names.some((name) => people.has(name)) ||
+        (isPointed && !clause.names.length && clause.content.length > 0)
+      // Who "he" or "the director" is cannot be told here: no job is theirs.
+      const isUnknown = isPersonal && !clause.names.length
+      if (isUnknown && jobsIn(clause.text.replace(POINTED, ' ')).length) {
+        return 'person'
+      }
+      const fault =
+        (isPersonal && ofPerson(clause, said)) ||
+        (!isPersonal && clause.dates.length > 0 && ofDate(clause, said)) ||
+        (!isPersonal && !clause.dates.length && ofEvent(clause, said))
+      if (fault) return fault
+    }
+    return null
+  }
 
   /** @param isTitle - A headline capitalizes words that name nobody */
   return (sentence: string, isTitle = false): Fault | null => {
@@ -101,21 +125,7 @@ export const faultFinder = (places: readonly Place[], story: StoryInput) => {
       )
     )
       return 'absent'
-    for (const clause of clausesOf(said, 0, isPlain)) {
-      const isPersonal =
-        clause.names.some((name) => people.has(name)) ||
-        (isPointed && !clause.names.length && clause.content.length > 0)
-      // Who "he" or "the director" is cannot be told here: no job is theirs.
-      const isUnknown = isPersonal && !clause.names.length
-      if (isUnknown && jobsIn(clause.text.replace(POINTED, ' ')).length) {
-        return 'person'
-      }
-      const fault =
-        (isPersonal && ofPerson(clause, said)) ||
-        (!isPersonal && clause.dates.length > 0 && ofDate(clause, said)) ||
-        (!isPersonal && !clause.dates.length && ofEvent(clause, said))
-      if (fault) return fault
-    }
-    return null
+    const clauses = clausesOf(said, 0, isPlain)
+    return clauseFault(clauses, said, people, isPointed)
   }
 }

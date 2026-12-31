@@ -19,7 +19,8 @@ import { wordsOf } from './words'
 const bare = (text: string, { titles, songs }: Knowledge) => {
   let left = ` ${wordsOf(without(text, titles)).join(' ')} `
   for (const { slot } of songs) {
-    if (slot) left = left.replace(RegExp(` ${slot}(?= (theme|song))`, 'g'), '')
+    if (slot)
+      left = left.replace(new RegExp(` ${slot}(?= (theme|song))`, 'g'), '')
   }
   return left.trim().split(' ')
 }
@@ -51,7 +52,7 @@ const saysTooMuch = (
       !group.some((word) => known.backed.has(word)) &&
       (isHeadline || !inContext(group, names, known))
   )
-  const [opener] = text.match(/[\p{L}\p{N}]+/u) ?? []
+  const [opener] = /[\p{L}\p{N}]+/u.exec(text) ?? []
   const opensWithName =
     !!opener && namesIn(opener).some((word) => !known.any.has(word))
   const isNews = NEWS_WORD.test(words.join(' ').replace(NOT_NEWS, ''))

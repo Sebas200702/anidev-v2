@@ -48,6 +48,17 @@ export const trimArticle = (
     'all' | 'kept' | 'fallen',
     string[]
   >
+  const tell = (
+    piece: string,
+    { reason, dates: given }: ReturnType<typeof unfit>,
+    isGone: boolean,
+    isTheirs: boolean
+  ) => {
+    if (!reason) return
+    for (const date of given) dates.add(date)
+    if (isGone) cuts.push({ reason, ...(!isTheirs && { text: piece }) })
+    else if (!isFalse(reason)) marked.set(piece, reason)
+  }
   /** The sentences that stay; a copied run may also span two of them. */
   const clean = (
     text: string,
@@ -79,10 +90,7 @@ export const trimArticle = (
       else kept.push(piece)
       if (isCopied) own = []
       else if (!hasFallen) own = [...own, piece]
-      if (isProbe || !reason) continue
-      for (const date of found.dates) dates.add(date)
-      if (hasFallen) cuts.push({ reason, ...(!isTheirs && { text: piece }) })
-      else if (!isFalse(reason)) marked.set(piece, reason)
+      if (!isProbe) tell(piece, found, hasFallen, isTheirs)
     }
     const isWhole = kept.length === pieces.length
     return { pieces, kept, isWhole, hasFallen }

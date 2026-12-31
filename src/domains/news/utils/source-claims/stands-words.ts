@@ -91,8 +91,14 @@ const ACTS = new Set(GROUPS.map((group) => group[0]))
 export const isAct = (word: string) => ACTS.has(plain(word)) || isJob(word)
 export const isWhen = (word: string) => /\d/.test(word) || WHEN.has(word)
 
-const NEGATION =
-  /(?<![\p{L}\p{N}])(?:not(?! only)|never|cannot|nor|neither|none|no|without|former(?:ly)?|unable|refus\p{L}+|declin\p{L}+)(?![\p{L}\p{N}])|n['’]t\b/iu
+const NEGATION = new RegExp(
+  [
+    String.raw`(?<![\p{L}\p{N}])(?:not(?! only)|never|cannot|nor|neither|none|`,
+    String.raw`no|without|former(?:ly)?|unable|refus\p{L}+|`,
+    String.raw`declin\p{L}+)(?![\p{L}\p{N}])|n['’]t\b`,
+  ].join(''),
+  'iu'
+)
 /** `Yoru no Brunch`, `No. 6`: no negation. */
 const NAME_NO = /\p{Lu}[\p{L}\p{M}]* no \p{Lu}|\b[Nn]o\.? ?\d/gu
 
@@ -106,12 +112,23 @@ export const HEDGES = [
   /\b(?:would|should)\b/i,
   /\b(?:expect(?:s|ed|ing)?|slated|scheduled|set to|due|tentative(?:ly)?)\b/i,
   /\b(?:reportedly|according|rumou?r(?:s|ed)?|alleged(?:ly)?|claim(?:s|ed)?|said to)\b/i,
-  /\b(?:hop(?:e|es|ed|ing)|aim(?:s|ed|ing)?|intend(?:s|ed|ing)?|want(?:s|ed)?|if)\b/i,
+  new RegExp(
+    [
+      String.raw`\b(?:hop(?:e|es|ed|ing)|aim(?:s|ed|ing)?|intend(?:s|ed|ing)?|`,
+      String.raw`want(?:s|ed)?|if)\b`,
+    ].join(''),
+    'i'
+  ),
 ]
 
 /** Said of the wrong one they do harm: no paragraph rescues them. */
-export const GRAVE_ACT =
-  /\b(?:die[ds]?|dying|dead|death|replac\w+|leav(?:es?|ing)|left|depart\w*|arrest\w*|sued?|lawsuit|accus\w+|acquir\w+|fired)\b/i
+export const GRAVE_ACT = new RegExp(
+  [
+    String.raw`\b(?:die[ds]?|dying|dead|death|replac\w+|leav(?:es?|ing)|left|`,
+    String.raw`depart\w*|arrest\w*|sued?|lawsuit|accus\w+|acquir\w+|fired)\b`,
+  ].join(''),
+  'i'
+)
 /** Somebody's own words are never ours to say. */
 export const FIRST_PERSON = /\b(?:I|my|we|our)\b|\bI['’]/
 export const PERSON_PRONOUN = /\b(?:he|she|him|her|his)\b/i

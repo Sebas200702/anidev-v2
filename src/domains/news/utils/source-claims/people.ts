@@ -15,13 +15,19 @@ import { NEWS_WORD, NOT_NEWS } from './vocabulary'
 import { wordsOf } from './words'
 
 /** Not, no more, or no longer: said of a person it needs a line saying so. */
-const NEGATION =
-  /\b(?:not(?! only)|never|cannot|nor|neither|none|nobody|nothing|without|no|former(?:ly)?|ex|unable|refus(?:es?|ed|ing|al)|declin(?:es?|ed|ing))\b|n['’]t\b/giu
+const NEGATION = new RegExp(
+  [
+    String.raw`\b(?:not(?! only)|never|cannot|nor|neither|none|nobody|nothing|`,
+    String.raw`without|no|former(?:ly)?|ex|unable|refus(?:es?|ed|ing|al)|`,
+    String.raw`declin(?:es?|ed|ing))\b|n['’]t\b`,
+  ].join(''),
+  'giu'
+)
 /** `Sousou no Frieren`, `No. 6`. */
 const NO_NEGATION = /\p{Lu}[\p{L}\p{M}]* no \p{Lu}|\b[Nn]o\.? ?\d/gu
 
 /** These point at one person, whoever it is. */
-const SURE: PointedBy[] = ['job', 'pronoun']
+const SURE = new Set<PointedBy>(['job', 'pronoun'])
 
 export interface PersonSentence {
   text: string
@@ -64,7 +70,7 @@ export const readPeople = (
   }
   /** Beside a new season or film, only a claim names somebody. */
   const isBesideNew = (text: string, names: string[]) =>
-    text.toLowerCase().match(NOT_NEWS) !== null &&
+    text.toLowerCase().search(NOT_NEWS) >= 0 &&
     names.some((name) => !lines.isClaimed(name))
 
   /** Told as joining or announced now, but nothing new says so. */
@@ -93,7 +99,7 @@ export const readPeople = (
     return {
       isUnsupported:
         isOld(without(text, titles), names) || !isSaid(text, [], own),
-      isDenied: SURE.includes(by) && isDenied(text, own.flat()),
+      isDenied: SURE.has(by) && isDenied(text, own.flat()),
     }
   }
 
@@ -107,8 +113,9 @@ export const readPeople = (
     const { pointed, isStory } = pointsAt(text, topic)
     if (isStory) topic = 'story'
     else if (topic === 'story' && isAtWork(text)) topic = 'none'
+    const before = topic === 'person' ? last : []
     const read = pointed
-      ? ofPointed(text, pointed, topic === 'person' ? last : [])
+      ? ofPointed(text, pointed, before)
       : { isUnsupported: false, isDenied: false }
     return { text, names: [], isStory, ...read }
   })

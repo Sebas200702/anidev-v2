@@ -41,7 +41,8 @@ export const checkFactsTool = defineTool({
   toLines: ({ results }) =>
     results.map(
       ({ relation, value, verdict, catalog }) =>
-        `${verdict} ${relation} "${value}"${catalog ? `; catalog: ${catalog}` : ''}`
+        `${verdict} ${relation} "${value}"` +
+        (catalog ? `; catalog: ${catalog}` : '')
     ),
   run: async ({ subject, facts }) => ({
     results: await checkFacts(subject, facts),

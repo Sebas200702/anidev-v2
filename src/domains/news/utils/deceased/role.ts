@@ -8,8 +8,14 @@ import { isDeceased } from './util'
 
 const NAMES = /\p{Lu}[\p{L}\p{M}'’-]+(?: \p{Lu}[\p{L}\p{M}'’-]+){1,3}/gu
 /** A present or a new part in something. */
-const ROLE =
-  /\b(?:voices|voicing|voice of|is the|new|plays?|playing|reprises?|returns?|returning|joins?|will|directs|directing|performs|sings|provides?|takes over|stars?)\b/i
+const ROLE = new RegExp(
+  [
+    String.raw`\b(?:voices|voicing|voice of|is the|new|plays?|playing|`,
+    String.raw`reprises?|returns?|returning|joins?|will|directs|directing|`,
+    String.raw`performs|sings|provides?|takes over|stars?)\b`,
+  ].join(''),
+  'i'
+)
 /** It tells the death, or who comes after. */
 const DEATH =
   /\b(?:died|dies|death|passed away|late|posthum\w*|in memory|succeed\w*|replac\w*)\b/i

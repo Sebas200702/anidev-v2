@@ -21,7 +21,7 @@ import type { ReadStory } from './sources'
 import { textsOf } from './texts'
 import { markedIn, trimmed } from './trimmed'
 import { readTwice } from './two-readers'
-import { isAllFound, type Verdicts, verdictsOf } from './verdicts'
+import { isAllFound, verdictsOf } from './verdicts'
 
 export interface Judged {
   draft: NewsDraft

@@ -17,10 +17,10 @@ import type { Clause } from './types'
 const MONTH =
   'January|February|March|April|May|June|July|August|September|October|November|December'
 const BREAKS = new RegExp(
-  `[,;:()]|\\b(?:and|while|whereas|but|with|as well as|who|whose|which)\\b|\\bto (?=\\d|(?:${MONTH})\\b)`
+  String.raw`[,;:()]|\b(?:and|while|whereas|but|with|as well as|who|whose|which)\b|\bto (?=\d|(?:${MONTH})\b)`
 )
 /** `April 12, 2013` is one date. */
-const DAY = new RegExp(`\\b((?:${MONTH}) \\d{1,2}), (?=\\d{4}\\b)`, 'g')
+const DAY = new RegExp(String.raw`\b((?:${MONTH}) \d{1,2}), (?=\d{4}\b)`, 'g')
 /** `Emi Oka as Vera`: a part played. */
 const PLAYED = /\b(?:as|plays) (?:the )?(?=["“']?\p{Lu})/gu
 /** Not the composition of a series, which is its writing. */
@@ -29,7 +29,13 @@ const MUSIC = /\bmusic(?:al)? composition\b/gi
 const CREDIT = /^[^:.!?]{2,60}: [^.!?]+$/
 
 /** What tells one director from another. */
-const QUALIFIERS = ['art', 'sound', 'color', 'photography', 'assistant']
+const QUALIFIERS = new Set([
+  'art',
+  'sound',
+  'color',
+  'photography',
+  'assistant',
+])
 const ACTS = new Set(
   'join return opening end insert new'.split(' ').map((word) => plain(word))
 )
@@ -52,11 +58,24 @@ const clauseOf = (text: string, side: 0 | 1, names: string[]): Clause => {
     names,
     acts: [
       ...jobsIn(text, side),
-      ...said.filter((word) => ACTS.has(word) || QUALIFIERS.includes(word)),
+      ...said.filter((word) => ACTS.has(word) || QUALIFIERS.has(word)),
       ...(side && NEWISH.test(text) ? ['new'] : []),
     ],
     dates: words.filter(isWhen).map(plain),
     content: said.filter((word) => !names.includes(word)),
+  }
+}
+
+const carry = (
+  own: Clause,
+  last: Clause,
+  isBare: boolean,
+  isNamed: boolean
+) => {
+  if (isBare) own.acts = last.acts
+  if (!isNamed && own.acts.length && !own.dates.length) {
+    own.names = last.names
+    own.isCarried = true
   }
 }
 
@@ -91,11 +110,7 @@ export const clausesOf = (
       waiting.push(...names)
       continue
     }
-    if (isBare && last) own.acts = last.acts
-    if (!names.length && last && own.acts.length && !own.dates.length) {
-      own.names = last.names
-      own.isCarried = true
-    }
+    if (last) carry(own, last, isBare, names.length > 0)
     if (waiting.length) own.names = [...waiting, ...own.names]
     waiting = []
     found.push(own)

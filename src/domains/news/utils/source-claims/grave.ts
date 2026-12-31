@@ -13,39 +13,38 @@ import { CONTEXT } from './vocabulary'
 import { holds, wordsOf } from './words'
 
 /** "The late Abe", never "late 2027" or a late-night slot. */
-const LATE =
-  '(the|his|her|their) late (?!night|in |\\d|spring|summer|fall|autumn|winter|january|february|march|april|may |june|july|august|september|october|november|december|\\w+ (slot|night))'
+const LATE = String.raw`(the|his|her|their) late (?!night|in |\d|spring|summer|fall|autumn|winter|january|february|march|april|may |june|july|august|september|october|november|december|\w+ (slot|night))`
 
 const FAMILIES = [
-  `\\b(die|dies|died|dying|death|deaths|dead|deceased|pass(ed|es|ing) away)\\b|\\b${LATE}|\\b(lost|loses?|losing|t(ook|akes?)) (his|her|their)( own)? li(fe|ves)\\b|\\b(funeral|obituary)\\b`,
-  '\\b(arrest(s|ed|ing)?|detain(s|ed|ing|ee)?|detention|custody|police|jail(ed)?|prison|imprison(ed|ment)|handcuff(s|ed))\\b',
-  '\\b(charg(e|es|ed)|accus(e|es|ed|ing|ations?)|convict(s|ed|ing|ions?)|guilty|indict(ed|ment)|sentenced)\\b',
-  '\\b(lawsuits?|sues?|sued|suing)\\b',
-  '\\b(assault(s|ed|ing)?|harass(es|ed|ing|ment)?|abus(e|es|ed|ing|ive|er)|molest(ed|ing|ation)?|rap(e|ed|ist)|misconduct)\\b',
-  '\\b(frauds?|fraudulent(ly)?|plagiari(sm|s(e|es|ed|ing)|z(e|es|ed|ing)|sts?)|embezzle(d|ment)|theft|stole|stolen)\\b',
-  '\\b(kill(s|ed|ing|ings)?|murder(s|ed|er|ers|ing)?|suicides?|overdosed?)\\b',
-  '\\b(hospital\\w*|ill|illness(es)?|injur(e|es|ed|y|ies)|cancers?|tumou?rs?|diagnos\\w+)\\b',
-  '\\b(leuka?emia|lymphoma|melanoma|carcinoma|sarcoma|myeloma|metasta\\w+|malignan\\w+|chemotherapy|radiotherapy)\\b',
-  '(?<!brush )\\bstrokes?\\b(?! of (genius|luck|midnight|the (brush|pen)))|\\b(heart (attacks?|failure|disease|condition|problems?)|cardiac|aneurysm|h(a)?emorrhage|seizures?|coma|dementia|alzheimer|parkinson|pneumonia|covid)\\b',
-  '\\b(surger(y|ies)|surgical|ambulance|unconscious|sick(ness)?|disease|medical (treatment|condition|care|reasons|leave)|(ill|poor|failing|mental) health|health (issues?|problems?|conditions?|reasons|concerns|scare)|recovering from)\\b',
-  '\\b(stab(s|bed|bing|bings)?|arson\\w*|attacked|attackers?|(arson|knife|terror|terrorist|fatal|deadly|violent|stabbing) attacks?|gunman|gunned|shootings?|shot dead|bomb(ing|ings)|massacres?|victims?|wound(s|ed)|stalk(ed|er|ers|ing)|beaten)\\b',
-  '\\b(accidents?|crash(ed|es)?|collision|drown(s|ed|ing)?|collaps(ed|es)|earthquakes?|tsunami|(went|gone|goes|reported) missing)\\b',
-  '\\b(cannabis|marijuana|cocaine|narcotics|drunk driving)\\b',
-  '\\b(retir(e|es|ed|ing|ement)|resign(s|ed|ing|ations?)?|st(ep|eps|epped|epping) (down|aside))\\b',
-  '\\b(fired|sacked|suspend(s|ed|ing)?|suspensions?|dismiss(ed|al)|blacklisted)\\b',
-  '\\bhiatus\\b',
-  '\\bscandals?\\b',
-  '\\b(divorc(e|es|ed|ing)|marri(ed|es|age|ages)|marry(ing)?|weddings?|husbands?|wife|wives|spouses?|fianc\\w+|affairs?|pregnan(t|cy))\\b',
-].map((source) => RegExp(source))
+  String.raw`\b(die|dies|died|dying|death|deaths|dead|deceased|pass(ed|es|ing) away)\b|\b${LATE}|\b(lost|loses?|losing|t(ook|akes?)) (his|her|their)( own)? li(fe|ves)\b|\b(funeral|obituary)\b`,
+  String.raw`\b(arrest(s|ed|ing)?|detain(s|ed|ing|ee)?|detention|custody|police|jail(ed)?|prison|imprison(ed|ment)|handcuff(s|ed))\b`,
+  String.raw`\b(charg(e|es|ed)|accus(e|es|ed|ing|ations?)|convict(s|ed|ing|ions?)|guilty|indict(ed|ment)|sentenced)\b`,
+  String.raw`\b(lawsuits?|sues?|sued|suing)\b`,
+  String.raw`\b(assault(s|ed|ing)?|harass(es|ed|ing|ment)?|abus(e|es|ed|ing|ive|er)|molest(ed|ing|ation)?|rap(e|ed|ist)|misconduct)\b`,
+  String.raw`\b(frauds?|fraudulent(ly)?|plagiari(sm|s(e|es|ed|ing)|z(e|es|ed|ing)|sts?)|embezzle(d|ment)|theft|stole|stolen)\b`,
+  String.raw`\b(kill(s|ed|ing|ings)?|murder(s|ed|er|ers|ing)?|suicides?|overdosed?)\b`,
+  String.raw`\b(hospital\w*|ill|illness(es)?|injur(e|es|ed|y|ies)|cancers?|tumou?rs?|diagnos\w+)\b`,
+  String.raw`\b(leuka?emia|lymphoma|melanoma|carcinoma|sarcoma|myeloma|metasta\w+|malignan\w+|chemotherapy|radiotherapy)\b`,
+  String.raw`(?<!brush )\bstrokes?\b(?! of (genius|luck|midnight|the (brush|pen)))|\b(heart (attacks?|failure|disease|condition|problems?)|cardiac|aneurysm|h(a)?emorrhage|seizures?|coma|dementia|alzheimer|parkinson|pneumonia|covid)\b`,
+  String.raw`\b(surger(y|ies)|surgical|ambulance|unconscious|sick(ness)?|disease|medical (treatment|condition|care|reasons|leave)|(ill|poor|failing|mental) health|health (issues?|problems?|conditions?|reasons|concerns|scare)|recovering from)\b`,
+  String.raw`\b(stab(s|bed|bing|bings)?|arson\w*|attacked|attackers?|(arson|knife|terror|terrorist|fatal|deadly|violent|stabbing) attacks?|gunman|gunned|shootings?|shot dead|bomb(ing|ings)|massacres?|victims?|wound(s|ed)|stalk(ed|er|ers|ing)|beaten)\b`,
+  String.raw`\b(accidents?|crash(ed|es)?|collision|drown(s|ed|ing)?|collaps(ed|es)|earthquakes?|tsunami|(went|gone|goes|reported) missing)\b`,
+  String.raw`\b(cannabis|marijuana|cocaine|narcotics|drunk driving)\b`,
+  String.raw`\b(retir(e|es|ed|ing|ement)|resign(s|ed|ing|ations?)?|st(ep|eps|epped|epping) (down|aside))\b`,
+  String.raw`\b(fired|sacked|suspend(s|ed|ing)?|suspensions?|dismiss(ed|al)|blacklisted)\b`,
+  String.raw`\bhiatus\b`,
+  String.raw`\bscandals?\b`,
+  String.raw`\b(divorc(e|es|ed|ing)|marri(ed|es|age|ages)|marry(ing)?|weddings?|husbands?|wife|wives|spouses?|fianc\w+|affairs?|pregnan(t|cy))\b`,
+].map((source) => new RegExp(source))
 
 export type GraveTopic = 'death' | 'health' | 'crime' | 'person'
 
 /** Of each family, in the order above. */
 const TOPICS: GraveTopic[] = [
   'death',
-  ...Array(5).fill('crime'),
+  ...new Array(5).fill('crime'),
   'death',
-  ...Array(4).fill('health'),
+  ...new Array(4).fill('health'),
   'crime',
   'health',
   'crime',

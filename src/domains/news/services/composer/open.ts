@@ -28,6 +28,19 @@ export interface Open {
 const MONTH =
   /^(?:january|february|march|april|may|june|july|august|september|october|november|december)$/
 
+/** Whether every word missed is a number or a month those places give. */
+const numberIn =
+  (places: readonly Place[]) => (missing: string, ids: readonly string[]) => {
+    const lost = wordsOf(missing)
+    const isNumber = lost.every((w) => /^\d+$/.test(w) || MONTH.test(w))
+    const given = new Set(
+      places
+        .filter(({ id }) => ids.includes(id))
+        .flatMap(({ text }) => wordsOf(text))
+    )
+    return lost.length > 0 && isNumber && lost.every((w) => given.has(w))
+  }
+
 /** @param flagged - Sentences the rules about people and events doubt */
 export const openIn = (
   draft: NewsDraft,
@@ -41,13 +54,15 @@ export const openIn = (
   const titles = [story.work, story.nativeTitle, ...(story.aliases ?? [])]
   const own = titles.filter((title): title is string => !!title)
   const headline = new Set(piecesOf([draft.title]))
-  const headings = draft.body.flatMap((block) =>
-    block.type === 'heading' ? [block.text] : []
+  const headings = new Set(
+    draft.body.flatMap((block) =>
+      block.type === 'heading' ? [block.text] : []
+    )
   )
   const sentences = new Map<string, Fault | null>()
   for (const sentence of piecesOf(textsOf(draft))) {
     const isTitle = headline.has(sentence)
-    const isHeading = headings.includes(sentence)
+    const isHeading = headings.has(sentence)
     // A heading that names nothing tells nothing.
     if (isHeading && !flagged.includes(sentence)) continue
     const texts = (isTitle ? pages : places).map(({ text }) => text)
@@ -70,16 +85,7 @@ export const openIn = (
     sentences,
     isHeldBy: (sentence, ids) =>
       (headline.has(sentence) ? head : body).isHeldBy(sentence, ids),
-    hasNumber: (missing, ids) => {
-      const lost = wordsOf(missing)
-      const isNumber = lost.every((w) => /^\d+$/.test(w) || MONTH.test(w))
-      const given = new Set(
-        places
-          .filter(({ id }) => ids.includes(id))
-          .flatMap(({ text }) => wordsOf(text))
-      )
-      return lost.length > 0 && isNumber && lost.every((w) => given.has(w))
-    },
+    hasNumber: numberIn(places),
   }
 }
 

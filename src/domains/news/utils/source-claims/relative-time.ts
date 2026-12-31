@@ -7,8 +7,15 @@
 import type { StoryInput } from '@news/utils/story-input'
 
 /** Nothing a date says can prove these. */
-const NEVER =
-  /\b(?:recently|soon|currently|today|tonight|yesterday|tomorrow|right now|now (?:airing|streaming|continu\w*|available|playing)|(?:this|next|last) (?:week(?:end)?|season|spring|summer|fall|autumn|winter)|last (?:month|year))\b/i
+const NEVER = new RegExp(
+  [
+    String.raw`\b(?:recently|soon|currently|today|tonight|yesterday|tomorrow|`,
+    String.raw`right now|now (?:airing|streaming|continu\w*|available|playing)|`,
+    String.raw`(?:this|next|last) (?:week(?:end)?|season|spring|summer|fall|`,
+    String.raw`autumn|winter)|last (?:month|year))\b`,
+  ].join(''),
+  'i'
+)
 const NAMED = /\b(later )?(this|next) (year|month)\b/i
 const UPCOMING = /\bupcoming\b/i
 const PLANNED = /\b(?:will|plans?|planning|set to|slated|scheduled)\b/i

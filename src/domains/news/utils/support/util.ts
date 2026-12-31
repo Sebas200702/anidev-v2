@@ -40,8 +40,8 @@ export const supportOf = (places: readonly Place[], story: StoryInput) => {
       const found = said.filter((word) =>
         sets.some(({ words }) => words.has(plain(word)))
       )
-      const days = sets.flatMap((set) => set.days)
-      if (fullDatesIn(sentence).some((day) => !days.includes(day))) return false
+      const days = new Set(sets.flatMap((set) => set.days))
+      if (fullDatesIn(sentence).some((day) => !days.has(day))) return false
       const isTelling = namesIn(sentence).length > 0 || said.some(isWhen)
       return found.length > 0 && (!isTelling || found.length * 3 >= said.length)
     },

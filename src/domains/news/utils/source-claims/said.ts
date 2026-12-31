@@ -23,16 +23,28 @@ const ACTIVE =
 const HARMLESS = [
   /\bled by (?=director)/gi,
   /\bin charge of\b/gi,
-  /\b(?:the|this|its) new (?=(?:cast|voice|members?|roles?|characters?|season|anime|series|adaptation|staff)\b)/gi,
+  new RegExp(
+    [
+      String.raw`\b(?:the|this|its) new (?=(?:cast|voice|members?|roles?|`,
+      String.raw`characters?|season|anime|series|adaptation|staff)\b)`,
+    ].join(''),
+    'gi'
+  ),
   /\ban? new (?=(?:cast )?member\b)/gi,
 ]
 /** `was to direct`: no longer, perhaps. */
 const PAST = /\b(?:(?:was|were) to|used to)\b/i
 /** It has to give a credit, or say something a line says. */
-const CREDIT =
-  /\b(?:cast|staff|members?|roles?|join\w*|appear\w*|featur\w*|includ\w*|add(?:s|ed)?|credit\w*)\b/i
+const CREDIT = new RegExp(
+  [
+    String.raw`\b(?:cast|staff|members?|roles?|join\w*|appear\w*|featur\w*|`,
+    String.raw`includ\w*|add(?:s|ed)?|credit\w*)\b`,
+  ].join(''),
+  'i'
+)
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const escaped = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 const datesOf = ({ claims, catalogDates = [] }: Told) =>
   [
@@ -86,7 +98,10 @@ export const saidReader = (story: Told, { linesOf }: PersonLines) => {
     text = without(text, dates)
     for (const studio of studios) {
       text = text.replaceAll(
-        RegExp(`\\bat (?:the )?(?:studio )?${escaped(studio)}`, 'gi'),
+        new RegExp(
+          String.raw`\bat (?:the )?(?:studio )?${escaped(studio)}`,
+          'gi'
+        ),
         ' '
       )
     }

@@ -34,7 +34,7 @@ const inflatedIn = (
 ): DraftWarning[] => {
   const all = given.map(([, line]) => line).join(' ')
   return (text.match(INFLATED) ?? [])
-    .filter((word) => !RegExp(`\\b${word}\\b`, 'i').test(all))
+    .filter((word) => !new RegExp(String.raw`\b${word}\b`, 'i').test(all))
     .map((word) => ({ paragraph, kind: 'phrase', text: word }))
 }
 

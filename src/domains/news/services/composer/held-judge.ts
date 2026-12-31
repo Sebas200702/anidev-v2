@@ -29,13 +29,13 @@ import { readTwice } from './two-readers'
 import { isAllFound, verdictsOf } from './verdicts'
 
 /** What code found grave or denied at the writing. */
-const FLAGGED = ['grave', 'denied']
+const FLAGGED = new Set(['grave', 'denied'])
 
 const modelsOf = (heard: Heard[]) => [...new Set(heard.map((h) => h.model))]
 
 const flaggedIn = (doubts: readonly Doubt[]) =>
   doubts.flatMap(({ code, kind = '', quote }) =>
-    code === 'unsupported' && FLAGGED.includes(kind) && quote ? [quote] : []
+    code === 'unsupported' && FLAGGED.has(kind) && quote ? [quote] : []
   )
 
 /** @returns Nothing to decide without a page, or without an answer */

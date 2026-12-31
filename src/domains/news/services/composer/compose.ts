@@ -69,9 +69,8 @@ export const compose = async (
   // Studio business, or one sentence: no model, a person decides.
   const isShort = !sources?.article && !read.isFull && isBrief(built)
   if (!built.main.isFound || isShort) {
-    return previous
-      ? skip(story.id, 'too-few-facts')
-      : storePlaceholder(story, built, unclear, notes)
+    const kept = previous && skip(story.id, 'too-few-facts')
+    return kept ?? storePlaceholder(story, built, unclear, notes)
   }
   const written = await draftOf(story, read, mode)
   const { quotaExhausted } = written
@@ -86,9 +85,8 @@ export const compose = async (
   sources?.ledger?.log(story.id)
   ready.options = { ...ready.options, notes }
   const saved = await save(story.id, previous, ready, mode)
-  if (!saved) {
-    return skip(story.id, previous ? 'changed' : 'exists', quotaExhausted)
-  }
+  const lost = previous ? 'changed' : 'exists'
+  if (!saved) return skip(story.id, lost, quotaExhausted)
   if (saved.isPublished) await newsPublicChange(saved)
   return {
     status: 'stored',

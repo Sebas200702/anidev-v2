@@ -7,8 +7,16 @@
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import type { NewsEvent } from '@news/utils/story-input'
 
-const PAST =
-  /\b(?:took over|retained their roles?|returned to animate|(?:animated|directed) the (?:first|second|third|fourth|previous) season|(?:first|second|third|fourth|previous)[- ]season director|season \d director|anime by studio|director of episodes)\b/i
+const PAST = new RegExp(
+  [
+    String.raw`\b(?:took over|retained their roles?|returned to animate|`,
+    String.raw`(?:animated|directed) the (?:first|second|third|fourth|`,
+    String.raw`previous) season|(?:first|second|third|fourth|`,
+    String.raw`previous)[- ]season director|season \d director|anime by studio|`,
+    String.raw`director of episodes)\b`,
+  ].join(''),
+  'i'
+)
 /** A sentence that also tells of what comes is kept. */
 const COMING = [
   'will',
@@ -26,7 +34,7 @@ const comingOf = (season: string | null) => {
   const named = number
     ? [`season ${number}`, `${ORDINALS[number - 1]} season`]
     : []
-  return new RegExp(`\\b(?:${[...COMING, ...named].join('|')})\\b`, 'i')
+  return new RegExp(String.raw`\b(?:${[...COMING, ...named].join('|')})\b`, 'i')
 }
 
 export const withoutPastTeam = <Page extends { paragraphs: string[] }>(

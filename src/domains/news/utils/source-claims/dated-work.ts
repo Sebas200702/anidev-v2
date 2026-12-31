@@ -12,8 +12,14 @@ import { titlesOf } from './titles'
 import { holds, wordsOf } from './words'
 
 const YEAR = /\b(?:19|20)\d\d\b/
-const PERSONAL =
-  /\b(?:he|she|his|her|him|they|their|director|writer|author|creator|composer|singer|artist|actor|actress|cast|staff|member|producer|designer|editor|mangaka|health)\b/i
+const PERSONAL = new RegExp(
+  [
+    String.raw`\b(?:he|she|his|her|him|they|their|director|writer|author|`,
+    String.raw`creator|composer|singer|artist|actor|actress|cast|staff|member|`,
+    String.raw`producer|designer|editor|mangaka|health)\b`,
+  ].join(''),
+  'i'
+)
 /** `by Ken Abe`, `Abe's`: somebody, listed or not. */
 const AUTHORS = /\bby ((?:\p{Lu}[\p{L}\p{M}'-]+ ){1,3}\p{Lu}[\p{L}\p{M}'-]+)/gu
 

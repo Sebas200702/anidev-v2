@@ -9,7 +9,7 @@ import type { CatalogSections } from './types'
 
 /** Texts that stand where no synopsis is. */
 const EMPTY = /^\W*(?:no (?:synopsis|description|information)\b|unknown\b)/i
-const CREDIT = /\s*(?:\[Written by [^\]]*\]|\(Source:[^)]*\))\s*$/i
+const CREDIT = /(?<!\s)\s*(?:\[Written by [^\]]*\]|\(Source:[^)]*\))\s*$/i
 
 export const synopsisOf = (text?: string | null) => {
   const clean = (text ?? '').replace(CREDIT, '').trim()

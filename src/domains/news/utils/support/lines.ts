@@ -22,8 +22,13 @@ export interface Line {
   hedges: boolean[]
 }
 
-const BARE_DAY =
-  /\b((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2})\b(?!,? \d{4}|\d)/g
+const BARE_DAY = new RegExp(
+  [
+    String.raw`\b((?:January|February|March|April|May|June|July|August|`,
+    String.raw`September|October|November|December) \d{1,2})\b(?!,? \d{4}|\d)`,
+  ].join(''),
+  'g'
+)
 const DAY_MS = 86_400_000
 
 /** `December 27` on a page of that week: the year nearest to its day. */

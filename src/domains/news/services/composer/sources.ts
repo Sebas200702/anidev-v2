@@ -9,7 +9,7 @@ import type { SourcePage } from '@ai/tools'
 import { research } from './research'
 import { authorRule } from './rule'
 import { lookUp } from './lookups'
-import { type Ledger, newLedger } from './ledger'
+import { newLedger } from './ledger'
 import { withoutRepeats } from '@news/mappers/source-page'
 import { hasArticlePage, readSourcePages } from '@news/services/source-pages'
 import {

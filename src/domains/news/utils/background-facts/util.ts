@@ -10,9 +10,8 @@ const MONTHS =
   'january february march april may june july august september october november december'.split(
     ' '
   )
-const DATE = `(?:(${MONTHS.join('|')})(?: (\\d{1,2})(?:st|nd|rd|th)?,?)? )?((?:19|20)\\d\\d)`
-const NAME =
-  "((?:\\p{Lu}[\\p{L}\\p{M}'’-]*)(?: \\p{Lu}[\\p{L}\\p{M}'’-]*){0,3})"
+const DATE = String.raw`(?:(${MONTHS.join('|')})(?: (\d{1,2})(?:st|nd|rd|th)?,?)? )?((?:19|20)\d\d)`
+const NAME = String.raw`((?:\p{Lu}[\p{L}\p{M}'’-]*)(?: \p{Lu}[\p{L}\p{M}'’-]*){0,3})`
 
 const two = (value: string | number) => String(value).padStart(2, '0')
 
@@ -26,14 +25,20 @@ const dayOf = (month?: string, day?: string, year?: string) =>
     .join('-')
 
 const dated = (relation: 'born' | 'died', verb: string, text: string) => {
-  const found = RegExp(`\\b${verb}(?: on| in)? ${DATE}\\b`, 'i').exec(text)
+  const found = new RegExp(
+    String.raw`\b${verb}(?: on| in)? ${DATE}\b`,
+    'i'
+  ).exec(text)
   return found ? [{ relation, value: dayOf(...found.slice(1, 4)) }] : []
 }
 
 const NAMED: [Fact['relation'], RegExp][] = [
-  ['author', RegExp(`\\b[Mm]anga (?:written )?by ${NAME}`, 'u')],
-  ['studio', RegExp(`\\b(?:[Aa]nimated by|at [Ss]tudio) ${NAME}`, 'u')],
-  ['director', RegExp(`\\b[Dd]irected by ${NAME}`, 'u')],
+  ['author', new RegExp(String.raw`\b[Mm]anga (?:written )?by ${NAME}`, 'u')],
+  [
+    'studio',
+    new RegExp(String.raw`\b(?:[Aa]nimated by|at [Ss]tudio) ${NAME}`, 'u'),
+  ],
+  ['director', new RegExp(String.raw`\b[Dd]irected by ${NAME}`, 'u')],
 ]
 
 const sourceOf = (text: string): Fact[] => {

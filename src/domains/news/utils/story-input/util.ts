@@ -9,6 +9,7 @@ import { isAnimeNews } from './about-text'
 import { withinBudget } from './budget'
 import { contextDates, contextLines } from './context'
 import { contextConflicts } from './context-conflicts'
+import { deadRoleOf } from './dead-role'
 import { againstCatalog } from './held'
 import { mainClaim, newsValues } from './main-claim'
 import { mergeFacts } from './merge'
@@ -64,22 +65,6 @@ const pastOf = (facts: ReportedFacts): DatedFact[] => {
       : []),
     ...(died ? [{ role: 'event' as const, value: died, subject }] : []),
   ]
-}
-
-/** Lower case words only: a headline capitalizes names and jobs alike. */
-const JOB =
-  /\b((?:(?:horror|manga|anime|voice|film|music|character|sound|art|game) )*(?:creator|artist|director|author|actor|actress|composer|producer|animator|writer|designer|illustrator|singer)) (.+?) (?:dies|has died|passes away|passed away)\b/i
-
-/** `Horror Manga Creator X Dies`: what X was. */
-const deadRoleOf = (
-  signals: StoryMaterial['signals'],
-  { events, work }: ReportedFacts
-): string | null => {
-  if (events[0] !== 'death' || !work) return null
-  const found = signals
-    .map(({ title }) => JOB.exec(title))
-    .find((match) => match?.[2] === work)
-  return found?.[1].toLowerCase() ?? null
 }
 
 /** The catalog lines of an article written from its pages. */

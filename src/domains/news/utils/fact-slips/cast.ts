@@ -5,7 +5,7 @@
  */
 const WORD = String.raw`\p{Lu}[\p{L}'’-]*`
 /** `Naoya Fukushi as Jaraza`: two or three words, then the role. */
-const PAIR = RegExp(
+const PAIR = new RegExp(
   `(${WORD}(?: ${WORD}){1,2}) as (${WORD}(?:[ /]${WORD}){0,3})`,
   'gu'
 )

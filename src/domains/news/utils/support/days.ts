@@ -14,7 +14,10 @@ const NAMES = [
   'Friday',
   'Saturday',
 ]
-const DAY = new RegExp(`\\bon (${NAMES.join('|')})\\b(?!,? [A-Z\\d(])`, 'g')
+const DAY = new RegExp(
+  String.raw`\bon (${NAMES.join('|')})\b(?!,? [A-Z\d(])`,
+  'g'
+)
 const PAST =
   /\b(?:\w+ed|began|gave|held|made|put|ran|said|sent|shown|told|was|were)\b/i
 const AHEAD = /\b(?:will|would|plans?|planned|set to|slated|scheduled|every)\b/i

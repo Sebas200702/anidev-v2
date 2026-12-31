@@ -24,7 +24,7 @@ const ownerIn = (part: string): number => {
   const last = Math.max(before.lastIndexOf(WHO), before.lastIndexOf(OTHER))
   const next = after.search(HAS_NAME)
   const following = next < 0 ? -1 : part.length - after.length + next
-  if (/^:/.test(after)) return following
+  if (after.startsWith(':')) return following
   if (last < 0) return following
   if (following < 0) return last
   if (part[at] === DOES && !/^by\b/i.test(after)) return last
@@ -63,7 +63,7 @@ export const tieOf = (
       const next = parts.find((part, to) => to > at && hasName(part))
       return next?.match(NAMES)?.[0] ?? ''
     }
-    const last = parts[before].match(NAMES)?.at(-1) ?? ''
+    const last = [...parts[before].matchAll(NAMES)].at(-1)?.[0] ?? ''
     return isList(parts[before]) ? last + row(before, -1) : last
   }
   /** Everybody the role of this clause is given to. */

@@ -26,8 +26,13 @@ const titlesIn = (paragraph: string) =>
   )
 
 /** "Shueisha's Jump GIGA", "December 2020": nobody says them otherwise. */
-const FIXED =
-  /(?:\p{Lu}[\p{L}\p{N}'’&-]*|\d+)(?: (?:\p{Lu}[\p{L}\p{N}'’&-]*|\d+)|, \d{4}\b)+/gu
+const FIXED = new RegExp(
+  [
+    String.raw`(?:\p{Lu}[\p{L}\p{N}'’&-]*|\d+)(?: (?:\p{Lu}[\p{L}\p{N}'’&-]*|`,
+    String.raw`\d+)|, \d{4}\b)+`,
+  ].join(''),
+  'gu'
+)
 const CAPITAL = /^[\p{Lu}\d]/u
 
 /** None of a text in title case: a copied headline is no name. */

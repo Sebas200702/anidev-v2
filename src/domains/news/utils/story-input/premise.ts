@@ -9,8 +9,8 @@ import type { CatalogContext, ReportedFacts } from './types'
 export const PREMISE = 'Premise of '
 const MAX_CHARS = 400
 
-const CREDIT = /\s*(?:\[Written by [^\]]*\]|\(Source:[^)]*\))/gi
-const NOTES = /\s*\b(?:Notes?|Included one-shots?):[\s\S]*$/
+const CREDIT = /(?<!\s)\s*(?:\[Written by [^\]]*\]|\(Source:[^)]*\))/gi
+const NOTES = /(?<!\s)\s*\b(?:Notes?|Included one-shots?):[\s\S]*$/
 /** Texts that stand where no synopsis is. */
 const EMPTY = /^\W*(?:no (?:synopsis|description|information)\b|unknown\b)/i
 const SENTENCE = /(?<=[.!?]["”’')]?)(?<!\b(?:Mr|Mrs|Ms|Dr|St)\.)\s+/

@@ -27,7 +27,7 @@ const INTRODUCES =
 
 /** The trades of a text that the plot told so far does not have. */
 const strangeJobs = (text: string, plot: string): string[] =>
-  (text.match(JOB) ?? []).filter(
+  Array.from(text.matchAll(JOB), ([job]) => job).filter(
     (job) => !plot.toLowerCase().includes(job.toLowerCase())
   )
 
@@ -50,7 +50,8 @@ const BEFORE_HERO = /^\W*(?:(?!who|which|that|by )\p{Ll}[\p{L}-]* ){0,4}/u
 const isHero = (opening: string, name: string) =>
   wordsOf(opening.replace(BEFORE_HERO, '')).join(' ').startsWith(name)
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const escaped = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 const pagePlotOf = (
   story: Told,
@@ -79,18 +80,22 @@ const pagePlotOf = (
   const isCharacter = (name: string) => {
     const said = escaped(name)
     const outside = rest.map((text) =>
-      text.replace(RegExp(`\\bas (?:the )?${said}`, 'gi'), ' ')
+      text.replace(new RegExp(String.raw`\bas (?:the )?${said}`, 'gi'), ' ')
     )
     if (outside.some((text) => holds(text, name))) return false
     const told = plot.filter(({ text }) => holds(text, name))
-    if (told.some(({ text }) => RegExp(`\\bby ${said}`, 'i').test(text))) {
+    if (
+      told.some(({ text }) =>
+        new RegExp(String.raw`\bby ${said}`, 'i').test(text)
+      )
+    ) {
       return false
     }
     return told.some(
       ({ text, opening }) =>
         isHero(opening, name) ||
         !isGraveText(text) ||
-        RegExp(`\\b(?:the|an?) (?:\\w+ )?${said}`, 'i').test(text)
+        new RegExp(String.raw`\b(?:the|an?) (?:\w+ )?${said}`, 'i').test(text)
     )
   }
   const names = plot

@@ -33,11 +33,15 @@ export const personDossierTool = defineTool({
   zeroMeansUnknown: ['year'],
   timeoutMs: 15_000,
   toLines: ({ name, born, died, birthplace, works }) => [
-    `name: ${name}${born ? `, born ${born}` : ''}${died ? `, died ${died}` : ''}`,
+    ['name: ' + name, born && `born ${born}`, died && `died ${died}`]
+      .filter(Boolean)
+      .join(', '),
     ...line('birthplace', birthplace),
     ...works.map(
       ({ type, id, title, year, role }) =>
-        `work: ${type} ${id} ${title}${year ? ` (${year})` : ''}, ${role}`
+        `work: ${type} ${id} ${title}` +
+        (year ? ` (${year})` : '') +
+        `, ${role}`
     ),
   ],
   run: ({ id }) => personDossier(id),

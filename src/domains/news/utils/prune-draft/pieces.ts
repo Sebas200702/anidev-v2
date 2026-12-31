@@ -15,8 +15,13 @@ const ZONE = /^(?:JST|EDT|PDT|EST|PST|GMT)\b/
 
 /** "Railgun F. The teaser": a surname never opens with these. */
 const INITIAL = /(?:^|\s)\p{Lu}\.$/u
-const OPENS =
-  /^(?:The|A|An|It|Its|This|These|That|Their|They|He|She|His|Her|In|On|At|As|For|From|With|After|Before|Both|Two|Three|And|But) /
+const OPENS = new RegExp(
+  [
+    String.raw`^(?:The|A|An|It|Its|This|These|That|Their|They|He|She|His|Her|`,
+    String.raw`In|On|At|As|For|From|With|After|Before|Both|Two|Three|And|But) `,
+  ].join(''),
+  ''
+)
 
 const isCut = (last: string, part: string) =>
   (CUT_SHORT.test(last) && !(INITIAL.test(last) && OPENS.test(part))) ||

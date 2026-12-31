@@ -4,7 +4,6 @@
  * @module domains/news/services/composer/trimmed
  */
 import type { NewsDraft } from '@news/types'
-import type { Reading } from '@news/utils/news-doubts'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import type { Judged, Look } from './read-whole'
 import { isAllFound, type Verdicts } from './verdicts'

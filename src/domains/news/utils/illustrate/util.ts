@@ -25,7 +25,7 @@ const FITS: Partial<Record<NewsEvent, SectionName[]>> = {
 }
 
 /** Of whoever made the entry: an obituary shows none, nor does another season. */
-const OF_ENTRY: SectionName[] = ['cast', 'staff', 'songs']
+const OF_ENTRY = new Set<SectionName>(['cast', 'staff', 'songs'])
 
 const fitting = (
   news: IllustratedStory,
@@ -36,7 +36,7 @@ const fitting = (
   const isShown =
     !news.events.includes('death') && isSeasonOfNews(context, news)
   return [...new Set([...fits, ...sequel, ...OF_ENTRY])].filter(
-    (name) => isShown || !OF_ENTRY.includes(name)
+    (name) => isShown || !OF_ENTRY.has(name)
   )
 }
 
@@ -48,11 +48,13 @@ export const illustrate = (
 ): NewsBlock[] => {
   if (!context) return []
   const held = withoutDead(catalogSections(context), news.deceased)
-  const has = body.flatMap((b) => (b.type === 'catalog' ? [b.section] : []))
+  const has = new Set(
+    body.flatMap((b) => (b.type === 'catalog' ? [b.section] : []))
+  )
   return fitting(news, context)
     .filter(
       (name) => held[name] && !clashes(name, news, held, context.holds.cast)
     )
-    .filter((name) => !has.includes(name))
+    .filter((name) => !has.has(name))
     .map((section) => ({ type: 'catalog', section }))
 }

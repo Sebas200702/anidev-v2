@@ -11,8 +11,13 @@ import { holds } from '@news/utils/source-claims/words'
 
 const QUOTED = /["“]([^"“”]+)["”]/g
 /** Two words or more in capitals, small words between them aside. */
-const RUN =
-  /\p{Lu}[\p{L}\p{M}\d'’-]*(?: (?:(?:of|the|a|an|and|in|on|to|no|ga|wo|ni) )*\p{Lu}[\p{L}\p{M}\d'’-]*)+/gu
+const RUN = new RegExp(
+  [
+    String.raw`\p{Lu}[\p{L}\p{M}\d'’-]*(?: (?:(?:of|the|a|an|and|in|on|to|no|`,
+    String.raw`ga|wo|ni) )*\p{Lu}[\p{L}\p{M}\d'’-]*)+`,
+  ].join(''),
+  'gu'
+)
 
 const isTitled = (text: string) =>
   !FIRST_PERSON.test(text) &&

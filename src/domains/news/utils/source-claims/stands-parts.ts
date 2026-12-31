@@ -35,6 +35,31 @@ export interface Part {
   isCarried?: boolean
 }
 
+/** An act with no name and no date of its own goes on the last part. */
+const addPart = (
+  parts: Part[],
+  words: string[],
+  rest: string[],
+  own: string[],
+  waiting: string[]
+) => {
+  const last = parts.at(-1)
+  const anchors = [...rest.map(plain), ...own]
+  if (!own.length && last && !rest.some(isWhen)) {
+    for (const word of words) last.words.add(word)
+    last.anchors.push(...anchors)
+    return
+  }
+  // A date of its own stands apart, with whoever it was last said of.
+  const carried = own.length ? [] : (last?.names ?? [])
+  parts.push({
+    words: new Set([...waiting, ...words, ...carried]),
+    anchors: [...anchors, ...carried],
+    names: own.length ? own : carried,
+    isCarried: !own.length,
+  })
+}
+
 /** Names alone go on to what they do; an act alone belongs to the last names. */
 export const partsOf = (text: string): Part[] => {
   const parts: Part[] = []
@@ -52,22 +77,7 @@ export const partsOf = (text: string): Part[] => {
       named.push(...names)
       continue
     }
-    const own = [...named, ...names]
-    const last = parts.at(-1)
-    const anchors = [...rest.map(plain), ...own]
-    if (!own.length && last && !rest.some(isWhen)) {
-      for (const word of words) last.words.add(word)
-      last.anchors.push(...anchors)
-    } else {
-      // A date of its own stands apart, with whoever it was last said of.
-      const carried = own.length ? [] : (last?.names ?? [])
-      parts.push({
-        words: new Set([...waiting, ...words, ...carried]),
-        anchors: [...anchors, ...carried],
-        names: own.length ? own : carried,
-        isCarried: !own.length,
-      })
-    }
+    addPart(parts, words, rest, [...named, ...names], waiting)
     waiting = []
     named = []
   }

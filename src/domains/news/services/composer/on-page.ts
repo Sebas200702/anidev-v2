@@ -34,7 +34,5 @@ export const isSummed = (
   pages: string[]
 ): boolean => {
   const counts = runsOf(pages)
-  return (
-    isCounted(word, texts) || counts.some((count) => numberOf(word) === count)
-  )
+  return isCounted(word, texts) || counts.includes(numberOf(word))
 }

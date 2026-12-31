@@ -15,10 +15,10 @@ export interface Place {
 
 /** The words as words: "1" is not inside "170". */
 const asWords = (quote: string) => {
-  const text = quote.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const text = quote.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
   const [start, end] = [/^[\p{L}\p{N}]/u, /[\p{L}\p{N}]$/u]
   return new RegExp(
-    `${start.test(quote) ? '(?<![\\p{L}\\p{N}])' : ''}${text}${end.test(quote) ? '(?![\\p{L}\\p{N}])' : ''}`,
+    `${start.test(quote) ? String.raw`(?<![\p{L}\p{N}])` : ''}${text}${end.test(quote) ? String.raw`(?![\p{L}\p{N}])` : ''}`,
     'iu'
   )
 }

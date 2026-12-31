@@ -41,22 +41,26 @@ export const sensitivesIn = (
   const isPlot = gravePlotReader(story)
   const peopleIn = peopleReader(story, given, isTitle)
   const onPage = pagePlotReader(story, given, peopleIn)
+  /** @returns What the sentence is about, and whether it tells the plot */
+  const read = (piece: string, wasPlot: boolean) => {
+    const said = bare(isTitle ? piece : without(piece, titlesIn(piece)))
+    const { isStranger, isPagePlot } = onPage(said, peopleIn(piece))
+    const isNobody = !isStranger
+    const isTold: boolean =
+      isNobody &&
+      (isPlot(said) || isPagePlot) &&
+      (wasPlot || !LEANS.test(piece))
+    // The hiatus of a work is nobody's grave news.
+    const isOfWork =
+      isNobody && !POINTED.test(said) && !PERSON_PRONOUN.test(said)
+    const heard = isOfWork ? said.replace(/hiatus/gi, ' ') : said
+    return { isTold, topic: isTold ? null : graveTopic(heard) }
+  }
   const found: { quote: string; topic: GraveTopic }[] = []
   for (const text of texts) {
     let wasPlot = false
     for (const piece of piecesOf([text])) {
-      const said = bare(isTitle ? piece : without(piece, titlesIn(piece)))
-      const { isStranger, isPagePlot } = onPage(said, peopleIn(piece))
-      const isNobody = !isStranger
-      const isTold: boolean =
-        isNobody &&
-        (isPlot(said) || isPagePlot) &&
-        (wasPlot || !LEANS.test(piece))
-      // The hiatus of a work is nobody's grave news.
-      const isOfWork =
-        isNobody && !POINTED.test(said) && !PERSON_PRONOUN.test(said)
-      const read = isOfWork ? said.replace(/hiatus/gi, ' ') : said
-      const topic = isTold ? null : graveTopic(read)
+      const { isTold, topic } = read(piece, wasPlot)
       if (topic) found.push({ quote: piece, topic })
       wasPlot = isTold
     }
