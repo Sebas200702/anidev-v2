@@ -626,11 +626,11 @@ and those skipped with a reason code. No text is logged.
   first, by a counter in Dragonfly (0 without it); the reserve follows, in
   order. A spent or cooling model is skipped.
 
-  | Job          | Pool                                                                 | Reserve          |
-  | ------------ | -------------------------------------------------------------------- | ---------------- |
-  | Author       | gpt-oss-120b on Groq, on Cloudflare                                  | Mistral, Gemini  |
-  | Editor       | gpt-oss-20b, gpt-oss-120b (Groq)                                     | none             |
-  | Both readers | Gemini, Mistral, GLM, Cohere, Gemma (OpenRouter), Qwen3 (Cloudflare) | Gemma (Requesty) |
+  | Job          | Pool                                             | Reserve          |
+  | ------------ | ------------------------------------------------ | ---------------- |
+  | Author       | gpt-oss-120b on Groq, on Cloudflare              | Mistral, Gemini  |
+  | Editor       | gpt-oss-20b, gpt-oss-120b (Groq)                 | none             |
+  | Both readers | Gemini, Mistral, GLM, Cohere, Gemma (OpenRouter) | Gemma (Requesty) |
 
   Families are left out before turning; Gemini and Gemma are one. NVIDIA (its
   terms ban personal data), Kilo (unknown model) and OVHcloud (1,000

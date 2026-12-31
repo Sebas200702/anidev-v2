@@ -1,6 +1,6 @@
 # Season 2 of A Tale of the Secret Saint was announced
 
-*The fantasy series will return for a second season following the conclusion of its first run, alongside a special event in Tokyo.*
+_The fantasy series will return for a second season following the conclusion of its first run, alongside a special event in Tokyo._
 
 A Tale of the Secret Saint Season 2 has been officially announced and is in production. The sequel news was shared on December 26, matching the broadcast of the first season's final episode on Japanese television. A special cast event will take place in Tokyo on July 11, 2027, where members will look back at the first season and share updates about the sequel. General tickets for the event will cost ¥8,000 and are planned to go on sale around May 2027.
 

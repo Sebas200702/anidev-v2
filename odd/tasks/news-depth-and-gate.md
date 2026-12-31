@@ -93,3 +93,6 @@ Risk: item 3 for the cached reading and the shared AI provider list; publishing 
   - Not run on this state: `bun run check`, news integration, full suite, build. `bunx biome check --write odd/examples/news` is needed first.
   - Open: "Main fact not verified" on the Charisma staff line; two readers of different families on a real article are still unproven.
   - Before merging: run `drizzle/manual/news-article-event-prod.sql` in production, with the user's word, as `master` deploys by itself.
+
+- L29: "Quito al redactor el equipo de temporadas pasadas cuando la nueva no lo anuncia". `@news/utils/past-team` empties those sentences in what the author reads of a `new-season` story; readers and checks still read the whole page. `@news/utils/fact-slips` cuts or corrects what the pages do not bear (year, cast counts, delays, team). Third trial: 3 of 5 without serious errors (`odd/examples/news/trial-5-2026-12-30.md`). Writing version `w10`.
+- L30: "Regla para director como voz y voces de evento; repito 15 y 39". `rightCast` drops a voice given a role the pages give to somebody else; `slipIn` doubts that event guests are cast again, and copies given to the anime. No serious error seen in the latest draft of each of the five stories.

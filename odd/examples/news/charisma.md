@@ -1,6 +1,6 @@
 # The Charisma television anime unveils its main promotional video ahead of January premiere
 
-*Evil Line Records and Dazed's project showcases its main footage, alongside new cast announcements and broadcast details.*
+_Evil Line Records and Dazed's project showcases its main footage, alongside new cast announcements and broadcast details._
 
 The television adaptation of the intellectual property released its main promotional footage on Sunday. Evil Line Records and Dazed developed the original franchise, which centers on characters embodying divinely gifted elemental traits. These figures live together in a shared residence while striving toward higher ambitions.
 

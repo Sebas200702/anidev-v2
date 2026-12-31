@@ -1,6 +1,6 @@
 # Millennium Family anime reveals its first promotional video alongside additional staff announcements
 
-*The television adaptation of Sho Kasugai's manga shares its debut window and preview footage ahead of its broadcast.*
+_The television adaptation of Sho Kasugai's manga shares its debut window and preview footage ahead of its broadcast._
 
 The television anime adaptation of Sho Kasugai's manga released its first promotional video, revealing additional staff members and previewing the project. The adaptation will air in April 2027 on TBS, 27 affiliated channels, and BS11 in Japan. An exact broadcast date and international streaming details remain unannounced.
 
