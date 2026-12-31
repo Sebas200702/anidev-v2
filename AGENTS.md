@@ -2,7 +2,10 @@
 
 ## Stack
 
-- **Runtime**: Bun (primary), Node.js >=22.12.0
+- **Runtime**: Bun only, latest stable, pinned in `.bun-version` (also
+  `packageManager` and every `oven/bun` image; Renovate bumps them together).
+  `bunfig.toml` (`[run] bun = true`) runs lint, format, types, tests and build
+  on Bun too, never on Node
 - **Framework**: Astro 7 SSR (`output: 'server'`) served by `Bun.serve` (`server/astro-entry.ts` is the adapter entrypoint; `@astrojs/node` only supplies the build wiring)
 - **Database**: PostgreSQL via Drizzle ORM (`pg` dialect)
 - **Cache**: Dragonfly (Redis-compatible)

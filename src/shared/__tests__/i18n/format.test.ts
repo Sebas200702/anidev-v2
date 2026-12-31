@@ -15,7 +15,8 @@ describe('localizeValue', () => {
   it('translates seasons and date ranges built in English', () => {
     expect(es('Fall 2002')).toBe('Otoño 2002')
     expect(es('Apr 1998 – Apr 1999')).toBe('abr 1998 – abr 1999')
-    expect(es('Sep 1999 – present')).toBe('sept 1999 – hoy')
+    // ICU versions abbreviate September as `sep` or `sept`.
+    expect(es('Sep 1999 – present')).toMatch(/^sept? 1999 – hoy$/)
     expect(es('Apr 2027 (day TBA)')).toBe('abr 2027 (día por confirmar)')
     expect(es('2027 (date TBA)')).toBe('2027 (fecha por confirmar)')
   })

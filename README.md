@@ -74,7 +74,7 @@ domain table).
 
 <h2 id="stack"><img src="./docs/readme/heading-stack.svg" alt="Stack" width="880"></h2>
 
-- **Runtime**: Bun (primary), Node.js ≥ 22.12.0
+- **Runtime**: Bun (version in `.bun-version`)
 - **Framework**: Astro 7 SSR with the `@astrojs/node` adapter in standalone mode (`output: 'server'`)
 - **Database**: PostgreSQL via Drizzle ORM (`pg` dialect)
 - **Cache**: Dragonfly (Redis-compatible)
@@ -140,7 +140,7 @@ Dragonfly + Rustrak) run `docker compose up -d` and copy `.env.local.example`
 | Script                                                  | Purpose                                                                                               |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `bun run dev`                                           | Astro dev server                                                                                      |
-| `bun run build`                                         | Production build (Node standalone server, `dist/server/entry.mjs`)                                    |
+| `bun run build`                                         | Production build (Bun server, `dist/server/entry.mjs`)                                                |
 | `bun run preview`                                       | Run the built output locally                                                                          |
 | `bun run format`                                        | Biome format (excludes `.astro`)                                                                      |
 | `bun run format:astro`                                  | Prettier on `.astro`                                                                                  |

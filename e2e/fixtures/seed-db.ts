@@ -4,7 +4,7 @@
  * @module e2e/fixtures/seed-db
  * @remarks
  * Upserts the {@link module:e2e/fixtures/seed-data} rows via raw SQL (no ORM /
- * alias resolution needed, so it runs cleanly under `tsx`). Safe to re-run: a
+ * alias resolution needed, so it runs cleanly under Bun). Safe to re-run: a
  * fresh CI database and a populated local database both converge to the same
  * known rows. Reads `DATABASE_URL` from the environment (Bun `.env` locally, job
  * env in CI).
