@@ -27,7 +27,7 @@ const IDS = [S1, S2, S2_PART2, S3, SIDE, ADULT, ALONE]
 
 describe.skipIf(!enabled)('anime watch order repository (integration)', () => {
   let pool: PgPool
-  let repo: typeof import('@anime/repositories/anime-watch-order')['animeWatchOrderRepository']
+  let repo: (typeof import('@anime/repositories/anime-watch-order'))['animeWatchOrderRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')
@@ -61,9 +61,8 @@ describe.skipIf(!enabled)('anime watch order repository (integration)', () => {
     )
 
     process.env.LOG_LEVEL ??= 'silent'
-    ;({ animeWatchOrderRepository: repo } = await import(
-      '@anime/repositories/anime-watch-order'
-    ))
+    ;({ animeWatchOrderRepository: repo } =
+      await import('@anime/repositories/anime-watch-order'))
   })
 
   afterAll(async () => {

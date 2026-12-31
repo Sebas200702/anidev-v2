@@ -28,7 +28,9 @@ const stored = JSON.stringify(
 
 <OnboardingStep
   title={t('Pick your favorites')}
-  description={t('Choose the anime, manga and songs you love most. They shape what AniDev suggests to you.')}
+  description={t(
+    'Choose the anime, manga and songs you love most. They shape what AniDev suggests to you.'
+  )}
   userId={userId}
   links={links}
   isEmpty={picked.length === 0}
@@ -37,7 +39,12 @@ const stored = JSON.stringify(
   <div data-favorites={stored}>
     <FavoritesTray picked={picked} />
   </div>
-  <FavoritesBrowser slot="panel" picked={picked} groups={groups} initialType={initialType} />
+  <FavoritesBrowser
+    slot="panel"
+    picked={picked}
+    groups={groups}
+    initialType={initialType}
+  />
 </OnboardingStep>
 
 <script>

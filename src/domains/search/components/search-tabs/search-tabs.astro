@@ -30,49 +30,60 @@ interface Props {
 
 const { state, counts = {}, disabled = [] } = Astro.props as Props
 const t = translator(Astro.locals.locale)
-
 ---
 
-<nav aria-label={t('Catalog')} data-scroll-tabs class="border-b border-neutral-800">
+<nav
+  aria-label={t('Catalog')}
+  data-scroll-tabs
+  class="border-b border-neutral-800"
+>
   <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-13 tracking-[0.04em] [scrollbar-width:none]">
-    {
-      SEARCH_PAGE_TYPES.map((type) => {
-        const Glyph = QUICK_SEARCH_TAB_ICONS[type]
-        const count = counts[type]
-        const isActive = type === state.type
-        const href = buildTabHref(state, type, disabled)
-        const Tag = href ? 'a' : 'span'
-        return (
-          <li class="flex-1 shrink-0">
-            <Tag
-              href={href}
-              aria-current={isActive ? 'page' : undefined}
-              aria-disabled={href ? undefined : 'true'}
-              class:list={[
-                '-mb-px flex h-12 items-center justify-center gap-2 border-b-2 px-3.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
-                isActive
-                  ? 'border-brand-700 text-editorial-ink'
-                  : href ? 'border-transparent hover:text-neutral-50' : 'border-transparent',
-                !href && 'cursor-not-allowed opacity-40',
-                !isActive && (count === 0 ? 'text-on-surface-subtle' : 'text-neutral-300'),
-              ]}
-            >
-              <Icon icon={Glyph} aria-hidden="true" class="size-4" strokeWidth={1.75} />
-              {t(SEARCH_TYPE_LABELS[type])}
-              {count !== undefined && (
-                <span
-                  class:list={[
-                    'rounded-editorial px-1.5 py-px text-10 tabular-nums',
-                    isActive ? 'bg-brand-900 text-editorial-ink' : 'bg-surface-overlay text-neutral-300',
-                  ]}
-                >
-                  {localizeNumber(Astro.locals.locale, formatTabCount(count))}
-                </span>
-              )}
-            </Tag>
-          </li>
-        )
-      })
-    }
+    {SEARCH_PAGE_TYPES.map((type) => {
+      const Glyph = QUICK_SEARCH_TAB_ICONS[type]
+      const count = counts[type]
+      const isActive = type === state.type
+      const href = buildTabHref(state, type, disabled)
+      const Tag = href ? 'a' : 'span'
+      return (
+        <li class="flex-1 shrink-0">
+          <Tag
+            href={href}
+            aria-current={isActive ? 'page' : undefined}
+            aria-disabled={href ? undefined : 'true'}
+            class:list={[
+              '-mb-px flex h-12 items-center justify-center gap-2 border-b-2 px-3.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
+              isActive
+                ? 'border-brand-700 text-editorial-ink'
+                : href
+                  ? 'border-transparent hover:text-neutral-50'
+                  : 'border-transparent',
+              !href && 'cursor-not-allowed opacity-40',
+              !isActive &&
+                (count === 0 ? 'text-on-surface-subtle' : 'text-neutral-300'),
+            ]}
+          >
+            <Icon
+              icon={Glyph}
+              aria-hidden="true"
+              class="size-4"
+              strokeWidth={1.75}
+            />
+            {t(SEARCH_TYPE_LABELS[type])}
+            {count !== undefined && (
+              <span
+                class:list={[
+                  'rounded-editorial px-1.5 py-px text-10 tabular-nums',
+                  isActive
+                    ? 'bg-brand-900 text-editorial-ink'
+                    : 'bg-surface-overlay text-neutral-300',
+                ]}
+              >
+                {localizeNumber(Astro.locals.locale, formatTabCount(count))}
+              </span>
+            )}
+          </Tag>
+        </li>
+      )
+    })}
   </ul>
 </nav>

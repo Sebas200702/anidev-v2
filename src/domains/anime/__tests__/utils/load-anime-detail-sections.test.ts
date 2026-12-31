@@ -54,9 +54,8 @@ vi.mock('@anime/services/anime-timeline', () => ({
   animeTimelineService: { getTimeline: mocks.getTimeline },
 }))
 
-const { loadAnimeDetailSections } = await import(
-  '@anime/utils/load-anime-detail-sections'
-)
+const { loadAnimeDetailSections } =
+  await import('@anime/utils/load-anime-detail-sections')
 
 const full = {
   malId: 1,

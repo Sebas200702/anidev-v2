@@ -12,7 +12,10 @@
  */
 import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
-import { CharacterDetails, getCharacterTabAvailability } from '@people/components/character-details'
+import {
+  CharacterDetails,
+  getCharacterTabAvailability,
+} from '@people/components/character-details'
 import { parsePage } from '@people/components/page-nav/helpers'
 import { loadCharacterSections } from '@people/utils/load-character-sections'
 import { buildCharacterHref } from '@people/utils/people-href'
@@ -39,7 +42,10 @@ if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolution.location, Astro.url.search),
+    301
+  )
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503
@@ -61,48 +67,49 @@ const sections = ok
   : undefined
 if (ok && sections) {
   const available = getCharacterTabAvailability(ok.profile, sections)
-  const isEmptyPage = ok.tab === 'appearances' && sections.appearances.length === 0
+  const isEmptyPage =
+    ok.tab === 'appearances' && sections.appearances.length === 0
   if (!available[ok.tab] || isEmptyPage) {
     return Astro.redirect(buildCharacterHref(ok.profile, 'overview'), 302)
   }
 }
 const descriptionLinks = await descriptionLinksRequest
 const name = ok ? formatPersonName(ok.profile.name) : ''
-const url = ok ? new URL(buildCharacterHref(ok.profile, ok.tab), Astro.url).href : ''
+const url = ok
+  ? new URL(buildCharacterHref(ok.profile, ok.tab), Astro.url).href
+  : ''
 ---
 
-{
-  ok && sections ? (
-    <Base
-      {...buildCharacterPageMeta(ok.profile, ok.tab, Astro.locals.locale)}
-      jsonLd={buildCharacterPageJsonLd({
-        baseUrl: config.baseUrl,
-        profile: ok.profile,
-        tab: ok.tab,
-      })}
+{ok && sections ? (
+  <Base
+    {...buildCharacterPageMeta(ok.profile, ok.tab, Astro.locals.locale)}
+    jsonLd={buildCharacterPageJsonLd({
+      baseUrl: config.baseUrl,
+      profile: ok.profile,
+      tab: ok.tab,
+    })}
+  >
+    <CharacterDetails
+      tab={ok.tab}
+      profile={ok.profile}
+      sections={sections}
+      descriptionLinks={descriptionLinks}
     >
-      <CharacterDetails
-        tab={ok.tab}
-        profile={ok.profile}
-        sections={sections}
-        descriptionLinks={descriptionLinks}
-      >
-        <ShareButton slot="actions" url={url} title={name} />
-      </CharacterDetails>
-    </Base>
-  ) : (
-    <Base
-      title={t('Service unavailable - AniDev')}
-      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-      imageUrl=""
-      url={Astro.url.pathname}
-      noIndex
-    >
-      <ServiceUnavailable
-        title={t('We could not load this character right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    </Base>
-  )
-}
+      <ShareButton slot="actions" url={url} title={name} />
+    </CharacterDetails>
+  </Base>
+) : (
+  <Base
+    title={t('Service unavailable - AniDev')}
+    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
+    imageUrl=""
+    url={Astro.url.pathname}
+    noIndex
+  >
+    <ServiceUnavailable
+      title={t('We could not load this character right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  </Base>
+)}

@@ -18,7 +18,7 @@ describe.skipIf(!enabled)(
   'sitemap keyset paging (integration)',
   { timeout: 60_000 },
   () => {
-    let repo: typeof import('@seo/repositories/sitemap-entities')['sitemapEntitiesRepository']
+    let repo: (typeof import('@seo/repositories/sitemap-entities'))['sitemapEntitiesRepository']
     let paging: typeof import('@seo/services/sitemap-segments/paging')
 
     beforeAll(async () => {
@@ -32,7 +32,7 @@ describe.skipIf(!enabled)(
       it('partitions the eligible rows into exact, ordered pages', async () => {
         const source = repo[name]
         const everything: number[] = []
-        for (let after: number | null = null; ; ) {
+        for (let after: number | null = null; ;) {
           const rows: { id: number }[] = await source.after(after, 5_000)
           everything.push(...rows.map((row) => row.id))
           if (rows.length < 5_000) break

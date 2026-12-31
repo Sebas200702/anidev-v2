@@ -29,11 +29,9 @@ const { state = 'closed', error } = Astro.props as Props
     type="anime"
     img={state === 'query chip' ? 'preview' : undefined}
   />
-  {
-    state !== 'closed' && state !== 'query chip' && (
-      <div class={POPOVER_HOST_CLASS}>
-        <ImageSearchPanelPreview client:load state={state} error={error} />
-      </div>
-    )
-  }
+  {state !== 'closed' && state !== 'query chip' && (
+    <div class={POPOVER_HOST_CLASS}>
+      <ImageSearchPanelPreview client:load state={state} error={error} />
+    </div>
+  )}
 </div>

@@ -41,6 +41,7 @@ import {
   resetDiskBudgetState,
   trackDiskWrite,
 } from '@media/cache/media-cache/disk-budget'
+import { resetDiskWriteBackoff } from '@media/cache/media-cache/disk-write-backoff'
 import {
   enforceDiskBudget,
   readOptimizedDisk,
@@ -53,6 +54,7 @@ let dir: string
 
 beforeEach(async () => {
   resetDiskBudgetState()
+  resetDiskWriteBackoff()
   readdirSpy.calls = 0
   delete mockEnv.MEDIA_CACHE_DIR
   delete mockEnv.MEDIA_CACHE_BUDGET_MB

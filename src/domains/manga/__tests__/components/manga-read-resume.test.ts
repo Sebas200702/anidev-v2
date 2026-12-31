@@ -20,9 +20,8 @@ vi.mock('@manga/components/manga-chapter-list/reading', () => ({
   markReading: (root: Element) => markReading(root),
 }))
 
-const { resumeReadButton } = await import(
-  '@manga/components/manga-read-button/resume'
-)
+const { resumeReadButton } =
+  await import('@manga/components/manga-read-button/resume')
 
 const link = () => document.querySelector('a') as HTMLAnchorElement
 

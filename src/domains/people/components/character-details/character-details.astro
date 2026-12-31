@@ -76,13 +76,28 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
   <InfoCard
     slot="aside"
     label={t('Character information')}
-    groups={buildCharacterInfoGroups(profile, sections, languages, Astro.locals.locale)}
+    groups={buildCharacterInfoGroups(
+      profile,
+      sections,
+      languages,
+      Astro.locals.locale
+    )}
   />
   {hasLead && (
-    <EntitySection slot="lead" id="profile" title={t('Profile')} kanji="プロフィール">
+    <EntitySection
+      slot="lead"
+      id="profile"
+      title={t('Profile')}
+      kanji="プロフィール"
+    >
       <AboutText id="about" text={prose} links={descriptionLinks} />
     </EntitySection>
   )}
   <CharacterPanel tab={tab} profile={profile} sections={sections} />
-  <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildCharacterHref(profile, 'media')} />
+  <PeopleMediaSection
+    tab={tab}
+    media={sections.media}
+    name={name}
+    href={buildCharacterHref(profile, 'media')}
+  />
 </EntityPage>

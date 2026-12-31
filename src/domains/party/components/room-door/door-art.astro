@@ -21,15 +21,15 @@ const { nowPlaying } = Astro.props
 
 <TicketArt>
   <div class="bg-brand-900 relative size-full">
-    {
-      nowPlaying ? (
-        <RoomArt nowPlaying={nowPlaying} />
-      ) : (
-        <div class="text-brand-300 flex size-full flex-col items-center justify-center gap-2.5 pb-6">
-          <PixelEmblem name="star" class="size-12" />
-          <p class="font-label text-11 tracking-[0.2em] uppercase">{t('Picking what to play')}</p>
-        </div>
-      )
-    }
+    {nowPlaying ? (
+      <RoomArt nowPlaying={nowPlaying} />
+    ) : (
+      <div class="text-brand-300 flex size-full flex-col items-center justify-center gap-2.5 pb-6">
+        <PixelEmblem name="star" class="size-12" />
+        <p class="font-label text-11 tracking-[0.2em] uppercase">
+          {t('Picking what to play')}
+        </p>
+      </div>
+    )}
   </div>
 </TicketArt>

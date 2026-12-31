@@ -21,64 +21,74 @@ const text = infoText(Astro.locals.locale)
 ---
 
 <section class="info-group">
-  {
-    group.title && GroupIcon && (
-      <h3 class="info-title">
-        <GroupIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-        {text.label(group.title)}
-      </h3>
-    )
-  }
-  {
-    group.blocks.map((block) => (
-      <Fragment>
-        {block.kind === 'figure' && (
-          <p class="info-figure">
-            <b>{block.value}</b>
-            <span>{text.label(block.caption)}</span>
-          </p>
-        )}
-        {block.kind === 'stats' && (
-          <dl class="info-stats">
-            {block.stats.map(({ label, value }) => {
-              const RowIcon = iconOf(label)
-              return (
-                <div>
-                  <dt>
-                    <RowIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-                    {text.label(label)}
-                  </dt>
-                  <dd>{value}</dd>
-                </div>
-              )
-            })}
-          </dl>
-        )}
-        {block.kind === 'cards' && (
-          <ul class="info-items">
-            {block.cards.map((item) => <InfoCardItem item={item} />)}
-          </ul>
-        )}
-        {block.kind === 'facts' && (
-          <dl class="info-facts">
-            {block.facts.map(({ label, value, href, lang }) => {
-              const RowIcon = iconOf(label)
-              return (
-                <div>
-                  <dt>
-                    <RowIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-                    {text.label(label)}
-                  </dt>
-                  <dd lang={lang}>
-                    {href ? <a href={href}>{text.value(label, value)}</a> : text.value(label, value)}
-                  </dd>
-                </div>
-              )
-            })}
-          </dl>
-        )}
-        {block.kind === 'words' && <InfoCardWords {...block} />}
-      </Fragment>
-    ))
-  }
+  {group.title && GroupIcon && (
+    <h3 class="info-title">
+      <GroupIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
+      {text.label(group.title)}
+    </h3>
+  )}
+  {group.blocks.map((block) => (
+    <Fragment>
+      {block.kind === 'figure' && (
+        <p class="info-figure">
+          <b>{block.value}</b>
+          <span>{text.label(block.caption)}</span>
+        </p>
+      )}
+      {block.kind === 'stats' && (
+        <dl class="info-stats">
+          {block.stats.map(({ label, value }) => {
+            const RowIcon = iconOf(label)
+            return (
+              <div>
+                <dt>
+                  <RowIcon
+                    aria-hidden="true"
+                    className="info-icon"
+                    strokeWidth={2}
+                  />
+                  {text.label(label)}
+                </dt>
+                <dd>{value}</dd>
+              </div>
+            )
+          })}
+        </dl>
+      )}
+      {block.kind === 'cards' && (
+        <ul class="info-items">
+          {block.cards.map((item) => (
+            <InfoCardItem item={item} />
+          ))}
+        </ul>
+      )}
+      {block.kind === 'facts' && (
+        <dl class="info-facts">
+          {block.facts.map(({ label, value, href, lang }) => {
+            const RowIcon = iconOf(label)
+            return (
+              <div>
+                <dt>
+                  <RowIcon
+                    aria-hidden="true"
+                    className="info-icon"
+                    strokeWidth={2}
+                  />
+                  {text.label(label)}
+                </dt>
+                <dd lang={lang}>
+                  {href ? (
+                    <a href={href}>{text.value(label, value)}</a>
+                  ) : (
+                    text.value(label, value)
+                  )}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      )}
+      {block.kind === 'words' && <InfoCardWords {...block} />}
+    </Fragment>
+  ))}
 </section>

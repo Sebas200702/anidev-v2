@@ -38,32 +38,70 @@ const sub = 'plate-label mb-3'
 const t = translator(Astro.locals.locale)
 ---
 
-<article id={endpoint.id} aria-labelledby={headingId} class="border-border bg-surface-raised rounded-editorial shadow-hard scroll-mt-28 border-2">
+<article
+  id={endpoint.id}
+  aria-labelledby={headingId}
+  class="border-border bg-surface-raised rounded-editorial shadow-hard scroll-mt-28 border-2"
+>
   <header class="border-border flex flex-col gap-2 border-b p-5 md:p-6">
     <div class="flex flex-wrap items-center gap-3">
-      <span aria-hidden="true" class="border-border-strong text-editorial-ink rounded-editorial grid size-8 place-items-center border"><Icon icon={groupIcon(endpoint.group)} class="size-4.5" /></span>
-      <span class="bg-editorial-accent text-on-brand font-label rounded-editorial px-2 py-1 text-xs font-bold tracking-[0.14em]">{endpoint.method}</span>
-      <h3 id={headingId} class="min-w-0"><EndpointPath path={endpoint.path} /></h3>
-      <span class="plate-label ml-auto">{t('cache {profile}', { profile: endpoint.cache })}</span>
+      <span
+        aria-hidden="true"
+        class="border-border-strong text-editorial-ink rounded-editorial grid size-8 place-items-center border"
+      >
+        <Icon icon={groupIcon(endpoint.group)} class="size-4.5" />
+      </span>
+      <span class="bg-editorial-accent text-on-brand font-label rounded-editorial px-2 py-1 text-xs font-bold tracking-[0.14em]">
+        {endpoint.method}
+      </span>
+      <h3 id={headingId} class="min-w-0">
+        <EndpointPath path={endpoint.path} />
+      </h3>
+      <span class="plate-label ml-auto">
+        {t('cache {profile}', { profile: endpoint.cache })}
+      </span>
     </div>
-    <p class="text-on-surface-muted max-w-[70ch] text-pretty">{t(endpoint.summary)}</p>
+    <p class="text-on-surface-muted max-w-[70ch] text-pretty">
+      {t(endpoint.summary)}
+    </p>
   </header>
   <div class="flex flex-col gap-8 p-5 md:p-6">
     <section aria-label={t('Parameters')}>
       <h4 class={sub}>{t('Parameters')}</h4>
-      <ParamsTable params={endpoint.params} caption={t('Parameters of {path}', { path: endpoint.path })} />
+      <ParamsTable
+        params={endpoint.params}
+        caption={t('Parameters of {path}', { path: endpoint.path })}
+      />
     </section>
     <section aria-label={t('Code samples')}>
       <h4 class={sub}>{t('Request')}</h4>
       <CodeTabs id={`${endpoint.id}-samples`} samples={samples} />
     </section>
     <section aria-label={t('Example response')}>
-      <h4 class={sub}>{t('Response')} <span class="text-on-surface-subtle ml-2 normal-case tracking-normal">{example.source === 'live' ? t('live example, trimmed') : t('static example')}</span></h4>
-      <JsonView text={prettyJson(example.body)} label={t('Example response of {path}', { path: endpoint.path })} />
+      <h4 class={sub}>
+        {t('Response')}{' '}
+        <span class="text-on-surface-subtle ml-2 normal-case tracking-normal">
+          {example.source === 'live'
+            ? t('live example, trimmed')
+            : t('static example')}
+        </span>
+      </h4>
+      <JsonView
+        text={prettyJson(example.body)}
+        label={t('Example response of {path}', { path: endpoint.path })}
+      />
     </section>
     <section aria-label={t('Try it')}>
       <h4 class={sub}>{t('Try it')}</h4>
-      <TryIt endpoint={{ id: endpoint.id, path: endpoint.path, params: endpoint.params, example: endpoint.example }} baseUrl={baseUrl} />
+      <TryIt
+        endpoint={{
+          id: endpoint.id,
+          path: endpoint.path,
+          params: endpoint.params,
+          example: endpoint.example,
+        }}
+        baseUrl={baseUrl}
+      />
     </section>
   </div>
 </article>

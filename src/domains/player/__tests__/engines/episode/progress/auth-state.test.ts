@@ -91,25 +91,22 @@ describe('canSyncProgress', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('is off for a signed-out viewer', async () => {
-    const { canSyncProgress } = await import(
-      '@player/engines/episode/progress/auth-state'
-    )
+    const { canSyncProgress } =
+      await import('@player/engines/episode/progress/auth-state')
     renderDock('false')
     expect(canSyncProgress()).toBe(false)
   })
 
   it('is on when signed in and sync was never switched off', async () => {
-    const { canSyncProgress } = await import(
-      '@player/engines/episode/progress/auth-state'
-    )
+    const { canSyncProgress } =
+      await import('@player/engines/episode/progress/auth-state')
     renderDock('true')
     expect(canSyncProgress()).toBe(true)
   })
 
   it('is off when signed in but the sync switch is off', async () => {
-    const { canSyncProgress } = await import(
-      '@player/engines/episode/progress/auth-state'
-    )
+    const { canSyncProgress } =
+      await import('@player/engines/episode/progress/auth-state')
     renderDock('true')
     localStorage.setItem('anidev:settings-sync', 'off')
     expect(canSyncProgress()).toBe(false)
@@ -123,17 +120,15 @@ describe('canUploadProgress', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('is on for a visitor: the first write creates the guest session', async () => {
-    const { canUploadProgress } = await import(
-      '@player/engines/episode/progress/auth-state'
-    )
+    const { canUploadProgress } =
+      await import('@player/engines/episode/progress/auth-state')
     renderDock('false')
     expect(canUploadProgress()).toBe(true)
   })
 
   it('is off after a 401 latch or when the sync switch is off', async () => {
-    const { canUploadProgress } = await import(
-      '@player/engines/episode/progress/auth-state'
-    )
+    const { canUploadProgress } =
+      await import('@player/engines/episode/progress/auth-state')
     localStorage.setItem('anidev:settings-sync', 'off')
     expect(canUploadProgress()).toBe(false)
     localStorage.setItem('anidev:settings-sync', 'on')

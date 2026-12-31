@@ -21,7 +21,7 @@ const ALL = 0xffffffffffffffffn
 const signed = (v: bigint) => BigInt.asIntN(64, v).toString()
 
 describe.skipIf(!enabled)('sceneFrameRepository (integration)', () => {
-  let repo: typeof import('@search/repositories/scene-frame')['sceneFrameRepository']
+  let repo: (typeof import('@search/repositories/scene-frame'))['sceneFrameRepository']
   let pool: PoolType
 
   const addFrame = (

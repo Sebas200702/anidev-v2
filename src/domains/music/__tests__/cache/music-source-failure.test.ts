@@ -15,9 +15,8 @@ vi.mock('@lib/cache', () => ({
   CacheTtl: { VeryShort: 300 },
 }))
 
-const { musicSourceFailureCache } = await import(
-  '@music/cache/music-source-failure'
-)
+const { musicSourceFailureCache } =
+  await import('@music/cache/music-source-failure')
 
 beforeEach(() => vi.resetAllMocks())
 

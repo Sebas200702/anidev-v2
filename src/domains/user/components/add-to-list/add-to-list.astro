@@ -22,7 +22,12 @@ import ListForm from './list-form.astro'
 import SignInPrompt from './sign-in-prompt.astro'
 import type { AddToListProps as Props } from './types'
 
-const { malId, isAuthenticated, entry, variant = 'default' } = Astro.props as Props
+const {
+  malId,
+  isAuthenticated,
+  entry,
+  variant = 'default',
+} = Astro.props as Props
 ---
 
 <script>
@@ -38,16 +43,14 @@ const { malId, isAuthenticated, entry, variant = 'default' } = Astro.props as Pr
   data-mal-id={malId}
   data-variant={variant}
 >
-  {
-    isAuthenticated ? (
-      <ListForm malId={malId} entry={entry} variant={variant} />
-    ) : (
-      <>
-        <SignInPrompt variant={variant} />
-        <template data-add-to-list-form-template>
-          <ListForm malId={malId} entry={null} variant={variant} />
-        </template>
-      </>
-    )
-  }
+  {isAuthenticated ? (
+    <ListForm malId={malId} entry={entry} variant={variant} />
+  ) : (
+    <>
+      <SignInPrompt variant={variant} />
+      <template data-add-to-list-form-template>
+        <ListForm malId={malId} entry={null} variant={variant} />
+      </template>
+    </>
+  )}
 </div>

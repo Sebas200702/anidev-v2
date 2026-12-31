@@ -59,7 +59,6 @@ export function useLayerFollow(
   }, [phase])
 
   // The dock changes size when its artwork or the page layout settles.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: itemUid is not read in the effect; it re-runs the observer when the item changes because the dock target is re-rendered with new artwork
   useEffect(() => {
     const target = findTarget(mode)
     if (!target) return

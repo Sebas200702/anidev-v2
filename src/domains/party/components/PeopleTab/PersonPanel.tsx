@@ -57,7 +57,7 @@ export function PersonPanel({
       <button
         type="button"
         onClick={onBack}
-        className={`${FOCUS} border-border font-label flex h-12 shrink-0 items-center gap-2 border-b text-13 font-bold tracking-[0.08em] uppercase max-md:hidden`}
+        className={`${FOCUS} border-border font-label text-13 flex h-12 shrink-0 items-center gap-2 border-b font-bold tracking-[0.08em] uppercase max-md:hidden`}
       >
         <IconChevronLeft aria-hidden="true" className="size-4" />
         {clientText('People')}
@@ -65,11 +65,11 @@ export function PersonPanel({
       <div className="flex items-center gap-3 py-1.5">
         <PartyAvatar {...member} size="md" />
         <span className="min-w-0 flex-1">
-          <span className="font-heading block truncate text-17 font-bold">
+          <span className="font-heading text-17 block truncate font-bold">
             {name}
           </span>
           <span
-            className={`block text-13 ${changed.length > 0 ? 'text-editorial-ink' : 'text-on-surface-muted'}`}
+            className={`text-13 block ${changed.length > 0 ? 'text-editorial-ink' : 'text-on-surface-muted'}`}
           >
             {describeChanges(changed.length, role)}
           </span>

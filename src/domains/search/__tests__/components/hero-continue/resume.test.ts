@@ -26,9 +26,8 @@ vi.mock('@search/components/continue-shelf/account', () => ({
   fetchAccount: () => fetchAccount(),
 }))
 
-const { loadAnimeResume, loadMangaResume } = await import(
-  '@search/components/hero-continue'
-)
+const { loadAnimeResume, loadMangaResume } =
+  await import('@search/components/hero-continue')
 
 const rows = (...data: object[]) =>
   vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data }) })

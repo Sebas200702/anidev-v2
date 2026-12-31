@@ -30,15 +30,27 @@ const {
   class="font-label rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand has-focus-visible:outline-focus relative flex min-h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 border-2 max-sm:text-13 sm:gap-2 px-1.5 text-sm transition-colors not-has-checked:hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
   data-theme-option={theme?.id ?? ''}
 >
-  <input type="radio" name="theme" value={theme?.id ?? ''} checked={isChecked} class="sr-only" />
+  <input
+    type="radio"
+    name="theme"
+    value={theme?.id ?? ''}
+    checked={isChecked}
+    class="sr-only"
+  />
   <span
     aria-hidden="true"
     data-theme-swatch
     data-solid={isSolid || undefined}
     class="size-4 sm:size-5 shrink-0 rounded-full border border-neutral-500"
-    style={theme && {
-      background: isSolid ? theme.accent : getThemeSwatch(theme, scheme),
-    }}
+    style={
+      theme && {
+        background: isSolid ? theme.accent : getThemeSwatch(theme, scheme),
+      }
+    }
   ></span>
-  <span class="truncate" data-theme-name set:text={theme ? translator(Astro.locals.locale)(theme.name) : ''} />
+  <span
+    class="truncate"
+    data-theme-name
+    set:text={theme ? translator(Astro.locals.locale)(theme.name) : ''}
+  />
 </label>

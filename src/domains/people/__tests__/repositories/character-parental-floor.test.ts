@@ -28,12 +28,10 @@ vi.mock('@people/repositories/shared/safe-character', () => ({
   safeCharacterSql: () => floor.sentinel,
 }))
 
-const { characterSearchRepository } = await import(
-  '@people/repositories/character-search'
-)
-const { characterProfileRepository } = await import(
-  '@people/repositories/character-profile'
-)
+const { characterSearchRepository } =
+  await import('@people/repositories/character-search')
+const { characterProfileRepository } =
+  await import('@people/repositories/character-profile')
 
 beforeEach(() => vi.clearAllMocks())
 

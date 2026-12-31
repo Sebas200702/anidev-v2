@@ -63,13 +63,11 @@ const showDescription = !(kind === 'song' && body.isEmpty)
     size={kind === 'episode' ? 'lg' : 'md'}
     count={kind === 'episode' ? code : undefined}
   >
-    {
-      kind !== 'episode' && code && (
-        <p slot="tools" class="plate-label">
-          {code}
-        </p>
-      )
-    }
+    {kind !== 'episode' && code && (
+      <p slot="tools" class="plate-label">
+        {code}
+      </p>
+    )}
   </SectionHeading>
   <section aria-labelledby={headingId} class="flex min-w-0 flex-col gap-4">
     <div class="grid grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-x-3.5 gap-y-3 sm:gap-x-5">
@@ -101,42 +99,54 @@ const showDescription = !(kind === 'song' && body.isEmpty)
         {showDescription && !isVideo && (
           <p
             data-spoiler={spoilers ? 'synopsis' : undefined}
-            class:list={['line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2', tone]}
+            class:list={[
+              'line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2',
+              tone,
+            ]}
           >
             {body.isEmpty ? t(body.text) : body.text}
           </p>
         )}
       </div>
-      {hasActions && <div class="col-span-2 min-w-0 self-end sm:col-span-1 sm:col-start-2"><slot name="actions" /></div>}
+      {hasActions && (
+        <div class="col-span-2 min-w-0 self-end sm:col-span-1 sm:col-start-2">
+          <slot name="actions" />
+        </div>
+      )}
       {isVideo && (
         <p
           data-spoiler={spoilers ? 'synopsis' : undefined}
-          class:list={['col-span-2 max-w-[70ch] text-sm leading-relaxed sm:col-span-1 sm:col-start-2', tone]}
+          class:list={[
+            'col-span-2 max-w-[70ch] text-sm leading-relaxed sm:col-span-1 sm:col-start-2',
+            tone,
+          ]}
         >
           {body.isEmpty ? t(body.text) : body.text}
         </p>
       )}
     </div>
-    {
-      nav && (
-        <nav aria-label={t('Neighbour items')} data-queue-nav class={NAV_LAYOUT_CLASSES[aspect]}>
-          <NavCard
-            side="previous"
-            aspect={aspect}
-            card={nav.previous}
-            fallback={t(getNavFallback(kind, 'previous'))}
-            spoilers={spoilers}
-          />
-          <NavCard
-            side="next"
-            aspect={aspect}
-            card={nav.next}
-            fallback={t(getNavFallback(kind, 'next'))}
-            spoilers={spoilers}
-          />
-        </nav>
-      )
-    }
+    {nav && (
+      <nav
+        aria-label={t('Neighbour items')}
+        data-queue-nav
+        class={NAV_LAYOUT_CLASSES[aspect]}
+      >
+        <NavCard
+          side="previous"
+          aspect={aspect}
+          card={nav.previous}
+          fallback={t(getNavFallback(kind, 'previous'))}
+          spoilers={spoilers}
+        />
+        <NavCard
+          side="next"
+          aspect={aspect}
+          card={nav.next}
+          fallback={t(getNavFallback(kind, 'next'))}
+          spoilers={spoilers}
+        />
+      </nav>
+    )}
   </section>
 </div>
 

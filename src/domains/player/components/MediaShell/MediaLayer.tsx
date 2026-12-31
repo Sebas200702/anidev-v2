@@ -67,7 +67,7 @@ export function MediaLayer({
       data-mode={mode}
       data-phase={phase}
       data-kind={item?.kind}
-      className={`on-media group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-[mode=docked]:z-10 data-[mode=docked]:rounded-editorial data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-31 ${
+      className={`on-media group/layer data-[mode=docked]:rounded-editorial pointer-events-none fixed top-0 left-0 overflow-hidden data-[mode=docked]:z-10 data-[kind=manga]:data-[mode=docked]:pointer-events-auto data-[mode=mini]:z-31 [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none ${
         isVisible ? '' : 'invisible'
       }`}
     >

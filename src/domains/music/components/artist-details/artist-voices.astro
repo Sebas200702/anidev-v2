@@ -38,23 +38,25 @@ const hasMore = total > voices.length
   view={tabHref ? undefined : 'grid'}
   defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
+  viewAllLabel={t('View all {count}', {
+    count: groupNumber(Astro.locals.locale, total),
+  })}
 >
   <div data-view="grid" class="@container">
     <ul class={ENTITY_CARD_GRID}>
-      {voices.map((voice) => <VoiceRoleCard voice={voice} />)}
+      {voices.map((voice) => (
+        <VoiceRoleCard voice={voice} />
+      ))}
     </ul>
   </div>
   <RoleRows voices={voices} />
-  {
-    !tabHref && (
-      <ArtistPagination
-        page={page}
-        total={total}
-        pageSize={ARTIST_PAGE_SIZES.voices}
-        pageHref={pageHref}
-        label={t('Voice roles pages')}
-      />
-    )
-  }
+  {!tabHref && (
+    <ArtistPagination
+      page={page}
+      total={total}
+      pageSize={ARTIST_PAGE_SIZES.voices}
+      pageHref={pageHref}
+      label={t('Voice roles pages')}
+    />
+  )}
 </EntitySection>

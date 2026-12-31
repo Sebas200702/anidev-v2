@@ -34,46 +34,42 @@ const { rows, total, page, tabHref, pageHref } = Astro.props as Props
 const hasMore = total > rows.length
 ---
 
-{
-  !(tabHref && rows.length === 0) && (
-    <EntitySection
-      id="songs"
-      title={t('Songs')}
-      kanji="楽曲"
-      view={tabHref ? undefined : 'list'}
-      defaultView="list"
-      viewAllHref={tabHref && hasMore ? tabHref : undefined}
-      viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
-    >
-      <ul data-view="list" class="divide-y divide-neutral-800">
-        {
-          rows.map((row) => (
-            <li class="min-w-0">
-              <SearchSongCard row={row} />
-            </li>
-          ))
-        }
+{!(tabHref && rows.length === 0) && (
+  <EntitySection
+    id="songs"
+    title={t('Songs')}
+    kanji="楽曲"
+    view={tabHref ? undefined : 'list'}
+    defaultView="list"
+    viewAllHref={tabHref && hasMore ? tabHref : undefined}
+    viewAllLabel={t('View all {count}', {
+      count: groupNumber(Astro.locals.locale, total),
+    })}
+  >
+    <ul data-view="list" class="divide-y divide-neutral-800">
+      {rows.map((row) => (
+        <li class="min-w-0">
+          <SearchSongCard row={row} />
+        </li>
+      ))}
+    </ul>
+    <div data-view="grid" class="@container">
+      <ul class={ENTITY_CARD_GRID}>
+        {rows.map((row) => (
+          <li class="min-w-0">
+            <SearchSongTile row={row} sizes="(min-width: 768px) 180px, 48vw" />
+          </li>
+        ))}
       </ul>
-      <div data-view="grid" class="@container">
-        <ul class={ENTITY_CARD_GRID}>
-          {rows.map((row) => (
-            <li class="min-w-0">
-              <SearchSongTile row={row} sizes="(min-width: 768px) 180px, 48vw" />
-            </li>
-          ))}
-        </ul>
-      </div>
-      {
-        !tabHref && (
-          <ArtistPagination
-            page={page}
-            total={total}
-            pageSize={ARTIST_PAGE_SIZES.songs}
-            pageHref={pageHref}
-            label={t('Songs pages')}
-          />
-        )
-      }
-    </EntitySection>
-  )
-}
+    </div>
+    {!tabHref && (
+      <ArtistPagination
+        page={page}
+        total={total}
+        pageSize={ARTIST_PAGE_SIZES.songs}
+        pageHref={pageHref}
+        label={t('Songs pages')}
+      />
+    )}
+  </EntitySection>
+)}

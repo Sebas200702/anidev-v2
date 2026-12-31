@@ -14,17 +14,41 @@ interface Props {
 }
 
 const { songs } = Astro.props as Props
-const TILTS = ['-rotate-1', 'rotate-1', '-rotate-1', 'rotate-1', '-rotate-1', 'rotate-1', '-rotate-1', 'rotate-1', '-rotate-1']
+const TILTS = [
+  '-rotate-1',
+  'rotate-1',
+  '-rotate-1',
+  'rotate-1',
+  '-rotate-1',
+  'rotate-1',
+  '-rotate-1',
+  'rotate-1',
+  '-rotate-1',
+]
 ---
 
 <ul class="hidden grid-cols-3 lg:grid">
   {songs.map((song, index) => (
     <li class:list={['min-w-0', TILTS[index]]}>
-      <a href={buildCatalogHref('music', song.id, song.title)} class="focus-visible:outline-focus relative block focus-visible:z-1 focus-visible:outline-2">
-        <WelcomeArt src={song.coverUrl} alt="" width={320} height={320} sizes="18vw" class="aspect-square" />
+      <a
+        href={buildCatalogHref('music', song.id, song.title)}
+        class="focus-visible:outline-focus relative block focus-visible:z-1 focus-visible:outline-2"
+      >
+        <WelcomeArt
+          src={song.coverUrl}
+          alt=""
+          width={320}
+          height={320}
+          sizes="18vw"
+          class="aspect-square"
+        />
         <span class="on-media bg-surface/80 absolute inset-x-0 bottom-0 flex flex-col px-3 py-2">
-          <b class="font-heading truncate text-base">{localizeUnknown(Astro.locals.locale, song.title)}</b>
-          {song.anime && <span class="truncate text-xs">{song.anime.title}</span>}
+          <b class="font-heading truncate text-base">
+            {localizeUnknown(Astro.locals.locale, song.title)}
+          </b>
+          {song.anime && (
+            <span class="truncate text-xs">{song.anime.title}</span>
+          )}
         </span>
       </a>
     </li>

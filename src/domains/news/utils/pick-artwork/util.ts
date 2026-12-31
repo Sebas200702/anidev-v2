@@ -37,8 +37,10 @@ export const pickArtwork = (
     .slice(0, 2)
   return [
     { type: 'artwork', place: 'opening', mediaId: opening.id },
-    ...inline.map(
-      ({ id }): NewsBlock => ({ type: 'artwork', place: 'inline', mediaId: id })
-    ),
+    ...inline.map(({ id }): NewsBlock => ({
+      type: 'artwork',
+      place: 'inline',
+      mediaId: id,
+    })),
   ]
 }

@@ -34,7 +34,6 @@ export function ChatMessages({
   )
   const listRef = useRef<HTMLOListElement>(null)
   const isAtEnd = useRef(true)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when something is said
   useLayoutEffect(() => {
     const list = listRef.current
     if (list && isAtEnd.current) list.scrollTop = list.scrollHeight
@@ -57,7 +56,6 @@ export function ChatMessages({
       onScroll={onScroll}
       aria-label={clientText('Messages')}
       aria-live="polite"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
       tabIndex={0} // NOSONAR: same reason
       className="scrollbar-plain focus-visible:outline-focus flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1 focus-visible:outline-2"
     >

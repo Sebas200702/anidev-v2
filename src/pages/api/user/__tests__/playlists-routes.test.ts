@@ -27,15 +27,12 @@ vi.mock('@user/services', () => ({ playlistService: svc }))
 
 const collection = await import('@/pages/api/user/playlists/index')
 const item = await import('@/pages/api/user/playlists/[playlistId]/index')
-const tracks = await import(
-  '@/pages/api/user/playlists/[playlistId]/tracks/index'
-)
-const duplicate = await import(
-  '@/pages/api/user/playlists/[playlistId]/duplicate'
-)
-const track = await import(
-  '@/pages/api/user/playlists/[playlistId]/tracks/[musicId]'
-)
+const tracks =
+  await import('@/pages/api/user/playlists/[playlistId]/tracks/index')
+const duplicate =
+  await import('@/pages/api/user/playlists/[playlistId]/duplicate')
+const track =
+  await import('@/pages/api/user/playlists/[playlistId]/tracks/[musicId]')
 const { playlistNotFound, playlistTrackDuplicate, playlistLimitExceeded } =
   await import('@user/errors')
 

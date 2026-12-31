@@ -39,23 +39,86 @@ const FAN = [
 <header class="lead-piece min-w-0">
   <div class="lead-stage h-107.5 min-[43.75rem]:h-[calc(640*var(--u))]">
     <div class="on-media absolute inset-0 overflow-hidden">
-      {feature && <Picture imageUrl={feature.bannerUrl} smallImageUrl={toLqipUrl(feature.bannerUrl)} alt="" imageStyles="size-full object-cover" sizes={HERO_BANNER_SIZES} widths={HERO_BANNER_WIDTHS} loading="eager" fetchPriority="high" />}
-      <span aria-hidden="true" class="season-cut bg-brand-900 absolute inset-0"></span>
-      <span aria-hidden="true" class="season-stripe bg-brand-800 absolute inset-0"></span>
+      {feature && (
+        <Picture
+          imageUrl={feature.bannerUrl}
+          smallImageUrl={toLqipUrl(feature.bannerUrl)}
+          alt=""
+          imageStyles="size-full object-cover"
+          sizes={HERO_BANNER_SIZES}
+          widths={HERO_BANNER_WIDTHS}
+          loading="eager"
+          fetchPriority="high"
+        />
+      )}
+      <span
+        aria-hidden="true"
+        class="season-cut bg-brand-900 absolute inset-0"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="season-stripe bg-brand-800 absolute inset-0"
+      ></span>
     </div>
     <div class="page-gutter absolute inset-x-0 top-14 z-1 flex flex-col items-start gap-3 min-[43.75rem]:top-[calc(100*var(--u))] min-[43.75rem]:gap-[calc(24*var(--u))]">
-      <p class="bg-surface text-on-surface font-label rounded-editorial px-3 py-2 text-11 font-bold tracking-[0.2em] uppercase md:text-13">{t('Week {week} of {total} · {count} anime', { week, total: totalWeeks, count: groupNumber(Astro.locals.locale, seasonCount) })}</p>
-      <h1 style={`--title:${title.board};--line:${title.line}`} class="font-heading text-on-surface text-[length:min(56px,calc((100cqw-40px)*1.7/var(--line)))] leading-[0.86] font-bold tracking-[-0.04em] uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:max-w-[calc(600*var(--u))] min-[43.75rem]:text-[calc(var(--title)*var(--u))] min-[43.75rem]:[text-shadow:0.053em_0.053em_0_var(--color-surface)]">{name}<span class="max-[43.74rem]:hidden"><br /></span> {year}</h1>
+      <p class="bg-surface text-on-surface font-label rounded-editorial px-3 py-2 text-11 font-bold tracking-[0.2em] uppercase md:text-13">
+        {t('Week {week} of {total} · {count} anime', {
+          week,
+          total: totalWeeks,
+          count: groupNumber(Astro.locals.locale, seasonCount),
+        })}
+      </p>
+      <h1
+        style={`--title:${title.board};--line:${title.line}`}
+        class="font-heading text-on-surface text-[length:min(56px,calc((100cqw-40px)*1.7/var(--line)))] leading-[0.86] font-bold tracking-[-0.04em] uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:max-w-[calc(600*var(--u))] min-[43.75rem]:text-[calc(var(--title)*var(--u))] min-[43.75rem]:[text-shadow:0.053em_0.053em_0_var(--color-surface)]"
+      >
+        {name}
+        <span class="max-[43.74rem]:hidden">
+          <br />
+        </span>{' '}
+        {year}
+      </h1>
     </div>
     <div aria-hidden="true">
       {fan.map((anime, index) => (
-        <a tabindex="-1" href={buildCatalogHref('anime', anime.malId, anime.title)} class:list={['lead-card absolute top-55 h-37.5 w-26 min-[43.75rem]:h-[calc(312*var(--u))] min-[43.75rem]:w-[calc(216*var(--u))]', FAN[index]]}>
-          <span><Picture imageUrl={anime.imageUrl} smallImageUrl={toLqipUrl(anime.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 700px) 15vw, 104px" widths={[160, 320, 480]} loading="lazy" /></span>
+        <a
+          tabindex="-1"
+          href={buildCatalogHref('anime', anime.malId, anime.title)}
+          class:list={[
+            'lead-card absolute top-55 h-37.5 w-26 min-[43.75rem]:h-[calc(312*var(--u))] min-[43.75rem]:w-[calc(216*var(--u))]',
+            FAN[index],
+          ]}
+        >
+          <span>
+            <Picture
+              imageUrl={anime.imageUrl}
+              smallImageUrl={toLqipUrl(anime.imageUrl)}
+              alt=""
+              imageStyles="size-full object-cover"
+              sizes="(min-width: 700px) 15vw, 104px"
+              widths={[160, 320, 480]}
+              loading="lazy"
+            />
+          </span>
         </a>
       ))}
       {feature && pick.poster && (
-        <a tabindex="-1" href={buildCatalogHref('anime', feature.malId, feature.title)} class="lead-card absolute top-44 left-24 z-5 h-58 w-40 -rotate-4 *:bg-brand-800! min-[43.75rem]:top-0 min-[43.75rem]:right-[calc(400*var(--u))] min-[43.75rem]:left-auto min-[43.75rem]:h-[calc(510*var(--u))] min-[43.75rem]:w-[calc(354*var(--u))]">
-          <span><Picture imageUrl={pick.poster} smallImageUrl={toLqipUrl(pick.poster)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 700px) 25vw, 160px" widths={[320, 480, 640]} loading="eager" /></span>
+        <a
+          tabindex="-1"
+          href={buildCatalogHref('anime', feature.malId, feature.title)}
+          class="lead-card absolute top-44 left-24 z-5 h-58 w-40 -rotate-4 *:bg-brand-800! min-[43.75rem]:top-0 min-[43.75rem]:right-[calc(400*var(--u))] min-[43.75rem]:left-auto min-[43.75rem]:h-[calc(510*var(--u))] min-[43.75rem]:w-[calc(354*var(--u))]"
+        >
+          <span>
+            <Picture
+              imageUrl={pick.poster}
+              smallImageUrl={toLqipUrl(pick.poster)}
+              alt=""
+              imageStyles="size-full object-cover"
+              sizes="(min-width: 700px) 25vw, 160px"
+              widths={[320, 480, 640]}
+              loading="eager"
+            />
+          </span>
         </a>
       )}
     </div>

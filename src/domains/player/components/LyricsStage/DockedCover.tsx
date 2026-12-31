@@ -73,7 +73,6 @@ export function DockedCover(props: Readonly<DockedCoverProps>) {
   const leavingRef = useRef<HTMLDivElement>(null)
   const currentRef = useRef<HTMLDivElement>(null)
   const isCrossing = leaving !== undefined
-  // biome-ignore lint/correctness/useExhaustiveDependencies: one fade per song
   useEffect(() => {
     if (!isCrossing) return
     fadeElement(leavingRef.current, 1, 0, durationMs)

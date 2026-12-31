@@ -12,7 +12,12 @@ import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { localizeValue } from '@shared/i18n/format'
 import { ScoreCorner } from '@components/score-corner'
-import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay } from '@components/icon/icons'
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconPlayerPause,
+  IconPlayerPlay,
+} from '@components/icon/icons'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 
 interface Props {
@@ -32,8 +37,11 @@ const t = translator(Astro.locals.locale)
   aria-label={t('Artwork on this page')}
   class="border-border-strong bg-surface/85 rounded-editorial absolute top-3 left-3 z-3 flex max-w-[calc(100%-1.5rem)] items-center overflow-hidden border backdrop-blur-md lg:top-auto lg:right-8 lg:bottom-8 lg:left-auto lg:h-27 lg:w-80 lg:in-[body:has([data-mini-player])]:top-8 lg:in-[body:has([data-mini-player])]:bottom-auto"
 >
-  {
-    slides.map(({ title, titleEnglish, titleJapanese, href, posterUrl, score, season }, index) => (
+  {slides.map(
+    (
+      { title, titleEnglish, titleJapanese, href, posterUrl, score, season },
+      index
+    ) => (
       <a
         href={href}
         hidden={index > 0}
@@ -66,31 +74,52 @@ const t = translator(Astro.locals.locale)
           </span>
         </span>
       </a>
-    ))
-  }
-  {
-    isRotating && (
-      <div class="flex shrink-0 items-center lg:absolute lg:right-1.5 lg:bottom-1 lg:left-22.5">
-        <span class="mr-2.5 hidden flex-1 gap-1 lg:flex" aria-hidden="true">
-          {slides.map((_, index) => (
-            <i
-              data-artwork-mark
-              data-active={String(index === 0)}
-              class="data-[active=true]:bg-brand-500 h-0.75 flex-1 bg-neutral-500 transition-colors"
-            />
-          ))}
-        </span>
-        <button type="button" data-artwork-prev aria-label={t('Previous artwork')} class={`${CONTROL} max-lg:hidden`}>
-          <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
-        </button>
-        <button type="button" data-artwork-pause aria-label={t('Pause artwork rotation')} class={CONTROL}>
-          <Icon icon={IconPlayerPause} aria-hidden="true" class="size-4.5 group-data-[paused=true]/art:hidden" />
-          <Icon icon={IconPlayerPlay} aria-hidden="true" class="hidden size-4.5 group-data-[paused=true]/art:block" />
-        </button>
-        <button type="button" data-artwork-next aria-label={t('Next artwork')} class={`${CONTROL} max-lg:hidden`}>
-          <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
-        </button>
-      </div>
     )
-  }
+  )}
+  {isRotating && (
+    <div class="flex shrink-0 items-center lg:absolute lg:right-1.5 lg:bottom-1 lg:left-22.5">
+      <span class="mr-2.5 hidden flex-1 gap-1 lg:flex" aria-hidden="true">
+        {slides.map((_, index) => (
+          <i
+            data-artwork-mark
+            data-active={String(index === 0)}
+            class="data-[active=true]:bg-brand-500 h-0.75 flex-1 bg-neutral-500 transition-colors"
+          />
+        ))}
+      </span>
+      <button
+        type="button"
+        data-artwork-prev
+        aria-label={t('Previous artwork')}
+        class={`${CONTROL} max-lg:hidden`}
+      >
+        <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
+      </button>
+      <button
+        type="button"
+        data-artwork-pause
+        aria-label={t('Pause artwork rotation')}
+        class={CONTROL}
+      >
+        <Icon
+          icon={IconPlayerPause}
+          aria-hidden="true"
+          class="size-4.5 group-data-[paused=true]/art:hidden"
+        />
+        <Icon
+          icon={IconPlayerPlay}
+          aria-hidden="true"
+          class="hidden size-4.5 group-data-[paused=true]/art:block"
+        />
+      </button>
+      <button
+        type="button"
+        data-artwork-next
+        aria-label={t('Next artwork')}
+        class={`${CONTROL} max-lg:hidden`}
+      >
+        <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
+      </button>
+    </div>
+  )}
 </section>

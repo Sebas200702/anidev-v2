@@ -25,7 +25,6 @@ export function usePageEnqueue(
     readUpcomingEpisodes(element?.dataset)
   )
   const upcomingRaw = element?.dataset.upcoming
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the raw attribute is the stable key of the seed
   const seedChapters = useMemo(
     () => readChapterSeed(element?.dataset, item),
     [upcomingRaw, item]

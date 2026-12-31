@@ -30,30 +30,39 @@ const { items, layout = 'row', class: className } = Astro.props as Props
 const resolved = resolveMetaItems(items)
 ---
 
-{
-  resolved.length > 0 && (
-    <ul
-      class:list={[
-        'font-label text-11 tracking-[0.1em] uppercase',
-        layout === 'stack'
-          ? 'grid grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4'
-          : 'flex flex-wrap gap-x-4 gap-y-2',
-        className,
-      ]}
-    >
-      {resolved.map(({ Icon: Glyph, label, toneClass }) => (
-        <li class:list={['inline-flex min-w-0 items-start gap-1.5 sm:items-center', toneClass]}>
-          <Icon
-            icon={Glyph}
-            class:list={[
-              'size-3.5 flex-none',
-              toneClass === 'text-neutral-200' && 'text-neutral-400',
-            ]}
-            aria-hidden="true"
-          />
-          <span class:list={[layout === 'stack' ? 'max-sm:leading-snug sm:truncate' : 'truncate']}>{localizeNumber(Astro.locals.locale, label)}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
+{resolved.length > 0 && (
+  <ul
+    class:list={[
+      'font-label text-11 tracking-[0.1em] uppercase',
+      layout === 'stack'
+        ? 'grid grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4'
+        : 'flex flex-wrap gap-x-4 gap-y-2',
+      className,
+    ]}
+  >
+    {resolved.map(({ Icon: Glyph, label, toneClass }) => (
+      <li
+        class:list={[
+          'inline-flex min-w-0 items-start gap-1.5 sm:items-center',
+          toneClass,
+        ]}
+      >
+        <Icon
+          icon={Glyph}
+          class:list={[
+            'size-3.5 flex-none',
+            toneClass === 'text-neutral-200' && 'text-neutral-400',
+          ]}
+          aria-hidden="true"
+        />
+        <span
+          class:list={[
+            layout === 'stack' ? 'max-sm:leading-snug sm:truncate' : 'truncate',
+          ]}
+        >
+          {localizeNumber(Astro.locals.locale, label)}
+        </span>
+      </li>
+    ))}
+  </ul>
+)}

@@ -22,7 +22,7 @@ const D = 0x00ff00ff00ff00ffn
 const USERS = ['learned-test-u1', 'learned-test-u2']
 
 describe.skipIf(!enabled)('learnedImageHashRepository (integration)', () => {
-  let repo: typeof import('@search/repositories/learned-image-hash')['learnedImageHashRepository']
+  let repo: (typeof import('@search/repositories/learned-image-hash'))['learnedImageHashRepository']
   let pool: PoolType
 
   const base = (animeId: number, sha = SHA) => ({

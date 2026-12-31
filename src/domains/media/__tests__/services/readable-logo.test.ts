@@ -19,9 +19,8 @@ vi.mock('@media/utils/logo-lightness', () => ({
   measureLogoLightness: async (buffer: Buffer) => lightness[buffer.toString()],
 }))
 
-const { fetchLogoOnLight, fetchReadableLogo } = await import(
-  '@media/services/readable-logo'
-)
+const { fetchLogoOnLight, fetchReadableLogo } =
+  await import('@media/services/readable-logo')
 
 const asset = (src: string) => ({
   id: 1,

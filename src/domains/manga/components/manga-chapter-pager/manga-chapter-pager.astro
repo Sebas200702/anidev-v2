@@ -32,31 +32,29 @@ const idleClass =
   'font-label text-on-surface-subtle inline-flex items-center gap-2 border-2 border-transparent px-3 py-2 text-xs tracking-[0.18em] uppercase'
 ---
 
-{
-  pageCount > 1 && (
-    <nav
-      aria-label={t('Chapter pages')}
-      class="mt-4 flex items-center justify-between gap-3"
-    >
-      {previous ? (
-        <a href={previous} rel="prev" class={linkClass}>
-          <Icon icon={IconChevronLeft} class="size-4" aria-hidden="true" />
-          {t('Newer')}
-        </a>
-      ) : (
-        <span class={idleClass} />
-      )}
-      <p class="plate-label" aria-live="polite">
-        {t('Page {page} of {total}', { page, total: pageCount })}
-      </p>
-      {next ? (
-        <a href={next} rel="next" class={linkClass}>
-          {t('Older')}
-          <Icon icon={IconChevronRight} class="size-4" aria-hidden="true" />
-        </a>
-      ) : (
-        <span class={idleClass} />
-      )}
-    </nav>
-  )
-}
+{pageCount > 1 && (
+  <nav
+    aria-label={t('Chapter pages')}
+    class="mt-4 flex items-center justify-between gap-3"
+  >
+    {previous ? (
+      <a href={previous} rel="prev" class={linkClass}>
+        <Icon icon={IconChevronLeft} class="size-4" aria-hidden="true" />
+        {t('Newer')}
+      </a>
+    ) : (
+      <span class={idleClass} />
+    )}
+    <p class="plate-label" aria-live="polite">
+      {t('Page {page} of {total}', { page, total: pageCount })}
+    </p>
+    {next ? (
+      <a href={next} rel="next" class={linkClass}>
+        {t('Older')}
+        <Icon icon={IconChevronRight} class="size-4" aria-hidden="true" />
+      </a>
+    ) : (
+      <span class={idleClass} />
+    )}
+  </nav>
+)}

@@ -13,9 +13,8 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { mintStoryboardUrl, verifyStreamSignature } = await import(
-  '@streaming/signing'
-)
+const { mintStoryboardUrl, verifyStreamSignature } =
+  await import('@streaming/signing')
 const { parseStreamPath } = await import('@streaming/services/streaming')
 const { unseal } = await import('@streaming/crypto')
 

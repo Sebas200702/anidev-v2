@@ -10,12 +10,10 @@ vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
 }))
 
-const { buildCarouselFilters } = await import(
-  '@anime/repositories/anime-carousel/filters'
-)
-const { UNSAFE_ARTWORK_SRC_PATTERN } = await import(
-  '@media/utils/unsafe-artwork'
-)
+const { buildCarouselFilters } =
+  await import('@anime/repositories/anime-carousel/filters')
+const { UNSAFE_ARTWORK_SRC_PATTERN } =
+  await import('@media/utils/unsafe-artwork')
 
 describe('buildCarouselFilters', () => {
   it('counts only artwork that may be shown, per required type', () => {

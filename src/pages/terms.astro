@@ -18,8 +18,9 @@ const t = translator(Astro.locals.locale)
 
 const metadata = {
   title: t('Terms of use - AniDev'),
-  description:
-    t('The terms for using AniDev: accounts, third-party content, availability and liability.'),
+  description: t(
+    'The terms for using AniDev: accounts, third-party content, availability and liability.'
+  ),
   imageUrl: config.baseImage,
   url: '/terms',
 }
@@ -38,6 +39,8 @@ const metadata = {
     related="/terms"
     sections={TERMS_SECTIONS}
   >
-    <div slot="art" class="w-62 lg:w-93 max-w-full"><PixelScene name="terms" /></div>
+    <div slot="art" class="w-62 lg:w-93 max-w-full">
+      <PixelScene name="terms" />
+    </div>
   </ContentPage>
 </Base>

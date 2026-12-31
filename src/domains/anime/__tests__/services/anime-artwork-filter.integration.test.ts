@@ -55,9 +55,8 @@ describe.skipIf(!enabled)('anime artwork type filter (integration)', () => {
   })
 
   it('maps the same slide and feature with or without the filter', async () => {
-    const { getAnimeMediaByIds } = await import(
-      '@media/services/get-anime-media'
-    )
+    const { getAnimeMediaByIds } =
+      await import('@media/services/get-anime-media')
     const { ANIME_ARTWORK_MEDIA_TYPES } = await import('@anime/constants')
     const { mapCarouselItem } = await import('@anime/mappers/anime-carousel')
     const { mapAnimeFeature } = await import('@anime/mappers/anime-feature')

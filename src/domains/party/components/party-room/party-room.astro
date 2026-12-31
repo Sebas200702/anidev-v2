@@ -11,7 +11,11 @@
 import { MediaPlaceholder } from '@components/media-placeholder'
 import { Modal } from '@components/modal'
 import { InviteFriends } from '@party/components/invite-friends'
-import { RoomHeader, RoomPulse, RULES_MODAL_ID } from '@party/components/RoomHeader'
+import {
+  RoomHeader,
+  RoomPulse,
+  RULES_MODAL_ID,
+} from '@party/components/RoomHeader'
 import { RoomNow } from '@party/components/RoomNow'
 import { RoomPanel } from '@party/components/RoomPanel'
 import { RoomRules } from '@party/components/RoomRules'
@@ -25,15 +29,25 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 
-const { code, name, people, memberCount, accessType, nowPlaying } = Astro.props.room
+const { code, name, people, memberCount, accessType, nowPlaying } =
+  Astro.props.room
 ---
 
 <div
   data-party-room
   class="page-gutter w-full pt-5 pb-14 max-md:flex max-md:h-dvh max-md:min-h-144 max-md:flex-col max-md:p-0!"
 >
-  <RoomHeader client:load code={code} name={name} people={people} total={memberCount} />
-  <div class="grid gap-x-8 gap-y-6 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:gap-0 lg:grid-cols-[minmax(0,1fr)_21.5rem]" data-player-region>
+  <RoomHeader
+    client:load
+    code={code}
+    name={name}
+    people={people}
+    total={memberCount}
+  />
+  <div
+    class="grid gap-x-8 gap-y-6 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:gap-0 lg:grid-cols-[minmax(0,1fr)_21.5rem]"
+    data-player-region
+  >
     <div class="flex min-w-0 shrink-0 flex-col md:gap-3.5">
       <div
         data-player-dock="room"
@@ -43,10 +57,19 @@ const { code, name, people, memberCount, accessType, nowPlaying } = Astro.props.
         <MediaPlaceholder kind="episode-thumbnail" />
         <RoomStage client:load code={code} />
       </div>
-      <div data-player-dock-bar class="min-h-[5.25rem] max-md:px-4 max-md:pt-3"></div>
+      <div
+        data-player-dock-bar
+        class="min-h-[5.25rem] max-md:px-4 max-md:pt-3"
+      ></div>
       <RoomPulse client:load />
       <div class="flex min-w-0 flex-col md:mt-6 md:gap-12">
-        <InviteFriends code={code} name={name} accessType={accessType} memberCount={memberCount} artworkUrl={nowPlaying?.artworkUrl} />
+        <InviteFriends
+          code={code}
+          name={name}
+          accessType={accessType}
+          memberCount={memberCount}
+          artworkUrl={nowPlaying?.artworkUrl}
+        />
         <div class="max-md:hidden">
           <RoomNow client:load />
         </div>
@@ -62,6 +85,10 @@ const { code, name, people, memberCount, accessType, nowPlaying } = Astro.props.
     </aside>
   </div>
 </div>
-<Modal id={RULES_MODAL_ID} label={t('Room permissions')} class="w-[min(94vw,54rem)]! max-md:mx-0! max-md:mb-0! max-md:w-full! max-md:max-w-none!">
+<Modal
+  id={RULES_MODAL_ID}
+  label={t('Room permissions')}
+  class="w-[min(94vw,54rem)]! max-md:mx-0! max-md:mb-0! max-md:w-full! max-md:max-w-none!"
+>
   <RoomRules client:idle />
 </Modal>

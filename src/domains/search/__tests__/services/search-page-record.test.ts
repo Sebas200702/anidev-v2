@@ -19,9 +19,8 @@ vi.mock('@search/services/search-history', () => ({
   searchHistoryService: { record: recordHistory },
 }))
 
-const { recordSearchExecution } = await import(
-  '@search/services/search-page/record'
-)
+const { recordSearchExecution } =
+  await import('@search/services/search-page/record')
 
 const state = (over: Record<string, unknown> = {}) => ({
   type: 'staff' as const,

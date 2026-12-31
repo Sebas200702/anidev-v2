@@ -34,7 +34,7 @@ export const restoreKeys = (
   )
   const isTaken = (action: PanelAction) =>
     actions.some((other) => !back.includes(other) && now[other] === was[action])
-  for (let count = -1; count !== back.length; ) {
+  for (let count = -1; count !== back.length;) {
     count = back.length
     back = back.filter((action) => !isTaken(action))
   }

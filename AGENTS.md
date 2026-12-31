@@ -215,8 +215,9 @@ answer `unavailable` and the app still boots. Two layers:
 - `@ai` (`src/domains/ai/`) — our agents and their data. The only code that
   imports `@lib/ai`; it imports no other domain.
 
-Biome `noRestrictedImports` enforces both, except where it is off (tests,
-`scripts/`, `e2e/`) and in `.astro` files, which Biome does not lint.
+`no-restricted-imports` (`bunfig.toml` `[lint]`) enforces both, except where it
+is off (tests, `scripts/`, `e2e/`) and in `.astro` files, which `bun lint` does
+not lint.
 
 **Define an agent** (in `src/domains/ai/agents/<name>/`):
 
@@ -257,7 +258,7 @@ data in instructions or input, and never log prompts, outputs or SDK errors.
 
 **Define a tool** in the domain that owns the data
 (`src/domains/<d>/tools/<name>/`, exported by `@<d>/tools`), over one of its
-services; no mapper of its own, no repository or `@db` (Biome blocks both):
+services; no mapper of its own, no repository or `@db` (the lint rules block both):
 
 ```ts
 export const animeByIdTool = defineTool({
@@ -358,18 +359,17 @@ row (no prompts or outputs).
 | `bun run dev`              | Astro dev server                                                                                                                                                                                                |
 | `bun run build`            | Production build (Bun server, `dist/server/entry.mjs`)                                                                                                                                                          |
 | `bun run preview`          | Run the built Bun server locally (`bun run dist/server/entry.mjs`; build first)                                                                                                                                 |
-| `bun run format`           | Biome formatter (`biome format --write .`; excludes `.astro`; LF line endings)                                                                                                                                  |
-| `bun run check`            | Biome lint + format check (exit non-zero on errors)                                                                                                                                                             |
-| `bun run check:write`      | Biome lint, applying safe fixes                                                                                                                                                                                 |
-| `bun run format:astro`     | Prettier on `.astro` files (Biome doesn't support Astro)                                                                                                                                                        |
-| `bun run test`             | Vitest unit suite (`vitest run`; TDD — see Testing below). DB-integration specs auto-skip (no `RUN_DB_TESTS`)                                                                                                   |
-| `bun run test:watch`       | Vitest watch mode                                                                                                                                                                                               |
+| `bun run format` | Formatter (`bun fmt`; `.prettierrc`, `.astro` through `prettier-plugin-astro`) |
+| `bun run check` | `bun lint` + `bun fmt --check` + project conventions (exit non-zero on errors) |
+| `bun run check:write` | `bun lint`, applying safe fixes |
+| `bun run test` | Unit suite (`bun test --parallel`; TDD — see Testing below). DB-integration specs auto-skip (no `RUN_DB_TESTS`) |
+| `bun run test:watch` | `bun test` watch mode |
 | `bun run test:integration` | Integration specs (`*.integration.test.ts`) against a **real Postgres** (`RUN_DB_TESTS=1`; needs the docker stack + `db:migrate` + `db:seed:e2e`; the storage spec also needs the `storage` profile and `S3_*`) |
 | `bun run test:e2e`         | Playwright E2E — builds + boots the Bun artifact, runs `e2e/` against real Postgres + Dragonfly (see Testing below)                                                                                             |
 | `bun run test:e2e:ui`      | Playwright interactive UI mode                                                                                                                                                                                  |
 | `bun run test:e2e:install` | One-time: install the chromium browser for the `ui` project                                                                                                                                                     |
 | `bun run db:seed:e2e`      | Seed the deterministic rows the E2E specs assert against                                                                                                                                                        |
-| `bun run check:types`      | Typecheck `.ts` + `.astro` (`astro sync && tsc --noEmit --runExternalCode`; TypeScript 7.1 beta + experimental `@astrojs/ts-content-mapper`)                                                                    |
+| `bun run check:types` | Typecheck `.ts` + `.astro` (`astro sync && bun check --runExternalCode`, with the `@astrojs/ts-content-mapper` content mapper) |
 | `bun run auth:generate`    | Regenerate Better Auth schema (`--config src/lib/auth/server.ts`)                                                                                                                                               |
 | `bun run auth:migrate`     | Run Better Auth migrations                                                                                                                                                                                      |
 | `bun run db:generate`      | Generate Drizzle migration (requirements)                                                                                                                                                                       |
@@ -411,7 +411,7 @@ this order:
 
 - `docs/specs/` — current committed behavior per capability, as reference documentation (the former `openspec/specs/`, now plain docs — no delta/archive flow).
 - The active work's `odd/tasks/<feature>.md` + its `todo` projection — the live plan.
-- Code + Vitest/Playwright tests — the executable truth.
+- Code + unit and Playwright tests — the executable truth.
 
 **For every feature, agents must:**
 
@@ -424,7 +424,7 @@ this order:
 
 **The Lifecycle (all agents):** every task passes through `READ → EXPLORE → DOUBT → VERIFY → RELEASE` on top of the 7 ODD steps, codified in the `development-lifecycle` skill in `.opencode/skills/`. Key gates:
 
-- **TDD**: logic changes are written test-first with **Vitest** (`bun run test`); a failing test precedes the fix (`test-driven-development` skill).
+- **TDD**: logic changes are written test-first with **`bun test`** (`bun run test`); a failing test precedes the fix (`test-driven-development` skill).
 - **Doubt**: before marking a task done or opening a PR, re-review the change with fresh context against the feature document and this file (`doubt-driven-development` skill).
 - **Verify**: `format → check → check:types → test → build` (below).
 
@@ -457,10 +457,10 @@ bun run format → bun run check → bun run check:types → bun run test → bu
 
 Rationale:
 
-- `bun run format` — enforce Biome formatting (single quotes, no semicolons, 80 col; LF enforced via `.gitattributes`).
-- `bun run check` — Biome lint (recommended rules; import sorting disabled) + format verification.
-- `bun run check:types` — TS 7 native typecheck of `.ts` and `.astro` files (`astro sync` first, then `tsc` with the `@astrojs/ts-content-mapper` content mapper registered in `tsconfig.json`); catches wrong barrel exports and `.astro` module resolution. `--runExternalCode` is required because the mapper runs code from `node_modules` during compilation. `astro check` is not used: it does not support TypeScript 7.
-- `bun run test` — Vitest (TDD). Logical changes must carry tests.
+- `bun run format` — `bun fmt` (single quotes, no semicolons, 80 col, LF; settings in `.prettierrc`).
+- `bun run check` — `bun lint` (rules and import boundaries in `bunfig.toml` `[lint]`), format verification and `check:conventions`.
+- `bun run check:types` — `bun check` over `.ts` and `.astro` files (`astro sync` first, with the `@astrojs/ts-content-mapper` content mapper registered in `tsconfig.json`); catches wrong barrel exports and `.astro` module resolution. `--runExternalCode` is required because the mapper runs code from `node_modules`. `astro check` is not used.
+- `bun run test` — `bun test` (TDD). Logical changes must carry tests.
 - `bun run build` — catches type, config resolution, and prerender/SSR failures (env is validated at module import).
 
 The gate above is the code-quality contract. **E2E (`bun run test:e2e`) is the blocking end-to-end layer in CI** (see Testing below); run it locally when changing runtime wiring — routes, middleware, auth, the response wrapper, or DB/cache paths — since those failures only surface against the running server. It needs the docker stack up (`docker compose up -d`) plus a migrate + seed.
@@ -475,11 +475,11 @@ The gate above is the code-quality contract. **E2E (`bun run test:e2e`) is the b
 
 Pick the lowest layer that proves the behavior: default to unit; reach for integration only for SQL/index/persistence semantics a mock can't express; reserve E2E for cross-layer wiring (middleware, auth cookies, the response wrapper, CSRF). Full local run: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test` → `bun run test:integration` → `bun run test:e2e`.
 
-**Unit (Vitest + TDD):** logic is test-first. `vitest.config.ts` maps the `@`-aliases and includes `src/**/__tests__/**/*.test.{ts,tsx}` (no `passWithNoTests`, so Vitest fails when no tests are discovered). Put new tests under `__tests__/` mirroring the layer under test (e.g. `src/domains/<domain>/__tests__/services/`, `src/shared/__tests__/http/`). Follow the `test-driven-development` skill; a failing test precedes the fix. Modules that import `src/config/env.ts` (eager Zod validation) must mock it in tests with `vi.mock('@config/env')` — the runner does not load `.env`.
+**Unit (`bun test` + TDD):** logic is test-first. Specs import from `'vitest'`, which Bun serves natively (no Vitest package; importing `'bun:test'` changes how `vi` behaves). `bunfig.toml` `[test]` preloads `scripts/test/preload.ts`; `tsconfig.json` paths resolve the aliases; `test-env.d.ts` types the test APIs. `bun run test:coverage` also checks total line and function coverage with `scripts/test/coverage-gate.ts` (Bun measures no branches, and only files a spec loads). Put new tests under `__tests__/` mirroring the layer under test (e.g. `src/domains/<domain>/__tests__/services/`, `src/shared/__tests__/http/`). Follow the `test-driven-development` skill; a failing test precedes the fix. Modules that import `src/config/env.ts` (eager Zod validation) must mock it in tests with `vi.mock('@config/env')`.
 
-**Integration (Vitest + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `const enabled = !!process.env.RUN_DB_TESTS` + `describe.skipIf(!enabled)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files serially (`vitest run integration --no-file-parallelism`, since they share one database) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
+**Integration (`bun test` + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `const enabled = !!process.env.RUN_DB_TESTS` + `describe.skipIf(!enabled)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files serially (`bun test --isolate integration`, one file at a time, since they share one database) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
 
-**E2E (Playwright):** a separate layer that proves the app _actually runs_, not just that the logic is correct. Playwright boots the real self-host artifact (the Bun server build, `dist/server/entry.mjs`, run with `bun run dist/server/entry.mjs` in CI and after `bun run build` locally) against a real Postgres + Dragonfly stack and asserts over HTTP (`api` project) and a browser (`ui` project) — the wiring Vitest skips: middleware, auth cookies, the response wrapper, Astro's CSRF `checkOrigin`, real DB/cache effects. Layout: `e2e/{api,ui,fixtures}`, config in `playwright.config.ts` (dedicated port `4331`; `webServer` builds+serves locally and readiness-gates on `/api/health/readiness`; `e2e/global-setup.ts` serially warms the server to avoid cold-start races). `REDIS_URL` is pinned to `localhost:6379` (the `.env` `dragonfly` hostname is Docker-network only). Run locally: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test:e2e:install` (once) → `bun run test:e2e`. **Scope guard:** E2E covers critical paths and cross-layer wiring, not exhaustive inputs — prefer a Vitest unit test unless the value is specifically the _integration of running parts_. Keep this layer lean. See `e2e/README.md`.
+**E2E (Playwright):** a separate layer that proves the app _actually runs_, not just that the logic is correct. Playwright boots the real self-host artifact (the Bun server build, `dist/server/entry.mjs`, run with `bun run dist/server/entry.mjs` in CI and after `bun run build` locally) against a real Postgres + Dragonfly stack and asserts over HTTP (`api` project) and a browser (`ui` project) — the wiring unit tests skip: middleware, auth cookies, the response wrapper, Astro's CSRF `checkOrigin`, real DB/cache effects. Layout: `e2e/{api,ui,fixtures}`, config in `playwright.config.ts` (dedicated port `4331`; `webServer` builds+serves locally and readiness-gates on `/api/health/readiness`; `e2e/global-setup.ts` serially warms the server to avoid cold-start races). `REDIS_URL` is pinned to `localhost:6379` (the `.env` `dragonfly` hostname is Docker-network only). Run locally: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test:e2e:install` (once) → `bun run test:e2e`. **Scope guard:** E2E covers critical paths and cross-layer wiring, not exhaustive inputs — prefer a unit test unless the value is specifically the _integration of running parts_. Keep this layer lean. See `e2e/README.md`.
 
 **CI/CD:** Two workflows. `.github/workflows/ci.yml` runs two blocking jobs on PRs and pushes to `master`: `gate` (code quality — `check`, `check:types`, `test`, `test:coverage`, `build`; see Verification gate for the local sequence) and `e2e` (real-stack layers against Postgres + Dragonfly service containers — migrates, builds the Bun artifact, seeds, then runs `test:integration` followed by `test:e2e`, uploading the HTML report). Both must pass to merge. CI does not run `format` or `astro sync` directly, so `bun run format` must be run locally before pushing to keep CI green. `.github/workflows/deploy.yml` is CD-only — builds the Docker image and pushes it to GHCR (`ghcr.io/<owner>/anidev-v2`, `:latest` + `:<sha>`) on pushes to `master`, then pins the Dokploy app to that `:<sha>` (`application.update` + `application.deploy`, over Tailscale). Auth to GHCR uses the workflow `GITHUB_TOKEN` (`packages: write`); no registry secrets are needed. Base images (`oven/bun`, `golang`, `alpine`, `postgres`, BuildKit) are pulled from `mirror.gcr.io` so Docker Hub auth outages never block CI or deploys.
 
@@ -499,7 +499,7 @@ src/layouts/    → app shell: base-layout + shell components (header) that comp
 src/shared/     → cross-cutting: http/ errors/ schemas/ components/ utils/ — never imports src/domains or src/layouts
 ```
 
-Dependency direction: `pages → layouts → domains → shared → lib/config`. `src/shared/**` and `src/lib/**` must not import any domain alias, `@layouts` or `@middleware` (Biome `noRestrictedImports` enforces it).
+Dependency direction: `pages → layouts → domains → shared → lib/config`. `src/shared/**` and `src/lib/**` must not import any domain alias, `@layouts` or `@middleware` (`no-restricted-imports` in `bunfig.toml` enforces it).
 
 ### Domain vertical slice
 
@@ -682,7 +682,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@ai`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@news`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@ai`, `@anime`, `@auth`, `@manga`, `@media`, `@music`, `@news`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@ai`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@news`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (declared in `tsconfig.json`, which `bun test` reads, and in `astro.config.mjs`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@ai`, `@anime`, `@auth`, `@manga`, `@media`, `@music`, `@news`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by the `no-restricted-imports` lint rule (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 

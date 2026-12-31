@@ -12,7 +12,10 @@ import { buildCatalogHref } from '@utils/entity-route'
 import type { toEpisodeEntry } from './helpers'
 
 interface Props {
-  entry: ReturnType<typeof toEpisodeEntry> & { isShown: boolean; isPriority: boolean }
+  entry: ReturnType<typeof toEpisodeEntry> & {
+    isShown: boolean
+    isPriority: boolean
+  }
 }
 
 const { entry } = Astro.props as Props
@@ -21,7 +24,8 @@ const { episode, episodes } = entry
 const href = buildCatalogHref('anime', entry.malId, entry.title)
 // Another day's card stays inert until opened (`client/reveal`).
 const Wrapper = entry.isShown ? Fragment : 'template'
-const total = episode !== null && episodes !== null && episodes >= episode ? episodes : null
+const total =
+  episode !== null && episodes !== null && episodes >= episode ? episodes : null
 ---
 
 <li
@@ -38,8 +42,15 @@ const total = episode !== null && episodes !== null && episodes >= episode ? epi
 >
   <Wrapper>
     <span class="cal-rail flex items-baseline gap-3 md:w-24 md:flex-none md:flex-col md:items-start md:gap-1.5 md:pt-1">
-      <time data-local-time class="font-heading text-on-surface text-2xl leading-none font-bold md:text-3xl">{entry.minutes === null ? t('TBA') : formatClock(entry.minutes)}</time>
-      <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">{jstLabel(entry.date, entry.minutes)}</small>
+      <time
+        data-local-time
+        class="font-heading text-on-surface text-2xl leading-none font-bold md:text-3xl"
+      >
+        {entry.minutes === null ? t('TBA') : formatClock(entry.minutes)}
+      </time>
+      <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">
+        {jstLabel(entry.date, entry.minutes)}
+      </small>
     </span>
     <div class="flex min-w-0 flex-1 flex-col *:flex-1" data-card>
       <CalendarCard
@@ -52,19 +63,25 @@ const total = episode !== null && episodes !== null && episodes >= episode ? epi
         kind="anime"
         priority={entry.isPriority}
       >
-        {entry.studio && <span class="text-on-surface-muted text-13">{entry.studio}</span>}
-        {
-          episode !== null && (
-            <span slot="foot" class="mt-auto flex flex-col gap-1">
-              {total && <i aria-hidden="true" class="cal-progress" style={`--at:${(episode / total) * 100}%`} />}
-              <span class="text-on-surface-muted text-11">
-                {total
-                  ? t('Episode {number} of {total}', { number: episode, total })
-                  : t('Episode {number}', { number: episode })}
-              </span>
+        {entry.studio && (
+          <span class="text-on-surface-muted text-13">{entry.studio}</span>
+        )}
+        {episode !== null && (
+          <span slot="foot" class="mt-auto flex flex-col gap-1">
+            {total && (
+              <i
+                aria-hidden="true"
+                class="cal-progress"
+                style={`--at:${(episode / total) * 100}%`}
+              />
+            )}
+            <span class="text-on-surface-muted text-11">
+              {total
+                ? t('Episode {number} of {total}', { number: episode, total })
+                : t('Episode {number}', { number: episode })}
             </span>
-          )
-        }
+          </span>
+        )}
       </CalendarCard>
     </div>
   </Wrapper>

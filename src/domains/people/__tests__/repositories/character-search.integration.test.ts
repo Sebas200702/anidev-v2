@@ -27,7 +27,7 @@ const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('character search ranking (integration)', () => {
   let pool: PgPool
-  let search: typeof import('@people/repositories/character-search')['characterSearchRepository']
+  let search: (typeof import('@people/repositories/character-search'))['characterSearchRepository']
   const findIds = async (query: string) =>
     (await search.search({ query, page: 1, limit: 20 })).map((row) => row.malId)
 

@@ -70,9 +70,8 @@ describe('musicListRepository.getMusicList — ordering', () => {
       },
     })
     vi.doMock('@db/client', () => ({ db: { select: () => chain } }))
-    const { musicListRepository } = await import(
-      '@music/repositories/music-list'
-    )
+    const { musicListRepository } =
+      await import('@music/repositories/music-list')
 
     await musicListRepository.getMusicList({ page: 2, limit: 5 } as never)
 
@@ -83,9 +82,8 @@ describe('musicListRepository.getMusicList — ordering', () => {
 
 describe('buildMusicListSort', () => {
   const toOrderSql = async (filters: { query?: string }) => {
-    const { buildMusicListSort } = await import(
-      '@music/repositories/music-list'
-    )
+    const { buildMusicListSort } =
+      await import('@music/repositories/music-list')
     return db
       .select()
       .from(music)

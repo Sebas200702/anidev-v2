@@ -61,7 +61,7 @@ export function PreviewRing({
       onPointerDown={onPrime}
       onFocus={onPrime}
       style={{ '--p': isPlaying ? percent : '0%' } as never}
-      className={`focus-visible:outline-focus grid ${className} shrink-0 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-[conic-gradient(var(--color-brand-300)_var(--p),transparent_0)] text-neutral-50 transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:animate-pulse aria-pressed:border-brand-300 data-preview-error:border-danger data-preview-error:opacity-60`}
+      className={`focus-visible:outline-focus grid ${className} aria-pressed:border-brand-300 data-preview-error:border-danger shrink-0 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-[conic-gradient(var(--color-brand-300)_var(--p),transparent_0)] text-neutral-50 transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:animate-pulse data-preview-error:opacity-60`}
     >
       <span className="bg-surface grid size-6 place-items-center rounded-full">
         {isActive ? (

@@ -11,7 +11,10 @@ import { buildCatalogHref } from '@utils/entity-route'
 import type { toChapterEntry } from './helpers'
 
 interface Props {
-  entry: ReturnType<typeof toChapterEntry> & { isShown: boolean; isPriority: boolean }
+  entry: ReturnType<typeof toChapterEntry> & {
+    isShown: boolean
+    isPriority: boolean
+  }
   /** The first card carries the block's label. */
   isFirst: boolean
 }
@@ -32,9 +35,22 @@ const Wrapper = entry.isShown ? Fragment : 'template'
   class="flex min-w-0 flex-col gap-1.5 md:flex-row md:gap-4"
 >
   <Wrapper>
-    <span data-manga-label class:list={['flex items-baseline gap-3 md:w-24 md:flex-none md:flex-col md:items-start md:gap-1.5 md:pt-1', !isFirst && 'invisible max-md:hidden']}>
-      <b data-manga-title class="font-heading text-on-surface text-26 leading-none font-bold uppercase">{t('Today')}</b>
-      <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">{t('New chapters')}</small>
+    <span
+      data-manga-label
+      class:list={[
+        'flex items-baseline gap-3 md:w-24 md:flex-none md:flex-col md:items-start md:gap-1.5 md:pt-1',
+        !isFirst && 'invisible max-md:hidden',
+      ]}
+    >
+      <b
+        data-manga-title
+        class="font-heading text-on-surface text-26 leading-none font-bold uppercase"
+      >
+        {t('Today')}
+      </b>
+      <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">
+        {t('New chapters')}
+      </small>
     </span>
     <div class="flex min-w-0 flex-1 flex-col *:flex-1">
       <CalendarCard
@@ -47,8 +63,12 @@ const Wrapper = entry.isShown ? Fragment : 'template'
         kind="manga"
         priority={entry.isPriority}
       >
-        {entry.magazine && <span class="text-on-surface-muted text-13">{entry.magazine}</span>}
-        <span class="text-on-surface-muted text-13">{shortDay(entry.date)}</span>
+        {entry.magazine && (
+          <span class="text-on-surface-muted text-13">{entry.magazine}</span>
+        )}
+        <span class="text-on-surface-muted text-13">
+          {shortDay(entry.date)}
+        </span>
       </CalendarCard>
     </div>
   </Wrapper>

@@ -84,9 +84,8 @@ export const loadOgArt = async (
       fit: isLogo ? 'inside' : 'cover',
       position,
     })
-    const bytes = await (isLogo
-      ? panel.png()
-      : panel.jpeg({ quality: 88 })
+    const bytes = await (
+      isLogo ? panel.png() : panel.jpeg({ quality: 88 })
     ).toBuffer()
     return {
       panel: dataUri(isLogo ? 'image/png' : 'image/jpeg', bytes),

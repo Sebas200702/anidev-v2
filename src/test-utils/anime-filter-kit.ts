@@ -11,13 +11,11 @@ export const loadAnimeFilterKit = async () => {
   const { and } = await import('drizzle-orm')
   const { db } = await import('@db/client')
   const { anime } = await import('@db/schemas/anime')
-  const { buildAnimeListFilters } = await import(
-    '@anime/repositories/anime-list'
-  )
+  const { buildAnimeListFilters } =
+    await import('@anime/repositories/anime-list')
   const { mapAnimeFilters } = await import('@anime/mappers/anime-filters')
-  const { animeFiltersParamsSchema } = await import(
-    '@anime/schemas/anime-list-schema'
-  )
+  const { animeFiltersParamsSchema } =
+    await import('@anime/schemas/anime-list-schema')
 
   const toSql = (filters: Parameters<typeof buildAnimeListFilters>[0]) =>
     db

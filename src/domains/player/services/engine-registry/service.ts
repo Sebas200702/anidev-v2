@@ -23,13 +23,11 @@ export const defaultEngineLoaders: EngineLoaders = {
     return withCast(createAudioEngine())
   },
   trailer: async () => {
-    const { YouTubeEngine, createBrowserEnvironment } = await import(
-      '@player/engines/youtube'
-    )
+    const { YouTubeEngine, createBrowserEnvironment } =
+      await import('@player/engines/youtube')
     const { getEmbedScale } = await import('@player/engines/audio-chain/gain')
-    const { playerStore } = await import(
-      '@player/stores/use-player-store/store'
-    )
+    const { playerStore } =
+      await import('@player/stores/use-player-store/store')
     const engine = new YouTubeEngine(createBrowserEnvironment(), () =>
       getEmbedScale(playerStore.getState().prefs.audio)
     )

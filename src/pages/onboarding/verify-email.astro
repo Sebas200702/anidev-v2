@@ -40,5 +40,10 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   noIndex
   isBare
 >
-  <OnboardingVerifyEmail {...step} {...status} email={user.email} nextHref={nextHref} />
+  <OnboardingVerifyEmail
+    {...step}
+    {...status}
+    email={user.email}
+    nextHref={nextHref}
+  />
 </Base>

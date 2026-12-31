@@ -14,9 +14,8 @@ import { resetDbQueueEachTest } from '@/test-utils/db-queue-harness'
 await vi.hoisted(() => import('@user/__tests__/helpers/playlist-owner-env'))
 const { results, builders, db } = h
 
-const { playlistOwnerRepository: repo } = await import(
-  '@user/repositories/playlist/owner'
-)
+const { playlistOwnerRepository: repo } =
+  await import('@user/repositories/playlist/owner')
 
 resetDbQueueEachTest(h)
 

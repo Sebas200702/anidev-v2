@@ -29,9 +29,8 @@ vi.mock('drizzle-orm', async (orig) => ({
   }),
 }))
 
-const { profileGalleryCastRepository, profileGalleryRepository } = await import(
-  '@user/repositories/profile-gallery'
-)
+const { profileGalleryCastRepository, profileGalleryRepository } =
+  await import('@user/repositories/profile-gallery')
 const { PROFILE_BANNER_MEDIA_TYPE } = await import('@user/constants')
 const { PROVISIONAL_NAME_PATTERN } = await import('@people/repositories/shared')
 

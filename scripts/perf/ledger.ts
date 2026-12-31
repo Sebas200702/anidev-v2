@@ -43,7 +43,7 @@ export function pickMedianRun(runs: PageMetrics[]): PageMetrics {
 /** Maps a Lighthouse result (LHR) to the ledger row. */
 export function extractMetrics(
   name: string,
-  // biome-ignore lint/suspicious/noExplicitAny: Lighthouse JSON is untyped here
+  // eslint-disable-next-line typescript/no-explicit-any -- Lighthouse JSON is untyped here
   lhr: any
 ): PageMetrics {
   const a = lhr.audits

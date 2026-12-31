@@ -19,12 +19,10 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { manga } = await import('@db/schemas/manga')
-const { buildMangaListSort } = await import(
-  '@manga/repositories/manga-list/sort'
-)
-const { buildMangaListConditions } = await import(
-  '@manga/repositories/manga-list/filters'
-)
+const { buildMangaListSort } =
+  await import('@manga/repositories/manga-list/sort')
+const { buildMangaListConditions } =
+  await import('@manga/repositories/manga-list/filters')
 const { mapMangaFilters } = await import('@manga/services/manga-list')
 const { mangaListRequestSchema } = await import('@manga/schemas')
 

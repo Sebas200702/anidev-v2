@@ -14,9 +14,8 @@ vi.mock('@config/env', () => ({
 const { selectDistinct } = vi.hoisted(() => ({ selectDistinct: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { selectDistinct } }))
 
-const { mangaBackdropRepository } = await import(
-  '@manga/repositories/manga-backdrop'
-)
+const { mangaBackdropRepository } =
+  await import('@manga/repositories/manga-backdrop')
 
 describe('mangaBackdropRepository.findAnimeIdsByTitle', () => {
   it('never offers an adult anime as a backdrop candidate', async () => {

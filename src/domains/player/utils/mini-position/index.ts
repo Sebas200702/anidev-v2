@@ -11,9 +11,4 @@ export {
   toPercent,
   toPixels,
 } from './util'
-export type {
-  MiniFrame,
-  MoveKey,
-  PercentPosition,
-  PixelPosition,
-} from './util'
+export type { MiniFrame, MoveKey, PercentPosition, PixelPosition } from './util'

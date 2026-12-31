@@ -43,12 +43,15 @@ const t = translator(Astro.locals.locale)
 const { tab, slug, artist, sections, page, descriptionLinks, isTmdbSourced } =
   Astro.props as Props
 const voiceRoles = sections.voices?.total ?? 0
-const tabs = getAvailableArtistTabs({
-  songs: artist.themes,
-  anime: artist.anime,
-  voices: voiceRoles,
-  media: sections.media?.length ?? 0,
-}, Astro.locals.locale).map((link) => ({
+const tabs = getAvailableArtistTabs(
+  {
+    songs: artist.themes,
+    anime: artist.anime,
+    voices: voiceRoles,
+    media: sections.media?.length ?? 0,
+  },
+  Astro.locals.locale
+).map((link) => ({
   ...link,
   href: buildArtistTabHref({ id: artist.id, slug, tab: link.id }),
 }))
@@ -72,7 +75,9 @@ const hasLead = tab === 'overview' && Boolean(artist.about)
   hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
-  {artist.pictureCredit && <PictureCredit slot="picture-credit" credit={artist.pictureCredit} />}
+  {artist.pictureCredit && (
+    <PictureCredit slot="picture-credit" credit={artist.pictureCredit} />
+  )}
   <ArtistAside
     slot="aside"
     artist={artist}
@@ -82,7 +87,11 @@ const hasLead = tab === 'overview' && Boolean(artist.about)
   />
   {hasLead && (
     <EntitySection slot="lead" id="about" title={t('About')} kanji="紹介">
-      <AboutText id="about" text={artist.about ?? ''} links={descriptionLinks} />
+      <AboutText
+        id="about"
+        text={artist.about ?? ''}
+        links={descriptionLinks}
+      />
       {artist.aboutUrl && <WikipediaCredit href={artist.aboutUrl} />}
     </EntitySection>
   )}

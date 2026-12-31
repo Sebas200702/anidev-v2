@@ -7,7 +7,12 @@
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { PanelRow } from '@settings/components/panel-row'
-import { IconBook, IconDeviceTv, IconSearch, IconTrash } from '@components/icon/icons'
+import {
+  IconBook,
+  IconDeviceTv,
+  IconSearch,
+  IconTrash,
+} from '@components/icon/icons'
 
 const t = translator(Astro.locals.locale)
 interface Props {
@@ -47,21 +52,19 @@ const ROWS = [
 ---
 
 <div data-privacy-panel>
-  {
-    ROWS.map(({ id, icon, title, text }) => (
-      <PanelRow icon={icon} title={title} text={text}>
-        <button
-          type="button"
-          data-privacy-clear={id}
-          disabled={id === 'searches' && searches === 0}
-          class="button-secondary min-h-11"
-        >
-          <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
-          <span data-label>{t('Clear')}</span>
-        </button>
-      </PanelRow>
-    ))
-  }
+  {ROWS.map(({ id, icon, title, text }) => (
+    <PanelRow icon={icon} title={title} text={text}>
+      <button
+        type="button"
+        data-privacy-clear={id}
+        disabled={id === 'searches' && searches === 0}
+        class="button-secondary min-h-11"
+      >
+        <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
+        <span data-label>{t('Clear')}</span>
+      </button>
+    </PanelRow>
+  ))}
 </div>
 
 <script>

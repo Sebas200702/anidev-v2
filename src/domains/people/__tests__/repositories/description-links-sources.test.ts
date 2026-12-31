@@ -10,9 +10,8 @@ vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
 }))
 
-const { LINK_SOURCES } = await import(
-  '@people/repositories/description-links/sources'
-)
+const { LINK_SOURCES } =
+  await import('@people/repositories/description-links/sources')
 
 describe('LINK_SOURCES adult floor', () => {
   it.each(['anime', 'manga'] as const)(

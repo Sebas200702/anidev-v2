@@ -7,7 +7,12 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
-import { IconArrowRight, IconBook, IconDeviceTv, IconMusic } from '@components/icon/icons'
+import {
+  IconArrowRight,
+  IconBook,
+  IconDeviceTv,
+  IconMusic,
+} from '@components/icon/icons'
 import { PixelScene } from '@components/pixel-scene'
 import { OnboardingClosing } from '@user/components/onboarding-closing'
 import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
@@ -28,7 +33,7 @@ const PLACES = [
 ---
 
 <OnboardingClosing habits={habits} profile={profile}>
-<div class="mb-5">
+  <div class="mb-5">
     <PixelScene name="trophy" class="w-64 max-w-full" />
   </div>
   <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
@@ -38,27 +43,26 @@ const PLACES = [
     {t('Your profile is ready. Where do you want to start?')}
   </p>
   <ul class="border-border mt-6 border-t">
-    {
-      PLACES.map(({ href, label, Icon: PlaceIcon }) => (
-        <li>
-          <a
-            href={href}
-            class="group/place border-border font-label hover:text-focus focus-visible:outline-focus flex min-h-15 items-center gap-3.5 border-b text-base font-semibold transition-colors focus-visible:outline-2"
-          >
-            <Icon
-              icon={PlaceIcon}
-              aria-hidden="true"
-              class="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
-            />
-            {t(label)}
-            <Icon icon={IconArrowRight}
-              aria-hidden="true"
-              class="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
-            />
-          </a>
-        </li>
-      ))
-    }
+    {PLACES.map(({ href, label, Icon: PlaceIcon }) => (
+      <li>
+        <a
+          href={href}
+          class="group/place border-border font-label hover:text-focus focus-visible:outline-focus flex min-h-15 items-center gap-3.5 border-b text-base font-semibold transition-colors focus-visible:outline-2"
+        >
+          <Icon
+            icon={PlaceIcon}
+            aria-hidden="true"
+            class="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
+          />
+          {t(label)}
+          <Icon
+            icon={IconArrowRight}
+            aria-hidden="true"
+            class="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
+          />
+        </a>
+      </li>
+    ))}
   </ul>
   <div class="mt-6">
     <a href={returnHref} class="button-primary min-h-12 w-full">

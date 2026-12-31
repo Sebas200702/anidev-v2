@@ -20,9 +20,8 @@ describe('guest upload registration', () => {
   it('uploads for the anonymous user once the player registered itself', async () => {
     const { ensureSession: fresh } = await import('@utils/ensure-session')
     await import('@player/services/guest-upload/register')
-    const { storeAnonymousShell: store } = await import(
-      '@utils/client-session/storage'
-    )
+    const { storeAnonymousShell: store } =
+      await import('@utils/client-session/storage')
     store('anon-7')
     await fresh()
     await vi.waitFor(() =>

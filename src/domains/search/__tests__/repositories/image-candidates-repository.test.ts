@@ -24,9 +24,8 @@ vi.mock('@config/env', () => ({
 const { select } = vi.hoisted(() => ({ select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { select } }))
 
-const { imageCandidatesRepository } = await import(
-  '@search/repositories/image-candidates'
-)
+const { imageCandidatesRepository } =
+  await import('@search/repositories/image-candidates')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 const dialect = new PgDialect()
 const toSql = (value: unknown) => dialect.sqlToQuery(value as never)

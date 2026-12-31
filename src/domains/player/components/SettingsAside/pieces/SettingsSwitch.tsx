@@ -26,7 +26,7 @@ export function SettingsSwitch({
       aria-checked={isOn}
       disabled={isDisabled}
       onClick={onToggle}
-      className="focus-visible:outline-focus flex w-full cursor-pointer items-start gap-3 rounded-editorial px-2 py-2 text-left transition-colors hover:bg-veil/5 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="focus-visible:outline-focus rounded-editorial hover:bg-veil/5 flex w-full cursor-pointer items-start gap-3 px-2 py-2 text-left transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-13 text-neutral-50">{label}</span>
@@ -36,7 +36,7 @@ export function SettingsSwitch({
       </span>
       <span
         aria-hidden="true"
-        className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-editorial border ${isOn ? 'border-brand-300 bg-brand-600' : 'border-neutral-500'}`}
+        className={`rounded-editorial relative mt-0.5 h-5 w-9 shrink-0 border ${isOn ? 'border-brand-300 bg-brand-600' : 'border-neutral-500'}`}
       >
         <span
           className={`absolute top-0.5 size-3.5 rounded-[2px] transition-[left] motion-reduce:transition-none ${isOn ? 'left-[18px] bg-neutral-50' : 'left-0.5 bg-neutral-400'}`}

@@ -31,13 +31,11 @@ export const useCountdown = (
   done.current = onDone
   const remainingMs = useRef(totalMs)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: becoming inactive must reset the countdown
   useEffect(() => {
     remainingMs.current = totalMs
     setLeft(totalMs)
   }, [totalMs, isActive])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new total restarts the ticker
   useEffect(() => {
     if (!isActive || isPaused) return
     let lastTick = Date.now()

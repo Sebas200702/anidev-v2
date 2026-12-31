@@ -15,29 +15,57 @@ import Picture from '@components/picture/picture.astro'
 const t = translator(Astro.locals.locale)
 
 const EPISODES = [
-  { number: 11, art: PREVIEW_ART.closeUp, title: 'Where the Road Ends', synopsis: 'A long-kept promise is answered at the worst moment.' },
-  { number: 12, art: PREVIEW_ART.landscape, title: 'The Last Letter', synopsis: 'Someone returns who was never meant to.' },
+  {
+    number: 11,
+    art: PREVIEW_ART.closeUp,
+    title: 'Where the Road Ends',
+    synopsis: 'A long-kept promise is answered at the worst moment.',
+  },
+  {
+    number: 12,
+    art: PREVIEW_ART.landscape,
+    title: 'The Last Letter',
+    synopsis: 'Someone returns who was never meant to.',
+  },
 ]
 ---
 
 <SpoilerCover />
 <div class="absolute inset-0 flex items-center justify-center gap-4 p-4 md:gap-6 md:px-7">
-  {
-    EPISODES.map(({ number, art, title, synopsis }) => (
-      <div class="min-w-0 flex-1 max-w-64">
-        <div data-spoiler="thumb" class="aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
-          <Picture imageUrl={art} alt="" imageStyles="size-full" />
-        </div>
-        <p class="font-label text-brand-300 mt-2 text-11 tracking-[0.18em]">EP {number}</p>
-        <p data-spoiler="title" class="line-clamp-1 text-15 leading-snug font-semibold">{t(title)}</p>
-        <p data-spoiler="synopsis" class="text-on-surface-muted mt-1 line-clamp-2 text-sm">{t(synopsis)}</p>
+  {EPISODES.map(({ number, art, title, synopsis }) => (
+    <div class="min-w-0 flex-1 max-w-64">
+      <div
+        data-spoiler="thumb"
+        class="aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900"
+      >
+        <Picture imageUrl={art} alt="" imageStyles="size-full" />
       </div>
-    ))
-  }
+      <p class="font-label text-brand-300 mt-2 text-11 tracking-[0.18em]">
+        EP {number}
+      </p>
+      <p
+        data-spoiler="title"
+        class="line-clamp-1 text-15 leading-snug font-semibold"
+      >
+        {t(title)}
+      </p>
+      <p
+        data-spoiler="synopsis"
+        class="text-on-surface-muted mt-1 line-clamp-2 text-sm"
+      >
+        {t(synopsis)}
+      </p>
+    </div>
+  ))}
   <div class="hidden w-32 shrink-0 sm:block">
-    <div data-spoiler="cast" class="on-media relative aspect-3/4 overflow-hidden rounded-lg">
+    <div
+      data-spoiler="cast"
+      class="on-media relative aspect-3/4 overflow-hidden rounded-lg"
+    >
       <Picture imageUrl={PREVIEW_ART.nextSong} alt="" imageStyles="size-full" />
-      <p class="font-heading absolute inset-x-3 bottom-3 text-sm font-bold text-veil">Violet Evergarden</p>
+      <p class="font-heading absolute inset-x-3 bottom-3 text-sm font-bold text-veil">
+        Violet Evergarden
+      </p>
     </div>
   </div>
 </div>

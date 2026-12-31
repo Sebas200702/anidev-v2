@@ -52,9 +52,8 @@ vi.mock('@manga/repositories/manga-titles', () => ({
   mangaTitlesRepository: { getSynonyms: repo.empty },
 }))
 
-const { loadMangaDetailRows } = await import(
-  '@manga/services/manga-detail-rows'
-)
+const { loadMangaDetailRows } =
+  await import('@manga/services/manga-detail-rows')
 const { mangaDetailsService } = await import('@manga/services/manga-detail')
 const { mangaFullService } = await import('@manga/services/manga-full')
 

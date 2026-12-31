@@ -4,9 +4,8 @@ vi.mock('@config/env', () => ({
   env: { APP_BASE_URL: 'https://anidev.example/' },
 }))
 
-const { codeBlock, paragraph, renderEmail } = await import(
-  '@lib/email/template'
-)
+const { codeBlock, paragraph, renderEmail } =
+  await import('@lib/email/template')
 
 describe('renderEmail', () => {
   const html = renderEmail({

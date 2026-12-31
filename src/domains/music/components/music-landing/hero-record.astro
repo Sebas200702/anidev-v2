@@ -17,12 +17,21 @@ const { coverUrl } = Astro.props as Props
 
 <div aria-hidden="true">
   <span class="song-wedge bg-brand-800 absolute inset-0 overflow-hidden">
-    {coverUrl && <Picture imageUrl={toLqipUrl(coverUrl)} alt="" placeholder={false} imageStyles="size-full object-cover opacity-38 blur-xs" />}
+    {coverUrl && (
+      <Picture
+        imageUrl={toLqipUrl(coverUrl)}
+        alt=""
+        placeholder={false}
+        imageStyles="size-full object-cover opacity-38 blur-xs"
+      />
+    )}
   </span>
   <span class="song-wedge-thin bg-brand-900 absolute inset-0" />
   <span class="song-groove absolute top-7.5 -right-27.5 grid size-75 place-items-center min-[43.75rem]:top-[calc(-120*var(--u))] min-[43.75rem]:right-[calc(-290*var(--u))] min-[43.75rem]:size-[calc(960*var(--u))]">
     <span class="bg-brand-800 grid size-27.5 content-start justify-items-center rounded-full pt-5 min-[43.75rem]:size-[calc(300*var(--u))] min-[43.75rem]:pt-[calc(66*var(--u))]">
-      <em class="font-label text-on-surface text-10 font-bold tracking-[0.1em] uppercase not-italic min-[43.75rem]:text-[calc(20*var(--u))] min-[43.75rem]:tracking-[0.3em]">Opening 1</em>
+      <em class="font-label text-on-surface text-10 font-bold tracking-[0.1em] uppercase not-italic min-[43.75rem]:text-[calc(20*var(--u))] min-[43.75rem]:tracking-[0.3em]">
+        Opening 1
+      </em>
     </span>
     <span class="bg-on-surface border-surface absolute size-4 rounded-full border-4 min-[43.75rem]:size-[calc(30*var(--u))]" />
   </span>

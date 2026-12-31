@@ -10,7 +10,11 @@
  */
 import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
-import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import {
+  MEDIA_CARD_SIZES,
+  MEDIA_CARD_WIDTHS,
+  toLqipUrl,
+} from '@utils/media-variant'
 import type { PersonVoice } from '@people/types'
 import { buildCharacterHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
@@ -27,25 +31,41 @@ const isDub = language !== 'Japanese'
 ---
 
 <li class="min-w-0">
-  <CardTile title={formatPersonName(character.name)} href={buildCharacterHref(character)}>
-    {
-      character.imageUrl ? (
-        <Picture imageUrl={character.imageUrl} smallImageUrl={toLqipUrl(character.imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" fit="portrait-crop-tall" width={240} height={360} alt="" />
-      ) : (
-        <CardNoImage />
-      )
-    }
+  <CardTile
+    title={formatPersonName(character.name)}
+    href={buildCharacterHref(character)}
+  >
+    {character.imageUrl ? (
+      <Picture
+        imageUrl={character.imageUrl}
+        smallImageUrl={toLqipUrl(character.imageUrl)}
+        sizes={MEDIA_CARD_SIZES}
+        widths={MEDIA_CARD_WIDTHS}
+        imageStyles="size-full"
+        fit="portrait-crop-tall"
+        width={240}
+        height={360}
+        alt=""
+      />
+    ) : (
+      <CardNoImage />
+    )}
     <Fragment slot="under">
-      {
-        firstAnime?.title && (
-          <p class="card-meta">
-            <span data-title-en={firstAnime.titleEnglish || undefined} data-title-ja={firstAnime.titleJapanese || undefined}>
-              {firstAnime.title}
-            </span>
-          </p>
-        )
-      }
-      {isDub && <p class="card-meta">{catalogLabel(catalogDictionary(Astro.locals.locale), language)}</p>}
+      {firstAnime?.title && (
+        <p class="card-meta">
+          <span
+            data-title-en={firstAnime.titleEnglish || undefined}
+            data-title-ja={firstAnime.titleJapanese || undefined}
+          >
+            {firstAnime.title}
+          </span>
+        </p>
+      )}
+      {isDub && (
+        <p class="card-meta">
+          {catalogLabel(catalogDictionary(Astro.locals.locale), language)}
+        </p>
+      )}
     </Fragment>
   </CardTile>
 </li>

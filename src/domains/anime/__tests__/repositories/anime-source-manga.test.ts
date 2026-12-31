@@ -22,9 +22,8 @@ vi.mock('@sentry/node', () => ({ captureException: vi.fn() }))
 const execute = vi.fn()
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { animeSourceMangaRepository } = await import(
-  '@anime/repositories/anime-source-manga'
-)
+const { animeSourceMangaRepository } =
+  await import('@anime/repositories/anime-source-manga')
 
 const rendered = () =>
   new PgDialect().sqlToQuery(execute.mock.calls[0][0] as SQL)

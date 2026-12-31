@@ -40,12 +40,12 @@ export function RoomRules() {
     <div className="bg-surface-raised border-border-strong md:rounded-editorial md:shadow-hard flex flex-col border-t-2 px-4 pt-2.5 pb-5 max-md:gap-3 md:mr-1 md:mb-1 md:border-2 md:px-7 md:pt-6 md:pb-6.5">
       <span
         aria-hidden="true"
-        className="bg-neutral-500 mx-auto h-[3px] w-8 md:hidden"
+        className="mx-auto h-[3px] w-8 bg-neutral-500 md:hidden"
       />
       <div className="flex items-start justify-between gap-4 md:mb-5">
         <div className="flex flex-col gap-2">
           <p className="kicker">{clientText('Room permissions')}</p>
-          <h2 className="font-heading text-xl leading-tight font-bold uppercase md:text-28">
+          <h2 className="font-heading md:text-28 text-xl leading-tight font-bold uppercase">
             {clientText('Who can do what')}
           </h2>
         </div>
@@ -97,7 +97,7 @@ export function RoomRules() {
         </>
       )}
       <div className="border-border flex items-center gap-4 max-md:flex-col max-md:items-stretch md:mt-1 md:border-t md:pt-4.5">
-        <p className="text-on-surface-muted flex-1 text-13">
+        <p className="text-on-surface-muted text-13 flex-1">
           <span className="md:hidden">
             {clientText('You can still set up each person on their own.')}
           </span>

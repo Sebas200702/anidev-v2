@@ -5,11 +5,19 @@
  *
  * @module domains/player/components/MangaDockBar/manga-dock-bar-showcase
  */
-import { MangaDockBarView, type MangaDockBarViewProps } from './MangaDockBarView'
+import {
+  MangaDockBarView,
+  type MangaDockBarViewProps,
+} from './MangaDockBarView'
 
 type Props = Omit<
   MangaDockBarViewProps,
-  'onNextPage' | 'onPreviousPage' | 'onSeek' | 'onTray' | 'onFullscreen' | 'onSettings'
+  | 'onNextPage'
+  | 'onPreviousPage'
+  | 'onSeek'
+  | 'onTray'
+  | 'onFullscreen'
+  | 'onSettings'
 >
 
 const props = Astro.props as Props

@@ -33,9 +33,7 @@ const { entries, nowLabel = 'Now viewing' } = Astro.props as Props
 ---
 
 <ol class="flex flex-col">
-  {
-    toOrderListRows(entries).map((row) => (
-      <OrderListRowItem row={row} nowLabel={t(nowLabel)} />
-    ))
-  }
+  {toOrderListRows(entries).map((row) => (
+    <OrderListRowItem row={row} nowLabel={t(nowLabel)} />
+  ))}
 </ol>

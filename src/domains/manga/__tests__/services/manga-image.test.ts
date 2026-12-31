@@ -29,9 +29,8 @@ vi.mock('@media/utils/image/optimize-util', () => optimizer)
 const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
 vi.mock('@streaming/services/upstream-fetch', () => upstream)
 
-const { mintMangaImageToken } = await import(
-  '@manga/services/manga-image-token'
-)
+const { mintMangaImageToken } =
+  await import('@manga/services/manga-image-token')
 const { mangaImageService } = await import('@manga/services/manga-image')
 
 const imageResponse = (type: string | null = 'image/webp') =>

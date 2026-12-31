@@ -19,9 +19,8 @@ vi.mock('@config/env', () => ({
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { homeTrendingRepository: repo } = await import(
-  '@search/repositories/home-trending'
-)
+const { homeTrendingRepository: repo } =
+  await import('@search/repositories/home-trending')
 
 const picks = [
   ['getAnime', '[HOME_TRENDING]', () => repo.getAnime()],

@@ -26,25 +26,56 @@ const css = `${accentCss(THEME_ACCENTS, (color) => buildBrand(color, 'dark'))}${
 <style is:inline set:html={css}></style>
 
 <header class="relative isolate grid items-center gap-6 pb-6 md:grid-cols-[minmax(0,1fr)_auto]">
-  <span lang="ja" aria-hidden="true" class="text-editorial-accent pointer-events-none absolute -top-6 -left-2 -z-10 text-[clamp(120px,18vw,240px)] leading-none font-black whitespace-nowrap opacity-5">設計</span>
+  <span
+    lang="ja"
+    aria-hidden="true"
+    class="text-editorial-accent pointer-events-none absolute -top-6 -left-2 -z-10 text-[clamp(120px,18vw,240px)] leading-none font-black whitespace-nowrap opacity-5"
+  >
+    設計
+  </span>
   <div class="flex min-w-0 flex-col gap-6">
     <div class="flex flex-col gap-3">
       <p class="kicker">{t('Project')}</p>
-      <h1 class="font-heading text-on-surface text-[clamp(34px,5.4vw,68px)] leading-tight font-bold tracking-tight">{t('Design system')}</h1>
-      <p class="text-on-surface-muted text-lg">{t('The tokens, type and pieces AniDev is built with.')}</p>
+      <h1 class="font-heading text-on-surface text-[clamp(34px,5.4vw,68px)] leading-tight font-bold tracking-tight">
+        {t('Design system')}
+      </h1>
+      <p class="text-on-surface-muted text-lg">
+        {t('The tokens, type and pieces AniDev is built with.')}
+      </p>
     </div>
     <fieldset class="group/accent">
-      <legend class="plate-label mb-3">{t('Accent color')} · <span data-accent-name></span></legend>
+      <legend class="plate-label mb-3">
+        {t('Accent color')} · <span data-accent-name></span>
+      </legend>
       <div class="flex flex-wrap gap-3 p-1">
         {THEME_ACCENTS.map(({ name, color }) => (
-          <label class="relative grid size-8 cursor-pointer place-items-center rounded-full has-checked:outline-on-surface has-checked:outline-2 has-checked:outline-offset-2 has-focus-visible:ring-2 has-focus-visible:ring-focus" style={`background:${color}`} title={t(name)}>
-            <input type="radio" id={accentId(name)} name="ds-accent" value={name} checked={name === 'Blue'} class="sr-only" />
+          <label
+            class="relative grid size-8 cursor-pointer place-items-center rounded-full has-checked:outline-on-surface has-checked:outline-2 has-checked:outline-offset-2 has-focus-visible:ring-2 has-focus-visible:ring-focus"
+            style={`background:${color}`}
+            title={t(name)}
+          >
+            <input
+              type="radio"
+              id={accentId(name)}
+              name="ds-accent"
+              value={name}
+              checked={name === 'Blue'}
+              class="sr-only"
+            />
             <span class="sr-only">{t(name)}</span>
-            <Icon icon={IconCheck} aria-hidden="true" class="text-neutral-950 invisible size-4 [input:checked~&]:visible" strokeWidth={3} />
+            <Icon
+              icon={IconCheck}
+              aria-hidden="true"
+              class="text-neutral-950 invisible size-4 [input:checked~&]:visible"
+              strokeWidth={3}
+            />
           </label>
         ))}
       </div>
     </fieldset>
   </div>
-  <PixelScene name="design-system" class="w-68 max-w-full justify-self-center lg:w-109" />
+  <PixelScene
+    name="design-system"
+    class="w-68 max-w-full justify-self-center lg:w-109"
+  />
 </header>

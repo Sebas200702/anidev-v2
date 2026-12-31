@@ -14,7 +14,15 @@ interface Props {
 const { publishedAt } = Astro.props as Props
 ---
 
-<time datetime={publishedAt} data-news-ago="short" class="flex w-12 flex-none flex-col gap-1 max-md:flex-row max-md:items-baseline max-md:gap-1.5 md:w-16">
-  <span class="font-heading text-on-surface text-22 leading-none font-bold md:text-3xl">{Number(publishedAt.slice(8, 10))}</span>
-  <span class="font-label text-on-surface-muted text-10 tracking-[0.14em] uppercase">{monthShort(publishedAt, Astro.locals.locale)}</span>
+<time
+  datetime={publishedAt}
+  data-news-ago="short"
+  class="flex w-12 flex-none flex-col gap-1 max-md:flex-row max-md:items-baseline max-md:gap-1.5 md:w-16"
+>
+  <span class="font-heading text-on-surface text-22 leading-none font-bold md:text-3xl">
+    {Number(publishedAt.slice(8, 10))}
+  </span>
+  <span class="font-label text-on-surface-muted text-10 tracking-[0.14em] uppercase">
+    {monthShort(publishedAt, Astro.locals.locale)}
+  </span>
 </time>

@@ -26,9 +26,8 @@ vi.mock('@music/services/artist-detail', () => ({
   artistDetailService: { getDetail: m.getDetail, getSongs: m.getSongs },
 }))
 
-const { loadSongRelations } = await import(
-  '@music/utils/load-song-page/relations'
-)
+const { loadSongRelations } =
+  await import('@music/utils/load-song-page/relations')
 
 const details = { artist: [{ id: 4, name: 'Aimer' }] } as MusicDetails
 const failed = () =>

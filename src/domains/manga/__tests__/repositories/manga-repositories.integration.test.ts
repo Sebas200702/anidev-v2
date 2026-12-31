@@ -19,9 +19,9 @@ const PROBE_TERM = 'Zqxw Unique Manga Synonym'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('manga repositories (integration)', () => {
-  let mangaListRepository: typeof import('@manga/repositories/manga-list')['mangaListRepository']
-  let mangaDetailsRepository: typeof import('@manga/repositories/manga-details')['mangaDetailsRepository']
-  let mangaTaxonomyRepository: typeof import('@manga/repositories/manga-taxonomy')['mangaTaxonomyRepository']
+  let mangaListRepository: (typeof import('@manga/repositories/manga-list'))['mangaListRepository']
+  let mangaDetailsRepository: (typeof import('@manga/repositories/manga-details'))['mangaDetailsRepository']
+  let mangaTaxonomyRepository: (typeof import('@manga/repositories/manga-taxonomy'))['mangaTaxonomyRepository']
   let pool: PgPool
 
   beforeAll(async () => {

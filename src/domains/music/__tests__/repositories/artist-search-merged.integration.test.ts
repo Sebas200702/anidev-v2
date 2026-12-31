@@ -19,7 +19,7 @@ const ARTISTS = [HIDDEN, KANA, KEPT, OTHER]
 
 describe.skipIf(!enabled)('search of merged artists (integration)', () => {
   let pool: PgPool
-  let repo: typeof import('@music/repositories/artist-search')['artistSearchRepository']
+  let repo: (typeof import('@music/repositories/artist-search'))['artistSearchRepository']
 
   const find = async (query: string, page = 1, limit = 10) => {
     const rows = await repo.search({ query, page, limit })

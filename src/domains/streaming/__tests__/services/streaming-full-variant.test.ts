@@ -34,12 +34,10 @@ vi.mock('@streaming/services/variant-probe', () => ({
   createHeadFetch: vi.fn(() => vi.fn()),
 }))
 
-const { streamingService, parseStreamPath } = await import(
-  '@streaming/services/streaming'
-)
-const { mintFullStreamUrl } = await import(
-  '@streaming/services/streaming/full-variant'
-)
+const { streamingService, parseStreamPath } =
+  await import('@streaming/services/streaming')
+const { mintFullStreamUrl } =
+  await import('@streaming/services/streaming/full-variant')
 const { signStreamSource } = await import('@streaming/signing')
 const { seal } = await import('@streaming/crypto')
 const { STREAM_MEDIA_CACHE_CONTROL, STREAM_NO_STORE_CACHE_CONTROL } =

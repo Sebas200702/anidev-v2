@@ -39,7 +39,12 @@ const t = translator(Astro.locals.locale)
         href={`/anime/${item.malId}/episode/1`}
         class="button-primary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
       >
-        <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
+        <Icon
+          icon={IconPlayerPlay}
+          class="size-5"
+          strokeWidth={2}
+          aria-hidden="true"
+        />
         <span>{t('Watch Now')}</span>
       </a>
     )}
@@ -49,7 +54,12 @@ const t = translator(Astro.locals.locale)
       href={buildCatalogHref('anime', item.malId, item.title)}
       class="button-secondary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
     >
-      <Icon icon={IconListDetails} class="size-5" strokeWidth={2} aria-hidden="true" />
+      <Icon
+        icon={IconListDetails}
+        class="size-5"
+        strokeWidth={2}
+        aria-hidden="true"
+      />
       <span>{t('More info')}</span>
     </a>
   </li>

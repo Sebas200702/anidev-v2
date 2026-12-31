@@ -26,23 +26,24 @@ const { title, streams } = Astro.props as Props
 const stores = getSongStores(streams)
 ---
 
-{
-  stores.length > 0 && (
-    <ul class="flex flex-wrap gap-2 max-sm:gap-1.5" aria-label={t('Listen on')}>
-      {stores.map(({ icon: StoreIcon, name, url }) => (
-        <li class="flex max-sm:flex-auto">
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t('{title} on {name} (opens in a new tab)', { title, name })}
-            class="border-border-strong rounded-editorial text-on-surface hover:border-on-surface focus-visible:outline-focus text-13 inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
-          >
-            <Icon icon={StoreIcon} aria-hidden="true" class="size-4" />
-            {name}
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
-}
+{stores.length > 0 && (
+  <ul class="flex flex-wrap gap-2 max-sm:gap-1.5" aria-label={t('Listen on')}>
+    {stores.map(({ icon: StoreIcon, name, url }) => (
+      <li class="flex max-sm:flex-auto">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('{title} on {name} (opens in a new tab)', {
+            title,
+            name,
+          })}
+          class="border-border-strong rounded-editorial text-on-surface hover:border-on-surface focus-visible:outline-focus text-13 inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
+        >
+          <Icon icon={StoreIcon} aria-hidden="true" class="size-4" />
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

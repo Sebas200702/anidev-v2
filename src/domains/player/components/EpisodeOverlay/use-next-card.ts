@@ -87,7 +87,6 @@ export const useNextCard = ({
     playNextEpisode(links)
   }
   const isWaiting = isEndSeen && hasNextCard && isAutoNext && !isAsking
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per end
   useEffect(() => {
     if (!isWaiting) return setWaitLeft(undefined)
     if (waitSeconds === 0) return goNextByItself()

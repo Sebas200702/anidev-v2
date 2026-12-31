@@ -35,7 +35,9 @@ export const mediaRevision = pgTable(
       .notNull()
       .defaultNow(),
     /** Writing transaction: what the incremental refresh reads from. */
-    xid: xid8('xid').notNull().default(sql`pg_current_xact_id()`),
+    xid: xid8('xid')
+      .notNull()
+      .default(sql`pg_current_xact_id()`),
   },
   (t) => [
     index('media_revision_entity_idx').on(t.entityType, t.entityId),

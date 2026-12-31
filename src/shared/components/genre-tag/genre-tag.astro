@@ -27,9 +27,17 @@ const label = catalogLabel(catalogDictionary(Astro.locals.locale), name)
   href={href ?? getGenreHref(name)}
   class="border-border rounded-editorial hover:border-focus focus-visible:outline-focus flex min-h-11 items-center gap-2 border px-2.5 py-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none min-[1100px]:min-h-9"
 >
-  <Icon icon={IconTag} aria-hidden="true" class="text-editorial-ink size-3.5 shrink-0" />
+  <Icon
+    icon={IconTag}
+    aria-hidden="true"
+    class="text-editorial-ink size-3.5 shrink-0"
+  />
   <span class="font-label text-on-surface line-clamp-2 min-w-0 text-xs leading-tight tracking-[0.08em] uppercase">
     {label}
   </span>
-  {count ? <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">{groupNumber(Astro.locals.locale, count)}</span> : null}
+  {count ? (
+    <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">
+      {groupNumber(Astro.locals.locale, count)}
+    </span>
+  ) : null}
 </a>

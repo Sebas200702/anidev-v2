@@ -27,7 +27,8 @@ const {
   imageAlt,
 } = Astro.props as Props
 
-const absolute = (path: string) => new URL(path, `${config.baseUrl}/`).toString()
+const absolute = (path: string) =>
+  new URL(path, `${config.baseUrl}/`).toString()
 const canonicalUrl = absolute(url)
 const social = resolveSocialMeta({
   baseUrl: config.baseUrl,
@@ -51,22 +52,24 @@ const social = resolveSocialMeta({
   content="MMmywKMxZRfBscGxXQPHrZB_8q2Gre3c8Lb4VglQ3Lw"
 />
 
-{
-  noIndex && (
-    <meta
-      name="robots"
-      content={shouldFollowLinks ? 'noindex, follow' : 'noindex, nofollow'}
-    />
-  )
-}
+{noIndex && (
+  <meta
+    name="robots"
+    content={shouldFollowLinks ? 'noindex, follow' : 'noindex, nofollow'}
+  />
+)}
 {prevUrl && <link rel="prev" href={absolute(prevUrl)} />}
 {nextUrl && <link rel="next" href={absolute(nextUrl)} />}
 <meta name="description" content={description} />
 <meta property="og:site_name" content={social.siteName} />
 <meta property="og:image" content={social.image} />
 <meta property="og:image:alt" content={social.imageAlt} />
-{social.imageWidth && <meta property="og:image:width" content={String(social.imageWidth)} />}
-{social.imageHeight && <meta property="og:image:height" content={String(social.imageHeight)} />}
+{social.imageWidth && (
+  <meta property="og:image:width" content={String(social.imageWidth)} />
+)}
+{social.imageHeight && (
+  <meta property="og:image:height" content={String(social.imageHeight)} />
+)}
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
@@ -76,5 +79,8 @@ const social = resolveSocialMeta({
 <meta name="twitter:title" content={title} />
 <meta name="twitter:image" content={social.image} />
 <meta name="twitter:image:alt" content={social.imageAlt} />
-<meta http-equiv="Content-Security-Policy" content={META_CONTENT_SECURITY_POLICY} />
+<meta
+  http-equiv="Content-Security-Policy"
+  content={META_CONTENT_SECURITY_POLICY}
+/>
 {!noIndex && <link rel="canonical" href={canonicalUrl} />}

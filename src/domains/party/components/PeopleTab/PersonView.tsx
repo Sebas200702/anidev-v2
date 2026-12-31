@@ -36,7 +36,7 @@ function PersonSheet({
       <div className="bg-surface-raised border-border-strong flex max-h-[85dvh] flex-col border-t-2 px-4 pt-2.5 pb-5">
         <span
           aria-hidden="true"
-          className="bg-neutral-500 mx-auto mb-1.5 h-[3px] w-8 shrink-0"
+          className="mx-auto mb-1.5 h-[3px] w-8 shrink-0 bg-neutral-500"
         />
         <PersonPanel member={member} onBack={onBack} />
       </div>

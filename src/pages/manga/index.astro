@@ -49,7 +49,11 @@ try {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
 }
-const metadata = getLandingMetadata('/manga', config.baseUrl, Astro.locals.locale)
+const metadata = getLandingMetadata(
+  '/manga',
+  config.baseUrl,
+  Astro.locals.locale
+)
 ---
 
 <Base
@@ -59,11 +63,15 @@ const metadata = getLandingMetadata('/manga', config.baseUrl, Astro.locals.local
   imageUrl={config.baseImage}
 >
   {data?.hero.featured && (
-    <ImagePreload slot="head" url={data.hero.featured.imageUrl} sizes={PULLED_COVER_SIZES} widths={PULLED_COVER_WIDTHS} />
+    <ImagePreload
+      slot="head"
+      url={data.hero.featured.imageUrl}
+      sizes={PULLED_COVER_SIZES}
+      widths={PULLED_COVER_WIDTHS}
+    />
   )}
-  {
-    data ? (
-      <>
+  {data ? (
+    <>
       <div class="flex flex-col gap-14 py-6 pb-14">
         <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
           <MangaLandingHero {...data.hero} />
@@ -80,13 +88,12 @@ const metadata = getLandingMetadata('/manga', config.baseUrl, Astro.locals.local
         </div>
       </div>
       <MangaCta items={shelf} />
-      </>
-    ) : (
-      <ServiceUnavailable
-        title={t('We could not load manga right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    )
-  }
+    </>
+  ) : (
+    <ServiceUnavailable
+      title={t('We could not load manga right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  )}
 </Base>

@@ -27,15 +27,32 @@ const look = isEditable && [EDITABLE, 'max-w-[40rem]']
 ---
 
 {piece.type === 'paragraph' && (
-  <p class:list={[isLede && 'text-xl leading-8', look]} {...edit(t('Paragraph'))}>{isEditable ? <ReviewText text={piece.text} doubts={doubts} /> : piece.text}</p>
+  <p
+    class:list={[isLede && 'text-xl leading-8', look]}
+    {...edit(t('Paragraph'))}
+  >
+    {isEditable ? <ReviewText text={piece.text} doubts={doubts} /> : piece.text}
+  </p>
 )}
 {piece.type === 'heading' && (
-  <h2 class:list={['font-heading text-22 mt-4 leading-tight font-bold', look]} {...edit(t('Subheading'))}>{isEditable ? <ReviewText text={piece.text} doubts={doubts} /> : piece.text}</h2>
+  <h2
+    class:list={['font-heading text-22 mt-4 leading-tight font-bold', look]}
+    {...edit(t('Subheading'))}
+  >
+    {isEditable ? <ReviewText text={piece.text} doubts={doubts} /> : piece.text}
+  </h2>
 )}
 {piece.type === 'list' && (
-  <ul class:list={['marker:text-brand-300 flex list-disc flex-col gap-1.5 pl-5', isEditable && 'max-w-[40rem]']}>
+  <ul
+    class:list={[
+      'marker:text-brand-300 flex list-disc flex-col gap-1.5 pl-5',
+      isEditable && 'max-w-[40rem]',
+    ]}
+  >
     {piece.items.map((item) => (
-      <li class:list={[isEditable && EDITABLE]} {...edit(t('List item'))}>{isEditable ? <ReviewText text={item} doubts={doubts} /> : item}</li>
+      <li class:list={[isEditable && EDITABLE]} {...edit(t('List item'))}>
+        {isEditable ? <ReviewText text={item} doubts={doubts} /> : item}
+      </li>
     ))}
   </ul>
 )}

@@ -42,8 +42,7 @@
   height: 14.75cqmin;
   background: var(--color-brand-400);
   opacity: 0.6;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -2 76 56' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 45 21 6l18 39M8.5 33h25' stroke-width='10'/%3E%3Cpath d='m27 10 15 15-15 15M48 45h16' stroke-width='7'/%3E%3C/svg%3E")
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -2 76 56' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 45 21 6l18 39M8.5 33h25' stroke-width='10'/%3E%3Cpath d='m27 10 15 15-15 15M48 45h16' stroke-width='7'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
 

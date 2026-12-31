@@ -19,15 +19,8 @@ import type { OnboardingProfileProps as Props } from './types'
 
 const t = translator(Astro.locals.locale)
 
-const {
-  userId,
-  hasProfile,
-  identity,
-  images,
-  joined,
-  canUpload,
-  links,
-} = Astro.props as Props
+const { userId, hasProfile, identity, images, joined, canUpload, links } =
+  Astro.props as Props
 ---
 
 <div
@@ -40,9 +33,7 @@ const {
   <ProfilePreview images={images} name={identity.name} joined={joined} />
   <ImagePicker kind="avatar" canUpload={canUpload} />
   <ImagePicker kind="banner" canUpload={canUpload} />
-  <div
-    class="mx-auto w-full max-w-118 px-5 pt-6.5 pb-10 lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-10 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
-  >
+  <div class="mx-auto w-full max-w-118 px-5 pt-6.5 pb-10 lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-10 lg:*:mx-auto lg:*:w-full lg:*:max-w-98">
     <a
       href="/"
       class="font-heading focus-visible:outline-focus rounded-editorial mb-8 hidden items-center gap-2.5 text-22 leading-none font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 lg:flex"

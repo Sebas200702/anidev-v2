@@ -21,7 +21,7 @@ const P = 0x8000000000000000n | 0b1010n // top bit set
 const D = 0x00ff00ff00ff00ffn
 
 describe.skipIf(!enabled)('imageHashRepository (integration)', () => {
-  let repo: typeof import('@search/repositories/image-hash')['imageHashRepository']
+  let repo: (typeof import('@search/repositories/image-hash'))['imageHashRepository']
   let pool: PoolType
   const media: Record<string, number> = {}
 

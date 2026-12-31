@@ -524,15 +524,16 @@ jobs:
           fi
 
       # The release commit is pushed with [skip ci], so CI never checks it:
-      # format what it writes with the repo's pinned Biome, or the next PR
+      # format what it writes with the repo's formatter, or the next PR
       # merged with master fails the gate on CHANGELOG.md.
-      - name: Format the release files with Biome
+      - name: Format the release files
         if: steps.write-back.outputs.changed == 'true'
         run: |
           set -euo pipefail
           bun install --frozen-lockfile --ignore-scripts
-          ./node_modules/.bin/biome format --write CHANGELOG.md package.json
-          ./node_modules/.bin/biome check CHANGELOG.md package.json
+          # CHANGELOG.md is prose, outside the formatter (.prettierignore).
+          bun fmt --no-script package.json
+          bun fmt --no-script --check package.json
 
       - name: Commit and push the release to master
         if: steps.write-back.outputs.changed == 'true'

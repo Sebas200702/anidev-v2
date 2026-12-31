@@ -26,7 +26,10 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolved.location, Astro.url.search),
+    301
+  )
 }
 Astro.response.status = 503
 Astro.response.headers.set('Retry-After', String(INFRA_RETRY_AFTER_SECONDS))

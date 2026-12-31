@@ -24,10 +24,10 @@ const EPISODE = 999_003_801
 describe.skipIf(!enabled)('media repositories (integration)', () => {
   let pool: PgPool
   let repos: {
-    anime: typeof import('@media/repositories/anime-media')['animeMediaRepository']
-    character: typeof import('@media/repositories/character-media')['characterMediaRepository']
-    episode: typeof import('@media/repositories/episode-media')['episodeMediaRepository']
-    staff: typeof import('@media/repositories/staff-media')['staffMediaRepository']
+    anime: (typeof import('@media/repositories/anime-media'))['animeMediaRepository']
+    character: (typeof import('@media/repositories/character-media'))['characterMediaRepository']
+    episode: (typeof import('@media/repositories/episode-media'))['episodeMediaRepository']
+    staff: (typeof import('@media/repositories/staff-media'))['staffMediaRepository']
   }
 
   beforeAll(async () => {

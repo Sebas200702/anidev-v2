@@ -12,18 +12,14 @@ vi.mock('@config/env', () => ({
 }))
 
 const { PgDialect } = await import('drizzle-orm/pg-core')
-const { keptArtistSql, previewArtistIdSql } = await import(
-  '@music/repositories/artist-merge/sql'
-)
-const { artistPickSql } = await import(
-  '@search/repositories/home-trending/sql-people'
-)
-const { artistPreviewSql } = await import(
-  '@search/repositories/search-preview/sql-people'
-)
-const { artistFrom } = await import(
-  '@seo/repositories/sitemap-entities/sources'
-)
+const { keptArtistSql, previewArtistIdSql } =
+  await import('@music/repositories/artist-merge/sql')
+const { artistPickSql } =
+  await import('@search/repositories/home-trending/sql-people')
+const { artistPreviewSql } =
+  await import('@search/repositories/search-preview/sql-people')
+const { artistFrom } =
+  await import('@seo/repositories/sitemap-entities/sources')
 
 const text = (
   query: Parameters<InstanceType<typeof PgDialect>['sqlToQuery']>[0]

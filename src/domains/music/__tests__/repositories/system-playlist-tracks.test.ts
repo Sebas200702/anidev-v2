@@ -30,9 +30,8 @@ const awaitedQueue = (results: unknown[]) => () => {
 }
 const { POPULAR_MIN_PLAYED_TRACKS } = await import('@music/play-constants')
 const { musicVersion } = await import('@db/schemas/music')
-const { systemPlaylistTracksRepository, playableTrackFilter } = await import(
-  '@music/repositories/system-playlist-tracks'
-)
+const { systemPlaylistTracksRepository, playableTrackFilter } =
+  await import('@music/repositories/system-playlist-tracks')
 
 describe('system-playlist-tracks repository', () => {
   it('lists tracks that have a theme version (files resolve on demand)', () => {

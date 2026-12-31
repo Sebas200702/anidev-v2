@@ -14,17 +14,29 @@ const SONGS = [
 ---
 
 <div class="absolute inset-0 flex items-center justify-center gap-4 px-4 md:gap-6 md:px-7">
-  {
-    SONGS.map(({ title, artist, art }, index) => (
-      <div class:list={['w-20 shrink-0 text-center md:w-40', index === 1 && 'order-last']}>
-        <Picture imageUrl={art} alt="" imageStyles="aspect-square w-full rounded-md" />
-        <b class="mt-2 block truncate">{title}</b>
-        <span class="text-on-surface-muted block truncate text-sm">{artist}</span>
-      </div>
-    ))
-  }
+  {SONGS.map(({ title, artist, art }, index) => (
+    <div
+      class:list={[
+        'w-20 shrink-0 text-center md:w-40',
+        index === 1 && 'order-last',
+      ]}
+    >
+      <Picture
+        imageUrl={art}
+        alt=""
+        imageStyles="aspect-square w-full rounded-md"
+      />
+      <b class="mt-2 block truncate">{title}</b>
+      <span class="text-on-surface-muted block truncate text-sm">{artist}</span>
+    </div>
+  ))}
   <div class="min-w-0 max-w-120 flex-1">
-    <svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true" class="h-28 w-full">
+    <svg
+      viewBox="0 0 320 56"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      class="h-28 w-full"
+    >
       <path data-preview-fade="out" class="fill-brand-500/85"></path>
       <path data-preview-fade="in" class="fill-brand-300/50"></path>
     </svg>

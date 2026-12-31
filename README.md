@@ -52,7 +52,7 @@ domain table).
 
 - **Shipped**: auth (email/password, Google), catalog and advanced search, anime and manga entity pages with tabs, manga reader, music with synchronized lyrics and playlists, the unified media player, user onboarding, preferences, lists and watch progress, on-demand streaming behind a signed `/api/stream` proxy, image proxy, rate limiting, CSP, `Server-Timing`, anonymous HTML edge cache.
 - **AniParty (`party-rooms`) backend**: complete. Spec: [`docs/specs/party/`](docs/specs/party/spec.md); player contract: [`player-contract.md`](docs/specs/party/player-contract.md).
-- **Infra and quality**: self-hosted PostgreSQL, Dragonfly, Rustrak and optional MinIO; Vitest unit + real-Postgres integration + Playwright E2E, CI gate, SemVer releases.
+- **Infra and quality**: self-hosted PostgreSQL, Dragonfly, Rustrak and optional MinIO; `bun test` unit + real-Postgres integration + Playwright E2E, CI gate, SemVer releases.
 - **To build**: AniParty UI, anime recommendations, Schedule, public profile and own-lists pages, MAL/AniList import UI, social layer, notifications, PWA/offline, i18n.
 
 <details>
@@ -68,7 +68,7 @@ domain table).
 - **Image optimization**: resize / WebP · AVIF / quality via Sharp.
 - **Redis caching**: fast API responses with configurable TTL.
 - **Robust error handling**: AppError, HTTP mapping, security headers.
-- **Code quality**: Biome + Prettier + Vitest (TDD).
+- **Code quality**: `bun lint` + `bun fmt` + `bun test` (TDD).
 
 </details>
 
@@ -82,7 +82,7 @@ domain table).
 - **Monitoring**: Rustrak (self-hosted, Sentry-SDK compatible; no-ops when DSN unset)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite` plugin)
 - **Validation / Logging**: Zod 4, Pino (`LOG_LEVEL`)
-- **Quality**: Biome format+lint, Prettier (`*.astro`), Vitest (`@vitest/coverage-v8`)
+- **Quality**: `bun lint`, `bun fmt`, `bun check`, `bun test` 
 
 <h2 id="quick-start"><img src="./docs/readme/heading-quick-start.svg" alt="Quick start" width="880"></h2>
 
@@ -142,13 +142,12 @@ Dragonfly + Rustrak) run `docker compose up -d` and copy `.env.local.example`
 | `bun run dev`                                           | Astro dev server                                                                                      |
 | `bun run build`                                         | Production build (Bun server, `dist/server/entry.mjs`)                                                |
 | `bun run preview`                                       | Run the built output locally                                                                          |
-| `bun run format`                                        | Biome format (excludes `.astro`)                                                                      |
-| `bun run format:astro`                                  | Prettier on `.astro`                                                                                  |
-| `bun run check`                                         | Biome lint + format check                                                                             |
-| `bun run check:write`                                   | Biome lint + safe fixes                                                                               |
-| `bun run check:types`                                   | TS 7 typecheck of `.ts` + `.astro` (`tsc` + `@astrojs/ts-content-mapper`)                             |
+| `bun run format` | `bun fmt` (`.astro` through `prettier-plugin-astro`) |
+| `bun run check` | `bun lint` + format check + conventions |
+| `bun run check:write` | `bun lint` safe fixes |
+| `bun run check:types` | `bun check` over `.ts` + `.astro` |
 | `bun run astro sync`                                    | Regenerate `.astro/types.d.ts`                                                                        |
-| `bun run test` / `test:watch` / `test:coverage`         | Vitest                                                                                                |
+| `bun run test` / `test:watch` / `test:coverage` | `bun test` |
 | `bun run test:integration`                              | Integration specs against a real Postgres (`RUN_DB_TESTS=1`; needs the docker stack + migrate + seed) |
 | `bun run test:e2e` / `test:e2e:ui` / `test:e2e:install` | Playwright E2E (API + browser)                                                                        |
 | `bun run db:seed:e2e`                                   | Seed the deterministic rows E2E asserts against                                                       |
@@ -161,7 +160,7 @@ Organic Driven Development (ODD). Every request enters ODD automatically:
 CLOSE`. Large authorized work is tracked in `odd/tasks/<feature>.md` (header,
 `## Specs` quoting the user verbatim, `## Tasks`, `## Log`) plus a visible todo
 list and work-unit commits (~400 changed lines) on a feature branch. Committed
-behavior is documented under `docs/specs/` per capability; code + Vitest/Playwright
+behavior is documented under `docs/specs/` per capability; code + unit and Playwright
 tests are the executable truth.
 
 A universal lifecycle (`.opencode/skills/development-lifecycle`) applies to **all
@@ -179,11 +178,11 @@ Run these in order before a PR:
 bun run format → bun run check → bun run check:types → bun run test → bun run test:coverage → bun run build
 ```
 
-- **format**: Biome auto-formats on commit; the gate verifies consistency. `ci.yml` does not run `format` itself, so run `bun run format` locally before pushing to keep CI green.
-- **Testing**: TDD-first with Vitest. Tests live under `src/**/__tests__/`,
+- **format**: `ci.yml` checks formatting and does not write it, so run `bun run format` locally before pushing.
+- **Testing**: TDD-first with `bun test`. Tests live under `src/**/__tests__/`,
   mirroring the layer under test. Modules importing `src/config/env.ts` must mock
   it via `vi.mock('@config/env')` (the runner doesn't load `.env`).
-- Coverage runs through Vitest (`@vitest/coverage-v8`, scoped via `include`).
+- Coverage: `bun test --coverage`, with total minimums in `scripts/test/coverage-gate.ts`.
 
 <h2 id="architecture"><img src="./docs/readme/heading-architecture.svg" alt="Architecture" width="880"></h2>
 

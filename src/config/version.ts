@@ -5,7 +5,7 @@
  *
  * @remarks
  * The value is injected at build/test time through Vite `define`
- * (`__APP_VERSION__` in `astro.config.mjs` and `vitest.config.ts`), so source
+ * (`__APP_VERSION__` in `astro.config.mjs` and `scripts/test/preload.ts`), so source
  * files never import `package.json` through a relative path.
  *
  * @see {@link module:config/env} for runtime environment validation

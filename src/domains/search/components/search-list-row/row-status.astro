@@ -23,14 +23,12 @@ const words = serverWords(Astro.locals.locale)
 const parts = getStatusChipParts(status)
 ---
 
-{
-  parts && (
-    <span class="card-meta card-status" data-status={parts.status}>
-      <span aria-hidden="true" class={getStatusMarkClass(parts)}>
-        {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
-      </span>
-      {words.value(parts.label)}
-      {hasMore && <span>·</span>}
+{parts && (
+  <span class="card-meta card-status" data-status={parts.status}>
+    <span aria-hidden="true" class={getStatusMarkClass(parts)}>
+      {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
     </span>
-  )
-}
+    {words.value(parts.label)}
+    {hasMore && <span>·</span>}
+  </span>
+)}

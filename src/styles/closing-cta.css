@@ -7,9 +7,8 @@
   overflow-x: clip;
   padding-top: 16px;
   color: var(--color-on-surface);
-  background:
-    linear-gradient(var(--cta-ground), var(--cta-ground)) bottom / 100%
-    calc(100% - 16px) no-repeat;
+  background: linear-gradient(var(--cta-ground), var(--cta-ground)) bottom /
+    100% calc(100% - 16px) no-repeat;
 
   &[data-tone="neutral"] {
     --cta-ground: var(--color-surface-raised);
@@ -78,8 +77,7 @@
 /* A face-down card. */
 .cta-back {
   border: 3px solid var(--color-brand-700);
-  background:
-    repeating-conic-gradient(
+  background: repeating-conic-gradient(
       var(--color-brand-950) 0 25%,
       var(--color-brand-900) 0 50%
     )
@@ -113,6 +111,5 @@
 /* The home's closing CTA stays last, even with an order saved before it was
    fixed. */
 [data-home-section="search-cta"] {
-  /* biome-ignore lint/complexity/noImportantStyles: a saved order writes its own `order` later in the cascade. */
   order: 99 !important;
 }

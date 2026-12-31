@@ -9,7 +9,16 @@ import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toSizedMediaUrl } from '@utils/media-variant'
 import type { WelcomeArtProps as Props } from './types'
 
-const { src, alt, width, height, sizes, isLead = false, fit = 'object-cover', class: className } = Astro.props as Props
+const {
+  src,
+  alt,
+  width,
+  height,
+  sizes,
+  isLead = false,
+  fit = 'object-cover',
+  class: className,
+} = Astro.props as Props
 ---
 
 <span class:list={['wl-px', className]}>

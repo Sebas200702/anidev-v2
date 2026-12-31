@@ -49,7 +49,9 @@ const summary = summarizeItems(characters, limit, phoneLimit)
 const { total, hasMore } = summary
 const isFull = limit === undefined
 const isRow = !isFull && limit <= 4
-const cast = isFull ? getCastPage(characters, Astro.url.searchParams) : undefined
+const cast = isFull
+  ? getCastPage(characters, Astro.url.searchParams)
+  : undefined
 const shown = cast?.shown ?? summary.shown
 const languages = cast
   ? cast.languages
@@ -74,33 +76,63 @@ const catalog = catalogDictionary(Astro.locals.locale)
   defaultView="grid"
 >
   <div data-cast class="@container flex flex-col gap-5">
-    {
-      cast && languages.length > 1 && (
-        <nav aria-label={t('Voice language')} class="flex flex-wrap gap-2">
-          {languages.map(({ id, label, count }) => (
-            <a
-              href={buildCastHref(cast.page, id)}
-              data-astro-history="replace"
-              aria-current={id === language?.id ? 'true' : undefined}
-              class:list={[CAST_CHIP_CLASS, id === language?.id && 'border-editorial-accent bg-editorial-accent text-on-brand hover:text-on-brand']}
+    {cast && languages.length > 1 && (
+      <nav aria-label={t('Voice language')} class="flex flex-wrap gap-2">
+        {languages.map(({ id, label, count }) => (
+          <a
+            href={buildCastHref(cast.page, id)}
+            data-astro-history="replace"
+            aria-current={id === language?.id ? 'true' : undefined}
+            class:list={[
+              CAST_CHIP_CLASS,
+              id === language?.id &&
+                'border-editorial-accent bg-editorial-accent text-on-brand hover:text-on-brand',
+            ]}
+          >
+            {catalogLabel(catalog, label)}
+            <span
+              class:list={[
+                'ml-1 font-normal',
+                id === language?.id
+                  ? 'text-on-brand/80'
+                  : 'text-on-surface-subtle',
+              ]}
             >
-              {catalogLabel(catalog, label)}
-              <span class:list={['ml-1 font-normal', id === language?.id ? 'text-on-brand/80' : 'text-on-surface-subtle']}>{count}</span>
-            </a>
-          ))}
-        </nav>
-      )
-    }
-    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid(isRow ? 'row' : 'cast', isFull), getPhoneHideClass(phoneLimit)]}>
-      {
-        shown.map((character) => (
-          <CastCard character={character} languages={voiced} />
-        ))
-      }
+              {count}
+            </span>
+          </a>
+        ))}
+      </nav>
+    )}
+    <ul
+      data-view="grid"
+      class:list={[
+        'grid gap-x-4 gap-y-6',
+        getDetailCardGrid(isRow ? 'row' : 'cast', isFull),
+        getPhoneHideClass(phoneLimit),
+      ]}
+    >
+      {shown.map((character) => (
+        <CastCard character={character} languages={voiced} />
+      ))}
     </ul>
-    <ul data-view="list" class:list={['divide-border flex flex-col divide-y', getPhoneHideClass(phoneLimit)]}>
-      {shown.map((character) => <CastRow character={character} languages={voiced} />)}
+    <ul
+      data-view="list"
+      class:list={[
+        'divide-border flex flex-col divide-y',
+        getPhoneHideClass(phoneLimit),
+      ]}
+    >
+      {shown.map((character) => (
+        <CastRow character={character} languages={voiced} />
+      ))}
     </ul>
-    {cast && <CastPagination page={cast.page} pageCount={cast.pageCount} language={linked} />}
+    {cast && (
+      <CastPagination
+        page={cast.page}
+        pageCount={cast.pageCount}
+        language={linked}
+      />
+    )}
   </div>
 </DetailSection>

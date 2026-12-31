@@ -6,7 +6,16 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
-import { IconAlertTriangle, IconArrowRight, IconCake, IconCheck, IconGenderBigender, IconGenderFemale, IconGenderMale, IconUser } from '@components/icon/icons'
+import {
+  IconAlertTriangle,
+  IconArrowRight,
+  IconCake,
+  IconCheck,
+  IconGenderBigender,
+  IconGenderFemale,
+  IconGenderMale,
+  IconUser,
+} from '@components/icon/icons'
 import { ChoiceOption } from '@components/choice-option'
 import { FormAlert } from '@components/form-alert'
 import { SubmitButton } from '@components/submit-button'
@@ -30,7 +39,12 @@ const GENDERS = [
 ] as const
 ---
 
-<form method="post" novalidate class="group/form mt-6 flex flex-col gap-5" data-profile-form>
+<form
+  method="post"
+  novalidate
+  class="group/form mt-6 flex flex-col gap-5"
+  data-profile-form
+>
   <FormAlert />
   <TextField
     id="profile-name"
@@ -59,26 +73,26 @@ const GENDERS = [
     data-state="idle"
     aria-describedby="profile-gender-error"
   >
-    <legend
-      class="font-label text-on-surface-muted mb-2 text-11 leading-tight tracking-[0.18em] uppercase"
-    >
+    <legend class="font-label text-on-surface-muted mb-2 text-11 leading-tight tracking-[0.18em] uppercase">
       {t('Gender')}
     </legend>
     <div class="grid grid-cols-3 gap-2.5">
-      {
-        GENDERS.map(({ value, label, icon }) => (
-          <ChoiceOption
-            name="gender"
-            value={value}
-            label={t(label)}
-            icon={icon}
-            isChecked={identity.gender === value}
-          />
-        ))
-      }
+      {GENDERS.map(({ value, label, icon }) => (
+        <ChoiceOption
+          name="gender"
+          value={value}
+          label={t(label)}
+          icon={icon}
+          isChecked={identity.gender === value}
+        />
+      ))}
     </div>
     <p class="mt-2 hidden items-center gap-2 text-sm group-data-[state=error]/field:flex">
-      <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-danger size-4 shrink-0" />
+      <Icon
+        icon={IconAlertTriangle}
+        aria-hidden="true"
+        class="text-danger size-4 shrink-0"
+      />
       <span id="profile-gender-error" data-field-error></span>
     </p>
   </fieldset>

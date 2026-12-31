@@ -18,15 +18,37 @@ const { day, time } = describeSlot(at, JST_ZONE)
 ---
 
 <li class="w-22 shrink-0 lg:w-46">
-  <a href={href} data-week-pick={malId} data-at={at} data-title={title} data-image={posterUrl} class="group focus-visible:outline-focus flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2">
+  <a
+    href={href}
+    data-week-pick={malId}
+    data-at={at}
+    data-title={title}
+    data-image={posterUrl}
+    class="group focus-visible:outline-focus flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+  >
     <span class="relative block aspect-2/3 overflow-hidden group-aria-pressed:border-3 group-aria-pressed:border-neutral-50">
-      <Picture imageUrl={posterUrl} alt="" width={240} height={360} sizes="(min-width: 1024px) 184px, 88px" widths={[120, 240, 360]} imageStyles="size-full object-cover" />
-      <span aria-hidden="true" class="bg-surface text-on-surface absolute top-0 right-0 grid size-8 place-items-center group-aria-pressed:bg-neutral-50 group-aria-pressed:text-brand-800 lg:size-10">
+      <Picture
+        imageUrl={posterUrl}
+        alt=""
+        width={240}
+        height={360}
+        sizes="(min-width: 1024px) 184px, 88px"
+        widths={[120, 240, 360]}
+        imageStyles="size-full object-cover"
+      />
+      <span
+        aria-hidden="true"
+        class="bg-surface text-on-surface absolute top-0 right-0 grid size-8 place-items-center group-aria-pressed:bg-neutral-50 group-aria-pressed:text-brand-800 lg:size-10"
+      >
         <Icon icon={IconPlus} class="size-4 group-aria-pressed:hidden" />
         <Icon icon={IconCheck} class="hidden size-4 group-aria-pressed:block" />
       </span>
     </span>
-    <span class="font-heading truncate text-xs font-bold lg:text-sm">{title}</span>
-    <span data-pick-time class="font-label text-11 uppercase">{t(DAY_LABELS[day])} {time}</span>
+    <span class="font-heading truncate text-xs font-bold lg:text-sm">
+      {title}
+    </span>
+    <span data-pick-time class="font-label text-11 uppercase">
+      {t(DAY_LABELS[day])} {time}
+    </span>
   </a>
 </li>

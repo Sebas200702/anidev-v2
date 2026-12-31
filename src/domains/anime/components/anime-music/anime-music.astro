@@ -20,7 +20,10 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { DetailSection } from '@anime/components/detail-section'
-import { getDetailCardGrid, summarizeItems } from '@anime/utils/anime-detail-tab'
+import {
+  getDetailCardGrid,
+  summarizeItems,
+} from '@anime/utils/anime-detail-tab'
 import type { AnimeFullDetails } from '@anime/types'
 import { SearchSongCard } from '@search/components/search-song-card'
 import { SearchSongTile } from '@search/components/search-song-tile'
@@ -35,7 +38,10 @@ interface Props {
 }
 
 const { music, limit, viewAllHref } = Astro.props as Props
-const { shown, total, hasMore } = summarizeItems(buildMusicRows(music, Astro.locals.locale), limit)
+const { shown, total, hasMore } = summarizeItems(
+  buildMusicRows(music, Astro.locals.locale),
+  limit
+)
 const isFull = limit === undefined
 const columns = isFull
   ? 'grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]'
@@ -48,18 +54,20 @@ const t = translator(Astro.locals.locale)
   title={t('Openings & endings')}
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={t('View all {count}', { count: total })}
-  count={isFull ? `${music.openings.length} OP · ${music.endings.length} ED` : undefined}
+  count={
+    isFull
+      ? `${music.openings.length} OP · ${music.endings.length} ED`
+      : undefined
+  }
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
   <ul data-view="list" class="divide-y divide-neutral-800">
-    {
-      shown.map((row) => (
-        <li class="min-w-0">
-          <SearchSongCard row={row} />
-        </li>
-      ))
-    }
+    {shown.map((row) => (
+      <li class="min-w-0">
+        <SearchSongCard row={row} />
+      </li>
+    ))}
   </ul>
   <div data-view="grid" class="@container">
     <ul class:list={['grid gap-4', columns]}>

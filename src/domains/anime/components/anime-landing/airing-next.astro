@@ -28,33 +28,82 @@ const { slots, now } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 ---
 
-<section data-airing-next aria-labelledby="airing-next" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="airing-next" title={t('Airing next')} kanji="放送" viewAllHref="/calendar" viewAllVariant="text" viewAllLabel={t('Full calendar')} />
+<section
+  data-airing-next
+  aria-labelledby="airing-next"
+  class="flex min-w-0 flex-col gap-4"
+>
+  <SectionHeading
+    headingId="airing-next"
+    title={t('Airing next')}
+    kanji="放送"
+    viewAllHref="/calendar"
+    viewAllVariant="text"
+    viewAllLabel={t('Full calendar')}
+  />
   <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
     <div class="min-w-0">
-      <p data-airing-zone class="plate-label mb-2">{t('Times in Japan time (JST)')}</p>
-      <p data-airing-empty class="text-on-surface-muted text-sm" hidden={slots.length > 0}>{t('No upcoming episode is known.')}</p>
-      <ol class="grid content-start gap-x-8 md:grid-flow-col md:grid-cols-2 md:grid-rows-3" hidden={slots.length === 0}>
-        {
-          slots.map((slot, index) => (
-            <li class="border-border border-b" data-at={slot.at} hidden={index >= AIRING_SHOWN}>
-              <CardRow title={slot.title} href={buildCatalogHref('anime', slot.malId, slot.title)} arrow>
-                <Picture slot="thumb" imageUrl={toSizedMediaUrl(slot.imageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={toLqipUrl(slot.imageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" widths={MEDIA_THUMB_WIDTHS} />
-                <span slot="under" class="card-meta">
-                  <time datetime={new Date(slot.at).toISOString()}>{formatClock(zonedParts(slot.at, JST_ZONE).minutes)}</time>
-                  {' · '}
-                  <span data-airing-day>{dayLabel(slot.at, now, JST_ZONE)}</span>
-                  {` · ${[slot.type && localizeValue(Astro.locals.locale, slot.type), slot.score != null && localizeNumber(Astro.locals.locale, slot.score.toFixed(2))].filter(Boolean).join(' · ')}`}
-                </span>
-              </CardRow>
-            </li>
-          ))
-        }
+      <p data-airing-zone class="plate-label mb-2">
+        {t('Times in Japan time (JST)')}
+      </p>
+      <p
+        data-airing-empty
+        class="text-on-surface-muted text-sm"
+        hidden={slots.length > 0}
+      >
+        {t('No upcoming episode is known.')}
+      </p>
+      <ol
+        class="grid content-start gap-x-8 md:grid-flow-col md:grid-cols-2 md:grid-rows-3"
+        hidden={slots.length === 0}
+      >
+        {slots.map((slot, index) => (
+          <li
+            class="border-border border-b"
+            data-at={slot.at}
+            hidden={index >= AIRING_SHOWN}
+          >
+            <CardRow
+              title={slot.title}
+              href={buildCatalogHref('anime', slot.malId, slot.title)}
+              arrow
+            >
+              <Picture
+                slot="thumb"
+                imageUrl={toSizedMediaUrl(slot.imageUrl, MEDIA_THUMB_WIDTHS[0])}
+                smallImageUrl={toLqipUrl(slot.imageUrl)}
+                alt=""
+                imageStyles="size-full object-cover"
+                width={40}
+                height={56}
+                sizes="40px"
+                widths={MEDIA_THUMB_WIDTHS}
+              />
+              <span slot="under" class="card-meta">
+                <time datetime={new Date(slot.at).toISOString()}>
+                  {formatClock(zonedParts(slot.at, JST_ZONE).minutes)}
+                </time>
+                {' · '}
+                <span data-airing-day>{dayLabel(slot.at, now, JST_ZONE)}</span>
+                {` · ${[slot.type && localizeValue(Astro.locals.locale, slot.type), slot.score != null && localizeNumber(Astro.locals.locale, slot.score.toFixed(2))].filter(Boolean).join(' · ')}`}
+              </span>
+            </CardRow>
+          </li>
+        ))}
       </ol>
     </div>
-    <PixelSceneFile name="anime-landing" class="w-62 justify-self-center max-lg:order-first sm:w-93" />
+    <PixelSceneFile
+      name="anime-landing"
+      class="w-62 justify-self-center max-lg:order-first sm:w-93"
+    />
   </div>
-  <SectionViewAll title={t('Airing next')} href="/calendar" label={t('Full calendar')} placement="below" variant="text" />
+  <SectionViewAll
+    title={t('Airing next')}
+    href="/calendar"
+    label={t('Full calendar')}
+    placement="below"
+    variant="text"
+  />
 </section>
 
 <script>

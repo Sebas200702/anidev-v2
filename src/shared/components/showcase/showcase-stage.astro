@@ -31,28 +31,39 @@ const cap = SHOWCASE_WIDTHS.find((item) => item.id === width)?.capClass
 const live = !entry.renderedByShell && Component
 ---
 
-<section class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col overflow-hidden border" aria-label={t('{title} preview', { title: entry.title })}>
-  {
-    live && (
-      <div class="border-border flex flex-col gap-3 border-b p-3">
-        <ShowcaseToolbar params={params} activeWidth={width} />
-        {entry.presets && entry.presets.length > 0 && (
-          <ShowcasePresets slug={entry.slug} presets={entry.presets} params={params} />
-        )}
-      </div>
-    )
-  }
+<section
+  class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col overflow-hidden border"
+  aria-label={t('{title} preview', { title: entry.title })}
+>
+  {live && (
+    <div class="border-border flex flex-col gap-3 border-b p-3">
+      <ShowcaseToolbar params={params} activeWidth={width} />
+      {entry.presets && entry.presets.length > 0 && (
+        <ShowcasePresets
+          slug={entry.slug}
+          presets={entry.presets}
+          params={params}
+        />
+      )}
+    </div>
+  )}
   <div class="sc-canvas flex min-h-105 flex-1 flex-col overflow-x-auto px-4 py-7">
-    {
-      live ? (
-        <div class:list={['m-auto w-full transition-[max-width] motion-reduce:transition-none [&>*]:mx-auto', cap, entry.stageClass]}>
-          <Component {...props} />
-        </div>
-      ) : (
-        <p class="text-on-surface-muted m-auto max-w-prose text-center text-sm">
-          {t("This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark.")}
-        </p>
-      )
-    }
+    {live ? (
+      <div
+        class:list={[
+          'm-auto w-full transition-[max-width] motion-reduce:transition-none [&>*]:mx-auto',
+          cap,
+          entry.stageClass,
+        ]}
+      >
+        <Component {...props} />
+      </div>
+    ) : (
+      <p class="text-on-surface-muted m-auto max-w-prose text-center text-sm">
+        {t(
+          "This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark."
+        )}
+      </p>
+    )}
   </div>
 </section>

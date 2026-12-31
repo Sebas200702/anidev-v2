@@ -26,7 +26,7 @@ const users = (pattern: RegExp): string[] =>
         .split('\n')
         .some((line) => !/^\s*(\*|\/\/|\/\*)/.test(line) && pattern.test(line))
     )
-    .map((path) => relative(root, join(root, path)))
+    .map((path) => relative(root, join(root, path)).replaceAll('\\', '/'))
     .sort()
 
 describe('person_tmdb isolation', () => {

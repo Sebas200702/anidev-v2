@@ -27,9 +27,8 @@ vi.mock('drizzle-orm', async (orig) => ({
 }))
 
 const { userListRepository } = await import('@user/repositories/user-list')
-const { watchProgressRepository } = await import(
-  '@user/repositories/watch-progress'
-)
+const { watchProgressRepository } =
+  await import('@user/repositories/watch-progress')
 
 const listRow = {
   userId: 'u1',

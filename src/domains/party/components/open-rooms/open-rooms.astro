@@ -26,45 +26,73 @@ const rooms = await Astro.props.rooms
 const count = rooms?.length ?? 0
 ---
 
-<section id="rooms" aria-labelledby="party-rooms" data-view-root="grid" class="scroll-mt-24">
-  <SectionHeading variant="lobby" headingId="party-rooms" title={t('Open rooms')} kanji="公開">
-    {count > 0 && <span slot="meta" class="plate-label">{t('{count} live', { count })}</span>}
+<section
+  id="rooms"
+  aria-labelledby="party-rooms"
+  data-view-root="grid"
+  class="scroll-mt-24"
+>
+  <SectionHeading
+    variant="lobby"
+    headingId="party-rooms"
+    title={t('Open rooms')}
+    kanji="公開"
+  >
+    {count > 0 && (
+      <span slot="meta" class="plate-label">
+        {t('{count} live', { count })}
+      </span>
+    )}
     {count > 0 && <ViewSwitch slot="tools" name="party-rooms-view" />}
   </SectionHeading>
-  {
-    rooms && count > 0 ? (
-      <Fragment>
-        <ul data-view="grid" class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
-          {rooms.map((room) => (
-            <li data-room-code={room.code} class="flex min-w-0">
-              <RoomCard room={room} />
-            </li>
-          ))}
-        </ul>
-        <ul data-view="list" class="divide-border border-border flex flex-col divide-y border-b pt-3">
-          {rooms.map((room) => (
-            <li data-room-code={room.code} class="min-w-0">
-              <RoomRow room={room} />
-            </li>
-          ))}
-        </ul>
-      </Fragment>
-    ) : (
-      <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
-        <p class="font-heading text-lg font-bold">
-          {rooms ? t('No open rooms right now') : t('The rooms could not be loaded')}
-        </p>
-        <p class="text-on-surface-muted max-w-[52ch] text-sm">
-          {rooms
-            ? t('Open a public one and it shows up here for everybody. Rooms with a code work too.')
-            : t('You can still create one or go in with a code. Reload to try again.')}
-        </p>
-        <button type="button" data-modal-open={Astro.props.createModalId} class="button-secondary min-h-11">
-          {t('Create a room')}
-        </button>
-      </div>
-    )
-  }
+  {rooms && count > 0 ? (
+    <Fragment>
+      <ul
+        data-view="grid"
+        class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3"
+      >
+        {rooms.map((room) => (
+          <li data-room-code={room.code} class="flex min-w-0">
+            <RoomCard room={room} />
+          </li>
+        ))}
+      </ul>
+      <ul
+        data-view="list"
+        class="divide-border border-border flex flex-col divide-y border-b pt-3"
+      >
+        {rooms.map((room) => (
+          <li data-room-code={room.code} class="min-w-0">
+            <RoomRow room={room} />
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  ) : (
+    <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
+      <p class="font-heading text-lg font-bold">
+        {rooms
+          ? t('No open rooms right now')
+          : t('The rooms could not be loaded')}
+      </p>
+      <p class="text-on-surface-muted max-w-[52ch] text-sm">
+        {rooms
+          ? t(
+              'Open a public one and it shows up here for everybody. Rooms with a code work too.'
+            )
+          : t(
+              'You can still create one or go in with a code. Reload to try again.'
+            )}
+      </p>
+      <button
+        type="button"
+        data-modal-open={Astro.props.createModalId}
+        class="button-secondary min-h-11"
+      >
+        {t('Create a room')}
+      </button>
+    </div>
+  )}
 </section>
 
 <script>

@@ -36,7 +36,7 @@ export function ChatTab() {
     return () => setChatOpen(false)
   }, [])
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 md:max-lg:h-[65dvh] max-md:pb-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 max-md:pb-4 md:max-lg:h-[65dvh]">
       {isHost ? <ChatRules /> : null}
       {mode === 'off' ? (
         <div className="border-border rounded-editorial m-auto flex flex-col items-center gap-2 border border-dashed p-6 text-center">
@@ -66,7 +66,7 @@ export function ChatTab() {
           {isAbleToWrite ? (
             <ChatBox />
           ) : (
-            <p className="border-border rounded-editorial text-on-surface-muted flex items-center gap-2.5 border border-dashed p-3 text-13">
+            <p className="border-border rounded-editorial text-on-surface-muted text-13 flex items-center gap-2.5 border border-dashed p-3">
               <IconLock aria-hidden="true" className="size-4 shrink-0" />
               <span>
                 <b className="text-on-surface">

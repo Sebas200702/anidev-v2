@@ -38,12 +38,10 @@ vi.mock('@producer/services/producer-magazine', () => ({
   producerMagazineService: { getMagazinePage: vi.fn() },
 }))
 
-const { loadAnimeSource, loadMangaSource } = await import(
-  '@seo/services/og-image/loaders/catalog'
-)
-const { loadStudioSource } = await import(
-  '@seo/services/og-image/loaders/producer'
-)
+const { loadAnimeSource, loadMangaSource } =
+  await import('@seo/services/og-image/loaders/catalog')
+const { loadStudioSource } =
+  await import('@seo/services/og-image/loaders/producer')
 const { OgNotFoundError } = await import('@seo/services/og-image')
 
 const animeCard = {

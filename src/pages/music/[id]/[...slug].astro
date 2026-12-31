@@ -43,7 +43,10 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolved.location, Astro.url.search),
+    301
+  )
 }
 if (resolved.kind === 'degraded') {
   Astro.response.status = 503
@@ -53,14 +56,15 @@ const details = resolved.kind === 'ok' ? resolved.data : undefined
 const canonicalHref = resolved.kind === 'ok' ? resolved.href : ''
 const musicId = Number(Astro.params.id)
 const [loaded, artist] = details
-  ? [await loadSongPage(musicId, details, Astro.locals.locale), details.artist.map(({ name }) => name).join(', ')]
+  ? [
+      await loadSongPage(musicId, details, Astro.locals.locale),
+      details.artist.map(({ name }) => name).join(', '),
+    ]
   : [undefined, '']
 const blocks = loaded?.blocks
 const anime = loaded?.anime
 const coverUrl = loaded?.coverUrl ?? ''
-const item =
-  details &&
-  createSongItem({ musicId, details, coverUrl, anime })
+const item = details && createSongItem({ musicId, details, coverUrl, anime })
 if (details && !item) {
   return Astro.rewrite('/404')
 }
@@ -75,60 +79,58 @@ const crumbs = details
   : []
 ---
 
-{
-  details && item && blocks ? (
-    <Base
-      {...buildSongPageMeta(
-        {
-          id: musicId,
-          title: details.title,
-          artist: artist || undefined,
-          animeTitle: anime?.title,
-          typeCode: details.typeCode,
-        },
-        canonicalHref,
-        Astro.locals.locale
-      )}
-      jsonLd={buildSongPageJsonLd({
-        baseUrl: config.baseUrl,
-        href: canonicalHref,
+{details && item && blocks ? (
+  <Base
+    {...buildSongPageMeta(
+      {
+        id: musicId,
         title: details.title,
-        coverPath: coverUrl,
-        artists: details.artist,
-        albumName: details.album,
-        releaseDate: details.releaseDate,
-      })}
+        artist: artist || undefined,
+        animeTitle: anime?.title,
+        typeCode: details.typeCode,
+      },
+      canonicalHref,
+      Astro.locals.locale
+    )}
+    jsonLd={buildSongPageJsonLd({
+      baseUrl: config.baseUrl,
+      href: canonicalHref,
+      title: details.title,
+      coverPath: coverUrl,
+      artists: details.artist,
+      albumName: details.album,
+      releaseDate: details.releaseDate,
+    })}
+  >
+    <PlayerPageLayout
+      crumbs={crumbs}
+      item={{
+        ...item,
+        title: localizeUnknown(Astro.locals.locale, item.title),
+      }}
+      isUnavailable={!isSongPlayable(details)}
     >
-      <PlayerPageLayout
-        crumbs={crumbs}
-        item={{
-          ...item,
-          title: localizeUnknown(Astro.locals.locale, item.title),
-        }}
-        isUnavailable={!isSongPlayable(details)}
-      >
-        <Fragment slot="below">
-          <SongSections
-            blocks={blocks}
-            title={details.title}
-            streams={details.streams}
-          />
-        </Fragment>
-      </PlayerPageLayout>
-    </Base>
-  ) : (
-    <Base
-      title={t('Service unavailable - AniDev')}
-      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-      imageUrl=""
-      url={Astro.url.pathname}
-      noIndex
-    >
-      <ServiceUnavailable
-        title={t('We could not load this song right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    </Base>
-  )
-}
+      <Fragment slot="below">
+        <SongSections
+          blocks={blocks}
+          title={details.title}
+          streams={details.streams}
+        />
+      </Fragment>
+    </PlayerPageLayout>
+  </Base>
+) : (
+  <Base
+    title={t('Service unavailable - AniDev')}
+    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
+    imageUrl=""
+    url={Astro.url.pathname}
+    noIndex
+  >
+    <ServiceUnavailable
+      title={t('We could not load this song right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  </Base>
+)}

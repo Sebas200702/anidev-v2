@@ -61,7 +61,9 @@ const others = (alternativeLabel ?? '').split('|').filter(Boolean)
       <div class={css.ACTIONS} aria-hidden="true">
         <span class:list={[css.CANCEL, 'cursor-default']}>{cancelLabel}</span>
         <div class={css.ALTERNATIVES}>
-          {others.map((label) => <span class={css.ALTERNATIVE}>{label}</span>)}
+          {others.map((label) => (
+            <span class={css.ALTERNATIVE}>{label}</span>
+          ))}
         </div>
         <span class={css.ACCEPT[tone]}>{confirmLabel}</span>
       </div>
@@ -74,9 +76,18 @@ const others = (alternativeLabel ?? '').split('|').filter(Boolean)
   import { toast } from '@components/toaster'
 
   document.addEventListener('click', async (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-confirm-try]')
+    const button = (event.target as Element | null)?.closest<HTMLElement>(
+      '[data-confirm-try]'
+    )
     if (!button) return
-    const { title = '', body, confirm = '', cancel, tone, alternative } = button.dataset
+    const {
+      title = '',
+      body,
+      confirm = '',
+      cancel,
+      tone,
+      alternative,
+    } = button.dataset
     const answer = await confirmAction({
       anchor: button,
       title,
@@ -89,6 +100,10 @@ const others = (alternativeLabel ?? '').split('|').filter(Boolean)
         .filter(Boolean)
         .map((label) => ({ id: label, label })),
     })
-    toast({ id: 'confirm-try', kind: 'info', title: `Answer: ${answer ?? 'cancelled'}` })
+    toast({
+      id: 'confirm-try',
+      kind: 'info',
+      title: `Answer: ${answer ?? 'cancelled'}`,
+    })
   })
 </script>

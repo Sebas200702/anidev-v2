@@ -22,44 +22,42 @@ const parts = [words.slice(0, shown), words.slice(shown)]
 ---
 
 <div class="info-role">
-  {
-    label && LabelIcon && (
-      <h4 class="info-label">
-        <LabelIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-        {text.label(label)}
-      </h4>
+  {label && LabelIcon && (
+    <h4 class="info-label">
+      <LabelIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
+      {text.label(label)}
+    </h4>
+  )}
+  {parts.map((part, index) => {
+    if (part.length === 0) return null
+    const list = (
+      <ul class="info-words">
+        {part.map(({ name, href, external }) => (
+          <li>
+            {href ? (
+              <a
+                href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+              >
+                {text.word(label, name)}
+              </a>
+            ) : (
+              text.word(label, name)
+            )}
+          </li>
+        ))}
+      </ul>
     )
-  }
-  {
-    parts.map((part, index) => {
-      if (part.length === 0) return null
-      const list = (
-        <ul class="info-words">
-          {part.map(({ name, href, external }) => (
-            <li>
-              {href ? (
-                <a
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                >
-                  {text.word(label, name)}
-                </a>
-              ) : (
-                text.word(label, name)
-              )}
-            </li>
-          ))}
-        </ul>
-      )
-      return index === 0 ? (
-        list
-      ) : (
-        <details class="info-more">
-          <summary>{format(text.t['Show all {count}'], { count: words.length })}</summary>
-          {list}
-        </details>
-      )
-    })
-  }
+    return index === 0 ? (
+      list
+    ) : (
+      <details class="info-more">
+        <summary>
+          {format(text.t['Show all {count}'], { count: words.length })}
+        </summary>
+        {list}
+      </details>
+    )
+  })}
 </div>

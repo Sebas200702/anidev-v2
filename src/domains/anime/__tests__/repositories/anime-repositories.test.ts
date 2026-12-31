@@ -26,25 +26,20 @@ const { select, selectDistinct } = vi.hoisted(() => ({
 vi.mock('@db/client', () => ({ db: { select, selectDistinct } }))
 
 const { animeRepository } = await import('@anime/repositories/anime')
-const { animeCharacterRepository } = await import(
-  '@anime/repositories/anime-characters'
-)
-const { animeExternalRepository } = await import(
-  '@anime/repositories/anime-external'
-)
+const { animeCharacterRepository } =
+  await import('@anime/repositories/anime-characters')
+const { animeExternalRepository } =
+  await import('@anime/repositories/anime-external')
 const { animeListRepository } = await import('@anime/repositories/anime-list')
-const { animeRelationsRepository } = await import(
-  '@anime/repositories/anime-relations'
-)
+const { animeRelationsRepository } =
+  await import('@anime/repositories/anime-relations')
 const { animeStaffRepository } = await import('@anime/repositories/anime-staff')
-const { animeTaxonomyRepository } = await import(
-  '@anime/repositories/anime-taxonomy'
-)
+const { animeTaxonomyRepository } =
+  await import('@anime/repositories/anime-taxonomy')
 const { animeTitleRepository } = await import('@anime/repositories/anime-title')
 const { characterRepository } = await import('@anime/repositories/character')
-const { characterStaffRepository } = await import(
-  '@anime/repositories/character-staff'
-)
+const { characterStaffRepository } =
+  await import('@anime/repositories/character-staff')
 const { staffRepository } = await import('@anime/repositories/staff')
 
 beforeEach(() => {
@@ -91,7 +86,9 @@ describe('animeCharacterRepository', () => {
   })
 
   it('wraps async rejections as DB_ERROR (missing-await regression)', async () => {
-    select.mockReturnValue(Promise.reject(new Error('connection lost')))
+    const lost = Promise.reject(new Error('connection lost'))
+    lost.catch(() => {})
+    select.mockReturnValue(lost)
     await expect(
       animeCharacterRepository.getCharacterRefsByAnimeId(1)
     ).rejects.toMatchObject({ code: ErrorCodes.DB_ERROR })
@@ -226,7 +223,9 @@ describe('animeTaxonomyRepository', () => {
     )
     expect(await animeTaxonomyRepository.getGenresByAnimeIds([])).toEqual([])
 
-    select.mockReturnValue(Promise.reject(new Error('connection lost')))
+    const lost = Promise.reject(new Error('connection lost'))
+    lost.catch(() => {})
+    select.mockReturnValue(lost)
     await expect(
       animeTaxonomyRepository.getGenresByAnimeIds([7])
     ).rejects.toMatchObject({ code: 'DB_ERROR' })
@@ -274,7 +273,9 @@ describe('characterRepository', () => {
   })
 
   it('wraps async rejections as DB_ERROR (missing-await regression)', async () => {
-    select.mockReturnValue(Promise.reject(new Error('connection lost')))
+    const lost = Promise.reject(new Error('connection lost'))
+    lost.catch(() => {})
+    select.mockReturnValue(lost)
     await expect(
       characterRepository.getManyByMalIds([1])
     ).rejects.toMatchObject({
@@ -321,7 +322,9 @@ describe('staffRepository', () => {
   })
 
   it('wraps async rejections as DB_ERROR (missing-await regression)', async () => {
-    select.mockReturnValue(Promise.reject(new Error('connection lost')))
+    const lost = Promise.reject(new Error('connection lost'))
+    lost.catch(() => {})
+    select.mockReturnValue(lost)
     await expect(staffRepository.getManyByMalIds([1])).rejects.toMatchObject({
       code: ErrorCodes.DB_ERROR,
     })

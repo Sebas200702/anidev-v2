@@ -19,9 +19,8 @@ const { select, execute } = vi.hoisted(() => ({
 }))
 vi.mock('@db/client', () => ({ db: { select, execute } }))
 
-const { producerListRepository, producerDetailsRepository } = await import(
-  '@producer/repositories'
-)
+const { producerListRepository, producerDetailsRepository } =
+  await import('@producer/repositories')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const query = { page: 2, limit: 10, sort: 'works' as const }

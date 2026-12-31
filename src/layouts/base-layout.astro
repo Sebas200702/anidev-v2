@@ -18,7 +18,10 @@ import { BottomNav } from '@components/bottom-nav'
 import Confirm from '@components/confirm/confirm.astro'
 import Toaster from '@components/toaster/toaster.astro'
 import { Footer } from '@components/index'
-import { DocumentHead, type DocumentHeadProps } from '@layouts/components/document-head'
+import {
+  DocumentHead,
+  type DocumentHeadProps,
+} from '@layouts/components/document-head'
 import { Header } from '@layouts/components/header'
 import { RoomRedirect } from '@layouts/components/room-redirect'
 import { ShellScript } from '@layouts/components/shell-script'
@@ -39,7 +42,10 @@ interface Props extends DocumentHeadProps {
   jsonLd?: JsonLdGraph
 }
 const { isBare = false, jsonLd, ...props } = Astro.props
-const head = { ...props, title: localizeTitle(Astro.locals.locale, props.title) }
+const head = {
+  ...props,
+  title: localizeTitle(Astro.locals.locale, props.title),
+}
 const language = localeInfo(Astro.locals.locale)
 ---
 
@@ -51,40 +57,47 @@ const language = localeInfo(Astro.locals.locale)
     <Font cssVariable="--font-nunito-sans" preload />
     <Font cssVariable="--font-kode-mono" preload />
     <title>{head.title}</title>
-    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
-    {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={serializeJsonLd(jsonLd)}
+      />
+    )}
+    {Astro.locals.themeCss && (
+      <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />
+    )}
     <SettingsBoot account={Astro.locals.accountSettings} />
     <slot name="head" />
-    {
-      !Astro.locals.themeCss && (
-        <script is:inline>
-          try {
-            var s = localStorage.getItem('anidev:shell:v1')
-            if (s) {
-              var d = JSON.parse(s)
-              var a = d && d.appearance
-              if (a && typeof a.themeMode === 'string') {
-                document.documentElement.dataset.themeMode = a.themeMode
-              }
-              if (a && typeof a.themeCss === 'string' && a.themeCss) {
-                var el = document.getElementById('user-theme')
-                if (!el) {
-                  el = document.createElement('style')
-                  el.id = 'user-theme'
-                  document.head.appendChild(el)
-                }
-                el.textContent = a.themeCss
-              }
+    {!Astro.locals.themeCss && <script is:inline>
+      try {
+        var s = localStorage.getItem('anidev:shell:v1')
+        if (s) {
+          var d = JSON.parse(s)
+          var a = d && d.appearance
+          if (a && typeof a.themeMode === 'string') {
+            document.documentElement.dataset.themeMode = a.themeMode
+          }
+          if (a && typeof a.themeCss === 'string' && a.themeCss) {
+            var el = document.getElementById('user-theme')
+            if (!el) {
+              el = document.createElement('style')
+              el.id = 'user-theme'
+              document.head.appendChild(el)
             }
-          } catch (e) {}
-        </script>
-      )
-    }
+            el.textContent = a.themeCss
+          }
+        }
+      } catch (e) {}
+    </script>}
     <ClientRouter />
   </head>
   <body>
     <IconSprite />
-    <MessagesData id="catalog" messages={catalogDictionary(Astro.locals.locale)} />
+    <MessagesData
+      id="catalog"
+      messages={catalogDictionary(Astro.locals.locale)}
+    />
     <MessagesData id="ui" messages={clientDictionary(Astro.locals.locale)} />
     <div id="modal-root"></div>
     <NavigationProgress />
@@ -102,15 +115,13 @@ const language = localeInfo(Astro.locals.locale)
         class="block h-0 w-0 [grid-area:header]"
         aria-hidden="true"
       ></span>
-      {
-        !isBare && (
-          <>
-            <Header />
-            <ScrollTop />
-            <BottomNav />
-          </>
-        )
-      }
+      {!isBare && (
+        <>
+          <Header />
+          <ScrollTop />
+          <BottomNav />
+        </>
+      )}
       <main
         id="layout-player-container"
         class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"

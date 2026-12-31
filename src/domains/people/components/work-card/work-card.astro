@@ -17,7 +17,11 @@
 import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
-import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import {
+  MEDIA_CARD_SIZES,
+  MEDIA_CARD_WIDTHS,
+  toLqipUrl,
+} from '@utils/media-variant'
 import type { CharacterAppearance } from '@people/types'
 import { getWorkCardMeta, getWorkHref } from './helpers'
 
@@ -38,16 +42,28 @@ const meta = getWorkCardMeta({ ...work, locale: Astro.locals.locale })
     meta={meta}
     volume={work.medium === 'manga'}
   >
-    {
-      work.imageUrl ? (
-        <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" width={240} height={360} alt="" />
-      ) : (
-        <CardNoImage />
-      )
-    }
+    {work.imageUrl ? (
+      <Picture
+        imageUrl={work.imageUrl}
+        smallImageUrl={toLqipUrl(work.imageUrl)}
+        sizes={MEDIA_CARD_SIZES}
+        widths={MEDIA_CARD_WIDTHS}
+        imageStyles="size-full"
+        width={240}
+        height={360}
+        alt=""
+      />
+    ) : (
+      <CardNoImage />
+    )}
     <QueueAddButton
       slot="action"
-      request={{ kind: work.medium, malId: work.malId, title: work.title, artworkUrl: work.imageUrl || undefined }}
+      request={{
+        kind: work.medium,
+        malId: work.malId,
+        title: work.title,
+        artworkUrl: work.imageUrl || undefined,
+      }}
       variant="overlay"
       class="pointer-events-auto absolute bottom-2 left-2"
     />

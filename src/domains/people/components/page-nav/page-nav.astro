@@ -32,28 +32,37 @@ const linkClass =
   'font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
 
-{
-  pages > 1 && (
-    <nav aria-label={t('Pages')} class="border-border flex items-center justify-between border-t pt-4">
-      {page > 1 ? (
-        <a href={getPageHref(path, page - 1)} rel="prev" class={linkClass}>
-          <Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" strokeWidth={2} />
-          {t('Previous')}
-        </a>
-      ) : (
-        <span />
-      )}
-      <p class="plate-label">
-        {t('Page {page} of {pages}', { page, pages })}
-      </p>
-      {page < pages ? (
-        <a href={getPageHref(path, page + 1)} rel="next" class={linkClass}>
-          {t('Next')}
-          <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" strokeWidth={2} />
-        </a>
-      ) : (
-        <span />
-      )}
-    </nav>
-  )
-}
+{pages > 1 && (
+  <nav
+    aria-label={t('Pages')}
+    class="border-border flex items-center justify-between border-t pt-4"
+  >
+    {page > 1 ? (
+      <a href={getPageHref(path, page - 1)} rel="prev" class={linkClass}>
+        <Icon
+          icon={IconArrowLeft}
+          aria-hidden="true"
+          class="size-4"
+          strokeWidth={2}
+        />
+        {t('Previous')}
+      </a>
+    ) : (
+      <span />
+    )}
+    <p class="plate-label">{t('Page {page} of {pages}', { page, pages })}</p>
+    {page < pages ? (
+      <a href={getPageHref(path, page + 1)} rel="next" class={linkClass}>
+        {t('Next')}
+        <Icon
+          icon={IconArrowRight}
+          aria-hidden="true"
+          class="size-4"
+          strokeWidth={2}
+        />
+      </a>
+    ) : (
+      <span />
+    )}
+  </nav>
+)}

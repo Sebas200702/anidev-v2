@@ -17,9 +17,8 @@ vi.mock('@config/env', () => ({
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { sceneFrameLabRepository } = await import(
-  '@search/repositories/scene-frame'
-)
+const { sceneFrameLabRepository } =
+  await import('@search/repositories/scene-frame')
 
 describe('sceneFrameLabRepository.listEpisodeHashes', () => {
   it('maps signed bigint text to unsigned zero-padded hex', async () => {

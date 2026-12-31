@@ -34,5 +34,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   noIndex
   isBare
 >
-  <OnboardingProfile {...step} links={getOnboardingStep('profile', callbackURL)} />
+  <OnboardingProfile
+    {...step}
+    links={getOnboardingStep('profile', callbackURL)}
+  />
 </Base>

@@ -8,9 +8,8 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { manga } = await import('@db/schemas/manga')
-const { buildMangaListConditions } = await import(
-  '@manga/repositories/manga-list/filters'
-)
+const { buildMangaListConditions } =
+  await import('@manga/repositories/manga-list/filters')
 
 describe('buildMangaListConditions', () => {
   it('emits type filter', () => {

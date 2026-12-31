@@ -32,15 +32,20 @@ const fade = 'pointer-events-none absolute inset-0 z-10'
 const t = translator(Astro.locals.locale)
 ---
 
-<section
-  class="relative flex h-full w-full flex-col overflow-hidden md:flex-row md:items-center"
->
-  <div
-    class="relative h-75 w-full shrink-0 mask-t-from-85% mask-b-from-45% md:absolute md:inset-0 md:h-auto md:mask-none"
-  >
-    <span aria-hidden="true" class:list={[fade, 'bg-(image:--fade-slide-bottom)']}></span>
-    <span aria-hidden="true" class:list={[fade, 'bg-(image:--fade-slide-top)']}></span>
-    <span aria-hidden="true" class:list={[fade, 'hidden bg-(image:--fade-slide-side) md:block']}></span>
+<section class="relative flex h-full w-full flex-col overflow-hidden md:flex-row md:items-center">
+  <div class="relative h-75 w-full shrink-0 mask-t-from-85% mask-b-from-45% md:absolute md:inset-0 md:h-auto md:mask-none">
+    <span
+      aria-hidden="true"
+      class:list={[fade, 'bg-(image:--fade-slide-bottom)']}
+    ></span>
+    <span
+      aria-hidden="true"
+      class:list={[fade, 'bg-(image:--fade-slide-top)']}
+    ></span>
+    <span
+      aria-hidden="true"
+      class:list={[fade, 'hidden bg-(image:--fade-slide-side) md:block']}
+    ></span>
 
     <div class="pointer-events-none absolute inset-0 z-0 select-none">
       <Picture
@@ -56,15 +61,11 @@ const t = translator(Astro.locals.locale)
     </div>
   </div>
 
-  <article
-    class="relative z-10 -mt-21 page-gutter flex w-full flex-col pb-6 md:mt-0 md:h-full md:justify-end md:pt-8 md:pb-72"
-  >
+  <article class="relative z-10 -mt-21 page-gutter flex w-full flex-col pb-6 md:mt-0 md:h-full md:justify-end md:pt-8 md:pb-72">
     <div class="relative flex max-w-xl flex-col items-start gap-3 text-left md:gap-4">
       <CarouselItemHeader item={item} theme={theme} priority={priority} />
 
-      <p
-        class="text-on-surface-muted font-body text-15 line-clamp-2 leading-relaxed md:text-sm font-light text-pretty md:line-clamp-3"
-      >
+      <p class="text-on-surface-muted font-body text-15 line-clamp-2 leading-relaxed md:text-sm font-light text-pretty md:line-clamp-3">
         {item.description}
       </p>
 

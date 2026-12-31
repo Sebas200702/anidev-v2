@@ -89,30 +89,30 @@ const t = translator(Astro.locals.locale)
   description={t(metadata.description)}
   jsonLd={buildJsonLdGraph(buildSiteJsonLd(config.baseUrl))}
 >
-  {
-    heroSlide && (
-      <HeroPreload slot="head" bannerImage={heroSlide.bannerImage} logo={heroLogo} />
-    )
-  }
-  {
-    infraError ? (
-      <ServiceUnavailable
-        title={t('We could not load the home page right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    ) : (
-      <>
-        {carousel.items.length > 0 && (
-          <AnimeCarousel items={carousel.items} theme={carousel.theme} />
-        )}
-        <h1 class="sr-only">{t('Discover anime, manga and music')}</h1>
-        <HomeColumn sections={sections} />
-        {latestNews && <NewsLatest stories={latestNews} />}
-        <div data-home-section="search-cta">
-          <HomeSearchCta headingId="home-search-cta-heading" pick={searchPick} />
-        </div>
-      </>
-    )
-  }
+  {heroSlide && (
+    <HeroPreload
+      slot="head"
+      bannerImage={heroSlide.bannerImage}
+      logo={heroLogo}
+    />
+  )}
+  {infraError ? (
+    <ServiceUnavailable
+      title={t('We could not load the home page right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  ) : (
+    <>
+      {carousel.items.length > 0 && (
+        <AnimeCarousel items={carousel.items} theme={carousel.theme} />
+      )}
+      <h1 class="sr-only">{t('Discover anime, manga and music')}</h1>
+      <HomeColumn sections={sections} />
+      {latestNews && <NewsLatest stories={latestNews} />}
+      <div data-home-section="search-cta">
+        <HomeSearchCta headingId="home-search-cta-heading" pick={searchPick} />
+      </div>
+    </>
+  )}
 </Base>

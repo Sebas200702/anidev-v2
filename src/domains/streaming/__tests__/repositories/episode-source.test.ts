@@ -16,9 +16,8 @@ vi.mock('@streaming/cache/episode-playback', () => ({
   getCachedEpisodePlayback,
 }))
 
-const { episodeSourceRepository } = await import(
-  '@streaming/repositories/episode-source'
-)
+const { episodeSourceRepository } =
+  await import('@streaming/repositories/episode-source')
 
 const source = (provider: string, audio: string, priority: number) => ({
   ref: `9.${provider}.${audio}`,

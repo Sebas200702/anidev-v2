@@ -47,7 +47,6 @@ export function SettingsAside({ tree, target }: Readonly<SettingsAsideProps>) {
         ?.focus({ preventScroll: true })
   }, [isOpen])
   // A new level starts at its top, with focus on its first control.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs per level
   useEffect(() => {
     panelRef.current
       ?.querySelector<HTMLElement>('[role="radio"], [role="switch"], button')

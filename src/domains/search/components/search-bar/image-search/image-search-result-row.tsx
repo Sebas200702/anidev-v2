@@ -68,11 +68,11 @@ export function ImageSearchResultRow({
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="card-title truncate">{row.title}</span>
           {row.subtitle ? (
-            <span className="text-on-surface-muted truncate text-13">
+            <span className="text-on-surface-muted text-13 truncate">
               {row.subtitle}
             </span>
           ) : null}
-          <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase">
+          <span className="font-label text-on-surface-muted text-11 flex min-w-0 items-center gap-2 tracking-[0.08em] uppercase">
             {scene ? (
               <span
                 className={`${STATUS_CHIP_CLASSES.root} border-editorial-accent text-editorial-ink`}

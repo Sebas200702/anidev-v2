@@ -60,7 +60,7 @@ describe('pixel art', () => {
     ]) {
       const markup = readFileSync(`src/domains/${path}`, 'utf8')
 
-      expect(markup).toContain(`<PixelSceneFile name="${name}"`)
+      expect(markup).toMatch(new RegExp(`<PixelSceneFile\\s+name="${name}"`))
     }
   })
 

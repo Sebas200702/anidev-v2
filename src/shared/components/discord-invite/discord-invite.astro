@@ -34,8 +34,12 @@ const t = translator(Astro.locals.locale)
 {href && (
   <section aria-labelledby="discord-invite-heading" class="discord">
     <div class="discord-text">
-      <h2 id="discord-invite-heading" class="discord-title">{t('Come talk anime')}</h2>
-      <p class="discord-copy">{t('Episodes, chapters and openings. Bring your take.')}</p>
+      <h2 id="discord-invite-heading" class="discord-title">
+        {t('Come talk anime')}
+      </h2>
+      <p class="discord-copy">
+        {t('Episodes, chapters and openings. Bring your take.')}
+      </p>
       <a href={href} class="button-primary discord-join">
         {DiscordIcon && <DiscordIcon className="size-5" aria-hidden="true" />}
         {t('Join the Discord')}

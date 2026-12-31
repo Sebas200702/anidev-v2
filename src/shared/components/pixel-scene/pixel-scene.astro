@@ -19,4 +19,7 @@ import type { PixelSceneProps as Props } from './types'
 const { name, class: className } = Astro.props as Props
 ---
 
-<span class:list={['pixel-scene block', className]} set:html={PIXEL_SCENES[name]} />
+<span
+  class:list={['pixel-scene block', className]}
+  set:html={PIXEL_SCENES[name]}
+/>

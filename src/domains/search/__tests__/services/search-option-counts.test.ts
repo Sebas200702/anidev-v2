@@ -17,9 +17,8 @@ vi.mock('@search/repositories/search-facets', () => ({
   searchFacetsRepository: { countTitleFacets },
 }))
 
-const { countFilterOptions, resetFilterOptionCounts } = await import(
-  '@search/services/search-facets'
-)
+const { countFilterOptions, resetFilterOptionCounts } =
+  await import('@search/services/search-facets')
 
 describe('countFilterOptions', () => {
   beforeEach(() => {

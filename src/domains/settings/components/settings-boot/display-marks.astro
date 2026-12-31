@@ -16,7 +16,7 @@ import { DISPLAY_MARKS_NAMES as names } from './boot-names'
 ---
 
 <script is:inline define:vars={{ names }}>
-  (() => {
+  ;(() => {
     const root = document.documentElement
     const setData = (name, value) => {
       if (value) root.dataset[name] = value
@@ -33,9 +33,13 @@ import { DISPLAY_MARKS_NAMES as names } from './boot-names'
           isChanged = true
         }
       }
-      if (isChanged) localStorage.setItem(names.playerKey, JSON.stringify(player))
+      if (isChanged)
+        localStorage.setItem(names.playerKey, JSON.stringify(player))
     }
-    const titleLanguage = (titles, { preferred = 'es-419', fallback = 'en' }) => {
+    const titleLanguage = (
+      titles,
+      { preferred = 'es-419', fallback = 'en' }
+    ) => {
       if (titles === 'en' || titles === 'ja') return titles
       if (titles === 'romaji') return ''
       for (const tag of [preferred, fallback]) {
@@ -47,18 +51,29 @@ import { DISPLAY_MARKS_NAMES as names } from './boot-names'
     window.applyDisplayMarks = (site, player) => {
       const { display = {}, language = {} } = site
       const size = Number(display.textSize)
-      root.style.fontSize = size >= 85 && size <= 130 && size !== 100 ? `${size}%` : ''
+      root.style.fontSize =
+        size >= 85 && size <= 130 && size !== 100 ? `${size}%` : ''
       root.toggleAttribute('data-high-contrast', display.highContrast === true)
-      setData('spacing', display.spacing === 'compact' || display.spacing === 'roomy' ? display.spacing : '')
+      setData(
+        'spacing',
+        display.spacing === 'compact' || display.spacing === 'roomy'
+          ? display.spacing
+          : ''
+      )
       // The switch of the first version counts until the new choice is made.
-      const animations = display.animations ?? (display.reducedMotion === true ? 'reduced' : 'system')
+      const animations =
+        display.animations ??
+        (display.reducedMotion === true ? 'reduced' : 'system')
       root.toggleAttribute('data-reduced-motion', animations === 'reduced')
       setData('motion', animations === 'all' ? 'all' : '')
       root.toggleAttribute('data-art-off', display.artwork === false)
       root.toggleAttribute('data-tint', display.tint === true)
       setData('animeTitle', display.animeTitle === 'text' ? 'text' : '')
       forgetStaleLanguage(player)
-      setData('titleLang', titleLanguage(language.titles, player.language ?? {}))
+      setData(
+        'titleLang',
+        titleLanguage(language.titles, player.language ?? {})
+      )
     }
   })()
 </script>

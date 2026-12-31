@@ -29,11 +29,17 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 
 <Base
   title={t('What do you like? - AniDev')}
-  description={t('Choose what you come to AniDev for and the genres you enjoy.')}
+  description={t(
+    'Choose what you come to AniDev for and the genres you enjoy.'
+  )}
   imageUrl={config.baseImage}
   url="/onboarding/taste"
   noIndex
   isBare
 >
-  <OnboardingTaste {...step} userId={user.id} links={getOnboardingStep('taste', callbackURL)} />
+  <OnboardingTaste
+    {...step}
+    userId={user.id}
+    links={getOnboardingStep('taste', callbackURL)}
+  />
 </Base>

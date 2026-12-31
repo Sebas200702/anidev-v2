@@ -55,9 +55,8 @@ describe.skipIf(!enabled)(
       )
       const { db } = await import('@db/client')
       const { music } = await import('@db/schemas/music')
-      const { buildMusicListFilters, buildMusicListSort } = await import(
-        '@music/repositories/music-list'
-      )
+      const { buildMusicListFilters, buildMusicListSort } =
+        await import('@music/repositories/music-list')
       const { and, count } = await import('drizzle-orm')
       const where = (f: object): SQL | undefined =>
         and(...buildMusicListFilters(f as never))

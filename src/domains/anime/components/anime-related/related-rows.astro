@@ -17,12 +17,23 @@ interface Props {
 
 const { related, class: className } = Astro.props as Props
 const catalog = catalogDictionary(Astro.locals.locale)
-const rows = mapAnimeListRows(related.map(({ anime }) => anime)).map((row, index) => ({
-  ...row,
-  meta: [catalogLabel(catalog, related[index].relation), row.meta].filter(Boolean).join(' · '),
-}))
+const rows = mapAnimeListRows(related.map(({ anime }) => anime)).map(
+  (row, index) => ({
+    ...row,
+    meta: [catalogLabel(catalog, related[index].relation), row.meta]
+      .filter(Boolean)
+      .join(' · '),
+  })
+)
 ---
 
-<ul data-view="list" class:list={['divide-border flex flex-col divide-y', className]}>
-  {rows.map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+<ul
+  data-view="list"
+  class:list={['divide-border flex flex-col divide-y', className]}
+>
+  {rows.map((row) => (
+    <li class="min-w-0">
+      <SearchListRow row={row} />
+    </li>
+  ))}
 </ul>

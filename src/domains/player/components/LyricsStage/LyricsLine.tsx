@@ -71,7 +71,7 @@ export function LyricsLine({
         <span className="lyric-main">
           {words.length > 0
             ? words.map((word, position) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: words repeat inside a line and never reorder
+                // eslint-disable-next-line react/no-array-index-key -- words repeat inside a line and never reorder
                 <Fragment key={`${position}-${word.text}`}>
                   {position > 0 ? ' ' : null}
                   <LyricsWord word={word} />

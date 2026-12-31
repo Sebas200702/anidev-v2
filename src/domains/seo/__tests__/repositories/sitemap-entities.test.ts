@@ -9,9 +9,8 @@ vi.mock('@config/env', () => ({
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { sitemapEntitiesRepository: repo } = await import(
-  '@seo/repositories/sitemap-entities'
-)
+const { sitemapEntitiesRepository: repo } =
+  await import('@seo/repositories/sitemap-entities')
 
 const dialect = new PgDialect()
 const lastQuery = () => dialect.sqlToQuery(execute.mock.calls.at(-1)?.[0])

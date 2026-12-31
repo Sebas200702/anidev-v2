@@ -59,7 +59,7 @@ export function LyricsStylePanel({
     <section
       aria-label={clientText('Lyrics style')}
       data-lyrics-style-panel
-      className="bg-surface-raised pointer-events-auto absolute top-14 right-4 z-30 flex max-h-[calc(100%-4.5rem)] w-[22rem] max-w-[calc(100%-2rem)] in-data-[karaoke-stage]:max-h-[calc(100%-10.5rem)] flex-col gap-3.5 overflow-y-auto border-2 border-neutral-700 p-3.5"
+      className="bg-surface-raised pointer-events-auto absolute top-14 right-4 z-30 flex max-h-[calc(100%-4.5rem)] w-[22rem] max-w-[calc(100%-2rem)] flex-col gap-3.5 overflow-y-auto border-2 border-neutral-700 p-3.5 in-data-[karaoke-stage]:max-h-[calc(100%-10.5rem)]"
     >
       <h4 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
         {clientText('Lyrics style')}

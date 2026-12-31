@@ -12,9 +12,8 @@ vi.mock('@config/env', () => ({
 
 const { db } = await import('@db/client')
 const { animeMedia } = await import('@db/schemas/anime-media')
-const { animeMediaOrder } = await import(
-  '@media/repositories/anime-media/language-rank'
-)
+const { animeMediaOrder } =
+  await import('@media/repositories/anime-media/language-rank')
 
 const orderSql = () =>
   db

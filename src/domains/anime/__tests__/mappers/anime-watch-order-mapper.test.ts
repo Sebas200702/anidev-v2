@@ -15,9 +15,8 @@ vi.mock('@media/mappers/media-url', () => ({
     `/media/anime/${entity_id}/poster/${size}`,
 }))
 
-const { mapWatchOrderEntries, getPremieredLabel } = await import(
-  '@anime/mappers/anime-watch-order'
-)
+const { mapWatchOrderEntries, getPremieredLabel } =
+  await import('@anime/mappers/anime-watch-order')
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   malId: 20899,

@@ -23,20 +23,18 @@ const groups = [sample.slice(0, 4), sample.slice(4)]
 
 <div data-code-input class="relative w-fit max-w-full">
   <span aria-hidden="true" class="flex gap-2 noscript:hidden sm:gap-4">
-    {
-      groups.map((group) => (
-        <span class="flex gap-[5px]">
-          {[...group].map((character) => (
-            <span
-              data-code-cell={character}
-              class="border-neutral-600 bg-surface rounded-editorial font-label text-brand-300/45 data-typed:text-brand-300 grid h-11 w-7.5 place-items-center border text-xl leading-none font-bold uppercase"
-            >
-              {character}
-            </span>
-          ))}
-        </span>
-      ))
-    }
+    {groups.map((group) => (
+      <span class="flex gap-[5px]">
+        {[...group].map((character) => (
+          <span
+            data-code-cell={character}
+            class="border-neutral-600 bg-surface rounded-editorial font-label text-brand-300/45 data-typed:text-brand-300 grid h-11 w-7.5 place-items-center border text-xl leading-none font-bold uppercase"
+          >
+            {character}
+          </span>
+        ))}
+      </span>
+    ))}
   </span>
   <input
     id={id}

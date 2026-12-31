@@ -18,7 +18,7 @@ const UID = 'e2e-user-999-002'
 
 describe.skipIf(!enabled)('userRepository (integration)', () => {
   let pool: PgPool
-  let userRepository: typeof import('@user/repositories/user')['userRepository']
+  let userRepository: (typeof import('@user/repositories/user'))['userRepository']
   // The migration declares `profile.user_id` as `text`; a drifted local DB may still
   // have the legacy `integer` column, which cannot hold Better Auth string ids. Detect
   // it and skip (rather than fail confusingly) — CI runs against a freshly migrated DB.

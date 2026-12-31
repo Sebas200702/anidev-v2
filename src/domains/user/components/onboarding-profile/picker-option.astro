@@ -44,7 +44,9 @@ import Picture from '@components/picture/picture.astro'
   <span
     class:list={[
       'group-hover/opt:shadow-hard group-aria-pressed/opt:ring-brand-500 group-aria-pressed/opt:ring-offset-surface relative block transition-shadow group-aria-pressed/opt:shadow-none! group-aria-pressed/opt:ring-3 group-aria-pressed/opt:ring-offset-3',
-      isAvatar ? 'mb-1 size-24 rounded-full' : 'rounded-editorial aspect-video w-full',
+      isAvatar
+        ? 'mb-1 size-24 rounded-full'
+        : 'rounded-editorial aspect-video w-full',
     ]}
   >
     <Picture
@@ -63,21 +65,22 @@ import Picture from '@components/picture/picture.astro'
         isAvatar ? 'right-0.5 bottom-0.5' : 'right-2 bottom-2',
       ]}
     >
-      <Icon icon={IconCheck} aria-hidden="true" class="size-4.5" strokeWidth={3} />
+      <Icon
+        icon={IconCheck}
+        aria-hidden="true"
+        class="size-4.5"
+        strokeWidth={3}
+      />
     </span>
   </span>
-  {
-    isAvatar && (
-      <span class="font-heading group-hover/opt:text-focus group-aria-pressed/opt:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors">
-        {name}
-      </span>
-    )
-  }
-  {
-    role && (
-      <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
-        {translator(Astro.locals.locale)(role)}
-      </span>
-    )
-  }
+  {isAvatar && (
+    <span class="font-heading group-hover/opt:text-focus group-aria-pressed/opt:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors">
+      {name}
+    </span>
+  )}
+  {role && (
+    <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
+      {translator(Astro.locals.locale)(role)}
+    </span>
+  )}
 </button>

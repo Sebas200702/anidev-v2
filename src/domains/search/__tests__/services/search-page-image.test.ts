@@ -29,9 +29,8 @@ vi.mock('@search/services/search-preview', () => ({
 }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 
-const { loadImagePage } = await import(
-  '@search/services/search-page/image-page'
-)
+const { loadImagePage } =
+  await import('@search/services/search-page/image-page')
 
 const ID = `auto-${'b'.repeat(64)}`
 const state = (over: Record<string, unknown> = {}) => ({

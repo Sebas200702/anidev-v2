@@ -58,8 +58,7 @@ export const createPlaylist = async (
       })
     )
     const body = (await response.json().catch(() => undefined)) as
-      | { data?: { id?: number }; error?: string }
-      | undefined
+      { data?: { id?: number }; error?: string } | undefined
     const id = body?.data?.id
     if (response.status === 201 && typeof id === 'number')
       return { ok: true, id }

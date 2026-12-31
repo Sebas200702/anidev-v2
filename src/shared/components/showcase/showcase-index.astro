@@ -25,38 +25,42 @@ const { groups } = Astro.props as Props
 ---
 
 <div class="flex min-w-0 flex-col gap-7 md:gap-14" data-catalog>
-  {
-    groups.map((group) => (
-      <section
-        id={`group-${group.id}`}
-        aria-labelledby={`group-${group.id}-heading`}
-        class="scroll-mt-32"
-        data-filter-group
+  {groups.map((group) => (
+    <section
+      id={`group-${group.id}`}
+      aria-labelledby={`group-${group.id}-heading`}
+      class="scroll-mt-32"
+      data-filter-group
+    >
+      <SectionHeading
+        variant="showcase"
+        headingId={`group-${group.id}-heading`}
+        title={t(group.label)}
+        kanji={group.kanji}
       >
-        <SectionHeading variant="showcase"
-          headingId={`group-${group.id}-heading`}
-          title={t(group.label)}
-          kanji={group.kanji}
-        >
-          <span slot="tools" class="plate-label">
-            {t(group.total === 1 ? '1 component' : '{count} components', { count: group.total })}
-          </span>
-        </SectionHeading>
+        <span slot="tools" class="plate-label">
+          {t(group.total === 1 ? '1 component' : '{count} components', {
+            count: group.total,
+          })}
+        </span>
+      </SectionHeading>
 
-        <div class="grid grid-flow-row-dense grid-cols-2 gap-3 pt-5 md:grid-cols-4 md:gap-4">
-          {group.cards.map(({ entry, extra }) => (
-            <ShowcaseCard entry={entry} extra={extra} />
-          ))}
-        </div>
+      <div class="grid grid-flow-row-dense grid-cols-2 gap-3 pt-5 md:grid-cols-4 md:gap-4">
+        {group.cards.map(({ entry, extra }) => (
+          <ShowcaseCard entry={entry} extra={extra} />
+        ))}
+      </div>
 
-        {group.hasMore && (
-          <p class="flex justify-end pt-4">
-            <a href={`${SHOWCASE_PATH}?owner=${group.id}`} class="button-rule min-h-11">
-              {t('View all {count}', { count: group.total })}
-            </a>
-          </p>
-        )}
-      </section>
-    ))
-  }
+      {group.hasMore && (
+        <p class="flex justify-end pt-4">
+          <a
+            href={`${SHOWCASE_PATH}?owner=${group.id}`}
+            class="button-rule min-h-11"
+          >
+            {t('View all {count}', { count: group.total })}
+          </a>
+        </p>
+      )}
+    </section>
+  ))}
 </div>

@@ -24,21 +24,27 @@ const { name, imageUrl, sizes, priority } = Astro.props as Props
 const initials = name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
 ---
 
-<span aria-hidden="true" class="font-display text-on-surface-muted absolute inset-0 grid place-items-center text-lg font-bold uppercase">{initials}</span>
-{
-  imageUrl && (
-    <span class="absolute inset-0">
-      <Picture
-        imageUrl={imageUrl}
-        smallImageUrl={toLqipUrl(imageUrl)}
-        alt=""
-        imageStyles={['size-full [&_img]:object-contain', LOGO_ART_PLATE_CLASS].join(' ')}
-        placeholder={false}
-        hideOnError
-        sizes={sizes}
-        widths={mediaWidthsUpTo(480)}
-        {...priority}
-      />
-    </span>
-  )
-}
+<span
+  aria-hidden="true"
+  class="font-display text-on-surface-muted absolute inset-0 grid place-items-center text-lg font-bold uppercase"
+>
+  {initials}
+</span>
+{imageUrl && (
+  <span class="absolute inset-0">
+    <Picture
+      imageUrl={imageUrl}
+      smallImageUrl={toLqipUrl(imageUrl)}
+      alt=""
+      imageStyles={[
+        'size-full [&_img]:object-contain',
+        LOGO_ART_PLATE_CLASS,
+      ].join(' ')}
+      placeholder={false}
+      hideOnError
+      sizes={sizes}
+      widths={mediaWidthsUpTo(480)}
+      {...priority}
+    />
+  </span>
+)}

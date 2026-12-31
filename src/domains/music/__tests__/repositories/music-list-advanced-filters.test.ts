@@ -14,9 +14,8 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { music } = await import('@db/schemas/music')
-const { buildMusicListFilters, buildMusicListSort } = await import(
-  '@music/repositories/music-list'
-)
+const { buildMusicListFilters, buildMusicListSort } =
+  await import('@music/repositories/music-list')
 
 type FilterParams = Parameters<typeof buildMusicListFilters>[0]
 

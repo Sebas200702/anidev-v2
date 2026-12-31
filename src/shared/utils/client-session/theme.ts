@@ -17,7 +17,7 @@ const isLightScheme = (themeMode: ClientThemeMode | undefined): boolean => {
   if (themeMode === 'system') {
     return Boolean(
       typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-color-scheme: light)').matches
+      window.matchMedia?.('(prefers-color-scheme: light)').matches
     )
   }
   return false

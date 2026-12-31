@@ -24,24 +24,47 @@ const works = (Astro.props as Props).works.slice(0, 3)
 const titles = works.map(({ anime }) => anime.title)
 ---
 
-<section data-welcome-opening data-titles={JSON.stringify(titles)} aria-labelledby="welcome-heading" aria-roledescription={works.length > 1 ? 'carousel' : undefined} class="wl-opening">
+<section
+  data-welcome-opening
+  data-titles={JSON.stringify(titles)}
+  aria-labelledby="welcome-heading"
+  aria-roledescription={works.length > 1 ? 'carousel' : undefined}
+  class="wl-opening"
+>
   <div class="page-gutter mx-auto grid w-full max-w-[90rem] gap-x-10 gap-y-5 pt-6 lg:grid-cols-[minmax(0,27.5rem)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:pt-12">
     <div class="flex flex-col items-start gap-5">
-      <h1 id="welcome-heading" class="font-heading text-[clamp(3rem,6vw,4.25rem)] leading-[1.04] font-bold tracking-tight uppercase">
-        <span class="block">{t('Watch.')} </span><span class="block">{t('Read.')} </span><span class="block">{t('Listen.')}</span>
+      <h1
+        id="welcome-heading"
+        class="font-heading text-[clamp(3rem,6vw,4.25rem)] leading-[1.04] font-bold tracking-tight uppercase"
+      >
+        <span class="block">{t('Watch.')} </span>
+        <span class="block">{t('Read.')} </span>
+        <span class="block">{t('Listen.')}</span>
       </h1>
-      <p class="text-on-surface-muted max-w-96 text-lg">{t('A free, open source site for anime, manga and their music.')}</p>
+      <p class="text-on-surface-muted max-w-96 text-lg">
+        {t('A free, open source site for anime, manga and their music.')}
+      </p>
       <div class="flex flex-wrap gap-3">
-        <a href="/anime" class="button-primary min-h-11">{t('Start watching')}</a>
-        <a href="/search" class="button-secondary min-h-11">{t('Search')}</a>
+        <a href="/anime" class="button-primary min-h-11">
+          {t('Start watching')}
+        </a>
+        <a href="/search" class="button-secondary min-h-11">
+          {t('Search')}
+        </a>
       </div>
     </div>
     {works.length > 0 && (
       <div class="min-w-0 touch-pan-y select-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:min-h-[38rem]">
-        {works.map((work, index) => <OpeningArt work={work} index={index} />)}
+        {works.map((work, index) => (
+          <OpeningArt work={work} index={index} />
+        ))}
       </div>
     )}
-    <div class="min-w-0">{works.map((work, index) => <OpeningStory work={work} index={index} />)}</div>
+    <div class="min-w-0">
+      {works.map((work, index) => (
+        <OpeningStory work={work} index={index} />
+      ))}
+    </div>
     {works.length > 1 && <OpeningRail titles={titles} />}
     <p data-announce aria-live="polite" class="sr-only" />
   </div>

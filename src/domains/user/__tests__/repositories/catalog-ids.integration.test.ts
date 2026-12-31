@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('catalog ids (integration)', () => {
-  let repo: typeof import('@user/repositories/catalog-ids')['catalogIdsRepository']
+  let repo: (typeof import('@user/repositories/catalog-ids'))['catalogIdsRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

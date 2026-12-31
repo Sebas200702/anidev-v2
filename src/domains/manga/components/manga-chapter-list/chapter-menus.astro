@@ -29,20 +29,18 @@ const orders = [
 ---
 
 <div class="flex gap-3 max-md:grid max-md:w-full max-md:auto-cols-fr max-md:grid-flow-col max-md:gap-2">
-  {
-    languages.length > 1 && (
-      <LinkMenu
-        label={t('Language')}
-        items={languages.map(({ language, count }) => ({
-          label: `${getLanguageLabel(language)} (${count})`,
-          summary: getLanguageLabel(language),
-          href: buildListHref(basePath, language, order),
-          isCurrent: language === active,
-          data: { 'data-manga-lang': language },
-        }))}
-      />
-    )
-  }
+  {languages.length > 1 && (
+    <LinkMenu
+      label={t('Language')}
+      items={languages.map(({ language, count }) => ({
+        label: `${getLanguageLabel(language)} (${count})`,
+        summary: getLanguageLabel(language),
+        href: buildListHref(basePath, language, order),
+        isCurrent: language === active,
+        data: { 'data-manga-lang': language },
+      }))}
+    />
+  )}
   <LinkMenu
     label={t('Sort')}
     items={orders.map(({ id, label }) => ({

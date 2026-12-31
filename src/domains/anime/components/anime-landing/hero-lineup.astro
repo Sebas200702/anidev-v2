@@ -7,7 +7,11 @@
 import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
-import { IconPlayerPlay, IconSearch, IconStarFilled } from '@components/icon/icons'
+import {
+  IconPlayerPlay,
+  IconSearch,
+  IconStarFilled,
+} from '@components/icon/icons'
 import { WEEKDAY_NAMES } from '@anime/utils/calendar-time/labels'
 import { buildCatalogHref } from '@utils/entity-route'
 import { heroPick } from './hero-pick'
@@ -16,16 +20,25 @@ import { localizeNumber, groupNumber } from '@shared/i18n/format/number'
 
 const { feature, leaders, totalCount, searchHref } = Astro.props as Props
 const { rank, score, others } = heroPick(feature, leaders)
-const href = feature ? buildCatalogHref('anime', feature.malId, feature.title) : undefined
+const href = feature
+  ? buildCatalogHref('anime', feature.malId, feature.title)
+  : undefined
 const t = translator(Astro.locals.locale)
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th']
-const tag = [t(rank ? ORDINALS[rank - 1] : 'Featured'), score === null ? null : `★ ${localizeNumber(Astro.locals.locale, score.toFixed(2))}`]
+const tag = [
+  t(rank ? ORDINALS[rank - 1] : 'Featured'),
+  score === null
+    ? null
+    : `★ ${localizeNumber(Astro.locals.locale, score.toFixed(2))}`,
+]
   .filter(Boolean)
   .join(' · ')
 const facts = feature
   ? [
       feature.type && localizeValue(Astro.locals.locale, feature.type),
-      feature.episodes ? t('{count} episodes', { count: feature.episodes }) : null,
+      feature.episodes
+        ? t('{count} episodes', { count: feature.episodes })
+        : null,
       feature.studio,
       feature.day === null ? null : t(`${WEEKDAY_NAMES[feature.day]}s`),
     ].filter(Boolean)
@@ -35,26 +48,41 @@ const facts = feature
 <div class="page-gutter grid min-w-0 gap-6 pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,32.5rem)] lg:gap-14 lg:pt-8">
   {feature ? (
     <div class="flex min-w-0 flex-col items-start gap-3.5">
-      <p class="bg-surface-raised font-label rounded-editorial px-2.5 py-1.5 text-xs font-bold tracking-[0.14em] uppercase">{tag}</p>
-      <h2 class="font-heading text-on-surface text-2xl font-bold wrap-anywhere md:text-40 md:leading-tight">{feature.title}</h2>
+      <p class="bg-surface-raised font-label rounded-editorial px-2.5 py-1.5 text-xs font-bold tracking-[0.14em] uppercase">
+        {tag}
+      </p>
+      <h2 class="font-heading text-on-surface text-2xl font-bold wrap-anywhere md:text-40 md:leading-tight">
+        {feature.title}
+      </h2>
       {facts.length > 0 && <p class="plate-label">{facts.join(' · ')}</p>}
       <div class="flex flex-col gap-3 self-stretch pt-1 sm:flex-row sm:self-start">
         <a href={`${href}/episodes`} class="button-primary min-h-11 gap-2">
           <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
           {t('Watch')}
         </a>
-        <a href={href} class="button-secondary min-h-11">{t('Details')}</a>
+        <a href={href} class="button-secondary min-h-11">
+          {t('Details')}
+        </a>
       </div>
     </div>
-  ) : <div />}
+  ) : (
+    <div />
+  )}
   <aside aria-labelledby="season-leaders" class="flex min-w-0 flex-col">
-    <h2 id="season-leaders" class="plate-label mb-1.5">{t('Season leaders')}</h2>
+    <h2 id="season-leaders" class="plate-label mb-1.5">
+      {t('Season leaders')}
+    </h2>
     <ol>
       {others.map(({ anime, rank }) => (
         <li class="border-border-strong border-t">
-          <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="hover:text-focus grid min-h-14 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2 transition-colors">
+          <a
+            href={buildCatalogHref('anime', anime.malId, anime.title)}
+            class="hover:text-focus grid min-h-14 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2 transition-colors"
+          >
             <b class="font-heading text-brand-300 text-base">{rank}</b>
-            <span class="font-heading text-13 leading-snug font-bold">{anime.title}</span>
+            <span class="font-heading text-13 leading-snug font-bold">
+              {anime.title}
+            </span>
             {anime.score != null && (
               <small class="font-label text-on-surface-muted flex items-center gap-1 text-xs font-bold">
                 <Icon icon={IconStarFilled} aria-hidden="true" class="size-3" />
@@ -65,9 +93,14 @@ const facts = feature
         </li>
       ))}
     </ol>
-    <a href={searchHref} class="button-rule mt-2 min-h-11 justify-center gap-2 self-stretch">
+    <a
+      href={searchHref}
+      class="button-rule mt-2 min-h-11 justify-center gap-2 self-stretch"
+    >
       <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
-      {t('Search {count} anime', { count: groupNumber(Astro.locals.locale, totalCount) })}
+      {t('Search {count} anime', {
+        count: groupNumber(Astro.locals.locale, totalCount),
+      })}
     </a>
   </aside>
 </div>

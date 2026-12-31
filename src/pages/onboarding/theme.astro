@@ -35,5 +35,9 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   noIndex
   isBare
 >
-  <OnboardingTheme {...step} userId={user.id} links={getOnboardingStep('theme', callbackURL)} />
+  <OnboardingTheme
+    {...step}
+    userId={user.id}
+    links={getOnboardingStep('theme', callbackURL)}
+  />
 </Base>

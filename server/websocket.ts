@@ -1,4 +1,4 @@
-// biome-ignore-all lint/suspicious/noConsole: the Bun server runs outside the app, so it has no logger
+/* eslint-disable no-console -- the Bun server runs outside the app, so it has no logger */
 /**
  * Bun-native WebSocket side of the server.
  *

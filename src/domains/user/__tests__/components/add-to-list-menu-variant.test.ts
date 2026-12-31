@@ -36,7 +36,6 @@ describe('AddToList menu variant', () => {
 
   it('keeps the "Add to list" accessible name on the menu link', () => {
     const source = read('sign-in-prompt.astro')
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal source text asserted in the .astro file
     expect(source).toContain('aria-label={t(`${SUBMIT_LABELS.add}')
   })
 })

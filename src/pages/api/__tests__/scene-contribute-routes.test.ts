@@ -22,9 +22,8 @@ vi.mock('@search/services/scene-crowd/batch', () => ({
 
 const session = await import('@/pages/api/scene/contribute/session')
 const batch = await import('@/pages/api/scene/contribute/batch')
-const { SceneCrowdConflictError, SceneCrowdUnavailableError } = await import(
-  '@search/services/scene-crowd/errors'
-)
+const { SceneCrowdConflictError, SceneCrowdUnavailableError } =
+  await import('@search/services/scene-crowd/errors')
 const { RateLimitedError } = await import('@shared/errors/rate-limited-error')
 const { AuthError } = await import('@shared/errors/auth-error')
 const { ErrorCodes } = await import('@shared/errors/codes')

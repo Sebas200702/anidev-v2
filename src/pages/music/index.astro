@@ -35,13 +35,20 @@ try {
 }
 ---
 
-<Base {...getLandingMetadata('/music', config.baseUrl, Astro.locals.locale)} imageUrl={config.baseImage}>
+<Base
+  {...getLandingMetadata('/music', config.baseUrl, Astro.locals.locale)}
+  imageUrl={config.baseImage}
+>
   {data?.hero.song?.coverUrl && (
-    <ImagePreload slot="head" url={data.hero.song.coverUrl} sizes={HERO_SLEEVE_SIZES} widths={HERO_SLEEVE_WIDTHS} />
+    <ImagePreload
+      slot="head"
+      url={data.hero.song.coverUrl}
+      sizes={HERO_SLEEVE_SIZES}
+      widths={HERO_SLEEVE_WIDTHS}
+    />
   )}
-  {
-    data ? (
-      <>
+  {data ? (
+    <>
       <div class="flex flex-col gap-14 pb-14">
         <MusicLandingHero {...data.hero} />
         <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
@@ -53,13 +60,12 @@ try {
         </div>
       </div>
       <MusicCta openings={data.versus.openings} />
-      </>
-    ) : (
-      <ServiceUnavailable
-        title={t('We could not load music right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    )
-  }
+    </>
+  ) : (
+    <ServiceUnavailable
+      title={t('We could not load music right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  )}
 </Base>

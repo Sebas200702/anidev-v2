@@ -25,9 +25,8 @@ vi.mock('@config/env', () => ({
 const { select } = vi.hoisted(() => ({ select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { select } }))
 
-const { imageSearchRepository } = await import(
-  '@search/repositories/image-search'
-)
+const { imageSearchRepository } =
+  await import('@search/repositories/image-search')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const makeAnime = (malId: number, title: string): AnimeDB =>

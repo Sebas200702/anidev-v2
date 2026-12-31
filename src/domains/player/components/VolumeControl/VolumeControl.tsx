@@ -53,7 +53,7 @@ export function VolumeControl({
           aria-label={clientText('Volume')}
           value={isMuted ? 0 : volume}
           onChange={(event) => onVolume(Number(event.target.value))}
-          className="focus-visible:outline-focus accent-brand-300 h-1 w-0 cursor-pointer opacity-0 transition-[width,opacity] duration-150 group-focus-within/volume:ml-1 group-focus-within/volume:w-16 group-focus-within/volume:opacity-100 group-hover/volume:ml-1 group-hover/volume:w-16 group-hover/volume:opacity-100 pointer-coarse:hidden focus-visible:outline-2 motion-reduce:transition-none"
+          className="focus-visible:outline-focus accent-brand-300 h-1 w-0 cursor-pointer opacity-0 transition-[width,opacity] duration-150 group-focus-within/volume:ml-1 group-focus-within/volume:w-16 group-focus-within/volume:opacity-100 group-hover/volume:ml-1 group-hover/volume:w-16 group-hover/volume:opacity-100 focus-visible:outline-2 motion-reduce:transition-none pointer-coarse:hidden"
         />
       ) : null}
     </span>

@@ -24,9 +24,7 @@ const t = quickSearchMessages(Astro.locals.locale)
     <p class="font-heading text-on-surface text-base font-semibold">
       {t.start}
     </p>
-    <p class="text-on-surface-muted max-w-xs text-sm">
-      {t.minLetters}
-    </p>
+    <p class="text-on-surface-muted max-w-xs text-sm">{t.minLetters}</p>
   </div>
   <div
     data-qs-trending
@@ -34,7 +32,12 @@ const t = quickSearchMessages(Astro.locals.locale)
     class="flex w-full max-w-2xl flex-col items-center gap-3"
   >
     <h2 class="plate-label flex items-center gap-2">
-      <Icon icon={IconTrendingUp} aria-hidden="true" class="size-3.5" strokeWidth={1.5} />
+      <Icon
+        icon={IconTrendingUp}
+        aria-hidden="true"
+        class="size-3.5"
+        strokeWidth={1.5}
+      />
       {t.trending}
     </h2>
     <ul data-qs-trending-list class="flex flex-wrap justify-center gap-2"></ul>
@@ -42,7 +45,8 @@ const t = quickSearchMessages(Astro.locals.locale)
   <div data-qs-history hidden class="flex w-full max-w-md flex-col gap-1.5">
     <div class="flex items-center justify-between">
       <h2 class="plate-label flex items-center gap-2">
-        <Icon icon={IconClockHour4}
+        <Icon
+          icon={IconClockHour4}
           aria-hidden="true"
           class="size-3.5"
           strokeWidth={1.5}

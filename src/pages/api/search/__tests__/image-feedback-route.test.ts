@@ -21,9 +21,8 @@ const { evalMock } = vi.hoisted(() => ({ evalMock: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: evalMock } }))
 
 const { POST } = await import('@/pages/api/search/image/feedback')
-const { resolveRateLimit, IMAGE_FEEDBACK_RATE_LIMIT } = await import(
-  '@middleware/rate-limit'
-)
+const { resolveRateLimit, IMAGE_FEEDBACK_RATE_LIMIT } =
+  await import('@middleware/rate-limit')
 
 const call = (body: unknown, locals: unknown = { user: { id: 'u1' } }) =>
   (POST as (ctx: unknown) => Promise<Response>)({

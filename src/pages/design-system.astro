@@ -47,23 +47,41 @@ const metadata = {
 >
   <div class="page-gutter py-8 md:py-12">
     <DesignSystem>
-      <div slot="song" inert data-ds-playing><SearchSongCard row={playingSpecimen} /></div>
+      <div slot="song" inert data-ds-playing>
+        <SearchSongCard row={playingSpecimen} />
+      </div>
       <Fragment slot="cards">
-        <div class="min-w-0"><AnimeCard anime={animeSpecimen} /></div>
-        <div class="min-w-0"><SearchBookCard row={mangaSpecimen} /></div>
-        <div class="flex min-w-0"><SearchSongTile row={tileSpecimen} /></div>
-        <div class="min-w-0"><SearchCharacterCard character={characterSpecimen} /></div>
+        <div class="min-w-0">
+          <AnimeCard anime={animeSpecimen} />
+        </div>
+        <div class="min-w-0">
+          <SearchBookCard row={mangaSpecimen} />
+        </div>
+        <div class="flex min-w-0">
+          <SearchSongTile row={tileSpecimen} />
+        </div>
+        <div class="min-w-0">
+          <SearchCharacterCard character={characterSpecimen} />
+        </div>
       </Fragment>
       <Fragment slot="rows">
-        <div class="min-w-0" inert><SearchListRow row={listSpecimen} /></div>
+        <div class="min-w-0" inert>
+          <SearchListRow row={listSpecimen} />
+        </div>
         <div class="min-w-0" inert>
           <SearchSongCard row={songSpecimen} />
-          <div data-ds-playing><SearchSongCard row={playingSpecimen} /></div>
+          <div data-ds-playing>
+            <SearchSongCard row={playingSpecimen} />
+          </div>
         </div>
       </Fragment>
       <Fragment slot="band">
-        <div inert><SearchSongCard row={songSpecimen} /></div>
-        <div inert data-ds-playing><SearchSongCard row={playingSpecimen} /></div>
+        <div inert>
+          <SearchSongCard row={songSpecimen} />
+        </div>
+        <div inert data-ds-playing>
+          <SearchSongCard row={playingSpecimen} />
+        </div>
       </Fragment>
       <ControlSpecimens slot="controls" />
     </DesignSystem>
@@ -73,9 +91,15 @@ const metadata = {
 <script>
   // The board shows one row mid-song: the specimen only wears the state.
   const play = () => {
-    for (const box of document.querySelectorAll<HTMLElement>('[data-ds-playing]')) {
-      box.querySelector('[data-theme-play]')?.setAttribute('aria-pressed', 'true')
-      box.querySelector<HTMLElement>('[data-theme-card]')?.style.setProperty('--theme-progress', '38%')
+    for (const box of document.querySelectorAll<HTMLElement>(
+      '[data-ds-playing]'
+    )) {
+      box
+        .querySelector('[data-theme-play]')
+        ?.setAttribute('aria-pressed', 'true')
+      box
+        .querySelector<HTMLElement>('[data-theme-card]')
+        ?.style.setProperty('--theme-progress', '38%')
       const clock = box.querySelector('[data-theme-time]')
       if (clock) clock.textContent = '0:34'
     }

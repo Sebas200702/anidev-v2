@@ -71,7 +71,7 @@ export function WatchTogether({ title }: Readonly<WatchTogetherProps>) {
           ref={cardRef}
           open
           aria-labelledby={titleId}
-          className={`bg-surface-overlay shadow-hard rounded-editorial inset-auto absolute text-inherit z-20 flex w-90 max-w-[calc(100vw-2rem)] flex-col gap-3 border-2 border-neutral-500 p-4.5 max-sm:fixed! max-sm:inset-x-4! max-sm:top-auto! max-sm:bottom-20! max-sm:w-auto ${getMenuPositionClass(position)}`}
+          className={`bg-surface-overlay shadow-hard rounded-editorial absolute inset-auto z-20 flex w-90 max-w-[calc(100vw-2rem)] flex-col gap-3 border-2 border-neutral-500 p-4.5 text-inherit max-sm:fixed! max-sm:inset-x-4! max-sm:top-auto! max-sm:bottom-20! max-sm:w-auto ${getMenuPositionClass(position)}`}
         >
           <p className="kicker">{clientText('Watch together')}</p>
           <p

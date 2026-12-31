@@ -66,12 +66,12 @@ export function SettingsOption({
         : { role: 'radio' as const, 'aria-checked': isChosen })}
       disabled={isDisabled}
       onClick={onPick}
-      className={`focus-visible:outline-focus flex w-full cursor-pointer items-center min-h-10 gap-2.5 rounded-editorial px-2 py-1.5 text-left transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${isOn ? 'bg-brand-300/10' : 'hover:bg-veil/5'}`}
+      className={`focus-visible:outline-focus rounded-editorial flex min-h-10 w-full cursor-pointer items-center gap-2.5 px-2 py-1.5 text-left transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${isOn ? 'bg-brand-300/10' : 'hover:bg-veil/5'}`}
     >
       {isAction ? (
         <ActionIcon
           aria-hidden="true"
-          className="size-4 shrink-0 text-brand-300"
+          className="text-brand-300 size-4 shrink-0"
           strokeWidth={1.75}
         />
       ) : (
@@ -79,7 +79,7 @@ export function SettingsOption({
       )}
       {code ? (
         <span
-          className={`font-label grid h-5 min-w-7 place-items-center rounded-editorial border px-1 text-10 tracking-[0.12em] ${isOn ? 'border-brand-300 text-brand-300' : 'border-neutral-600 text-neutral-400'}`}
+          className={`font-label rounded-editorial text-10 grid h-5 min-w-7 place-items-center border px-1 tracking-[0.12em] ${isOn ? 'border-brand-300 text-brand-300' : 'border-neutral-600 text-neutral-400'}`}
         >
           {code}
         </span>

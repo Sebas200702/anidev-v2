@@ -13,9 +13,8 @@ import {
 
 await vi.hoisted(() => import('@/test-utils/select-db-env'))
 
-const { episodeCoordinatesRepository } = await import(
-  '@streaming/repositories/episode-coordinates'
-)
+const { episodeCoordinatesRepository } =
+  await import('@streaming/repositories/episode-coordinates')
 
 beforeEach(() => {
   vi.clearAllMocks()

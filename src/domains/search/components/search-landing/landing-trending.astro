@@ -22,18 +22,47 @@ const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby="search-trending" class="flex flex-col gap-4">
-  <SectionHeading headingId="search-trending" title={t('Trending this week')} kanji="急上昇" />
-  <ol class="grid gap-2 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--rows),auto)] lg:gap-x-6" style={`--rows:${Math.ceil(trending.length / 2)}`}>
+  <SectionHeading
+    headingId="search-trending"
+    title={t('Trending this week')}
+    kanji="急上昇"
+  />
+  <ol
+    class="grid gap-2 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--rows),auto)] lg:gap-x-6"
+    style={`--rows:${Math.ceil(trending.length / 2)}`}
+  >
     {trending.map(({ query, type, href, imageUrl }, index) => (
       <li class="min-w-0">
-        <a href={href} class="group/trend focus-visible:outline-focus flex min-h-16 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2">
-          <span class="font-display text-editorial-ink w-11 shrink-0 text-right text-28 leading-none font-bold">{String(index + 1).padStart(2, '0')}</span>
+        <a
+          href={href}
+          class="group/trend focus-visible:outline-focus flex min-h-16 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <span class="font-display text-editorial-ink w-11 shrink-0 text-right text-28 leading-none font-bold">
+            {String(index + 1).padStart(2, '0')}
+          </span>
           <span class="bg-surface-raised rounded-editorial relative h-16.5 w-11 shrink-0 overflow-hidden">
-            {imageUrl && <Picture imageStyles="size-full" imageUrl={toSizedMediaUrl(imageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={imageUrl} width={44} height={66} sizes="44px" widths={MEDIA_THUMB_WIDTHS} {...picturePriority(index, 6)} alt="" fit="object-cover object-top" />}
+            {imageUrl && (
+              <Picture
+                imageStyles="size-full"
+                imageUrl={toSizedMediaUrl(imageUrl, MEDIA_THUMB_WIDTHS[0])}
+                smallImageUrl={imageUrl}
+                width={44}
+                height={66}
+                sizes="44px"
+                widths={MEDIA_THUMB_WIDTHS}
+                {...picturePriority(index, 6)}
+                alt=""
+                fit="object-cover object-top"
+              />
+            )}
           </span>
           <span class="flex min-w-0 flex-col gap-0.5">
-            <span class="group-hover/trend:text-editorial-ink truncate text-15 font-semibold text-neutral-50">{query}</span>
-            <span class="font-label text-10 tracking-[0.14em] text-neutral-400 uppercase">{t(SEARCH_TYPE_LABELS[type])}</span>
+            <span class="group-hover/trend:text-editorial-ink truncate text-15 font-semibold text-neutral-50">
+              {query}
+            </span>
+            <span class="font-label text-10 tracking-[0.14em] text-neutral-400 uppercase">
+              {t(SEARCH_TYPE_LABELS[type])}
+            </span>
           </span>
         </a>
       </li>

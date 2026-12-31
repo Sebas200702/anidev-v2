@@ -36,52 +36,68 @@ const reset = { genre: null, weekday: null }
     aria-label={t('Choose year, {year}', { year: state.year })}
     class="font-heading text-on-surface text-44 rounded-editorial hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 cursor-pointer list-none items-center gap-1 px-1 leading-none font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4 md:px-2 md:text-56 [&::-webkit-details-marker]:hidden"
   >
-    <Icon icon={IconCalendar} aria-hidden="true" class="text-on-surface-muted size-4 shrink-0" />
+    <Icon
+      icon={IconCalendar}
+      aria-hidden="true"
+      class="text-on-surface-muted size-4 shrink-0"
+    />
     {state.year}
-    <Icon icon={IconChevronDown} aria-hidden="true" class="text-on-surface-muted size-4 shrink-0 group-open/years:rotate-180" />
+    <Icon
+      icon={IconChevronDown}
+      aria-hidden="true"
+      class="text-on-surface-muted size-4 shrink-0 group-open/years:rotate-180"
+    />
   </summary>
   <div
     data-year-panel
     class="border-border-strong bg-surface rounded-editorial shadow-hard absolute left-1/2 z-30 mt-2 max-h-96 w-88 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-y-auto overscroll-contain border px-3 pb-3"
   >
-    {
-      decades.map(({ decade, years }) => (
-        <section aria-label={t('{decade}s', { decade })}>
-          <p class="bg-surface font-label text-on-surface-subtle text-10 sticky top-0 z-10 pt-3 pb-2 tracking-[0.14em] uppercase">{t('{decade}s', { decade })}</p>
-          <ul class="grid grid-cols-5 gap-1">
-            {years.map((year) => (
-              <li>
-                <a
-                  href={seasonHref(state, { ...reset, year })}
-                  aria-current={year === state.year ? 'true' : undefined}
-                  class:list={[
-                    'rounded-editorial font-heading focus-visible:outline-focus flex min-h-11 scroll-mt-9 flex-col items-center justify-center gap-px border text-sm tabular-nums transition-colors focus-visible:outline-2',
-                    year === state.year
-                      ? 'bg-brand-600 border-brand-600 font-bold text-neutral-50'
-                      : [
-                          'hover:bg-surface-raised hover:text-on-surface',
-                          year === state.current.year
-                            ? 'border-brand-300 text-on-surface font-bold'
-                            : 'text-on-surface-muted border-transparent',
-                        ],
-                  ]}
-                >
-                  {year}
-                  {year === state.year && (
-                    <Icon icon={IconCheck} aria-hidden="true" class="size-4 shrink-0" />
-                  )}
-                  {year === state.current.year && (
-                    <>
-                      <Icon icon={IconCalendarEvent} aria-hidden="true" class="size-4 shrink-0" />
-                      <span class="sr-only">, {t('current year')}</span>
-                    </>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
+    {decades.map(({ decade, years }) => (
+      <section aria-label={t('{decade}s', { decade })}>
+        <p class="bg-surface font-label text-on-surface-subtle text-10 sticky top-0 z-10 pt-3 pb-2 tracking-[0.14em] uppercase">
+          {t('{decade}s', { decade })}
+        </p>
+        <ul class="grid grid-cols-5 gap-1">
+          {years.map((year) => (
+            <li>
+              <a
+                href={seasonHref(state, { ...reset, year })}
+                aria-current={year === state.year ? 'true' : undefined}
+                class:list={[
+                  'rounded-editorial font-heading focus-visible:outline-focus flex min-h-11 scroll-mt-9 flex-col items-center justify-center gap-px border text-sm tabular-nums transition-colors focus-visible:outline-2',
+                  year === state.year
+                    ? 'bg-brand-600 border-brand-600 font-bold text-neutral-50'
+                    : [
+                        'hover:bg-surface-raised hover:text-on-surface',
+                        year === state.current.year
+                          ? 'border-brand-300 text-on-surface font-bold'
+                          : 'text-on-surface-muted border-transparent',
+                      ],
+                ]}
+              >
+                {year}
+                {year === state.year && (
+                  <Icon
+                    icon={IconCheck}
+                    aria-hidden="true"
+                    class="size-4 shrink-0"
+                  />
+                )}
+                {year === state.current.year && (
+                  <>
+                    <Icon
+                      icon={IconCalendarEvent}
+                      aria-hidden="true"
+                      class="size-4 shrink-0"
+                    />
+                    <span class="sr-only">, {t('current year')}</span>
+                  </>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </div>
 </details>

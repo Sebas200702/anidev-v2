@@ -6,7 +6,7 @@
  * A tab is any link inside a `[data-scroll-tabs]` element (header and bottom
  * nav, entity tab bars, search catalogs).
  */
-import { HEADER_CONDENSE_AT } from '@layouts/components/header/constants'
+import { HEADER_CONDENSE_AT } from './condense'
 import { readScroll, type ScrollStorage } from './store'
 
 /** Key of a page's tab position in the store. */

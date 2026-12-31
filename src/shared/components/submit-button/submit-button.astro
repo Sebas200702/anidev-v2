@@ -34,8 +34,13 @@ const { label, busyLabel, icon: SubmitIcon, isIconLast = false } = Astro.props
     isIconLast && 'flex-row-reverse',
   ]}
 >
-  <Icon icon={SubmitIcon} aria-hidden="true" class="size-4.5 group-aria-busy/form:hidden" />
-  <Icon icon={IconLoader2}
+  <Icon
+    icon={SubmitIcon}
+    aria-hidden="true"
+    class="size-4.5 group-aria-busy/form:hidden"
+  />
+  <Icon
+    icon={IconLoader2}
     aria-hidden="true"
     class="hidden size-4.5 animate-spin group-aria-busy/form:block motion-reduce:animate-none"
   />

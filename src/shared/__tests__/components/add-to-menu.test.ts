@@ -6,9 +6,7 @@ const source = readFileSync(
   resolve(process.cwd(), 'src/shared/components/add-to-menu/add-to-menu.astro'),
   'utf8'
 )
-const panel = source.slice(
-  source.indexOf('<div\n    class="border-border-strong')
-)
+const panel = source.slice(source.indexOf('<div class="border-border-strong'))
 
 describe('AddToMenu panel', () => {
   it('does not repeat the "Add to" kicker inside the panel', () => {

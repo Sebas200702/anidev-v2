@@ -11,17 +11,17 @@
   --stub: 10.5rem;
   mask:
     radial-gradient(
-      circle 11px at calc(100% - var(--stub)) 0,
-      transparent 97%,
-      black
-    )
-    top / 100% 51% no-repeat,
+        circle 11px at calc(100% - var(--stub)) 0,
+        transparent 97%,
+        black
+      )
+      top / 100% 51% no-repeat,
     radial-gradient(
-      circle 11px at calc(100% - var(--stub)) 100%,
-      transparent 97%,
-      black
-    )
-    bottom / 100% 51% no-repeat;
+        circle 11px at calc(100% - var(--stub)) 100%,
+        transparent 97%,
+        black
+      )
+      bottom / 100% 51% no-repeat;
 }
 @container (width < 34rem) {
   /* A narrow ticket has its stub below: nothing tears off. */
@@ -37,8 +37,7 @@
   width: 5.5rem;
   height: 1rem;
   border-bottom: 1px solid var(--color-neutral-500);
-  background:
-    repeating-linear-gradient(
+  background: repeating-linear-gradient(
       90deg,
       var(--color-neutral-500) 0 1px,
       transparent 1px 0.544rem

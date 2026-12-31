@@ -15,14 +15,12 @@ interface Props {
 const { node } = Astro.props as Props
 ---
 
-{
-  node.bold ? (
-    <strong class="text-on-surface font-semibold">
-      {node.italic ? <em>{node.value}</em> : node.value}
-    </strong>
-  ) : node.italic ? (
-    <em>{node.value}</em>
-  ) : (
-    node.value
-  )
-}
+{node.bold ? (
+  <strong class="text-on-surface font-semibold">
+    {node.italic ? <em>{node.value}</em> : node.value}
+  </strong>
+) : node.italic ? (
+  <em>{node.value}</em>
+) : (
+  node.value
+)}

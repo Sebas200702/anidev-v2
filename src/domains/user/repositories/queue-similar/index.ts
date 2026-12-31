@@ -4,8 +4,4 @@
  * @module domains/user/repositories/queue-similar
  */
 export { queueSimilarRepository } from './repository'
-export type {
-  SimilarAnimeRow,
-  SimilarMangaRow,
-  SimilarMusicRow,
-} from './types'
+export type { SimilarAnimeRow, SimilarMangaRow, SimilarMusicRow } from './types'

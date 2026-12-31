@@ -18,8 +18,17 @@ const section = DS_SECTIONS.find((item) => item.id === id)!
 const t = translator(Astro.locals.locale)
 ---
 
-<section id={id} aria-labelledby={`${id}-heading`} class="flex min-w-0 scroll-mt-24 flex-col gap-4">
-  <SectionHeading variant="specimen" headingId={`${id}-heading`} title={t(section.label)} kanji={section.kanji} />
+<section
+  id={id}
+  aria-labelledby={`${id}-heading`}
+  class="flex min-w-0 scroll-mt-24 flex-col gap-4"
+>
+  <SectionHeading
+    variant="specimen"
+    headingId={`${id}-heading`}
+    title={t(section.label)}
+    kanji={section.kanji}
+  />
   <p class="text-on-surface-muted">{t(section.guide)}</p>
   <slot />
 </section>

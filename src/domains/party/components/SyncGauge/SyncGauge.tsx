@@ -22,7 +22,7 @@ const LOOKS: Record<SyncStatus, { text: string; tone: string }> = {
 export function SyncGauge({ status }: Readonly<{ status: SyncStatus }>) {
   const { text, tone } = LOOKS[status]
   return (
-    <output className="font-label inline-flex items-center gap-2.5 text-11 tracking-[0.14em] whitespace-nowrap uppercase">
+    <output className="font-label text-11 inline-flex items-center gap-2.5 tracking-[0.14em] whitespace-nowrap uppercase">
       <span aria-hidden="true" className={`party-gauge ${tone}`} />
       {clientText(text)}
     </output>

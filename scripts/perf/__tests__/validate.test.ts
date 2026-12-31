@@ -1,5 +1,5 @@
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   buildUpstreamUrl,
@@ -13,11 +13,11 @@ const roots = ['/repo', '/tmp/t']
 
 describe('resolveInsideRoots', () => {
   it('accepts paths inside an allowed root', () => {
-    expect(resolveInsideRoots('/repo/out', roots)).toBe('/repo/out')
-    expect(resolveInsideRoots('/tmp/t/a/b', roots)).toBe('/tmp/t/a/b')
+    expect(resolveInsideRoots('/repo/out', roots)).toBe(resolve('/repo/out'))
+    expect(resolveInsideRoots('/tmp/t/a/b', roots)).toBe(resolve('/tmp/t/a/b'))
   })
   it('accepts the root itself', () => {
-    expect(resolveInsideRoots('/repo', roots)).toBe('/repo')
+    expect(resolveInsideRoots('/repo', roots)).toBe(resolve('/repo'))
   })
   it('rejects paths outside the roots', () => {
     expect(() => resolveInsideRoots('/etc/x', roots)).toThrow(/outside/)

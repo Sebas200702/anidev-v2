@@ -53,20 +53,28 @@ const catalog = catalogDictionary(Astro.locals.locale)
   title={t('Related')}
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={t('View all {count}', { count: total })}
-  count={isFull ? t(total === 1 ? '{count} title' : '{count} titles', { count: total }) : undefined}
+  count={
+    isFull
+      ? t(total === 1 ? '{count} title' : '{count} titles', { count: total })
+      : undefined
+  }
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
   <div data-view="grid" class="@container">
-    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid(isFull ? 'poster' : 'row', isFull), getPhoneHideClass(phoneLimit)]}>
-      {
-        shown.map(({ relation, anime }) => (
-          <li class="flex min-w-0 flex-col gap-2 [&>.anime-card]:max-w-none [&_[data-card-part=meta]]:hidden">
-            <AnimeCard anime={anime} />
-            <p class="card-meta">{catalogLabel(catalog, relation)}</p>
-          </li>
-        ))
-      }
+    <ul
+      class:list={[
+        'grid gap-x-4 gap-y-8',
+        getDetailCardGrid(isFull ? 'poster' : 'row', isFull),
+        getPhoneHideClass(phoneLimit),
+      ]}
+    >
+      {shown.map(({ relation, anime }) => (
+        <li class="flex min-w-0 flex-col gap-2 [&>.anime-card]:max-w-none [&_[data-card-part=meta]]:hidden">
+          <AnimeCard anime={anime} />
+          <p class="card-meta">{catalogLabel(catalog, relation)}</p>
+        </li>
+      ))}
     </ul>
   </div>
   <RelatedRows related={shown} class={getPhoneHideClass(phoneLimit)} />

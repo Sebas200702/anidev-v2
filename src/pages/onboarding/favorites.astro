@@ -35,5 +35,9 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   noIndex
   isBare
 >
-  <OnboardingFavorites {...step} userId={user.id} links={getOnboardingStep('favorites', callbackURL)} />
+  <OnboardingFavorites
+    {...step}
+    userId={user.id}
+    links={getOnboardingStep('favorites', callbackURL)}
+  />
 </Base>

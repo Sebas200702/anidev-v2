@@ -65,7 +65,7 @@ export function RoomStripView({
         {people.slice(0, SHOWN).map((person) => (
           <span
             key={person.id}
-            className="font-label ring-brand-700 bg-brand-900 grid size-6 place-items-center overflow-hidden rounded-full text-10 font-bold uppercase ring-2"
+            className="font-label ring-brand-700 bg-brand-900 text-10 grid size-6 place-items-center overflow-hidden rounded-full font-bold uppercase ring-2"
           >
             {person.avatar ? (
               <Picture
@@ -81,7 +81,7 @@ export function RoomStripView({
           </span>
         ))}
         {rest > 0 ? (
-          <span className="font-label ring-brand-700 bg-surface-overlay grid size-6 place-items-center rounded-full text-10 ring-2">
+          <span className="font-label ring-brand-700 bg-surface-overlay text-10 grid size-6 place-items-center rounded-full ring-2">
             +{rest}
           </span>
         ) : null}

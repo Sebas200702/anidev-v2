@@ -29,14 +29,16 @@ const selectId = `list-status-${malId}`
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  isMenu && (
-    <div class="text-on-surface-muted flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold">
-      <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
-      {t('List')}
-    </div>
-  )
-}
+{isMenu && (
+  <div class="text-on-surface-muted flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold">
+    <Icon
+      icon={IconPlaylistAdd}
+      aria-hidden="true"
+      class="size-[18px] shrink-0"
+    />
+    {t('List')}
+  </div>
+)}
 <div
   class:list={['flex flex-col gap-2', isMenu && 'px-3 pb-2']}
   data-add-to-list="authenticated"
@@ -44,42 +46,49 @@ const t = translator(Astro.locals.locale)
   data-has-entry={String(hasEntry)}
 >
   <form
-    class:list={[
-      'flex gap-3',
-      isMenu ? 'flex-col' : 'flex-wrap items-end',
-    ]}
+    class:list={['flex gap-3', isMenu ? 'flex-col' : 'flex-wrap items-end']}
     data-list-form
   >
     <div class="flex flex-col gap-1.5">
-      <label for={selectId} class="sr-only">{t('List status')}</label>
+      <label for={selectId} class="sr-only">
+        {t('List status')}
+      </label>
       <select
         id={selectId}
         name="status"
-        class:list={['font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50', isMenu && 'w-full']}
+        class:list={[
+          'font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50',
+          isMenu && 'w-full',
+        ]}
         data-list-select
       >
-        <option value="" disabled hidden>{t('Choose a status')}</option>
-        {
-          LIST_STATUS_OPTIONS.map(({ value, label }) => (
-            <option value={value} selected={value === selected}>
-              {t(label)}
-            </option>
-          ))
-        }
+        <option value="" disabled hidden>
+          {t('Choose a status')}
+        </option>
+        {LIST_STATUS_OPTIONS.map(({ value, label }) => (
+          <option value={value} selected={value === selected}>
+            {t(label)}
+          </option>
+        ))}
       </select>
     </div>
     <button
       type="submit"
-      class:list={['group/submit button-secondary min-h-11.5', isMenu && 'justify-center']}
+      class:list={[
+        'group/submit button-secondary min-h-11.5',
+        isMenu && 'justify-center',
+      ]}
       data-list-submit
       data-in-list={hasEntry ? '' : undefined}
     >
-      <Icon icon={IconPlus}
+      <Icon
+        icon={IconPlus}
         aria-hidden="true"
         class="size-4 shrink-0 group-data-in-list/submit:hidden"
         strokeWidth={2.5}
       />
-      <Icon icon={IconPencil}
+      <Icon
+        icon={IconPencil}
         aria-hidden="true"
         class="hidden size-4 shrink-0 group-data-in-list/submit:block"
         strokeWidth={2}

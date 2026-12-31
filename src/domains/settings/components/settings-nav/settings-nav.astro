@@ -10,7 +10,12 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { getSettingsHref, SETTINGS_CATEGORIES } from '@settings/catalog'
-import { IconChevronDown, IconChevronRight, IconLock, IconSearch } from '@components/icon/icons'
+import {
+  IconChevronDown,
+  IconChevronRight,
+  IconLock,
+  IconSearch,
+} from '@components/icon/icons'
 import { Icon } from '@components/icon'
 
 const t = translator(Astro.locals.locale)
@@ -26,10 +31,12 @@ const LINK =
 ---
 
 <nav aria-label={t('Preferences')} data-settings-nav>
-  <div
-    class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard mb-5 flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-400"
-  >
-    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface-muted ml-3.5 size-5 shrink-0" />
+  <div class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard mb-5 flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-400">
+    <Icon
+      icon={IconSearch}
+      aria-hidden="true"
+      class="text-on-surface-muted ml-3.5 size-5 shrink-0"
+    />
     <input
       type="search"
       data-settings-search
@@ -40,29 +47,41 @@ const LINK =
     />
   </div>
   <ul class="flex flex-col gap-0.5">
-    {
-      SETTINGS_CATEGORIES.map(({ title, icon: CategoryIcon, pages }) => {
-        const isOpen = !current || pages.some(({ slug }) => slug === current)
-        return (
-          <li data-settings-category={isOpen ? 'open' : ''} class="[[hidden]]:hidden">
-            <details open={isOpen} class="group/category">
-              <summary class={`${LINK} list-none [&::-webkit-details-marker]:hidden`}>
-                <Icon icon={CategoryIcon} aria-hidden="true" class="size-5 shrink-0" />
-                <span class="flex-1">{t(title)}</span>
-                <Icon icon={IconChevronDown}
-                  aria-hidden="true"
-                  class="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
-                />
-              </summary>
-              <ul class="border-border-strong mt-0.5 mb-2 ml-5.5 border-l-2 pl-2">
-                {pages.map(({ slug, title: name, description, blocks, needsAccount }) => (
+    {SETTINGS_CATEGORIES.map(({ title, icon: CategoryIcon, pages }) => {
+      const isOpen = !current || pages.some(({ slug }) => slug === current)
+      return (
+        <li
+          data-settings-category={isOpen ? 'open' : ''}
+          class="[[hidden]]:hidden"
+        >
+          <details open={isOpen} class="group/category">
+            <summary
+              class={`${LINK} list-none [&::-webkit-details-marker]:hidden`}
+            >
+              <Icon
+                icon={CategoryIcon}
+                aria-hidden="true"
+                class="size-5 shrink-0"
+              />
+              <span class="flex-1">{t(title)}</span>
+              <Icon
+                icon={IconChevronDown}
+                aria-hidden="true"
+                class="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
+              />
+            </summary>
+            <ul class="border-border-strong mt-0.5 mb-2 ml-5.5 border-l-2 pl-2">
+              {pages.map(
+                ({ slug, title: name, description, blocks, needsAccount }) => (
                   <li
                     class="[[hidden]]:hidden"
                     data-terms={[
                       title,
                       name,
                       description,
-                      ...blocks.flatMap(({ settings }) => settings.map(({ label }) => label)),
+                      ...blocks.flatMap(({ settings }) =>
+                        settings.map(({ label }) => label)
+                      ),
                     ]
                       .flatMap((term) => [term, t(term)])
                       .join(' ')
@@ -75,23 +94,32 @@ const LINK =
                     >
                       <span class="flex-1">{t(name)}</span>
                       {needsAccount && !isSignedIn && (
-                        <Icon icon={IconLock} aria-label={t('Needs an account')} class="text-on-surface-muted size-4" />
+                        <Icon
+                          icon={IconLock}
+                          aria-label={t('Needs an account')}
+                          class="text-on-surface-muted size-4"
+                        />
                       )}
-                      <Icon icon={IconChevronRight}
+                      <Icon
+                        icon={IconChevronRight}
                         aria-hidden="true"
                         class="text-on-surface-muted size-5 md:hidden"
                       />
                     </a>
                   </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-        )
-      })
-    }
+                )
+              )}
+            </ul>
+          </details>
+        </li>
+      )
+    })}
   </ul>
-  <p data-settings-none hidden class="text-on-surface-muted px-3 py-4 [[hidden]]:hidden">
+  <p
+    data-settings-none
+    hidden
+    class="text-on-surface-muted px-3 py-4 [[hidden]]:hidden"
+  >
     {t('No preference with that name.')}
   </p>
 </nav>

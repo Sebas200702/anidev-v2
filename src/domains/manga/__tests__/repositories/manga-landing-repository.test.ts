@@ -13,9 +13,8 @@ vi.mock('@config/env', () => ({
 const execute = vi.hoisted(() => vi.fn(async () => ({ rows: [] })))
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { mangaLandingRepository: repo } = await import(
-  '@manga/repositories/manga-landing'
-)
+const { mangaLandingRepository: repo } =
+  await import('@manga/repositories/manga-landing')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const sqlOf = async (method: 'findDemographics' | 'findTypes') => {

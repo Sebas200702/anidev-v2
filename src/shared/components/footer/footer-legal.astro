@@ -22,14 +22,24 @@ const page = `${Astro.url.pathname}${Astro.url.search}`
 ---
 
 <div class="border-border page-gutter text-on-surface-muted border-t bg-neutral-950 pt-4 pb-6 text-xs leading-normal md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-8 md:gap-y-2 md:pt-5">
-  <p>© {year} AniDev · {t.madeBy} · v{APP_VERSION}</p>
+  <p>
+    © {year} AniDev · {t.madeBy} · v{APP_VERSION}
+  </p>
   <div class="my-4 flex min-h-11 items-center gap-2 tracking-[0.06em] uppercase md:my-0 md:min-h-0">
     <Icon icon={IconLanguage} class="size-3.5" aria-hidden="true" />
     <span class="sr-only">{t.language}</span>
     <ul class="flex gap-0.5">
       {LOCALES.map(({ tag, label }) => (
         <li>
-          <a href={localizeHref(page, tag)} hreflang={tag} lang={tag} title={label} aria-current={tag === current ? 'true' : undefined} data-astro-reload class="rounded-editorial aria-current:bg-surface-overlay aria-current:text-on-surface hover:text-on-surface focus-visible:outline-brand-300 flex min-h-11 min-w-11 items-center justify-center px-1.5 focus-visible:outline-2 md:min-h-0 md:min-w-0 md:py-0.5">
+          <a
+            href={localizeHref(page, tag)}
+            hreflang={tag}
+            lang={tag}
+            title={label}
+            aria-current={tag === current ? 'true' : undefined}
+            data-astro-reload
+            class="rounded-editorial aria-current:bg-surface-overlay aria-current:text-on-surface hover:text-on-surface focus-visible:outline-brand-300 flex min-h-11 min-w-11 items-center justify-center px-1.5 focus-visible:outline-2 md:min-h-0 md:min-w-0 md:py-0.5"
+          >
             {tag.slice(0, 2)}
           </a>
         </li>

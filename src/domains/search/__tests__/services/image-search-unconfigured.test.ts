@@ -17,9 +17,8 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
 
 const cacheSet = vi.fn(async () => {})
 const deps: ImageSearchDeps = {

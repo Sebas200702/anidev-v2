@@ -28,44 +28,90 @@ const t = translator(Astro.locals.locale)
 const shows = pickWeekShows(await episodes, monday)
 ---
 
-{
-  shows.length > 0 && (
-    <ClosingCta headingId="week-heading">
-      <div data-week-builder class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-        <div class="flex flex-col gap-3 max-lg:[&_.cta-title>span]:inline">
-          <CtaHeading id="week-heading" size="lg" title={[t('Build'), t('your'), t('week.')]} />
-          <p data-week-line class="font-heading text-15 font-bold lg:text-22">{t('Tap a cover. It drops on its day.')}</p>
-        </div>
-        <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <ul class="-mr-[var(--page-gutter)] flex gap-4 overflow-x-auto pr-[var(--page-gutter)] pb-1">
-            {shows.map((show) => <WeekPick {...show} />)}
-          </ul>
-          <ol class="grid grid-cols-7 gap-1 lg:gap-2">
-            {DAY_LABELS.map((label, day) => (
-              <li data-week-day={day} class="bg-brand-800 data-filled:bg-surface flex min-w-0 flex-col items-center gap-2 py-2 lg:py-3">
-                <span class="font-label text-11 font-bold uppercase">{t(label)}</span>
-                <span data-day-art class="border-brand-200 relative block h-10 w-7 border-2 border-dashed lg:h-30 lg:w-20" />
-                <span data-day-time class="font-label text-11 font-bold uppercase">{t('Free')}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="flex flex-col gap-3">
-          <button type="button" data-week-save hidden disabled class="button-primary min-h-12 gap-2">
-            <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-4" />
-            {t('Save to my list')}
-          </button>
-          <button type="button" data-week-reset hidden class="button-secondary min-h-12 max-lg:disabled:hidden!" disabled>{t('Start over')}</button>
-          <a href="/calendar?view=season" data-week-season class="button-secondary min-h-12">{t('See the season')}</a>
-          <p class="text-13">{t('{season}, times in', {
-            season: localizeValue(Astro.locals.locale, season),
-          })} <span data-week-zone>{t('Japan (UTC+9)')}</span>. {t('Saved as plan to watch. No account needed.')}</p>
-          <p data-week-status role="status" class="sr-only" />
-        </div>
+{shows.length > 0 && (
+  <ClosingCta headingId="week-heading">
+    <div
+      data-week-builder
+      class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10"
+    >
+      <div class="flex flex-col gap-3 max-lg:[&_.cta-title>span]:inline">
+        <CtaHeading
+          id="week-heading"
+          size="lg"
+          title={[t('Build'), t('your'), t('week.')]}
+        />
+        <p data-week-line class="font-heading text-15 font-bold lg:text-22">
+          {t('Tap a cover. It drops on its day.')}
+        </p>
       </div>
-    </ClosingCta>
-  )
-}
+      <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <ul class="-mr-[var(--page-gutter)] flex gap-4 overflow-x-auto pr-[var(--page-gutter)] pb-1">
+          {shows.map((show) => (
+            <WeekPick {...show} />
+          ))}
+        </ul>
+        <ol class="grid grid-cols-7 gap-1 lg:gap-2">
+          {DAY_LABELS.map((label, day) => (
+            <li
+              data-week-day={day}
+              class="bg-brand-800 data-filled:bg-surface flex min-w-0 flex-col items-center gap-2 py-2 lg:py-3"
+            >
+              <span class="font-label text-11 font-bold uppercase">
+                {t(label)}
+              </span>
+              <span
+                data-day-art
+                class="border-brand-200 relative block h-10 w-7 border-2 border-dashed lg:h-30 lg:w-20"
+              />
+              <span
+                data-day-time
+                class="font-label text-11 font-bold uppercase"
+              >
+                {t('Free')}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="flex flex-col gap-3">
+        <button
+          type="button"
+          data-week-save
+          hidden
+          disabled
+          class="button-primary min-h-12 gap-2"
+        >
+          <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-4" />
+          {t('Save to my list')}
+        </button>
+        <button
+          type="button"
+          data-week-reset
+          hidden
+          class="button-secondary min-h-12 max-lg:disabled:hidden!"
+          disabled
+        >
+          {t('Start over')}
+        </button>
+        <a
+          href="/calendar?view=season"
+          data-week-season
+          class="button-secondary min-h-12"
+        >
+          {t('See the season')}
+        </a>
+        <p class="text-13">
+          {t('{season}, times in', {
+            season: localizeValue(Astro.locals.locale, season),
+          })}{' '}
+          <span data-week-zone>{t('Japan (UTC+9)')}</span>.{' '}
+          {t('Saved as plan to watch. No account needed.')}
+        </p>
+        <p data-week-status role="status" class="sr-only" />
+      </div>
+    </div>
+  </ClosingCta>
+)}
 
 <script>
   import { mountOnPage } from '@utils/mount-on-page'

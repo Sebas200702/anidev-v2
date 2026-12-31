@@ -29,59 +29,66 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
   buildArtistTabHref({ id: artist.id, slug, tab: target })
 ---
 
-{
-  isOverview && (
-    <>
-      <ArtistRelatives id="members" title={t('Members')} kanji="メンバー" artists={artist.members} />
-      <ArtistRelatives id="member-of" title={t('Member of')} kanji="所属グループ" artists={artist.memberOf} />
-      <AwardCards awards={artist.awards} />
-    </>
-  )
-}
-{
-  (isOverview || tab === 'songs') && songs && (
-    <ArtistSongs
-      rows={songs.items}
-      total={songs.total}
-      page={page}
-      tabHref={isOverview ? href('songs') : undefined}
-      pageHref={(next: number) =>
-        buildArtistTabHref({ id: artist.id, slug, tab: 'songs', page: next })}
+{isOverview && (
+  <>
+    <ArtistRelatives
+      id="members"
+      title={t('Members')}
+      kanji="メンバー"
+      artists={artist.members}
     />
-  )
-}
-{
-  (isOverview || tab === 'anime') && anime && (!isOverview || anime.items.length > 0) && (
+    <ArtistRelatives
+      id="member-of"
+      title={t('Member of')}
+      kanji="所属グループ"
+      artists={artist.memberOf}
+    />
+    <AwardCards awards={artist.awards} />
+  </>
+)}
+{(isOverview || tab === 'songs') && songs && (
+  <ArtistSongs
+    rows={songs.items}
+    total={songs.total}
+    page={page}
+    tabHref={isOverview ? href('songs') : undefined}
+    pageHref={(next: number) =>
+      buildArtistTabHref({ id: artist.id, slug, tab: 'songs', page: next })
+    }
+  />
+)}
+{(isOverview || tab === 'anime') &&
+  anime &&
+  (!isOverview || anime.items.length > 0) && (
     <ArtistAnime
       anime={anime.items}
       total={anime.total}
       page={page}
       tabHref={isOverview ? href('anime') : undefined}
       pageHref={(next: number) =>
-        buildArtistTabHref({ id: artist.id, slug, tab: 'anime', page: next })}
+        buildArtistTabHref({ id: artist.id, slug, tab: 'anime', page: next })
+      }
     />
-  )
-}
+  )}
 {isOverview && <ArtistYears artist={artist} />}
-{
-  (isOverview || tab === 'voices') && voices && (!isOverview || voices.items.length > 0) && (
+{(isOverview || tab === 'voices') &&
+  voices &&
+  (!isOverview || voices.items.length > 0) && (
     <ArtistVoices
       voices={voices.items}
       total={voices.total}
       page={page}
       tabHref={isOverview ? href('voices') : undefined}
       pageHref={(next: number) =>
-        buildArtistTabHref({ id: artist.id, slug, tab: 'voices', page: next })}
+        buildArtistTabHref({ id: artist.id, slug, tab: 'voices', page: next })
+      }
     />
-  )
-}
-{
-  media && (
-    <PeopleMediaSection
-      tab={tab}
-      media={media}
-      name={artist.name}
-      href={buildArtistTabHref({ id: artist.id, slug, tab: 'media' })}
-    />
-  )
-}
+  )}
+{media && (
+  <PeopleMediaSection
+    tab={tab}
+    media={media}
+    name={artist.name}
+    href={buildArtistTabHref({ id: artist.id, slug, tab: 'media' })}
+  />
+)}

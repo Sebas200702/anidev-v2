@@ -34,15 +34,14 @@ const cast = async (initial: string[]) => {
   let languages = initial
   let notify: (language: string | null) => void = () => undefined
   const stop = vi.fn()
-  local.engine.castTarget = vi.fn(
-    (): CastTarget =>
-      targetOf({
-        textTracks: languages.map(track),
-        watchTextTrack: (listener) => {
-          notify = listener
-          return stop
-        },
-      })
+  local.engine.castTarget = vi.fn((): CastTarget =>
+    targetOf({
+      textTracks: languages.map(track),
+      watchTextTrack: (listener) => {
+        notify = listener
+        return stop
+      },
+    })
   )
   const wrapped = withCast(local.engine, controller, ORIGIN)
   controller.refresh()

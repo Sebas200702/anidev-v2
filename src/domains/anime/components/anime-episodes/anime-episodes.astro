@@ -39,29 +39,33 @@ const hasMore = episodes.length < total
 const t = translator(Astro.locals.locale)
 ---
 
-<DetailSection id="episodes" title={t('Episodes')} count={localizeValue(Astro.locals.locale, `${total} episodes`)} view="grid">
+<DetailSection
+  id="episodes"
+  title={t('Episodes')}
+  count={localizeValue(Astro.locals.locale, `${total} episodes`)}
+  view="grid"
+>
   <SpoilerCover />
   <ol
     data-episode-list
     data-mal-id={malId}
     class="list-view:grid-cols-1 list-view:gap-0 list-view:divide-y list-view:divide-border grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
   >
-    {
-      episodes.map((episode) => (
-        <EpisodeCard malId={malId} animeTitle={animeTitle} episode={episode} />
-      ))
-    }
+    {episodes.map((episode) => (
+      <EpisodeCard malId={malId} animeTitle={animeTitle} episode={episode} />
+    ))}
   </ol>
-  {
-    hasMore && (
-      <p class="text-on-surface-muted text-sm">
-        {t('Showing the first {shown} of {total} episodes. Pick the rest from the watch page.', {
+  {hasMore && (
+    <p class="text-on-surface-muted text-sm">
+      {t(
+        'Showing the first {shown} of {total} episodes. Pick the rest from the watch page.',
+        {
           shown: episodes.length,
           total,
-        })}
-      </p>
-    )
-  }
+        }
+      )}
+    </p>
+  )}
 </DetailSection>
 
 <script>

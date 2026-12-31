@@ -9,7 +9,7 @@ import { IconKeyboard } from '@tabler/icons-react'
 
 function Key({ children }: Readonly<{ children: string }>) {
   return (
-    <kbd className="font-label grid h-5 min-w-5 place-items-center rounded-editorial border border-neutral-600 bg-surface px-1 text-10 text-neutral-200 not-italic">
+    <kbd className="font-label rounded-editorial bg-surface text-10 grid h-5 min-w-5 place-items-center border border-neutral-600 px-1 text-neutral-200 not-italic">
       {children}
     </kbd>
   )
@@ -27,7 +27,7 @@ export interface AsideFooterProps {
 /** Footer of the settings aside. */
 export function AsideFooter(props: Readonly<AsideFooterProps>) {
   return (
-    <footer className="font-label flex items-center gap-4 border-t border-border px-3 py-2 text-10 tracking-[0.14em] text-neutral-400 uppercase max-md:hidden pointer-coarse:hidden">
+    <footer className="font-label border-border text-10 flex items-center gap-4 border-t px-3 py-2 tracking-[0.14em] text-neutral-400 uppercase max-md:hidden pointer-coarse:hidden">
       <span className="flex items-center gap-1.5">
         <Key>{clientText('Esc')}</Key> {clientText('close')}
       </span>
@@ -40,7 +40,7 @@ export function AsideFooter(props: Readonly<AsideFooterProps>) {
         <button
           type="button"
           onClick={props.onShortcuts}
-          className="focus-visible:outline-focus ml-auto flex cursor-pointer items-center gap-1.5 text-neutral-300 hover:text-brand-300 focus-visible:outline-2"
+          className="focus-visible:outline-focus hover:text-brand-300 ml-auto flex cursor-pointer items-center gap-1.5 text-neutral-300 focus-visible:outline-2"
         >
           <IconKeyboard aria-hidden="true" className="size-4" />
           {clientText('Shortcuts')}

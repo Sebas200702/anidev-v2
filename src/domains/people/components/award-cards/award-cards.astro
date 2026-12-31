@@ -31,32 +31,43 @@ const groups = groupAwards(awards)
 const toggle = getToggleClass(groups)
 ---
 
-{
-  awards.length > 0 && (
-    <EntitySection id="awards" title={t('Awards')} kanji="受賞">
-      <Fragment slot="meta">
-        <p class="plate-label">{awards.length}</p>
-        <PixelScene name="trophy" class="w-20" />
-      </Fragment>
-      <div class="group/awards @container flex flex-col items-start gap-3">
-        {toggle !== null && (
-          <input id="awards-toggle" type="checkbox" class="peer sr-only" aria-controls="awards-list" />
-        )}
-        <ul id="awards-list" class:list={['w-full gap-3', getGridClass(groups.length)]}>
-          {groups.map((group) => (
-            <AwardCard group={group} compact={isCompact(groups.length)} />
-          ))}
-        </ul>
-        {toggle !== null && (
-          <label
-            for="awards-toggle"
-            class:list={['font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4', toggle]}
-          >
-            <span class="group-has-checked/awards:hidden">{t('Read more')}</span>
-            <span class="hidden group-has-checked/awards:inline">{t('Read less')}</span>
-          </label>
-        )}
-      </div>
-    </EntitySection>
-  )
-}
+{awards.length > 0 && (
+  <EntitySection id="awards" title={t('Awards')} kanji="受賞">
+    <Fragment slot="meta">
+      <p class="plate-label">{awards.length}</p>
+      <PixelScene name="trophy" class="w-20" />
+    </Fragment>
+    <div class="group/awards @container flex flex-col items-start gap-3">
+      {toggle !== null && (
+        <input
+          id="awards-toggle"
+          type="checkbox"
+          class="peer sr-only"
+          aria-controls="awards-list"
+        />
+      )}
+      <ul
+        id="awards-list"
+        class:list={['w-full gap-3', getGridClass(groups.length)]}
+      >
+        {groups.map((group) => (
+          <AwardCard group={group} compact={isCompact(groups.length)} />
+        ))}
+      </ul>
+      {toggle !== null && (
+        <label
+          for="awards-toggle"
+          class:list={[
+            'font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4',
+            toggle,
+          ]}
+        >
+          <span class="group-has-checked/awards:hidden">{t('Read more')}</span>
+          <span class="hidden group-has-checked/awards:inline">
+            {t('Read less')}
+          </span>
+        </label>
+      )}
+    </div>
+  </EntitySection>
+)}

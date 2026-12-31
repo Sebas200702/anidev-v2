@@ -49,22 +49,34 @@ const score = credit.score ? credit.score.toFixed(2) : undefined
     arrow={!score}
   >
     <Fragment slot="thumb">
-      {
-        credit.imageUrl ? (
-          <Picture imageUrl={credit.imageUrl} smallImageUrl={toLqipUrl(credit.imageUrl)} sizes="40px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" width={40} height={56} alt="" />
-        ) : (
-          <PixelEmblem name="star" class="size-6 grayscale" />
-        )
-      }
+      {credit.imageUrl ? (
+        <Picture
+          imageUrl={credit.imageUrl}
+          smallImageUrl={toLqipUrl(credit.imageUrl)}
+          sizes="40px"
+          widths={MEDIA_THUMB_WIDTHS}
+          imageStyles="size-full"
+          width={40}
+          height={56}
+          alt=""
+        />
+      ) : (
+        <PixelEmblem name="star" class="size-6 grayscale" />
+      )}
     </Fragment>
-    {
-      score && (
-        <span slot="end" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs tabular-nums">
-          <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
-          <span class="sr-only">{t('Score')} </span>
-          {localizeNumber(Astro.locals.locale, score)}
-        </span>
-      )
-    }
+    {score && (
+      <span
+        slot="end"
+        class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs tabular-nums"
+      >
+        <Icon
+          icon={IconStarFilled}
+          aria-hidden="true"
+          class="text-on-surface-muted size-3"
+        />
+        <span class="sr-only">{t('Score')} </span>
+        {localizeNumber(Astro.locals.locale, score)}
+      </span>
+    )}
   </CardRow>
 </li>

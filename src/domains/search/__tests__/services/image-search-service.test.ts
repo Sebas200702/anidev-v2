@@ -33,9 +33,8 @@ vi.mock('@utils/logger-util', () => ({
   },
 }))
 
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
 
 function makeFakeRow(malId: number, title: string): AnimeDB {
   return { malId, title } as unknown as AnimeDB

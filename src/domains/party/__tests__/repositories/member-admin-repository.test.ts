@@ -11,9 +11,8 @@ import { resetDbQueueEachTest } from '@/test-utils/db-queue-harness'
 await vi.hoisted(() => import('@/test-utils/db-queue-env'))
 const { results, builders, db } = h
 
-const { memberAdminRepository: repo } = await import(
-  '@party/repositories/member'
-)
+const { memberAdminRepository: repo } =
+  await import('@party/repositories/member')
 
 resetDbQueueEachTest(h)
 

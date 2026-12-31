@@ -22,9 +22,8 @@ vi.mock('@manga/cache/manga-source-state', () => ({
   claimMangaOpenCooldown: mocks.claimMangaOpenCooldown,
 }))
 
-const { resolveChapterNumber } = await import(
-  '@manga/utils/resolve-chapter-number'
-)
+const { resolveChapterNumber } =
+  await import('@manga/utils/resolve-chapter-number')
 
 const open = (language?: string) =>
   resolveChapterNumber({

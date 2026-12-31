@@ -20,9 +20,8 @@ const { select, insert, values, onConflictDoNothing, error } = vi.hoisted(
 vi.mock('@db/client', () => ({ db: { select, insert } }))
 vi.mock('@utils/logger-util', () => ({ logger: { error } }))
 
-const { buildSocialProfile, bootstrapSocialProfile } = await import(
-  '@lib/auth/social-profile'
-)
+const { buildSocialProfile, bootstrapSocialProfile } =
+  await import('@lib/auth/social-profile')
 
 describe('buildSocialProfile', () => {
   it.each([

@@ -14,11 +14,9 @@ export const loadIndexed = async (malId: number, episode: number) => {
   const { data } = (await res.json()) as {
     data: { frames: { ptsMs: number; phash: string; dhash: string }[] }
   }
-  return data.frames.map(
-    (f): IndexedFrame => ({
-      ptsMs: f.ptsMs,
-      phash: BigInt(`0x${f.phash}`),
-      dhash: BigInt(`0x${f.dhash}`),
-    })
-  )
+  return data.frames.map((f): IndexedFrame => ({
+    ptsMs: f.ptsMs,
+    phash: BigInt(`0x${f.phash}`),
+    dhash: BigInt(`0x${f.dhash}`),
+  }))
 }

@@ -16,11 +16,21 @@ const t = translator(Astro.locals.locale)
 const { songs, label, viewAllHref } = Astro.props as Props
 ---
 
-{
-  songs.length > 0 && (
-    <ShelfRail headingId="music-season" title={t('This season’s themes')} kanji="今期" viewAllHref={viewAllHref} viewAllVariant="text">
-      <p slot="lead" class="plate-label">{localizeValue(Astro.locals.locale, label)} · {t('openings and endings')}</p>
-      {toSongRows(songs).map((row) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
-    </ShelfRail>
-  )
-}
+{songs.length > 0 && (
+  <ShelfRail
+    headingId="music-season"
+    title={t('This season’s themes')}
+    kanji="今期"
+    viewAllHref={viewAllHref}
+    viewAllVariant="text"
+  >
+    <p slot="lead" class="plate-label">
+      {localizeValue(Astro.locals.locale, label)} · {t('openings and endings')}
+    </p>
+    {toSongRows(songs).map((row) => (
+      <li class="flex min-w-0 snap-start">
+        <SearchSongTile row={row} sizes={SHELF_RAIL_SIZES.poster} />
+      </li>
+    ))}
+  </ShelfRail>
+)}

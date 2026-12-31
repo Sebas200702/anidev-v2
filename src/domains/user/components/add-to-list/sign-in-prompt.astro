@@ -27,28 +27,35 @@ const signInHref = buildAuthHref(
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  isMenu ? (
+{isMenu ? (
+  <a
+    href={signInHref}
+    class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+    aria-label={t(`${SUBMIT_LABELS.add} (sign in first)`)}
+    data-sign-in-link
+  >
+    <Icon
+      icon={IconPlaylistAdd}
+      aria-hidden="true"
+      class="size-[18px] shrink-0"
+    />
+    {t('List')}
+  </a>
+) : (
+  <div class="flex flex-col gap-2">
     <a
       href={signInHref}
-      class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
-      aria-label={t(`${SUBMIT_LABELS.add} (sign in first)`)}
+      class="button-secondary min-h-11.5 justify-center self-stretch md:self-start"
       data-sign-in-link
     >
-      <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
-      {t('List')}
+      <Icon
+        icon={IconPlus}
+        aria-hidden="true"
+        class="size-4 shrink-0"
+        strokeWidth={2.5}
+      />
+      {t(SUBMIT_LABELS.add)}
+      <span class="sr-only">{t('(sign in first)')}</span>
     </a>
-  ) : (
-    <div class="flex flex-col gap-2">
-      <a
-        href={signInHref}
-        class="button-secondary min-h-11.5 justify-center self-stretch md:self-start"
-        data-sign-in-link
-      >
-        <Icon icon={IconPlus} aria-hidden="true" class="size-4 shrink-0" strokeWidth={2.5} />
-        {t(SUBMIT_LABELS.add)}
-        <span class="sr-only">{t('(sign in first)')}</span>
-      </a>
-    </div>
-  )
-}
+  </div>
+)}

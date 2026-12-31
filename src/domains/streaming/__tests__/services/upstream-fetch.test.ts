@@ -33,9 +33,8 @@ vi.mock('@streaming/services/upstream-fetch/pinned-fetch', () => ({
   pinnedFetch: (...args: Parameters<typeof fetch>) => fetch(...args),
 }))
 
-const { fetchUpstreamStream } = await import(
-  '@streaming/services/upstream-fetch'
-)
+const { fetchUpstreamStream } =
+  await import('@streaming/services/upstream-fetch')
 
 const ECHOMEADOW_MASTER =
   'https://echomeadow.glowmoon.top/m/AdxaUegfVML_8Bn6O2mz15.m3u8'

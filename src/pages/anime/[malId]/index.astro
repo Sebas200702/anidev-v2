@@ -15,7 +15,10 @@ if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolution.location, Astro.url.search),
+    301
+  )
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503
@@ -23,20 +26,18 @@ if (resolution.kind === 'degraded') {
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  resolution.kind === 'degraded' && (
-    <Base
-      title={t('Service unavailable - AniDev')}
-      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-      imageUrl=""
-      url={Astro.url.pathname}
-      noIndex
-    >
-      <ServiceUnavailable
-        title={t('We could not load this anime right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    </Base>
-  )
-}
+{resolution.kind === 'degraded' && (
+  <Base
+    title={t('Service unavailable - AniDev')}
+    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
+    imageUrl=""
+    url={Astro.url.pathname}
+    noIndex
+  >
+    <ServiceUnavailable
+      title={t('We could not load this anime right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  </Base>
+)}

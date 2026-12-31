@@ -15,9 +15,8 @@ vi.mock('@anime/repositories/anime-taxonomy', () => ({
   animeTaxonomyRepository: { getGenresByAnimeIds },
 }))
 
-const { loadAnimeArtwork } = await import(
-  '@anime/services/anime-carousel/artwork'
-)
+const { loadAnimeArtwork } =
+  await import('@anime/services/anime-carousel/artwork')
 
 describe('loadAnimeArtwork', () => {
   it('returns the media lookup and groups genres per anime', async () => {

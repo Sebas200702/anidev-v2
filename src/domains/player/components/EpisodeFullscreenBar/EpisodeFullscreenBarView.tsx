@@ -27,8 +27,10 @@ import { VolumeControl } from '@player/components/VolumeControl'
 import { FullscreenQueueButton } from './FullscreenQueueButton'
 
 /** Props of {@link EpisodeFullscreenBarView}. */
-export interface EpisodeFullscreenBarViewProps
-  extends Omit<EpisodeDockBarViewProps, 'tickets'> {
+export interface EpisodeFullscreenBarViewProps extends Omit<
+  EpisodeDockBarViewProps,
+  'tickets'
+> {
   /** Fades the bar out (the viewer is idle). */
   isHidden: boolean
   /** The queue popover is showing. */
@@ -54,7 +56,7 @@ export function EpisodeFullscreenBarView(
         data-player-region
         data-fullscreen-bar
         data-hidden={props.isHidden}
-        className="from-surface/85 pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+        className="from-surface/85 pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 motion-reduce:transition-none max-sm:px-3"
       >
         <Timeline
           position={props.position}

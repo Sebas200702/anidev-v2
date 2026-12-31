@@ -36,28 +36,36 @@ const voices = buildCastVoices(character, languages)
   <CardRow title={characterName} titleHref={characterHref}>
     <CastPortrait slot="thumb" imageUrl={imageUrl} width={40} height={56} />
     <Fragment slot="under">
-      {
-        voices.map(({ id, label, actorName, actorHref }) => (
-          <span data-cast-voice={id} class="card-meta max-w-full">
-            {role && `${catalogLabel(catalog, role)} · `}
-            <span class="sr-only">{t('{label} voice:', { label: catalogLabel(catalog, label) })} </span>
-            {actorHref ? (
-              <a href={actorHref} class="hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2">{actorName}</a>
-            ) : (
-              t('Unknown')
-            )}
+      {voices.map(({ id, label, actorName, actorHref }) => (
+        <span data-cast-voice={id} class="card-meta max-w-full">
+          {role && `${catalogLabel(catalog, role)} · `}
+          <span class="sr-only">
+            {t('{label} voice:', { label: catalogLabel(catalog, label) })}{' '}
           </span>
-        ))
-      }
+          {actorHref ? (
+            <a
+              href={actorHref}
+              class="hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2"
+            >
+              {actorName}
+            </a>
+          ) : (
+            t('Unknown')
+          )}
+        </span>
+      ))}
     </Fragment>
     <Fragment slot="end">
-      {
-        voices.map(({ id, actor, actorName }) => (
-          <span data-cast-voice={id} class="card-thumb">
-            <CastPortrait imageUrl={actor?.imageUrl} width={40} height={56} name={actorName} />
-          </span>
-        ))
-      }
+      {voices.map(({ id, actor, actorName }) => (
+        <span data-cast-voice={id} class="card-thumb">
+          <CastPortrait
+            imageUrl={actor?.imageUrl}
+            width={40}
+            height={56}
+            name={actorName}
+          />
+        </span>
+      ))}
     </Fragment>
   </CardRow>
 </li>

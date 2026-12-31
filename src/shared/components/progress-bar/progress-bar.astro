@@ -30,5 +30,9 @@ const value = clampPercent(percent)
   aria-valuenow={value}
   class:list={['bg-neutral-50/30 h-0.75 w-full overflow-hidden', className]}
 >
-  <span data-progress-fill class="block h-full bg-neutral-200" style={`width: ${value}%`}></span>
+  <span
+    data-progress-fill
+    class="block h-full bg-neutral-200"
+    style={`width: ${value}%`}
+  ></span>
 </div>

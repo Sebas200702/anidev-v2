@@ -43,25 +43,23 @@ const { filter, list, total } = filtered
   kanji={tab === 'roles' ? '出演' : '作品'}
   view="list"
 >
-<div class="flex flex-col gap-6">
-  <CreditFilterBar
-    label={localizeRole(Astro.locals.locale, getFilterLabel(filter))}
-    noun={t(getFilterNoun(filter))}
-    total={total}
-    clearHref={getFilterClearHref(profile, filter)}
-  />
-  {
-    list.length > 0 ? (
+  <div class="flex flex-col gap-6">
+    <CreditFilterBar
+      label={localizeRole(Astro.locals.locale, getFilterLabel(filter))}
+      noun={t(getFilterNoun(filter))}
+      total={total}
+      clearHref={getFilterClearHref(profile, filter)}
+    />
+    {list.length > 0 ? (
       <CreditList credits={list} />
     ) : (
       <p class="text-on-surface-muted text-sm">{t('Nothing credited here.')}</p>
-    )
-  }
-  <PageNav
-    path={getFilterHref(profile, filter)}
-    page={page}
-    total={total}
-    pageSize={PEOPLE_PAGE_SIZE}
-  />
-</div>
+    )}
+    <PageNav
+      path={getFilterHref(profile, filter)}
+      page={page}
+      total={total}
+      pageSize={PEOPLE_PAGE_SIZE}
+    />
+  </div>
 </EntitySection>

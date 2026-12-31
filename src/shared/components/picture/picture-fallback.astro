@@ -23,7 +23,12 @@ import type { PictureProps as Props } from './types'
 const props = Astro.props as Props
 ---
 
-<Picture {...props} imageStyles={`peer ${props.imageStyles ?? ''}`} placeholder={false} hideOnError />
+<Picture
+  {...props}
+  imageStyles={`peer ${props.imageStyles ?? ''}`}
+  placeholder={false}
+  hideOnError
+/>
 <div class="hidden peer-[[hidden]]:contents">
   <slot />
 </div>

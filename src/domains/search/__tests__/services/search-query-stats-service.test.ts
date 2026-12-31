@@ -15,9 +15,8 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 
-const { searchQueryStatsService } = await import(
-  '@search/services/search-query-stats'
-)
+const { searchQueryStatsService } =
+  await import('@search/services/search-query-stats')
 
 describe('searchQueryStatsService.record', () => {
   beforeEach(() => vi.clearAllMocks())

@@ -53,9 +53,8 @@ vi.mock('@manga/services/manga-backdrop', () => ({
   },
 }))
 
-const { producerMagazineService } = await import(
-  '@producer/services/producer-magazine'
-)
+const { producerMagazineService } =
+  await import('@producer/services/producer-magazine')
 
 const logo = (id: number) => ({
   id,

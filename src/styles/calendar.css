@@ -31,8 +31,7 @@
   position: absolute;
   inset: 0 0 0 auto;
   width: 8px;
-  background:
-    conic-gradient(
+  background: conic-gradient(
       var(--color-surface-raised) 25%,
       transparent 0 50%,
       var(--color-surface-raised) 0 75%,

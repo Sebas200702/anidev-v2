@@ -22,9 +22,8 @@ const { execute, select, from } = vi.hoisted(() => {
 })
 vi.mock('@db/client', () => ({ db: { execute, select } }))
 
-const { searchFacetsRepository: repo } = await import(
-  '@search/repositories/search-facets'
-)
+const { searchFacetsRepository: repo } =
+  await import('@search/repositories/search-facets')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const lastQuery = () =>

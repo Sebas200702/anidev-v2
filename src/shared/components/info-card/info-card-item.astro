@@ -22,26 +22,51 @@ const { title, meta, href, imageUrl, isLogo } = (Astro.props as Props).item
 const Tag = href ? 'a' : 'div'
 const { locale } = Astro.locals
 const kind =
-  meta && localizeValue(locale, meta).split(' · ').map(infoText(locale).label).join(' · ')
+  meta &&
+  localizeValue(locale, meta)
+    .split(' · ')
+    .map(infoText(locale).label)
+    .join(' · ')
 ---
 
 <li>
   <Tag href={href} class="info-item">
     <span class:list={['info-art', isLogo && 'info-art-logo']}>
       {(isLogo || !imageUrl) && <b aria-hidden="true">{getInitials(title)}</b>}
-      {
-        imageUrl &&
-          (isLogo ? (
-            <Picture imageUrl={imageUrl} alt="" width={56} height={56} sizes="56px" widths={[160]} sizing="none" placeholder={false} imgAttrs={{ 'data-info-logo': true, 'data-no-blur': true }} />
-          ) : (
-            <Picture imageUrl={imageUrl} alt="" width={56} height={84} sizes="56px" widths={MEDIA_THUMB_WIDTHS} />
-          ))
-      }
+      {imageUrl &&
+        (isLogo ? (
+          <Picture
+            imageUrl={imageUrl}
+            alt=""
+            width={56}
+            height={56}
+            sizes="56px"
+            widths={[160]}
+            sizing="none"
+            placeholder={false}
+            imgAttrs={{ 'data-info-logo': true, 'data-no-blur': true }}
+          />
+        ) : (
+          <Picture
+            imageUrl={imageUrl}
+            alt=""
+            width={56}
+            height={84}
+            sizes="56px"
+            widths={MEDIA_THUMB_WIDTHS}
+          />
+        ))}
     </span>
     <span class="info-item-text">
       <b>{title}</b>
       {kind && <small>{kind}</small>}
     </span>
-    {href && <Icon icon={IconArrowRight} aria-hidden="true" class="info-icon info-arrow" />}
+    {href && (
+      <Icon
+        icon={IconArrowRight}
+        aria-hidden="true"
+        class="info-icon info-arrow"
+      />
+    )}
   </Tag>
 </li>

@@ -8,9 +8,8 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 vi.mock('@streaming/services/source-health/service', () => ({}))
 
-const { rankWithAlternatives, withAlternativeQualities } = await import(
-  '@streaming/services/streaming/util'
-)
+const { rankWithAlternatives, withAlternativeQualities } =
+  await import('@streaming/services/streaming/util')
 
 const source = (
   id: number,

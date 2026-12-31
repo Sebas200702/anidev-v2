@@ -114,8 +114,7 @@ export const initClientShell = (): void => {
       readCachedShell()?.appearance.themeMode ??
       readCachedAppearance()?.themeMode ??
       (document.documentElement.dataset.themeMode as
-        | ClientThemeMode
-        | undefined)
+        ClientThemeMode | undefined)
     if (mode === 'system') {
       applyTitleLogos(document, mode)
     }

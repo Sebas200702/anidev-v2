@@ -40,36 +40,42 @@ const {
   aria-label={t('Player: {title}', { title: item.title })}
 >
   <div class="bg-surface rounded-editorial relative aspect-video w-full overflow-hidden">
-    {
-      item.artworkUrl ? (
-        <Picture
-          imageUrl={item.artworkUrl}
-          smallImageUrl={toLqipUrl(item.artworkUrl)}
-          imageStyles="size-full opacity-60"
-          width={640}
-          height={360}
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-        />
-      ) : (
-        <MediaPlaceholder kind="music-cover" />
-      )
-    }
+    {item.artworkUrl ? (
+      <Picture
+        imageUrl={item.artworkUrl}
+        smallImageUrl={toLqipUrl(item.artworkUrl)}
+        imageStyles="size-full opacity-60"
+        width={640}
+        height={360}
+        alt=""
+        loading="eager"
+        fetchPriority="high"
+      />
+    ) : (
+      <MediaPlaceholder kind="music-cover" />
+    )}
     <div class="bg-surface/60 absolute inset-0 grid place-items-center backdrop-blur-sm">
       <button
         type="button"
         disabled
         class="font-label rounded-editorial inline-flex h-9 cursor-not-allowed items-center gap-2 border-2 border-neutral-50/60 bg-neutral-50/60 px-4 text-11 tracking-[0.16em] text-surface uppercase"
       >
-        <Icon icon={message.icon ?? IconVolumeOff} aria-hidden="true" class="size-4" />
+        <Icon
+          icon={message.icon ?? IconVolumeOff}
+          aria-hidden="true"
+          class="size-4"
+        />
         {message.title}
       </button>
     </div>
   </div>
   <div class="border-border rounded-editorial flex min-h-[5.25rem] flex-col justify-center gap-1 border px-4 py-3">
-    <p class="font-heading text-on-surface truncate text-base font-bold">{item.title}</p>
-    {item.subtitle && <p class="text-on-surface-muted truncate text-sm">{item.subtitle}</p>}
+    <p class="font-heading text-on-surface truncate text-base font-bold">
+      {item.title}
+    </p>
+    {item.subtitle && (
+      <p class="text-on-surface-muted truncate text-sm">{item.subtitle}</p>
+    )}
     <slot name="detail">
       <p class="font-label text-on-surface-subtle text-11 tracking-[0.14em] uppercase">
         {message.detail}

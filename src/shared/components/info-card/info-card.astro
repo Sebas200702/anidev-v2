@@ -36,27 +36,31 @@ const visible = pruneGroups(groups)
 const text = infoText(Astro.locals.locale)
 ---
 
-{
-  visible.length > 0 && (
-    <aside aria-label={text.label(label)} class="info-card">
-      <div class="info-card-rail">
-        <div class="info-card-box">
-          <SectionHeading headingId="information-heading" title={text.label('Information')} kanji="情報" />
-          <div
-            class="info-card-scroll"
-            role="region"
-            aria-label={text.label('Information details')}
-            tabindex="0"
-            data-info-scroll
-          >
-            {visible.map((group) => <InfoCardGroup group={group} />)}
-            <slot />
-          </div>
+{visible.length > 0 && (
+  <aside aria-label={text.label(label)} class="info-card">
+    <div class="info-card-rail">
+      <div class="info-card-box">
+        <SectionHeading
+          headingId="information-heading"
+          title={text.label('Information')}
+          kanji="情報"
+        />
+        <div
+          class="info-card-scroll"
+          role="region"
+          aria-label={text.label('Information details')}
+          tabindex="0"
+          data-info-scroll
+        >
+          {visible.map((group) => (
+            <InfoCardGroup group={group} />
+          ))}
+          <slot />
         </div>
       </div>
-    </aside>
-  )
-}
+    </div>
+  </aside>
+)}
 
 <script>
   import './script'

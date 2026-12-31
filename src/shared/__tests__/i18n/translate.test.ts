@@ -35,13 +35,17 @@ describe('translator', () => {
   })
 
   // Reads every source file: slow under load and coverage.
-  it('has Spanish for every text a component asks for', {
-    timeout: 60_000,
-  }, () => {
-    const used = usedTexts()
-    expect(used.length).toBeGreaterThan(50)
-    expect(used.filter((text) => !(text in spanishTexts))).toEqual([])
-  })
+  it(
+    'has Spanish for every text a component asks for',
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const used = usedTexts()
+      expect(used.length).toBeGreaterThan(50)
+      expect(used.filter((text) => !(text in spanishTexts))).toEqual([])
+    }
+  )
 
   it.each(Object.entries(TEXTS))('%s has every Spanish key', (_, texts) => {
     expect(Object.keys(texts).sort()).toEqual(Object.keys(spanishTexts).sort())

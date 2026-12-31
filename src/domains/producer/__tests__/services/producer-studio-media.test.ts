@@ -54,9 +54,8 @@ vi.mock('@anime/services/anime-backdrop', () => ({
   animeBackdropService: { getBackdropUrl: vi.fn(async () => undefined) },
 }))
 
-const { producerStudioService } = await import(
-  '@producer/services/producer-studio'
-)
+const { producerStudioService } =
+  await import('@producer/services/producer-studio')
 
 const MAL = 'https://cdn.myanimelist.net/s/common/company_logos'
 const logo = (id: number, src: string) => ({

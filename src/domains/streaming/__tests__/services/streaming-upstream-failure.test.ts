@@ -52,9 +52,8 @@ vi.mock('@streaming/cache/source-health', () => ({
 }))
 
 const { streamingService } = await import('@streaming/services/streaming')
-const { rankWithAlternatives } = await import(
-  '@streaming/services/streaming/util'
-)
+const { rankWithAlternatives } =
+  await import('@streaming/services/streaming/util')
 const { signStreamSource } = await import('@streaming/signing')
 const { seal } = await import('@streaming/crypto')
 

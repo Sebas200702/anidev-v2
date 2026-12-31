@@ -14,9 +14,8 @@ vi.mock('@search/services/home-trending/service', () => ({
   homeTrendingService: { getDossier },
 }))
 
-const { getDossierEntry, isTrendingKind } = await import(
-  '@search/services/home-trending/panel'
-)
+const { getDossierEntry, isTrendingKind } =
+  await import('@search/services/home-trending/panel')
 
 describe('getDossierEntry', () => {
   beforeEach(() => {

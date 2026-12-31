@@ -16,15 +16,15 @@
   pointer-events: none;
   background:
     linear-gradient(90deg, var(--color-brand-600) 44px, transparent 0) 0 100% /
-    100% 6px no-repeat,
+      100% 6px no-repeat,
     linear-gradient(90deg, var(--color-brand-600) 50px, transparent 0) 0 100% /
-    100% 4px no-repeat,
+      100% 4px no-repeat,
     linear-gradient(
-      90deg,
-      var(--color-brand-600) calc(56px + var(--p, 0) * (100% - 56px)),
-      transparent 0
-    )
-    0 100% / 100% 2px no-repeat;
+        90deg,
+        var(--color-brand-600) calc(56px + var(--p, 0) * (100% - 56px)),
+        transparent 0
+      )
+      0 100% / 100% 2px no-repeat;
 }
 
 /* Inline flow: the word follows the last word of a title that wraps. The

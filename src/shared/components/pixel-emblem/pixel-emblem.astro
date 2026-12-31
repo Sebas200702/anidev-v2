@@ -19,4 +19,11 @@ import type { PixelEmblemProps as Props } from './types'
 const { name, class: className = 'size-4' } = Astro.props as Props
 ---
 
-<svg aria-hidden="true" focusable="false" class:list={['shrink-0', className]} viewBox="0 0 16 16" shape-rendering="crispEdges" set:html={emblemPaths(name)} />
+<svg
+  aria-hidden="true"
+  focusable="false"
+  class:list={['shrink-0', className]}
+  viewBox="0 0 16 16"
+  shape-rendering="crispEdges"
+  set:html={emblemPaths(name)}
+/>

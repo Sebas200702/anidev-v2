@@ -50,7 +50,7 @@ const byName = <T extends { name: string }>(rows: T[]) =>
   rows.toSorted((a, b) => a.name.localeCompare(b.name))
 
 describe.skipIf(!process.env.RUN_DB_TESTS)('manga landing rewrites', () => {
-  let repo: typeof import('@manga/repositories/manga-landing')['mangaLandingRepository']
+  let repo: (typeof import('@manga/repositories/manga-landing'))['mangaLandingRepository']
   let pool: Pool
 
   beforeAll(async () => {

@@ -34,9 +34,8 @@ vi.mock('@anime/mappers/anime-episode', () => ({
   mapAnimeEpisodeDetail: m.map,
 }))
 
-const { loadEpisodeMeta } = await import(
-  '@anime/services/anime-episodes/episode-meta'
-)
+const { loadEpisodeMeta } =
+  await import('@anime/services/anime-episodes/episode-meta')
 const { CacheTtl } = await import('@lib/cache/config')
 
 beforeEach(() => {

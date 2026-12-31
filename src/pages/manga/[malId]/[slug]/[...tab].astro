@@ -27,8 +27,18 @@ import {
   chaptersCacheControl,
   loadMangaChapters,
 } from '@manga/utils/resolve-manga-page'
-import { getMangaTabs, loadMangaPage, MANGA_PAGE_SECTION, MANGA_PAGE_TABS, buildReaderProps, type MangaPageTab } from '@manga/utils/manga-page'
-import { buildMangaPageJsonLd, buildMangaPageMeta } from '@manga/utils/page-meta'
+import {
+  getMangaTabs,
+  loadMangaPage,
+  MANGA_PAGE_SECTION,
+  MANGA_PAGE_TABS,
+  buildReaderProps,
+  type MangaPageTab,
+} from '@manga/utils/manga-page'
+import {
+  buildMangaPageJsonLd,
+  buildMangaPageMeta,
+} from '@manga/utils/page-meta'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
@@ -54,7 +64,10 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolved.location, Astro.url.search),
+    301
+  )
 }
 if (resolved.kind === 'degraded') {
   Astro.response.status = 503
@@ -64,11 +77,18 @@ const page = resolved.kind === 'ok' ? resolved.data : undefined
 const tabInputs = page ? getMangaTabs(page) : []
 if (
   resolved.kind === 'ok' &&
-  !isTabAvailable(resolved.tab, tabInputs.map(({ id }) => id))
+  !isTabAvailable(
+    resolved.tab,
+    tabInputs.map(({ id }) => id)
+  )
 ) {
   const { malId } = resolved.data.full
   return Astro.redirect(
-    buildEntityHref({ section: MANGA_PAGE_SECTION, malId, slug: resolved.slug }),
+    buildEntityHref({
+      section: MANGA_PAGE_SECTION,
+      malId,
+      slug: resolved.slug,
+    }),
     302
   )
 }
@@ -93,57 +113,55 @@ const target = page && {
 }
 ---
 
-{
-  page && target && chapters && resolved.kind === 'ok' ? (
-    <Base
-      {...buildMangaPageMeta(page.full, resolved.tab, Astro.locals.locale)}
-      jsonLd={buildMangaPageJsonLd({
-        baseUrl: config.baseUrl,
-        manga: page.full,
-        tab: resolved.tab,
-      })}
+{page && target && chapters && resolved.kind === 'ok' ? (
+  <Base
+    {...buildMangaPageMeta(page.full, resolved.tab, Astro.locals.locale)}
+    jsonLd={buildMangaPageJsonLd({
+      baseUrl: config.baseUrl,
+      manga: page.full,
+      tab: resolved.tab,
+    })}
+  >
+    <MangaPage
+      page={page}
+      tab={resolved.tab as MangaPageTab}
+      tabs={buildEntityTabs(target, tabInputs)}
+      chapters={chapters}
+      language={language}
+      chapterPage={parseChapterPage(
+        Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
+      )}
+      chapterOrder={
+        Astro.url.searchParams.get('order') === 'oldest' ? 'oldest' : 'newest'
+      }
+      chapterBasePath={buildEntityHref(target, 'chapters')}
     >
-      <MangaPage
-        page={page}
-        tab={resolved.tab as MangaPageTab}
-        tabs={buildEntityTabs(target, tabInputs)}
-        chapters={chapters}
-        language={language}
-        chapterPage={parseChapterPage(
-          Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
-        )}
-        chapterOrder={
-          Astro.url.searchParams.get('order') === 'oldest' ? 'oldest' : 'newest'
-        }
-        chapterBasePath={buildEntityHref(target, 'chapters')}
-      >
-        <Fragment slot="actions">
-          <MangaPageActions
-            malId={page.full.malId}
-            title={readerProps?.title ?? page.full.title}
-            artworkUrl={readerProps?.artworkUrl}
-            mangaType={readerProps?.mangaType}
-            chapters={chapters}
-            language={language}
-            chaptersHref={buildEntityHref(target, 'chapters')}
-            shareUrl={Astro.url.href}
-          />
-        </Fragment>
-      </MangaPage>
-    </Base>
-  ) : (
-    <Base
-      title={t('Service unavailable - AniDev')}
-      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-      imageUrl=""
-      url={Astro.url.pathname}
-      noIndex
-    >
-      <ServiceUnavailable
-        title={t('We could not load this manga right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    </Base>
-  )
-}
+      <Fragment slot="actions">
+        <MangaPageActions
+          malId={page.full.malId}
+          title={readerProps?.title ?? page.full.title}
+          artworkUrl={readerProps?.artworkUrl}
+          mangaType={readerProps?.mangaType}
+          chapters={chapters}
+          language={language}
+          chaptersHref={buildEntityHref(target, 'chapters')}
+          shareUrl={Astro.url.href}
+        />
+      </Fragment>
+    </MangaPage>
+  </Base>
+) : (
+  <Base
+    title={t('Service unavailable - AniDev')}
+    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
+    imageUrl=""
+    url={Astro.url.pathname}
+    noIndex
+  >
+    <ServiceUnavailable
+      title={t('We could not load this manga right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  </Base>
+)}

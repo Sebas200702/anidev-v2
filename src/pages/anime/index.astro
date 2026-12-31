@@ -34,8 +34,9 @@ import { InfraError } from '@shared/errors/app-error'
 
 const now = new Date()
 let data: Awaited<ReturnType<typeof loadAnimeLanding>> | undefined
-let recent: Awaited<ReturnType<typeof animeLandingService.getLanding>>['recent'] =
-  []
+let recent: Awaited<
+  ReturnType<typeof animeLandingService.getLanding>
+>['recent'] = []
 try {
   data = await loadAnimeLanding({
     now,
@@ -51,13 +52,20 @@ try {
 const t = translator(Astro.locals.locale)
 ---
 
-<Base {...getLandingMetadata('/anime', config.baseUrl, Astro.locals.locale)} imageUrl={config.baseImage}>
+<Base
+  {...getLandingMetadata('/anime', config.baseUrl, Astro.locals.locale)}
+  imageUrl={config.baseImage}
+>
   {data?.hero.feature && (
-    <ImagePreload slot="head" url={data.hero.feature.bannerUrl} sizes={HERO_BANNER_SIZES} widths={HERO_BANNER_WIDTHS} />
+    <ImagePreload
+      slot="head"
+      url={data.hero.feature.bannerUrl}
+      sizes={HERO_BANNER_SIZES}
+      widths={HERO_BANNER_WIDTHS}
+    />
   )}
-  {
-    data ? (
-      <>
+  {data ? (
+    <>
       <div class="flex flex-col gap-14 pb-14">
         <AnimeLandingHero {...data.hero} />
         <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
@@ -71,13 +79,12 @@ const t = translator(Astro.locals.locale)
         </div>
       </div>
       <AnimeCta items={data.shelf.items} facts={data.hero.feature?.picks} />
-      </>
-    ) : (
-      <ServiceUnavailable
-        title={t('We could not load anime right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    )
-  }
+    </>
+  ) : (
+    <ServiceUnavailable
+      title={t('We could not load anime right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  )}
 </Base>

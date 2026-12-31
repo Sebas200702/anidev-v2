@@ -56,25 +56,23 @@ const t = translator(Astro.locals.locale)
     isManga ? 'h-[72dvh] min-h-[26rem]' : 'aspect-video',
   ]}
 >
-  {
-    item.artworkUrl ? (
-      <Picture
-        imageUrl={item.artworkUrl}
-        smallImageUrl={toLqipUrl(item.artworkUrl)}
-        imageStyles="size-full group-data-[state=active]/dock:invisible"
-        width={640}
-        height={360}
-        aspectRatio="16 / 9"
-        sizes="(min-width: 1024px) 640px, 100vw"
-        widths={mediaWidthsUpTo(640)}
-        alt=""
-        loading="eager"
-        fetchPriority="high"
-      />
-    ) : (
-      <MediaPlaceholder kind="music-cover" />
-    )
-  }
+  {item.artworkUrl ? (
+    <Picture
+      imageUrl={item.artworkUrl}
+      smallImageUrl={toLqipUrl(item.artworkUrl)}
+      imageStyles="size-full group-data-[state=active]/dock:invisible"
+      width={640}
+      height={360}
+      aspectRatio="16 / 9"
+      sizes="(min-width: 1024px) 640px, 100vw"
+      widths={mediaWidthsUpTo(640)}
+      alt=""
+      loading="eager"
+      fetchPriority="high"
+    />
+  ) : (
+    <MediaPlaceholder kind="music-cover" />
+  )}
   <div class="bg-surface/70 absolute inset-0 hidden place-items-center backdrop-blur-sm group-data-[state=idle]/dock:grid">
     <button
       type="button"

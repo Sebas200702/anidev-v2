@@ -16,9 +16,8 @@ vi.mock('@config/env', () => ({
 const dbMock = vi.hoisted(() => ({ insert: vi.fn(), select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: dbMock }))
 
-const { importLocalRepository } = await import(
-  '@user/repositories/import-local'
-)
+const { importLocalRepository } =
+  await import('@user/repositories/import-local')
 
 const dialect = new PgDialect()
 const render = (chunk: unknown) =>

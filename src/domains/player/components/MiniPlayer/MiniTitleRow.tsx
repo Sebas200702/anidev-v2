@@ -43,7 +43,7 @@ export function MiniTitleRow({
         <IconGripVertical className="size-4" strokeWidth={2} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-heading text-on-surface truncate text-13 font-bold">
+        <p className="font-heading text-on-surface text-13 truncate font-bold">
           {title}
         </p>
         {lyricLine || subtitle ? (

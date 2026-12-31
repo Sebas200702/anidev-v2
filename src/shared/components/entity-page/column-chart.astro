@@ -29,30 +29,28 @@ const peak = Math.max(0, ...bars.map(({ value }) => value))
 const summary = getChartSummary(bars, unit, Astro.locals.locale)
 ---
 
-{
-  bars.length > 0 && (
-    <figure class="m-0 flex flex-col gap-2">
-      <div
-        role="img"
-        aria-label={summary}
-        class="border-border-strong flex h-36 items-end border-b"
-        style={`column-gap: min(0.25rem, ${30 / bars.length}%)`}
-      >
-        {bars.map(({ value }, index) => (
-          <span
-            class:list={[
-              'min-w-0 flex-1 rounded-t-[1px]',
-              value === peak ? 'bg-editorial-ink' : 'bg-editorial-accent',
-            ]}
-            style={`height: ${heights[index]}%`}
-          />
-        ))}
-      </div>
-      <figcaption class="plate-label flex justify-between">
-        <span>{bars[0].label}</span>
-        <span>{summary}</span>
-        <span>{bars.at(-1)?.label}</span>
-      </figcaption>
-    </figure>
-  )
-}
+{bars.length > 0 && (
+  <figure class="m-0 flex flex-col gap-2">
+    <div
+      role="img"
+      aria-label={summary}
+      class="border-border-strong flex h-36 items-end border-b"
+      style={`column-gap: min(0.25rem, ${30 / bars.length}%)`}
+    >
+      {bars.map(({ value }, index) => (
+        <span
+          class:list={[
+            'min-w-0 flex-1 rounded-t-[1px]',
+            value === peak ? 'bg-editorial-ink' : 'bg-editorial-accent',
+          ]}
+          style={`height: ${heights[index]}%`}
+        />
+      ))}
+    </div>
+    <figcaption class="plate-label flex justify-between">
+      <span>{bars[0].label}</span>
+      <span>{summary}</span>
+      <span>{bars.at(-1)?.label}</span>
+    </figcaption>
+  </figure>
+)}

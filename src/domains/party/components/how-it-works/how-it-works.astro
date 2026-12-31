@@ -12,15 +12,36 @@ import { translator } from '@shared/i18n/translate'
 const t = translator(Astro.locals.locale)
 
 const steps: { scene: PixelSceneName; title: string; text: string }[] = [
-  { scene: 'step-create', title: t('Create the room'), text: t('Name it and choose who finds it: public, invite or password.') },
-  { scene: 'step-share', title: t('Share the code'), text: t('Eight characters. Friends type them or open your link.') },
-  { scene: 'step-play', title: t('Press play'), text: t('One play button and one queue. Late friends land on the right second.') },
+  {
+    scene: 'step-create',
+    title: t('Create the room'),
+    text: t('Name it and choose who finds it: public, invite or password.'),
+  },
+  {
+    scene: 'step-share',
+    title: t('Share the code'),
+    text: t('Eight characters. Friends type them or open your link.'),
+  },
+  {
+    scene: 'step-play',
+    title: t('Press play'),
+    text: t(
+      'One play button and one queue. Late friends land on the right second.'
+    ),
+  },
 ]
 ---
 
 <section aria-labelledby="party-steps">
-  <SectionHeading variant="lobby" headingId="party-steps" title={t('How it works')} kanji="使い方">
-    <span slot="meta" class="plate-label">{t('Three steps')}</span>
+  <SectionHeading
+    variant="lobby"
+    headingId="party-steps"
+    title={t('How it works')}
+    kanji="使い方"
+  >
+    <span slot="meta" class="plate-label">
+      {t('Three steps')}
+    </span>
   </SectionHeading>
   <ol class="grid grid-cols-[minmax(0,1fr)] gap-9 pt-7 md:grid-cols-3 md:gap-0">
     {steps.map(({ scene, title, text }, index) => (
@@ -34,7 +55,12 @@ const steps: { scene: PixelSceneName; title: string; text: string }[] = [
         <div class="bg-surface relative z-1 grid h-24 w-47 place-items-center">
           <PixelScene name={scene} class="w-41" />
         </div>
-        <p aria-hidden="true" class="font-heading text-brand-300 text-56 leading-none font-bold">{index + 1}</p>
+        <p
+          aria-hidden="true"
+          class="font-heading text-brand-300 text-56 leading-none font-bold"
+        >
+          {index + 1}
+        </p>
         <h3 class="font-heading text-18 font-bold">{title}</h3>
         <p class="text-on-surface-muted max-w-[32ch] text-sm">{text}</p>
       </li>

@@ -21,7 +21,6 @@ export const useMangaQueueEnd = (
   status: PlaybackStatus
 ): void => {
   const wasEnded = useRef(status === 'ended')
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on the end, once
   useEffect(() => {
     const hasJustEnded = status === 'ended' && !wasEnded.current
     wasEnded.current = status === 'ended'

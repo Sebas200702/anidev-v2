@@ -113,13 +113,16 @@ const meta = buildEpisodePageMeta({
     previousHref={previousEpisodeHref}
     upcoming={upcoming}
     isUnavailable={isLocked}
-    unavailableMessage={isLocked ? { title: t('Coming soon'), icon: IconClock } : undefined}
+    unavailableMessage={
+      isLocked ? { title: t('Coming soon'), icon: IconClock } : undefined
+    }
     next={
       nextEpisodeHref
         ? {
             href: nextEpisodeHref,
             number: episodeNumber + 1,
-            title: nextEpisode?.title ||
+            title:
+              nextEpisode?.title ||
               t('Episode {number}', { number: episodeNumber + 1 }),
             imageUrl: nextEpisode?.imageUrl,
           }
@@ -134,12 +137,7 @@ const meta = buildEpisodePageMeta({
       />
     )}
     <SpoilerCover />
-    <ItemContext
-      {...context}
-      malId={malId}
-      episodeId={episode.id}
-      spoilers
-    />
+    <ItemContext {...context} malId={malId} episodeId={episode.id} spoilers />
     <AnimePlayerOrder entries={watchOrder} malId={malId} slug={anime.slug} />
     <ParentEntityCard slot="entity" {...entity} />
   </PlayerPageLayout>

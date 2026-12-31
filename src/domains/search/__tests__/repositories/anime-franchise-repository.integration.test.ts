@@ -31,7 +31,7 @@ const LEAF_ROWS = [SEED, SPECIAL, BEYOND]
 const CLEANUP = [...ALL, ...LEAF_ROWS]
 
 describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
-  let repo: typeof import('@search/repositories/anime-franchise')['animeFranchiseRepository']
+  let repo: (typeof import('@search/repositories/anime-franchise'))['animeFranchiseRepository']
   let pool: PoolType
 
   const relate = (a: number, type: string, b: number) =>
@@ -150,9 +150,8 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
   })
 
   it('keeps a non-watch type as a leaf and still expands a Special seed', async () => {
-    const { walkFranchise } = await import(
-      '@search/repositories/anime-franchise/walk'
-    )
+    const { walkFranchise } =
+      await import('@search/repositories/anime-franchise/walk')
     const { nodes } = await walkFranchise([SEED])
     expect(nodes).toContain(SPECIAL)
     expect(nodes).not.toContain(BEYOND)

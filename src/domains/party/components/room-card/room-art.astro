@@ -26,24 +26,52 @@ const imageUrl = nowPlaying?.artworkUrl
 const kind = isSmall ? undefined : nowPlaying?.kind
 ---
 
-<span slot={slot} class="bg-surface-raised absolute inset-0 flex items-center justify-center">
-  {
-    !imageUrl ? (
-      <PixelEmblem name="star" class={isSmall ? 'size-6 grayscale' : 'size-12 grayscale'} />
-    ) : kind === 'music' ? (
-      <span class="relative isolate mr-6 block aspect-square h-[76%]">
-        <span class="absolute inset-y-[3%] -right-6 -z-10 aspect-square rounded-full bg-[radial-gradient(circle,var(--color-neutral-500)_0_16%,transparent_17%),repeating-radial-gradient(circle,var(--color-neutral-950)_0_3px,var(--color-neutral-800)_3px_4px)]" />
-        <Picture imageUrl={imageUrl} alt="" width={160} height={160} sizes={isSmall ? '96px' : '160px'} widths={[160, 320]} imageStyles="size-full object-cover" />
+<span
+  slot={slot}
+  class="bg-surface-raised absolute inset-0 flex items-center justify-center"
+>
+  {!imageUrl ? (
+    <PixelEmblem
+      name="star"
+      class={isSmall ? 'size-6 grayscale' : 'size-12 grayscale'}
+    />
+  ) : kind === 'music' ? (
+    <span class="relative isolate mr-6 block aspect-square h-[76%]">
+      <span class="absolute inset-y-[3%] -right-6 -z-10 aspect-square rounded-full bg-[radial-gradient(circle,var(--color-neutral-500)_0_16%,transparent_17%),repeating-radial-gradient(circle,var(--color-neutral-950)_0_3px,var(--color-neutral-800)_3px_4px)]" />
+      <Picture
+        imageUrl={imageUrl}
+        alt=""
+        width={160}
+        height={160}
+        sizes={isSmall ? '96px' : '160px'}
+        widths={[160, 320]}
+        imageStyles="size-full object-cover"
+      />
+    </span>
+  ) : kind === 'manga' ? (
+    <span class="card-vol h-[85%]">
+      <span class="card-spine">{nowPlaying?.title}</span>
+      <span class="card-art h-full">
+        <Picture
+          imageUrl={imageUrl}
+          alt=""
+          width={160}
+          height={240}
+          sizes={isSmall ? '96px' : '160px'}
+          widths={[160, 320]}
+          imageStyles="size-full object-cover"
+        />
       </span>
-    ) : kind === 'manga' ? (
-      <span class="card-vol h-[85%]">
-        <span class="card-spine">{nowPlaying?.title}</span>
-        <span class="card-art h-full">
-          <Picture imageUrl={imageUrl} alt="" width={160} height={240} sizes={isSmall ? '96px' : '160px'} widths={[160, 320]} imageStyles="size-full object-cover" />
-        </span>
-      </span>
-    ) : (
-      <Picture imageUrl={imageUrl} alt="" width={640} height={360} sizes={isSmall ? '96px' : '(min-width: 1024px) 40vw, 100vw'} widths={isSmall ? [160] : [320, 480, 640]} imageStyles="size-full object-cover" />
-    )
-  }
+    </span>
+  ) : (
+    <Picture
+      imageUrl={imageUrl}
+      alt=""
+      width={640}
+      height={360}
+      sizes={isSmall ? '96px' : '(min-width: 1024px) 40vw, 100vw'}
+      widths={isSmall ? [160] : [320, 480, 640]}
+      imageStyles="size-full object-cover"
+    />
+  )}
 </span>

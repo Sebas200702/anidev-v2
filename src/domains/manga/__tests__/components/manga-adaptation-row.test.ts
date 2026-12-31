@@ -18,7 +18,6 @@ describe('adaptation row', () => {
     const row = read('adaptation-row.astro')
 
     expect(row).not.toContain('bg-brand')
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the source text
     expect(row).toContain('left:${left}%;width:${width}%')
     expect(row).toContain('var(--color-brand-400)')
   })

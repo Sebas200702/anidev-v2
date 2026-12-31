@@ -20,12 +20,10 @@ import {
 await vi.hoisted(() => import('@/test-utils/select-db-env'))
 
 const { animeMediaRepository } = await import('@media/repositories/anime-media')
-const { characterMediaRepository } = await import(
-  '@media/repositories/character-media'
-)
-const { episodeMediaRepository } = await import(
-  '@media/repositories/episode-media'
-)
+const { characterMediaRepository } =
+  await import('@media/repositories/character-media')
+const { episodeMediaRepository } =
+  await import('@media/repositories/episode-media')
 const { mangaMediaRepository } = await import('@media/repositories/manga-media')
 const { staffMediaRepository } = await import('@media/repositories/staff-media')
 

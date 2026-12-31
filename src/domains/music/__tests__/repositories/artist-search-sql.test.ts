@@ -12,9 +12,8 @@ vi.mock('@config/env', () => ({
 
 const { PgDialect } = await import('drizzle-orm/pg-core')
 const { sql } = await import('drizzle-orm')
-const { artistSearchOrderSql, artistWhereSql } = await import(
-  '@music/repositories/artist-search/helpers'
-)
+const { artistSearchOrderSql, artistWhereSql } =
+  await import('@music/repositories/artist-search/helpers')
 
 describe('artistSearchOrderSql', () => {
   it('ranks by name tier, songs, similarity, name length, then id', () => {

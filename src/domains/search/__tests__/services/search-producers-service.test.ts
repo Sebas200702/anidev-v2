@@ -27,9 +27,8 @@ vi.mock('@search/repositories/search-producers', () => ({
   searchProducersRepository: repository,
 }))
 
-const { searchProducersService } = await import(
-  '@search/services/search-producers'
-)
+const { searchProducersService } =
+  await import('@search/services/search-producers')
 
 const query = producersQuery
 
