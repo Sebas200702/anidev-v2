@@ -3,6 +3,51 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.96.0](https://github.com/Sebas200702/anidev-v2/compare/v0.95.2...v0.96.0) (2026-12-31)
+
+
+### Features
+
+* **ai:** add news author, editor, reader and researcher agents with skills ([623b767](https://github.com/Sebas200702/anidev-v2/commit/623b767f50e7b36dec8cd14b96e6b8453bebae6b))
+* **ai:** bound attempts per run and add gpt-oss and Qwen on Cloudflare ([79d7074](https://github.com/Sebas200702/anidev-v2/commit/79d7074f064ad4da185ba92a5a99575e0360c711))
+* **db:** add the append-only history of news articles ([1a4bfad](https://github.com/Sebas200702/anidev-v2/commit/1a4bfad15b907deb165b0982ee86bfd1f4a89b8e))
+* **news:** add catalog tools, subject lookup and article sections ([ae9733a](https://github.com/Sebas200702/anidev-v2/commit/ae9733a67008577bbddc8a7cde44843a47cb1b3c))
+* **news:** check drafts against their source pages sentence by sentence ([e224763](https://github.com/Sebas200702/anidev-v2/commit/e2247633675780a127d2b569a7cdddedc625f8bf))
+* **news:** confirm alerts, check edits and keep evidence of each article ([f26485d](https://github.com/Sebas200702/anidev-v2/commit/f26485d12d1c9e24ce8d2ca5a30a8db7797efec5))
+* **news:** leave every article for the editor and never discard ([e8959f9](https://github.com/Sebas200702/anidev-v2/commit/e8959f994153a384f1cc1f12daebcad54e6d3d89))
+* **news:** show sections, inline images and clearer review alerts ([c6c8ce6](https://github.com/Sebas200702/anidev-v2/commit/c6c8ce6e635718ca201a0eafbf5fa77ca1068cc8))
+* **news:** write, verify, publish or discard articles without a person ([d96da80](https://github.com/Sebas200702/anidev-v2/commit/d96da806fa6d6d3fca79aab1143b5e84b66e4a79))
+
+
+### Bug Fixes
+
+* **ai:** keep the news readers answering ([aab9aaa](https://github.com/Sebas200702/anidev-v2/commit/aab9aaae9b1cb95d2ace24cddd337e350f275519))
+* **news:** drop what the source pages do not bear ([ef50cc9](https://github.com/Sebas200702/anidev-v2/commit/ef50cc9dea530ccd62792639121b94936f440f11))
+* **news:** keep source conflicts after an edit and compare against the first reading ([eb24ca8](https://github.com/Sebas200702/anidev-v2/commit/eb24ca85150b6b82ec4f17a19844164c03547082))
+* **news:** sort words by locale and group the speech pattern ([3e01335](https://github.com/Sebas200702/anidev-v2/commit/3e0133565269f8a2811cd9b4bbd309df2554a495))
+
+
+### Code Refactoring
+
+* **news:** resolve the remaining style findings ([4154c52](https://github.com/Sebas200702/anidev-v2/commit/4154c523135857553e97d5f44c48364d9a81739e))
+* **news:** resolve the style findings of the quality scan ([5c498b2](https://github.com/Sebas200702/anidev-v2/commit/5c498b23d4d22d14f155d5e0f91f0ed7a4db5b02))
+* **news:** simplify the verdicts of the second reader ([3e0f59f](https://github.com/Sebas200702/anidev-v2/commit/3e0f59fe2679c81c81a9d837f2c30a58af8f134d))
+
+
+### Documentation
+
+* **news:** add three generated drafts as examples ([351efb1](https://github.com/Sebas200702/anidev-v2/commit/351efb121822379506933c3022dc3873ba93fc74))
+* **news:** describe history, evidence and publish confirmations ([f0015b4](https://github.com/Sebas200702/anidev-v2/commit/f0015b496f68c4c6a6d1ac7f44eb9a3cc363865d))
+* **news:** describe the newsroom flow and record its decisions ([750495e](https://github.com/Sebas200702/anidev-v2/commit/750495e3f75354373a8e3404ed153dc738fd321e))
+* **news:** record the five-story trials ([0b1eea3](https://github.com/Sebas200702/anidev-v2/commit/0b1eea338a423feadf6054a909a81436de105e09))
+* **news:** the editor decides what is published ([95cb15c](https://github.com/Sebas200702/anidev-v2/commit/95cb15c11f6391fa545b129ee329800708a7c79e))
+
+
+### Tests
+
+* **news:** cover the composer, the publish gate and the catalog tools ([4326c60](https://github.com/Sebas200702/anidev-v2/commit/4326c60ec19ed7d52a0eed8050dfa7f0c01100be))
+
+
 ## [0.95.2](https://github.com/Sebas200702/anidev-v2/compare/v0.95.1...v0.95.2) (2026-12-31)
 
 
