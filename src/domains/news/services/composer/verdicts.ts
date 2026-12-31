@@ -79,14 +79,10 @@ export const verdictsOf = (
       .filter(({ kind }) => kind === 'known')
       .flatMap((flag) => under(draft, flag))
   )
-  // One the reader rejects is told even when a page seems to say it.
-  const rejected = [...seen.answers].filter(
-    ([text, { verdict }]) => verdict === 'not supported' && !sentences.has(text)
-  )
   const asked = new Map<string, Fault | null>([
     // Every sentence, the headline and the summary too, needs a reader's word.
+    // Only those of this draft: an answer may be of one a repair took away.
     ...piecesOf(textsOf(draft)).map((text) => [text, null] as const),
-    ...rejected.map(([text]) => [text, null] as const),
     ...sentences,
   ])
   for (const [quote, fault] of asked) {

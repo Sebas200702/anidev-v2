@@ -5,6 +5,8 @@
  *
  * @module domains/news/utils/reworded/util
  */
+import { without } from '@news/utils/source-claims/strip'
+
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’.,-][\p{L}\p{M}\p{N}]+)*/gu
 /** Capitals of grammar, not of a name. */
 const PLAIN = new Set(
@@ -57,12 +59,21 @@ export interface Allowed {
   mayRewrite?: boolean
   /** Words more than the sentence had, for a name it has to take. */
   mayAdd?: number
+  /** Names of works: a "no" inside one denies nothing. */
+  titles?: readonly string[]
 }
 
 export const isFaithful = (
   from: string,
   to: string,
-  { facts = [], mayHedge, mayCorrect, mayRewrite, mayAdd = 0 }: Allowed = {}
+  {
+    facts = [],
+    mayHedge,
+    mayCorrect,
+    mayRewrite,
+    mayAdd = 0,
+    titles = [],
+  }: Allowed = {}
 ): boolean => {
   const [old, next] = [wordsIn(from), wordsIn(to)]
   const [had, has] = [new Set(old), new Set(next)]
@@ -83,14 +94,16 @@ export const isFaithful = (
     const isLong = next.length > Math.max(old.length * 2, 30)
     return next.length > 3 && !isLong && !added.length && !newNumber
   }
+  const denies = (text: string) =>
+    tally(wordsIn(without(text, titles)), NEGATION)
+  const [denied, denying] = [denies(from), denies(to)]
   return (
     !lost.length &&
     !added.length &&
     !lostNumber &&
     !newNumber &&
-    tally(old, NEGATION).split(' ').length ===
-      tally(next, NEGATION).split(' ').length &&
-    !!tally(old, NEGATION) === !!tally(next, NEGATION) &&
+    denied.split(' ').length === denying.split(' ').length &&
+    !!denied === !!denying &&
     HEDGES.every((hedge) =>
       mayHedge
         ? !hedge.test(from) || hedge.test(to)

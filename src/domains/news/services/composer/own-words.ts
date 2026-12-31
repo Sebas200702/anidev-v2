@@ -5,6 +5,7 @@
  * @module domains/news/services/composer/own-words
  */
 import { authorNewsArticle, type PageArticle } from '@ai/agents/news-author'
+import { withoutPastTeam } from '@news/utils/past-team'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { copiesSource } from '@news/utils/source-claims'
 import type { StoryInput } from '@news/utils/story-input'
@@ -46,12 +47,15 @@ export const authorAgain = async (
   const ledger = sources.ledger ?? newLedger()
   if (!ledger.decide('author', {})) return null
   const rule = [authorRule(story.events), note].filter(Boolean).join('\n')
-  const result = await authorNewsArticle(sources.pages, catalog, {
+  const given = withoutPastTeam(sources.pages, story.events, story.season)
+  const result = await authorNewsArticle(given, catalog, {
     exclude: [...tried],
     rule,
     maxAttempts: ledger.left('author'),
   })
-  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : (result.error?.usage ?? {})
+  const { inputTokens = 0, outputTokens = 0 } = result.ok
+    ? result.usage
+    : (result.error?.usage ?? {})
   ledger.note('author', {
     requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
     tokens: inputTokens + outputTokens,

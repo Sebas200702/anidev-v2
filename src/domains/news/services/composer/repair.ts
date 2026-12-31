@@ -6,6 +6,7 @@
  */
 import { editSentences } from '@ai/agents/news-editor'
 import { addsDate } from '@news/utils/added-dates'
+import { slipIn } from '@news/utils/fact-slips'
 import { copiedHeadline, plainHeadline } from '@news/utils/headline-copied'
 import type { NewsBlock, NewsDraft } from '@news/types'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
@@ -87,12 +88,15 @@ export const repairDraft = async (
         to !== sentence &&
         isFaithful(sentence, to, { facts, mayRewrite: true }) &&
         !addsDate(sentence, to, dated) &&
+        !slipIn(to, dated) &&
         !(isTitle && copiedHeadline(to, texts, names)) &&
         !copiesSource([to], texts, names)
       if (isKept) fixed.set(failing[at].quote, to)
     }
   }
-  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : (result.error?.usage ?? {})
+  const { inputTokens = 0, outputTokens = 0 } = result.ok
+    ? result.usage
+    : (result.error?.usage ?? {})
   ledger.note('editor', {
     requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
     tokens: inputTokens + outputTokens,

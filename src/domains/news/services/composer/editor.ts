@@ -10,13 +10,16 @@
 import type { PageArticle } from '@ai/agents/news-author'
 import { editSentences } from '@ai/agents/news-editor'
 import { addsDate } from '@news/utils/added-dates'
+import { slipIn } from '@news/utils/fact-slips'
 import { plainHeadline } from '@news/utils/headline-copied'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { isFaithful } from '@news/utils/reworded'
+import { titlesOf } from '@news/utils/source-claims/titles'
 import type { StoryInput } from '@news/utils/story-input'
 import type { Ledger } from './ledger'
 import { namelessIn } from './nameless'
 import { namesOf } from './names'
+import { withSlips } from './slips'
 import type { Planned } from './planned'
 import { COPIED, type Problem, problemFinder } from './problems'
 
@@ -25,8 +28,10 @@ const MAX_SENTENCES = 20
 /** Each sentence with a problem, once. */
 const scan = (
   [headline, ...texts]: string[],
-  find: ReturnType<typeof problemFinder>
+  finder: ReturnType<typeof problemFinder>,
+  dated: readonly string[]
 ) => {
+  const find = withSlips(finder, dated)
   const found = new Map<string, Problem>()
   const title = find(headline, [], true)
   if (title) found.set(headline, title)
@@ -62,7 +67,7 @@ const editOnce = async (
     reasons.some((reason) => reason.startsWith(COPIED))
   const { headline, standfirst, body } = written
   const texts = [headline, standfirst, ...body.map((part) => part.text)]
-  const all = scan(texts, find)
+  const all = scan(texts, find, dated)
   const unnamed = namelessIn(story, body[0]?.text)
   if (unnamed) {
     const [sentence, problem] = unnamed
@@ -99,14 +104,17 @@ const editOnce = async (
         : sentences[index]
       const isKept =
         !!to &&
-        isFaithful(from, to, problem) &&
+        isFaithful(from, to, { ...problem, titles: titlesOf(story) }) &&
         !addsDate([from, ...problem.held].join(' '), to, dated) &&
         !find(to, [], isTitle) &&
+        !slipIn(to, dated) &&
         (from !== unnamed?.[0] || !namelessIn(story, to))
       if (isKept) fixed.set(from, to)
     }
   }
-  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : (result.error?.usage ?? {})
+  const { inputTokens = 0, outputTokens = 0 } = result.ok
+    ? result.usage
+    : (result.error?.usage ?? {})
   ledger?.note('editor', {
     requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
     tokens: inputTokens + outputTokens,

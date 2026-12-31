@@ -35,8 +35,6 @@ export const leadOf = (
   const told =
     others.find((claim) => headlines.some((text) => gives(text, claim))) ??
     // `Unveils More Staff` names nobody of the list it announces.
-    others.find((claim) =>
-      headlines.some((text) => isMorePeople(text, claim))
-    )
+    others.find((claim) => headlines.some((text) => isMorePeople(text, claim)))
   return { lead: told ?? others[0], isMainRead: told !== undefined }
 }

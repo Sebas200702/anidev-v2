@@ -20,5 +20,6 @@ describe('news_article_event', () => {
       (path) => WRITES.test(readFileSync(path, 'utf8'))
     )
     expect(offending).toEqual([])
-  })
+    // It reads every source file.
+  }, 60_000)
 })

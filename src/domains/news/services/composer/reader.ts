@@ -7,6 +7,7 @@
 import { authorNewsArticle, type PageArticle } from '@ai/agents/news-author'
 import type { SourcePage } from '@ai/tools'
 import { pageReading } from '@news/cache/page-reading'
+import { withoutPastTeam } from '@news/utils/past-team'
 import { factsOfReading, type ReadFacts } from '@news/utils/source-claims'
 import type { StoryInput } from '@news/utils/story-input'
 import { notePageRequest } from './pace'
@@ -71,7 +72,9 @@ export const readPages = async ({
   notePageRequest()
   const added = (await more?.()) ?? []
   const lines = [...catalog, ...added]
-  const result = await authorNewsArticle(pages, lines, { rule })
+  const { events, season } = labelled
+  const given = withoutPastTeam(pages, events, season)
+  const result = await authorNewsArticle(given, lines, { rule })
   if (!result.ok) {
     const next = afterFailure(known, result.error?.reason)
     await pageReading.set(urls, next)

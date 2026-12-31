@@ -44,7 +44,9 @@ describe('a date of an event', () => {
   })
 
   it('is still no start of the season', () => {
-    expect(isCut('Season 2 premieres in July 2027 with a cast event')).toBe(true)
+    expect(isCut('Season 2 premieres in July 2027 with a cast event')).toBe(
+      true
+    )
   })
 })
 
@@ -136,7 +138,11 @@ describe('the reading of pages', () => {
     deceased: [],
   } as never
   const read = (pages: unknown[]) =>
-    factsOfReading({ main: null, claims: [] } as never, pages as never, labelled)
+    factsOfReading(
+      { main: null, claims: [] } as never,
+      pages as never,
+      labelled
+    )
 
   it('reads its main fact where the headline speaks of more staff', () => {
     const found = read([

@@ -54,8 +54,7 @@ export const clauseJudge = (lines: Line[], held: ReadonlySet<string>) => {
     const isListed = SAID_AS.join.some((word) => held.has(word))
     const acts = clause.acts.filter((act) => !(isListed && act === JOIN))
     const told = content.filter(
-      (w) =>
-        !isEmptyWord(w) && !dates.includes(w) && !(isListed && w === JOIN)
+      (w) => !isEmptyWord(w) && !dates.includes(w) && !(isListed && w === JOIN)
     )
     // "Not" or "no longer", of a person, needs a line that says so.
     const otherwise = isDenied(clause.text) ? 'denied' : 'person'

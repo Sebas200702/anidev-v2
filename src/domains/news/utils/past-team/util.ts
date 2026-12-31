@@ -1,0 +1,54 @@
+/**
+ * The team of a season that already ran, taken out of what the author of a new
+ * season's news reads. A model tells it as the team of the new one.
+ *
+ * @module domains/news/utils/past-team/util
+ */
+import { piecesOf } from '@news/utils/prune-draft/pieces'
+import type { NewsEvent } from '@news/utils/story-input'
+
+const PAST =
+  /\b(?:took over|retained their roles?|returned to animate|(?:animated|directed) the (?:first|second|third|fourth|previous) season|(?:first|second|third|fourth|previous)[- ]season director|season \d director|anime by studio|director of episodes)\b/i
+/** A sentence that also tells of what comes is kept. */
+const COMING = [
+  'will',
+  'returns',
+  '(?:is|are) returning',
+  '(?:new|next|final|upcoming) season',
+]
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
+/** Opens the list of who made what ran. */
+const LIST = /\bstaff\b[^.:]*\bincluded\b[^.]*:$/i
+const ROLE = /^[A-Z][A-Za-z -]{2,40}: \S/
+
+const comingOf = (season: string | null) => {
+  const number = Number(/\d+/.exec(season ?? '')?.[0])
+  const named = number
+    ? [`season ${number}`, `${ORDINALS[number - 1]} season`]
+    : []
+  return new RegExp(`\\b(?:${[...COMING, ...named].join('|')})\\b`, 'i')
+}
+
+export const withoutPastTeam = <Page extends { paragraphs: string[] }>(
+  pages: readonly Page[],
+  events: readonly NewsEvent[],
+  season: string | null
+): Page[] => {
+  if (!events.includes('new-season')) return [...pages]
+  const coming = comingOf(season)
+  const isPast = (piece: string) =>
+    LIST.test(piece) || (PAST.test(piece) && !coming.test(piece))
+
+  return pages.map((page) => {
+    let isListed = false
+    // Emptied, not removed: a paragraph is cited by its place.
+    const paragraphs = page.paragraphs.map((paragraph) => {
+      if (isListed && ROLE.test(paragraph)) return ''
+      isListed = LIST.test(paragraph)
+      const pieces = piecesOf([paragraph])
+      const kept = pieces.filter((piece) => !isPast(piece))
+      return kept.length === pieces.length ? paragraph : kept.join(' ')
+    })
+    return { ...page, paragraphs }
+  })
+}

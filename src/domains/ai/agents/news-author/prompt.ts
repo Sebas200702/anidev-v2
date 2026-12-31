@@ -28,7 +28,7 @@ The article ("headline", "standfirst", "body"):
 - Nothing about a person the pages call dead, unless the death is the news.
 - No quotes, staff comments, reactions, praise, guesses or feelings; never "I" or "we".
 - A plan stays a plan: "would have" is never "had". A hint or guess stays one, never plot.
-- Songs, cast, staff and dates stay with the season, film or video the page gives them to, named as such. Voices of an announcement video are not the cast.
+- Songs, cast, staff and dates stay with the season, film or video the page gives them to, named as such. Voices of an announcement video are not the cast. Last season's changes are no news.
 - Keep who says it when a page does ("according to", "reportedly").
 - No time counted from today ("this year", "soon", "recently", "upcoming", "now"): give the date.
 - No "he", "she", "his" or "her" unless a page uses it for that person.

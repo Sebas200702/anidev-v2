@@ -27,7 +27,7 @@ afterEach(() => vi.useRealTimers())
 
 const OWN = [
   'Keiichiro Saito is the director.',
-  'The second season keeps the elf mage at the center of its tale.',
+  'Sousou no Frieren keeps the elf mage at the center of its new season.',
   'Viewers of the earlier episodes will meet the same party of travelers.',
   'Its producers shared that detail through the official site of the series.',
   'The broadcast follows a journey that started many years ago.',
@@ -161,7 +161,7 @@ describe('the editor', () => {
     authorNewsArticle.mockResolvedValue(
       authored([claim, director], {
         ...supported.output,
-        body: [{ ...part, text: `${OWN[0]} ${firm}` }],
+        body: [{ ...part, text: `${OWN[1]} ${firm}` }],
       })
     )
     answer([fixed])
@@ -169,7 +169,7 @@ describe('the editor', () => {
 
     const [[problem]] = edit.mock.calls[0]
     expect(problem.facts).toContain('According to the site')
-    expect(text()).toBe(`${OWN[0]} ${fixed}`)
+    expect(text()).toBe(`${OWN[1]} ${fixed}`)
   })
 
   /** One page headline and paragraph more, and a draft that uses them. */
@@ -198,14 +198,15 @@ describe('the editor', () => {
         body: [{ ...part, text: `${nameless} ${OWN[0]}` }],
       })
     )
-    const named = 'The Frieren adaptation of the property keeps its director.'
+    const named =
+      'The Sousou no Frieren adaptation of the property keeps its director.'
     answer([named])
     await composeStory(7)
 
     const [[problem]] = edit.mock.calls[0]
     expect(problem.sentence).toBe(nameless)
     expect(problem.reasons).toEqual([expect.stringContaining('name the work')])
-    expect(problem.facts).toContain('The work is Frieren')
+    expect(problem.facts).toContain('The work is Sousou no Frieren')
     expect(text()).toBe(`${named} ${OWN[0]}`)
   })
 

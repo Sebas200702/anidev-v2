@@ -4,6 +4,7 @@
  * @module domains/news/services/composer/page-draft
  */
 import { checkPageArticle, toModelDraft } from '@news/mappers/news-draft'
+import { rightCast, rightYears, slipIn } from '@news/utils/fact-slips'
 import type { NewsDraft } from '@news/types'
 import type { StoryInput } from '@news/utils/story-input'
 import { withYears } from '@news/utils/support'
@@ -50,15 +51,28 @@ export const pageDraft = async (
   isLast = false
 ): Promise<NewsDraft | null> => {
   const { catalog, modelName } = article
-  const authored = timeless(story, article.written)
   const texts = sourcesOf(article, sources)
+  const dated = datedOf(sources)
+  const righted = (text: string) => rightCast(rightYears(text, dated), dated)
+  const {
+    headline,
+    standfirst,
+    body: parts,
+    ...rest
+  } = timeless(story, article.written)
+  const authored = {
+    ...rest,
+    headline: righted(headline),
+    standfirst: righted(standfirst),
+    body: parts.map((part) => ({ ...part, text: righted(part.text) })),
+  }
   const sentencesIn = ({ standfirst, body }: PageDraft['written']) =>
     piecesOf([standfirst, ...body.map((part) => part.text)])
   const before = await checkBackground(sentencesIn(authored), sources.subject)
   const written = await editArticle(authored, {
     story,
     sources: texts,
-    dated: datedOf(sources),
+    dated,
     ledger: sources.ledger,
     denied: before.denied,
     plannedOf: plannedReader(story, placesOf(sources.pages, catalog)),
@@ -72,7 +86,16 @@ export const pageDraft = async (
       ...line,
     }))
   )
-  const trimmed = trimArticle(story, written, texts, after.denied)
+  // What no page bears and the editor left goes, as a denied sentence does.
+  const denied = new Map(after.denied)
+  for (const sentence of [
+    ...piecesOf([written.headline]),
+    ...sentencesIn(written),
+  ]) {
+    const slip = slipIn(sentence, dated)
+    if (slip) denied.set(sentence, slip)
+  }
+  const trimmed = trimArticle(story, written, texts, denied)
   if (!trimmed || (trimmed.isPoor && !isLast)) {
     logger.warn('News model draft repeats its source or misdates its event')
     return null

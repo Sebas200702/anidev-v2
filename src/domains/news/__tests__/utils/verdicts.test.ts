@@ -111,6 +111,17 @@ describe('verdictsOf', () => {
     expect(reading).toMatchObject({ findings: [{ quote: FALSE }] })
   })
 
+  it('says nothing of a sentence a repair took away', () => {
+    const gone = 'Cy Dee published the music.'
+    const rejected = answer('not supported', { missing: 'published' })
+    const seen = verdictsOf(draft(), open, read([[gone, rejected]]))
+    const quotes = [
+      ...seen.unsupported,
+      ...(seen.reading.status === 'read' ? seen.reading.findings : []),
+    ].map(({ quote }) => quote)
+    expect(quotes).not.toContain(gone)
+  })
+
   it('does not accuse for a year the cited place gives', () => {
     const { reading, unsupported } = verdictsOf(
       draft(),
