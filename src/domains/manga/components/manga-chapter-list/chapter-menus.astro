@@ -28,7 +28,10 @@ const orders = [
 ] as const
 ---
 
-<div class="flex gap-3 max-md:grid max-md:w-full max-md:auto-cols-fr max-md:grid-flow-col max-md:gap-2">
+<div
+  data-scroll-keep
+  class="flex gap-3 max-md:grid max-md:w-full max-md:auto-cols-fr max-md:grid-flow-col max-md:gap-2"
+>
   {languages.length > 1 && (
     <LinkMenu
       label={t('Language')}

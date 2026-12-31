@@ -143,3 +143,48 @@ describe('tab return', () => {
     expect(navigate('/search/anime#top', 'tab').scrollTop).toBe(0)
   })
 })
+
+describe('in-page filters', () => {
+  const storage = memory()
+  const render = (top = 0) => {
+    document.body.innerHTML = `
+      <div id="app"><header data-header data-state="full"></header></div>
+      <nav data-scroll-keep><a id="filter" href="#">filter</a></nav>`
+    const app = document.getElementById('app') as HTMLElement
+    app.scrollTop = top
+    return app
+  }
+  const navigate = (path: string, top: number) => {
+    render(top)
+    document.dispatchEvent(
+      Object.assign(new Event('astro:before-swap'), {
+        navigationType: 'push',
+        to: new URL(path, location.origin),
+        sourceElement: document.getElementById('filter'),
+      })
+    )
+    history.replaceState({ index: 30 }, '', path)
+    const app = render()
+    document.dispatchEvent(new Event('astro:after-swap'))
+    document.dispatchEvent(new Event('astro:page-load'))
+    return app
+  }
+
+  beforeAll(() => {
+    history.replaceState({ index: 30 }, '', '/anime')
+    installScrollRestore(storage)
+  })
+
+  it('stays put when a filter of the page on screen changes', () => {
+    history.replaceState({ index: 30 }, '', '/anime')
+    document.dispatchEvent(new Event('astro:page-load'))
+    // The hash of the link must not pull the page to its anchor.
+    expect(
+      navigate('/anime?season=summer-2026#this-season', 900).scrollTop
+    ).toBe(900)
+  })
+
+  it('starts at the top when the link leaves the page', () => {
+    expect(navigate('/search/anime', 900).scrollTop).toBe(0)
+  })
+})

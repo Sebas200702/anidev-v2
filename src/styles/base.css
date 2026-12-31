@@ -87,6 +87,12 @@ symbol * {
   scroll-behavior: smooth;
 }
 
+/* During a router navigation an anchor lands at once: smooth, the new page
+   showed its top and then travelled down. */
+html[data-astro-transition] #app {
+  scroll-behavior: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app {
     scroll-behavior: auto;

@@ -28,7 +28,11 @@ const tabs = [
 ]
 ---
 
-<nav aria-label={t('Calendar view')} class="border-border border-b">
+<nav
+  data-scroll-keep
+  aria-label={t('Calendar view')}
+  class="border-border border-b"
+>
   <ul class="-mb-px flex gap-1">
     {tabs.map((tab) => (
       <li class="flex-1">

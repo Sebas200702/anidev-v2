@@ -31,7 +31,7 @@ const hasPrevious = year > years[years.length - 1]
 const hasNext = year < years[0]
 ---
 
-<div class="flex items-center justify-center gap-2 md:gap-4">
+<div data-scroll-keep class="flex items-center justify-center gap-2 md:gap-4">
   <span
     aria-hidden="true"
     class="font-heading text-base font-bold text-neutral-700 md:text-2xl"
@@ -70,7 +70,7 @@ const hasNext = year < years[0]
     {year + 1}
   </span>
 </div>
-<ul class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+<ul data-scroll-keep class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
   {SEASON_TILES.map((tile) => (
     <li class="flex">
       <a
