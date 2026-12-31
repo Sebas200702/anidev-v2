@@ -8,6 +8,7 @@ import { titleOf } from '@news/utils/source-claims/about'
 import { without } from '@news/utils/source-claims/strip'
 import { COMMON } from '@news/utils/source-claims/vocabulary'
 import { holds, wordsOf } from '@news/utils/source-claims/words'
+import { holdsWork } from '@news/utils/source-claims/work-names'
 import type { StoryInput } from '@news/utils/story-input'
 
 /** `Re:ZERO -Starting…` is Re:ZERO; `Spider-Man` is whole. */
@@ -47,8 +48,8 @@ export const namesWork = (
       const plain = titleOf(name)
       const [head] = plain.split(SUBTITLE)
       return (
-        holds(title, name) ||
-        holds(title, plain) ||
+        holdsWork(title, name) ||
+        holdsWork(title, plain) ||
         (head !== plain && holdsHead(title, head))
       )
     }

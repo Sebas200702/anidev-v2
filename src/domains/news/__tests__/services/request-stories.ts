@@ -12,10 +12,7 @@ import {
 import {
   authored,
   authorNewsArticle,
-  claim,
-  director,
   edit,
-  page,
   readSourcePages,
   reading,
   state,
@@ -93,41 +90,11 @@ export const castStory = () => {
   return given
 }
 
-const COPIES = [
-  'On October 2 the show returns to television screens across the whole country.',
-  'The staff said fans should look forward to seeing the journey continue again.',
-  'A visual was released that shows the heroes walking through a snowy forest.',
-  'A second trailer was shown to the audience at the end of the event.',
-]
-const LIE = 'The show will premiere in Fall 2019 on television.'
-const WHO = 'Keiichiro Saito is the director.'
-
-/** Every author copies or tells what is false, and no edit is enough. */
-export const worstStory = () => {
-  const paragraphs = [...page.paragraphs, ...COPIES]
-  readPage({ ...page, paragraphs })
-  const written = (model: string, ...texts: string[]) => ({
-    ...authored([claim, director], {
-      headline: 'Sousou no Frieren has a date',
-      standfirst: 'The journey has a date.',
-      body: [part(texts.join(' '))],
-    }),
-    model,
-  })
-  authorNewsArticle
-    .mockResolvedValueOnce(written('openai/gpt-oss-120b', WHO, ...COPIES))
-    .mockResolvedValueOnce(
-      written('@cf/mistralai/mistral-small-3.1-24b-instruct', COPIES[0], LIE)
-    )
-    .mockResolvedValue(written('gemini-3.5-flash-lite', COPIES[0], LIE, WHO))
-  reading.mockImplementation(denying(/date\.$/, WHO))
-}
-
 /** The announcement in another order, as a good editor returns it. */
 export const TURNED =
   'The MONOGATARI Series: OFF & MONSTER Season anime will receive a new episode called Yoimonogatari: Mayoi Snail, Aniplex announced on Thursday.'
 
-/** An editor that turns the announcement around, or no copy at all, and words anything else in a new way. */
+/** Words all in a new way but a copy; `canTurn`: the announcement too. */
 export const editing = (canTurn: boolean) =>
   edit.mockImplementation(
     async (asked: { sentence: string; reasons: string[] }[]) => ({

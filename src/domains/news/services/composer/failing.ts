@@ -5,13 +5,11 @@
  * @module domains/news/services/composer/failing
  */
 import type { NewsDraft } from '@news/types'
-import { COPIED } from './problems'
 import type { Failing } from './repair'
 import { markedIn } from './trimmed'
 import type { Verdicts } from './verdicts'
 
 const REASONS: Record<string, string> = {
-  copied: `${COPIED}: say it in another order and with other verbs`,
   time: 'counts time from today: drop the time phrase, add no date',
   leans: 'speaks of a sentence that was removed: name what it speaks of',
 }
@@ -32,11 +30,13 @@ export const failingIn = (
   ]
   const wrong = new Set(quotes)
   return [...new Set([...quotes, ...markedIn(draft)])].map((quote) => {
-    const reason = REASONS[kinds.get(quote) ?? '']
+    const kind = kinds.get(quote) ?? ''
+    const reason = REASONS[kind]
     return {
       quote,
       ...(reason && { reason }),
       isWrong: wrong.has(quote),
+      isCopied: kind === 'copied',
     }
   })
 }

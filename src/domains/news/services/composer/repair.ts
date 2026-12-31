@@ -18,7 +18,6 @@ import { type Place, withYears } from '@news/utils/support'
 import { noteEdit } from './edit-note'
 import { addsHeadlineProblem } from './headline'
 import type { Ledger } from './ledger'
-import { COPIED } from './problems'
 
 /** Of one request, and of the lines each sentence is given. */
 const MAX_SENTENCES = 20
@@ -37,6 +36,8 @@ export interface Failing {
   reason?: string
   /** The readers do not support it either; without it, as before. */
   isWrong?: boolean
+  /** The editor could not turn it around. */
+  isCopied?: boolean
 }
 
 const reasonsOf = ({ missing, reason, isWrong = true }: Failing) => [
@@ -89,7 +90,6 @@ export const repairDraft = async (
   }))
   if (!ledger.decide('editor', { marked: asked.length })) return null
   const result = await editSentences(asked, {
-    isRetry: failing.some(({ reason }) => reason?.startsWith(COPIED)),
     maxAttempts: ledger.left('editor'),
   })
   const texts = places.map(({ text }) => text)

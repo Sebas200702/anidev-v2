@@ -2,8 +2,8 @@
  * The news editor: the sentences code finds a problem in go to it together,
  * each with its reason and the facts it needs, never the page. A fix is kept
  * when code finds no problem in it and it still says the same; else the
- * sentence stays as it was, to be cut or flagged. What is still copied goes once
- * more, to the big model; what code will cut anyway is never asked.
+ * sentence stays as it was, to be cut or flagged. One request, with every
+ * problem; what code will cut anyway is never asked.
  *
  * @module domains/news/services/composer/editor
  */
@@ -77,8 +77,8 @@ export interface Edited {
   isCut?: (sentence: string) => boolean
 }
 
-/** @returns `null` when there was nothing to ask, or no answer */
-const editOnce = async (
+/** @returns The same article when there was nothing to ask, or no answer */
+export const editArticle = async (
   written: PageArticle,
   {
     story,
@@ -88,22 +88,20 @@ const editOnce = async (
     denied,
     plannedOf,
     isCut = () => false,
-  }: Edited,
-  isRetry: boolean
-): Promise<PageArticle | null> => {
+  }: Edited
+): Promise<PageArticle> => {
   const find = problemFinder(story, sources, denied, plannedOf)
   const isCopied = ({ reasons }: Problem) =>
     reasons.some((reason) => reason.startsWith(COPIED))
   const { headline, standfirst, body } = written
   const texts = [headline, standfirst, ...body.map((part) => part.text)]
-  const all = scan(texts, find, dated, isCut)
+  const found = scan(texts, find, dated, isCut)
   const unnamed = namelessIn(story, body[0]?.text)
-  if (unnamed) addTo(all, ...unnamed)
+  if (unnamed) addTo(found, ...unnamed)
   const unfit = headlineProblem(story, headline)
-  if (unfit && !isCut(headline)) addTo(all, headline, unfit)
-  const found = isRetry ? all.filter(([, problem]) => isCopied(problem)) : all
+  if (unfit && !isCut(headline)) addTo(found, headline, unfit)
   const isRun = ledger?.decide('editor', { marked: found.length })
-  if (!(isRun ?? found.length > 0)) return null
+  if (!(isRun ?? found.length > 0)) return written
   const result = await editSentences(
     found.map(([sentence, { reasons, facts }]) => ({
       sentence: sentence.slice(0, 600),
@@ -111,7 +109,8 @@ const editOnce = async (
       facts,
     })),
     {
-      isRetry,
+      // The small one seldom turns a copy around.
+      isRetry: found.some(([, problem]) => isCopied(problem)),
       maxAttempts: ledger?.left('editor'),
     }
   )
@@ -124,7 +123,7 @@ const editOnce = async (
     unnamed: unnamed?.[0],
   })
   noteEdit(ledger, result, fixed.size)
-  if (!result.ok) return null
+  if (!result.ok) return written
   const apply = (text: string) => {
     const pieces = piecesOf([text])
     return pieces.some((piece) => fixed.has(piece))
@@ -136,13 +135,4 @@ const editOnce = async (
     standfirst: apply(standfirst),
     body: body.map((part) => ({ ...part, text: apply(part.text) })),
   }
-}
-
-export const editArticle = async (
-  written: PageArticle,
-  asked: Edited
-): Promise<PageArticle> => {
-  const once = await editOnce(written, asked, false)
-  if (!once) return written
-  return (await editOnce(once, asked, true)) ?? once
 }

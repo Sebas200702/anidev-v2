@@ -24,9 +24,9 @@ export interface Cut {
   text?: string
 }
 
-/** Of one article: two edits for what code finds, one for the readers. */
+/** Of one article: one edit for each author, or one more for the readers. */
 const MAX_REQUESTS = 10
-const MAX_EDITS = 3
+const MAX_EDITS = 2
 const READERS = 2
 
 /** Of an article whose pages were read; each step adds what it knows. */

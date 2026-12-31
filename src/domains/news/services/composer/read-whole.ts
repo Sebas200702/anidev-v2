@@ -101,6 +101,12 @@ const judged = async (look: Look, heard: Heard[]): Promise<Judged> => {
   const isWhole = !failing.length && !mayPublish
   const enough = isWhole ? first.whole : ending(draft, first)
   if (enough) return enough
+  // A copy that stayed holds it for a person whatever a repair does, and a
+  // second author already had the requests of one.
+  const authors = ledger.steps.filter(({ step }) => step === 'author').length
+  if (authors > 1 || failing.some(({ isCopied }) => isCopied)) {
+    return settled(first)
+  }
   const repaired = await repairDraft(draft, failing, places, {
     ledger,
     story: built,

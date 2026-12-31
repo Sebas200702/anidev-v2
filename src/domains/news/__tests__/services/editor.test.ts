@@ -96,7 +96,7 @@ describe('the editor', () => {
     expect(text()).toBe([...OWN, ...faithful].join(' '))
   })
 
-  it('refuses an editing that changes a date, and marks the copy', async () => {
+  it('refuses an editing that changes a date, marks the copy and asks no second round', async () => {
     answer([
       faithful[0].replace('October 2', 'October 3'),
       ...faithful.slice(1),
@@ -105,9 +105,10 @@ describe('the editor', () => {
 
     expect(text()).toBe([...OWN, COPIED[0], ...faithful.slice(1)].join(' '))
     expect(copied()).toEqual([COPIED[0]])
-    // The second round asks a stronger model about that one alone.
-    expect(edit.mock.calls[1][0]).toHaveLength(1)
-    expect(edit.mock.calls[1][1]).toMatchObject({ isRetry: true })
+    // The big model had every problem at once.
+    expect(edit).toHaveBeenCalledTimes(1)
+    expect(edit.mock.calls[0][0]).toHaveLength(COPIED.length)
+    expect(edit.mock.calls[0][1]).toMatchObject({ isRetry: true })
   })
 
   it('stay without an answer, marked, and nothing publishes', async () => {

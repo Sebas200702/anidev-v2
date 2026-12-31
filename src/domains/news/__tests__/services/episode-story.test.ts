@@ -36,22 +36,19 @@ describe('story 179', () => {
     'A new episode of Monogatari Off & Monster Season, "Yoimonogatari: Mayoi Snail", was announced.'
 
   const codes = () => state.decided.map(({ code }) => code)
-  /** As the fake editor leaves the invented sentence. */
-  const INVENTED = FILL.replace(/\.$/, ' too.')
-
   it('keeps no orphan, no invented summary and no lie unmarked', async () => {
     env.NEWS_AUTO_PUBLISH = 'false'
     episodeStory()
     await composeStory(7)
     expect(stored().standfirst).toBe(SUMMARY)
     expect(texts()).toEqual([
-      [NEWS, INVENTED, TEASER].join(' '),
+      [NEWS, FILL, TEASER].join(' '),
       KAREN,
       [ABEMA, CRUNCHY].join(' '),
     ])
     expect(JSON.stringify(stored())).not.toContain(ORPHAN)
     expect(state.decided).toContainEqual(
-      expect.objectContaining({ code: 'reading', quote: INVENTED })
+      expect.objectContaining({ code: 'reading', quote: FILL })
     )
   })
 
@@ -74,7 +71,7 @@ describe('story 179', () => {
     episodeStory(false)
     editing(can)
     await composeStory(7)
-    expect(texts().join(' ')).toContain(INVENTED)
+    expect(texts().join(' ')).toContain('ongoing storyline')
     expect(codes()).toContain('reading')
   })
 })

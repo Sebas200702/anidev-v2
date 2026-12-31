@@ -13,7 +13,9 @@ import {
   state,
   sure,
 } from './gate-fakes'
-import { castStory, episodeStory, editing, worstStory } from './request-stories'
+import { denying } from './reader-fake'
+import { castStory, editing, episodeStory, FILL } from './request-stories'
+import { rewrittenStory, worstStory } from './request-worst'
 
 const spent = () => [
   authorNewsArticle.mock.calls.length,
@@ -45,19 +47,34 @@ describe.each(['true', 'false'])('requests with the switch at %s', (isOn) => {
   })
 
   it.each([
-    [7, 'no editor turns its copy around', false, [1, 3, 3]],
-    [8, 'one does', true, [1, 3, 4]],
-  ])('are %i for story 179 when %s', async (_, _how, canTurn, asked) => {
+    ['no editor turns its copy around', false],
+    ['one does', true],
+  ])('are four for story 179 when %s', async (_, canTurn) => {
     episodeStory()
     editing(canTurn)
     await composeStory(7)
-    expect(spent()).toEqual(asked)
+    expect(spent()).toEqual([1, 1, 2])
   })
 
-  it('are nine at the very most, two of them authors', async () => {
+  it('are six when two authors are poor and a copy stays', async () => {
     worstStory()
     await composeStory(7)
-    expect(spent()).toEqual([2, 3, 4])
+    expect(spent()).toEqual([2, 2, 2])
+  })
+
+  it('are five when a second author wrote what the readers reject', async () => {
+    rewrittenStory()
+    await composeStory(7)
+    expect(spent()).toEqual([2, 1, 2])
+  })
+
+  it('are seven at the very most: one edit, one repair, all read', async () => {
+    // Of so short a note a third may not go: only a repair can save it.
+    episodeStory(false)
+    editing(true)
+    reading.mockImplementation(denying(FILL))
+    await composeStory(7)
+    expect(spent()).toEqual([1, 2, 4])
   })
 
   it('are none for the readers when a person decides anyway', async () => {

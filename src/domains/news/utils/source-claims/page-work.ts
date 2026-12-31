@@ -7,7 +7,7 @@ import type { QuotedClaim } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import type { ReportedFacts } from '@news/utils/story-input'
 import { titleOf } from './about'
-import { holds } from './words'
+import { holdsWork } from './work-names'
 
 /** The names code knows; `subject` is that of the linked entry. */
 export type KnownWork = Pick<
@@ -43,6 +43,6 @@ export const isOfWork = (
   ]
   return (
     names.length === 0 ||
-    texts.some((text) => names.some((name) => holds(text, name)))
+    texts.some((text) => names.some((name) => holdsWork(text, name)))
   )
 }

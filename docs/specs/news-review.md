@@ -426,7 +426,9 @@ In both modes:
   person and a job is no veto: both readers decide.
 - What fails is removed when the article stands without it. Else it goes once to
   the editor with the lines of the page it needs (`repair`), through the code
-  checks, and both readers read the new sentences and those left unclear.
+  checks, and both readers read the new sentences and those left unclear. Nothing
+  is repaired beside a copy that stayed, which holds the draft anyway, or after a
+  second author.
   When nobody can read them, the draft says `no-reading`.
 - A phrase that counts time from today goes by code (`timeless`) when its
   sentence stands without it; else the editor takes it out. A date the editor
@@ -670,10 +672,12 @@ and those skipped with a reason code. No text is logged.
   today, a season or year the pages do not give for that event, attribution lost, a guessed pronoun, a
   dead person given a present part, an event date told as a premiere. One
   request with those sentences, their reasons and the facts they need. A fix is kept when code finds no
-  problem in it and it says the same; what is still copied goes once more, to
-  gpt-oss-120b; else the sentence is flagged. A wrong date that stays is cut; a sentence that only fills
-  (stock phrase, no name or number) is flagged. At most three runs an article, the last for what the
-  readers reject. All agents together have ten requests an article, counted as requests to a
+  problem in it and it says the same; with a copy among them it goes
+  to gpt-oss-120b. There is no second round: what is still copied is flagged. A wrong date that stays is cut; a sentence that only fills
+  (stock phrase, no name or number) is flagged. At most two runs an article: one for each author, or
+  one more for what the readers reject. With each agent answering at once a story takes three requests (author and readers), four with
+  an edit, and seven at most (author, edit, readers, repair, readers of what
+  changed). All agents together have ten requests an article, counted as requests to a
   provider (`requests` of the result), not as models tried; two are kept for
   the readers.
 - **Checker.** Two of them for every model draft: see "The run nobody reviews".
