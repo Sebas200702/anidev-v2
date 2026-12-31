@@ -48,3 +48,7 @@ Replace third-party tools with Bun's own ones (`bun test`, `bun lint`, `bun fmt`
   `scripts/check-conventions/config.ts` (`GREW_ON_FORMAT`). Biome rules with no
   `bun lint` equivalent (accessibility, template-in-string, cookie) are not
   enforced.
+- L7: CI `gate` failed on `Cannot find module 'vitest'`. The worktree sits inside
+  the main checkout, so local type checks had resolved the real Vitest types from
+  its `node_modules`. `test-env.d.ts` now declares the module itself; verify
+  type changes in a checkout outside the repository.

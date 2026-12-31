@@ -10,7 +10,7 @@ const MINIMUM = { lines: 95, functions: 91 }
 type Totals = typeof MINIMUM
 
 const sum = (lcov: string, key: string): number =>
-  [...lcov.matchAll(new RegExp(`^${key}:(\\d+)`, 'gm'))].reduce(
+  [...lcov.matchAll(new RegExp(String.raw`^${key}:(\d+)`, 'gm'))].reduce(
     (total, match) => total + Number(match[1]),
     0
   )
