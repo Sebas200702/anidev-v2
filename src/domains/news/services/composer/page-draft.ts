@@ -6,6 +6,7 @@
 import { checkPageArticle, toModelDraft } from '@news/mappers/news-draft'
 import { rightCast, rightYears, slipIn } from '@news/utils/fact-slips'
 import type { NewsDraft } from '@news/types'
+import { episodeReader, OTHER_EPISODE } from '@news/utils/source-claims'
 import type { StoryInput } from '@news/utils/story-input'
 import { withYears } from '@news/utils/support'
 import { logger } from '@utils/logger-util'
@@ -88,11 +89,14 @@ export const pageDraft = async (
   )
   // What no page bears and the editor left goes, as a denied sentence does.
   const denied = new Map(after.denied)
+  const isOfOther = episodeReader(story, placesOf(sources.pages, catalog))
   for (const sentence of [
     ...piecesOf([written.headline]),
     ...sentencesIn(written),
+    ...piecesOf(written.body.map(({ subheading }) => subheading ?? '')),
   ]) {
-    const slip = slipIn(sentence, dated)
+    const isOther = isOfOther(sentence)
+    const slip = isOther ? OTHER_EPISODE : slipIn(sentence, dated)
     if (slip) denied.set(sentence, slip)
   }
   const trimmed = trimArticle(story, written, texts, denied)

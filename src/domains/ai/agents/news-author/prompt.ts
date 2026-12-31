@@ -18,7 +18,7 @@ novelty|kind|value|extras|place|"quote"
 - kind: ${CLAIM_KINDS.join(', ')}.
 - value: the name of the person, song, service, studio or work, as written (the work's name for new-season, new-anime, film, trailer; its title for new-episode, about= the series; for cast and staff a person, never the work); for a license the publisher. For premiere, streaming_start, release, event and announced_on a date: 2027-04-03, 2027-04, 2027-spring, 2027, or --04-03 without a year. "fall 2027" is 2027-fall, never a month.
 - extras: about= the work, season only if the page names one; role= character of a cast member or job of staff; artist= singer; region=; relation= sequel, prequel, spin-off or remake if the page says so. Joined with ";", or "-".
-- place: S1P2 is paragraph 2 of source 1. quote: 4 to 20 words in a row copied from that paragraph, with the value in them, never shortened with "...". Each line of a list is its own paragraph. All six fields in every line; join extras with ";", never "|".
+- place: S1P2 is paragraph 2 of source 1. quote: 4 to 20 words in a row copied from that paragraph, with the value in them, never shortened with "...". Each line of a list is its own paragraph. All six fields in every line: place and quote are no extras.
 Example: new|ending_song|Night Bus|about=Foo season 2;artist=The Bar|S1P2|"The Bar perform the ending theme Night Bus"
 
 The article ("headline", "standfirst", "body"):

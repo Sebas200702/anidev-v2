@@ -67,8 +67,10 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   when one fails, is limited or answers badly, inside 240 s.
 - The answer holds up to 10 claims, one line each,
   `new|kind|value|extras|S1P2|"quote"`, the main one first (a malformed line is
-  dropped), and the article, each paragraph with the places it rests on. A
-  place mark left in the text ("(S1P2)", "[S1P2, C1]") goes by code.
+  dropped; `new_episode` for `new-episode` is not, nor a place and quote written
+  as the extras `place=` and `quote=`), and the article, each paragraph with the
+  places it rests on. A place mark left in the text ("(S1P2)", "[S1P2, C1]")
+  goes by code.
 - Code keeps a claim only if the quote stands in that paragraph and holds the
   value (`@news/utils/source-claims`). A quote cut with "..." holds only when
   every part has three words or more, all stand in that order in one paragraph
@@ -80,7 +82,10 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   too; a list of the earlier cast ("stars", "returning") stays listed.
 - `new-episode` is a special or extra episode announced, not a weekly one: its
   value is the episode's title and its work the series. Another claim counts
-  only from the paragraph that announces it, or one that names the episode.
+  only from the paragraph that announces it, or one that names the episode. A
+  sentence of the article that gives a name, number, day, credit or broadcast
+  found only in other paragraphs is removed (`episodeReader`), unless it names
+  the other episode and its paragraph says so, or it is background of the series.
 - Code also reads the listed credits itself ("Director: X", "X as Y", "anime by
   X Animation"), so the gate does not depend on which ones the model returned.
 - Time counted from today ("this year", "soon", "recently", "upcoming", "now")

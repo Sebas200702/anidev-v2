@@ -12,7 +12,7 @@ import type { NewsBlock, NewsDraft } from '@news/types'
 import type { StoryInput } from '@news/utils/story-input'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { isFaithful } from '@news/utils/reworded'
-import { copiesSource } from '@news/utils/source-claims'
+import { copiesSource, episodeReader } from '@news/utils/source-claims'
 import { wordsOf } from '@news/utils/source-claims/words'
 import { type Place, withYears } from '@news/utils/support'
 import { noteEdit } from './edit-note'
@@ -83,6 +83,7 @@ export const repairDraft = async (
   })
   const texts = places.map(({ text }) => text)
   const dated = places.map(({ text, date }) => withYears(text, date))
+  const isOfOther = episodeReader(story, places)
   const given = result.ok ? result.output.sentences : []
   const fixed = new Map<string, string>()
   // Out of step, nothing tells which answers which.
@@ -96,6 +97,7 @@ export const repairDraft = async (
         isFaithful(sentence, to, { facts, mayRewrite: true }) &&
         !addsDate(sentence, to, dated) &&
         !slipIn(to, dated) &&
+        !isOfOther(to) &&
         !(isTitle && copiedHeadline(to, texts, names)) &&
         !(isTitle && addsHeadlineProblem(story, sentence, to)) &&
         !copiesSource([to], texts, names)

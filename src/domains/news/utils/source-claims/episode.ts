@@ -7,8 +7,16 @@ import type { QuotedClaim } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import { holds } from './words'
 
-/** `Yoimonogatari: Mayoi Snail` is also told as Yoimonogatari. */
 const HEAD = /: | [-–—] /
+
+/**
+ * `Yoimonogatari: Mayoi Snail` is also told as Yoimonogatari, unless that is
+ * the name of its series.
+ */
+export const shortTitle = (title: string, series: string): string => {
+  const [head] = title.split(HEAD)
+  return holds(series, head) ? title : head
+}
 
 /**
  * With an episode as the news, a claim is its own only from the paragraph that
@@ -24,6 +32,5 @@ export const ofEpisode = (
   if (source === lead.source && paragraph === lead.paragraph) return true
   const page = pages.find(({ number }) => number === source)
   const text = page?.paragraphs[paragraph - 1] ?? ''
-  const [head] = lead.value.split(HEAD)
-  return holds(text, head)
+  return holds(text, shortTitle(lead.value, lead.extras.about ?? ''))
 }
