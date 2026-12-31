@@ -1,0 +1,62 @@
+---
+/**
+ * RoomRules — what listeners can do and who writes in the chat.
+ *
+ * @module domains/party/components/create-room/room-rules
+ */
+import { Icon } from '@components/icon'
+import { IconChevronDown } from '@components/icon/icons'
+import { LevelLegend } from '@party/components/LevelPicker'
+import { PermissionTable } from '@party/components/PermissionTable'
+import { Segmented } from '@party/components/Segmented'
+import { DEFAULT_ROLE_PERMISSIONS } from '@party/constants'
+import { LISTENER_PRESETS } from '@party/policies/presets'
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
+
+const presets = LISTENER_PRESETS.map(({ id, title }) => ({
+  value: id,
+  label: t(title),
+}))
+const chatModes = [
+  { value: 'everyone', label: t('Everyone') },
+  { value: 'picked', label: t('Who I pick') },
+  { value: 'off', label: t('Off') },
+]
+---
+
+<div class="flex flex-col gap-2">
+  <p class="plate-label" aria-hidden="true">
+    {t('Listeners can')}
+  </p>
+  <Segmented
+    name="preset"
+    label={t('Listeners can')}
+    options={presets}
+    defaultValue="bring"
+  />
+  <details class="group/fine relative">
+    <summary class="text-editorial-ink focus-visible:outline-focus absolute right-0 bottom-[calc(100%+3.25rem)] flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 text-13 underline underline-offset-4 focus-visible:outline-2">
+      {t('Fine-tune permissions')}
+      <Icon
+        icon={IconChevronDown}
+        class="size-4 transition-transform group-open/fine:rotate-180 motion-reduce:transition-none"
+        aria-hidden="true"
+      />
+    </summary>
+    <LevelLegend />
+    <PermissionTable levels={DEFAULT_ROLE_PERMISSIONS} />
+  </details>
+</div>
+<div class="flex flex-col gap-2">
+  <p class="plate-label" aria-hidden="true">
+    {t('Chat in the room')}
+  </p>
+  <Segmented
+    name="chatMode"
+    label={t('Who can write in the chat')}
+    options={chatModes}
+    defaultValue="everyone"
+  />
+</div>

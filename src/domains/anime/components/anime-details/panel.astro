@@ -25,15 +25,11 @@ import { AnimeTimeline } from '@anime/components/anime-timeline'
 import { AnimeTimelineSummary } from '@anime/components/anime-timeline-summary'
 import { AnimeMusic } from '@anime/components/anime-music'
 import { AnimeTrailer } from '@anime/components/anime-trailer'
-import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
 import {
-  type AnimeDetailTab,
   buildAnimeTabHref,
   hasAnimeTimeline,
-  OVERVIEW_PHONE_LIMITS,
-  OVERVIEW_SUMMARY_LIMITS,
 } from '@anime/utils/anime-detail-tab'
-import { filterOverviewRelated } from './overview-related'
+import { buildPanelView } from './panel-view'
 import type { AnimeDetailPanelProps } from './types'
 
 type Props = AnimeDetailPanelProps
@@ -48,41 +44,18 @@ const {
   related,
   timeline,
 } = Astro.props as Props
-const isOverview = tab === 'overview'
-const shows = (section: AnimeDetailTab) => isOverview || tab === section
-const limitOf = (section: keyof typeof OVERVIEW_SUMMARY_LIMITS) =>
-  isOverview ? OVERVIEW_SUMMARY_LIMITS[section] : undefined
-const phoneOf = <S extends keyof typeof OVERVIEW_PHONE_LIMITS>(section: S) =>
-  isOverview ? OVERVIEW_PHONE_LIMITS[section] : undefined
-const hrefOf = (section: AnimeDetailTab) =>
-  isOverview ? buildAnimeTabHref({ ...details, tab: section }) : undefined
-const trailer = isOverview
-  ? mapAnimeTrailerToMediaItem({
-      animeTitle: details.title,
-      artworkUrl: details.bannerImageUrl || details.imageUrl,
-      youtubeId: full.trailerYoutubeId,
-    })
-  : undefined
-const overviewRelated = filterOverviewRelated(
-  related ?? [],
-  isOverview ? timeline : undefined
-)
-const relatedShown = shows('related') ? overviewRelated : []
-const hasMusic = full.music.openings.length + full.music.endings.length > 0
-const hasSynopsis = Boolean(full.synopsis?.trim())
-const hasOrder = Boolean(timeline && hasAnimeTimeline(timeline))
-const isBare =
-  isOverview &&
-  ![
-    hasSynopsis,
-    hasOrder,
-    trailer,
-    characters?.length,
-    relatedShown.length,
-    staff?.length,
-    media?.length,
-    hasMusic,
-  ].some(Boolean)
+const {
+  isOverview,
+  shows,
+  limitOf,
+  phoneOf,
+  hrefOf,
+  trailer,
+  relatedShown,
+  hasMusic,
+  hasSynopsis,
+  isBare,
+} = buildPanelView(Astro.props as Props)
 const t = translator(Astro.locals.locale)
 ---
 

@@ -32,41 +32,25 @@ import InfoCard from '@components/info-card/info-card.astro'
 import { buildMagazineInfoGroups } from './info-groups'
 import { ProducerWorks } from '@producer/components/producer-works'
 import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
-import { getMediaSectionProps } from '@people/components/media-section'
 import { StatusStack } from '@producer/components/status-stack'
-import {
-  getMagazineLogo,
-  MAGAZINE_LOGO_HERO_CLASS,
-} from '@producer/utils/magazine-logo'
+import { MAGAZINE_LOGO_HERO_CLASS } from '@producer/utils/magazine-logo'
 import {
   buildMagazineHeroImage,
   buildMagazineStat,
   buildMagazineSubtitle,
-  MAGAZINE_PAGE_SECTION,
 } from '@producer/utils/magazine-page'
+import { buildMagazinePageView } from './page-view'
 import { SearchBookCard } from '@search/components/search-book-card'
 import { SearchListRow } from '@search/components/search-list-row'
-import { mapMangaListRows } from '@search/mappers/search-result-row'
-import { buildEntityHref } from '@utils/entity-route'
 import type { MagazinePageProps as Props } from './types'
 import { translator } from '@shared/i18n/translate'
 import { groupNumber } from '@shared/i18n/format/number'
 const t = translator(Astro.locals.locale)
 
 const { page, tab, tabs, seriesPage } = Astro.props as Props
-const target = {
-  section: MAGAZINE_PAGE_SECTION,
-  malId: page.malId,
-  slug: page.slug,
-}
-const seriesPath = buildEntityHref(target, 'series')
-const popularRows = mapMangaListRows(page.popular)
-// Matches the bundled logo only, also as the fallback of a stored one.
-const treatment = getMagazineLogo(page.name)?.treatment
-const gallery = getMediaSectionProps(
-  tab,
-  page.media,
-  buildEntityHref(target, 'media')
+const { seriesPath, popularRows, treatment, gallery } = buildMagazinePageView(
+  page,
+  tab
 )
 ---
 

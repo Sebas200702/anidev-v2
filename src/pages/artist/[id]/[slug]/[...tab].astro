@@ -29,9 +29,9 @@ import { resolveArtistPage } from '@music/utils/resolve-artist-page'
 import { descriptionLinksService } from '@people/services/description-links'
 import { personTmdbService } from '@people/services/person-tmdb'
 import { fillArtistDetail } from '@music/utils/tmdb-fill'
-import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { UnavailablePage } from '@layouts/components/unavailable-page'
 import { ShareButton } from '@shared/components'
 import { translator } from '@shared/i18n/translate'
 const t = translator(Astro.locals.locale)
@@ -137,17 +137,5 @@ const shown =
     </ArtistDetails>
   </Base>
 ) : (
-  <Base
-    title={t('Service unavailable - AniDev')}
-    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-    imageUrl=""
-    url={Astro.url.pathname}
-    noIndex
-  >
-    <ServiceUnavailable
-      title={t('We could not load this artist right now')}
-      message={t('Something went wrong on our side. Please retry in a moment.')}
-      retryHref={Astro.url.pathname}
-    />
-  </Base>
+  <UnavailablePage heading={t('We could not load this artist right now')} />
 )}

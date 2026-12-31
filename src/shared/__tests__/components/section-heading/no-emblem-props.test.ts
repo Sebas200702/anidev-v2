@@ -20,6 +20,7 @@ describe('heading emblem leftovers', () => {
       'about/about-creators.astro',
       'entity-page/entity-section.astro',
       'content-page/content-page.astro',
+      'content-page/content-section.astro',
       'prose/types.ts',
     ])
       expect(read(`shared/components/${file}`), file).not.toMatch(

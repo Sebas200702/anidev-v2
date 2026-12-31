@@ -1,0 +1,38 @@
+---
+/**
+ * The other stories under an article that has a catalog card: related ones
+ * when any shares its main entity, else more news.
+ *
+ * @module domains/news/components/article-more
+ */
+import { SectionHeading } from '@components/section-heading'
+import { NewsCard } from '@news/components/news-card'
+import type { NewsStory } from '@news/services/news-pages'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  /** Main entity of the article being read. */
+  main: NewsStory['card']['mainEntity'] | undefined
+  stories: NewsStory[]
+}
+
+const t = translator(Astro.locals.locale)
+const { main, stories } = Astro.props
+const moreTitle = stories.some(
+  ({ card }) =>
+    card.mainEntity?.type === main?.type && card.mainEntity?.id === main?.id
+)
+  ? 'Related news'
+  : 'More news'
+---
+
+<section aria-labelledby="news-related" class="flex flex-col gap-4">
+  <SectionHeading headingId="news-related" title={t(moreTitle)} kanji="関連" />
+  <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5">
+    {stories.map((story) => (
+      <li class="flex min-w-0">
+        <NewsCard story={story} />
+      </li>
+    ))}
+  </ul>
+</section>

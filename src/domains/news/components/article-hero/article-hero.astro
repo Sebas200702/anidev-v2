@@ -9,7 +9,6 @@
  * on the title's side and the artwork shows on the other.
  */
 import { translator } from '@shared/i18n/translate'
-import Picture from '@components/picture/picture.astro'
 import { PixelScene } from '@components/pixel-scene'
 import { NewsMeta } from '@news/components/news-meta'
 import { editable, EDITABLE, ReviewText } from '@news/components/review-text'
@@ -17,6 +16,7 @@ import type { Doubt } from '@news/utils/news-doubts'
 import type { NewsArticle } from '@news/types'
 import { ownDrawing } from '@news/utils/news-drawing'
 import { newsListHref } from '@news/utils/news-href'
+import HeroArt from './hero-art.astro'
 
 interface Props {
   article: NewsArticle
@@ -48,22 +48,7 @@ const scene = ownDrawing(article.type)?.scene ?? 'expect'
   ]}
 >
   {art && (
-    <div class="absolute inset-0 -z-10">
-      <Picture
-        imageUrl={art}
-        alt={subjectName ? t('Artwork of {name}', { name: subjectName }) : ''}
-        isBanner
-        imageStyles="size-full"
-        imgStyles="size-full object-cover object-[68%_30%]"
-        sizes="100vw"
-      />
-      {!review && (
-        <div
-          aria-hidden="true"
-          class="from-surface via-surface/75 absolute inset-0 bg-linear-to-r via-55% to-transparent max-lg:hidden"
-        />
-      )}
-    </div>
+    <HeroArt art={art} subjectName={subjectName} isReview={Boolean(review)} />
   )}
   <div
     class:list={[

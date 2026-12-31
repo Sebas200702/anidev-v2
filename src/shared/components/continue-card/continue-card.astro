@@ -24,9 +24,8 @@
  * ```
  */
 import { translator } from '@shared/i18n/translate'
-import { MediaPlaceholder } from '@components/media-placeholder'
-import Picture from '@components/picture/picture.astro'
 import { ProgressBar } from '@components/progress-bar'
+import ContinueArt from './continue-art.astro'
 import type { ContinueCardProps as Props } from './types'
 
 const {
@@ -48,18 +47,9 @@ const meta = [label, detail].filter(Boolean).join(' · ')
 const isTile = layout !== 'row'
 const isBook = isTile && kind === 'manga'
 const progress = t('{title} progress', { title })
-const plate = kind === 'manga' ? 'manga-cover' : 'anime-poster'
 const titles = {
   'data-title-en': titleEnglish || undefined,
   'data-title-ja': titleJapanese || undefined,
-}
-const picture = {
-  imageUrl: imageUrl || '',
-  alt: '',
-  placeholder: false as const,
-  imageStyles: 'absolute inset-0 size-full',
-  fit: kind === 'manga' ? 'object-contain' : 'object-cover object-top',
-  imgAttrs: { 'data-continue-image': true, sizes, hidden: !imageUrl },
 }
 ---
 
@@ -82,43 +72,16 @@ const picture = {
         : 'items-center gap-3 p-2 focus-visible:-outline-offset-2',
     ]}
   >
-    {isTile ? (
-      <span class="card-frame">
-        <span class:list={['block', isBook && 'card-vol']}>
-          {isBook && (
-            <span
-              data-continue-spine
-              {...titles}
-              aria-hidden="true"
-              class="card-spine"
-            >
-              {title}
-            </span>
-          )}
-          <span class:list={['card-art', !isBook && 'card-wide']}>
-            <MediaPlaceholder kind={plate} />
-            <Picture {...picture} />
-            <span class="absolute inset-x-2 bottom-1.5">
-              <ProgressBar percent={percent} label={progress} />
-            </span>
-            {!isBook && (
-              <span
-                data-continue-duration
-                hidden={!duration}
-                class="card-chip card-chip-end bottom-4!"
-              >
-                {duration}
-              </span>
-            )}
-          </span>
-        </span>
-      </span>
-    ) : (
-      <span class="card-thumb card-thumb-book">
-        <MediaPlaceholder kind={plate} />
-        <Picture {...picture} />
-      </span>
-    )}
+    <ContinueArt
+      kind={kind}
+      isTile={isTile}
+      title={title}
+      titles={titles}
+      imageUrl={imageUrl}
+      sizes={sizes}
+      duration={duration}
+      percent={percent}
+    />
     <div class="flex min-w-0 flex-1 flex-col gap-1">
       <h3 data-continue-title {...titles} class="card-title line-clamp-2">
         {title}

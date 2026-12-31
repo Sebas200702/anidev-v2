@@ -1,0 +1,38 @@
+---
+/**
+ * TileYoutubeLink — the secondary "Open on YouTube" link of a trailer tile.
+ *
+ * @module domains/anime/components/anime-media-gallery/tile-youtube-link
+ */
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import { IconExternalLink } from '@components/icon/icons'
+
+interface Props {
+  href: string
+  title: string
+  kindLabel: string
+}
+
+const t = translator(Astro.locals.locale)
+const { href, title, kindLabel } = Astro.props as Props
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={t('Open on YouTube: {kind} of {title} (opens in a new tab)', {
+    kind: kindLabel,
+    title,
+  })}
+  title={t('Open on YouTube')}
+  class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-11 place-items-center md:size-8 focus-visible:outline-2 focus-visible:outline-offset-2"
+>
+  <Icon
+    icon={IconExternalLink}
+    class="size-4"
+    strokeWidth={2}
+    aria-hidden="true"
+  />
+</a>

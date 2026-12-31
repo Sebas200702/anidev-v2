@@ -12,14 +12,13 @@
  * `trend.css`.
  */
 import { translator } from '@shared/i18n/translate'
-import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
-import PictureFallback from '@components/picture/picture-fallback.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconListDetails, IconTrophy } from '@components/icon/icons'
 import { DOSSIER_KINDS, DOSSIER_MAX_FIELDS } from './constants'
 import { getDossierTopHref } from './helpers'
+import DossierPoster from './dossier-poster.astro'
 import { dossierFact } from './localize'
 import type { DossierEntryProps as Props } from './types'
 import { localizeNumber } from '@shared/i18n/format/number'
@@ -27,12 +26,6 @@ import { localizeNumber } from '@shared/i18n/format/number'
 const { entry } = Astro.props as Props
 const { label } = DOSSIER_KINDS[entry.kind]
 const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
-const logo = entry.kind === 'anime' ? undefined : entry.logoUrl
-const poster = entry.imageUrl ?? entry.workUrls[0]
-const fit =
-  entry.kind === 'studio'
-    ? 'object-contain object-center'
-    : 'object-cover object-top'
 const t = translator(Astro.locals.locale)
 ---
 
@@ -48,41 +41,7 @@ const t = translator(Astro.locals.locale)
       />
     </div>
   )}
-  <a href={entry.href} tabindex="-1" aria-hidden="true" class="trend-poster">
-    {logo ? (
-      <PictureFallback
-        imageUrl={logo}
-        alt=""
-        imageStyles={`size-full ${LOGO_ART_PLATE_CLASS}`}
-        fit="object-contain object-center"
-        sizes="280px"
-        widths={[240, 480]}
-      >
-        {poster && (
-          <Picture
-            imageUrl={poster}
-            alt=""
-            imageStyles="size-full"
-            fit={fit}
-            sizes="280px"
-            widths={[240, 480]}
-          />
-        )}
-      </PictureFallback>
-    ) : (
-      poster && (
-        <Picture
-          imageUrl={poster}
-          smallImageUrl={toLqipUrl(poster)}
-          alt=""
-          imageStyles="size-full"
-          fit={fit}
-          sizes="(min-width: 64rem) 280px, 112px"
-          widths={[240, 480]}
-        />
-      )
-    )}
-  </a>
+  <DossierPoster entry={entry} />
   <div class="trend-text">
     <p class="trend-badge font-label text-brand-300 text-11 font-bold tracking-[0.2em] uppercase">
       #1 {t(label)}

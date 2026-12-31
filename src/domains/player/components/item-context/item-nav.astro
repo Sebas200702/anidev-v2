@@ -1,0 +1,41 @@
+---
+/**
+ * ItemNav — previous and next cards of the item under the player.
+ *
+ * @module domains/player/components/item-context/item-nav
+ */
+import { translator } from '@shared/i18n/translate'
+import { NAV_LAYOUT_CLASSES } from './constants'
+import { getNavFallback } from './helpers'
+import NavCard from './nav-card.astro'
+import type { ItemContextProps } from './types'
+
+type Props = Pick<ItemContextProps, 'kind' | 'aspect'> & {
+  nav: NonNullable<ItemContextProps['nav']>
+  spoilers: boolean
+}
+
+const { kind, aspect, nav, spoilers } = Astro.props
+const t = translator(Astro.locals.locale)
+---
+
+<nav
+  aria-label={t('Neighbour items')}
+  data-queue-nav
+  class={NAV_LAYOUT_CLASSES[aspect]}
+>
+  <NavCard
+    side="previous"
+    aspect={aspect}
+    card={nav.previous}
+    fallback={t(getNavFallback(kind, 'previous'))}
+    spoilers={spoilers}
+  />
+  <NavCard
+    side="next"
+    aspect={aspect}
+    card={nav.next}
+    fallback={t(getNavFallback(kind, 'next'))}
+    spoilers={spoilers}
+  />
+</nav>

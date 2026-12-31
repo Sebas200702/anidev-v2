@@ -1,0 +1,131 @@
+---
+/**
+ * Filters and results of a searched or filtered page.
+ *
+ * @module domains/search/components/search-results-section
+ */
+import { SearchAllSections } from '@search/components/search-all-sections'
+import { SearchChips } from '@search/components/search-chips'
+import { SearchEmpty } from '@search/components/search-empty'
+import { SearchFilters } from '@search/components/search-filters'
+import {
+  buildImageFact,
+  SearchImageEmpty,
+  SearchImageFact,
+} from '@search/components/search-image-fact'
+import { SearchPagination } from '@search/components/search-pagination'
+import { SearchResults, splitResults } from '@search/components/search-results'
+import { SearchToolbar } from '@search/components/search-toolbar'
+import {
+  buildTopResultView,
+  SearchTopResult,
+} from '@search/components/search-top-result'
+import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
+import type { CatalogSearchResult } from '@search/services/catalog-search'
+import type { SearchPageData } from '@search/services/search-page'
+import type { SearchUrlState } from '@search/utils/search-url'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  state: SearchUrlState
+  data: SearchPageData
+  result: CatalogSearchResult | undefined
+  total: number
+  /** Active filter chips; only their number is read. */
+  chips: readonly unknown[]
+  pageCount: number
+  heading: string
+  isTooShort: boolean
+}
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const {
+  state,
+  data: { all, catalog, vocabulary },
+  result,
+  total,
+  chips,
+  pageCount,
+  heading,
+  isTooShort,
+} = Astro.props
+const isImage = !!state.img
+const labels = catalog?.ok ? catalog.labels : {}
+const imageView = catalog?.ok ? catalog.image : undefined
+const imageFact =
+  imageView?.result && state.page === 1
+    ? buildImageFact(imageView.result, locale)
+    : null
+const featured = catalog?.ok ? catalog.featured : all?.featured
+const topView =
+  featured &&
+  buildTopResultView(
+    featured,
+    t(
+      state.type === 'all'
+        ? 'Top match'
+        : isImage
+          ? 'Best match'
+          : state.q
+            ? '#1 result'
+            : 'Top of this list'
+    ),
+    `${t(SEARCH_TYPE_LABELS[featured.type])} · ${t(isImage ? 'from your image' : state.q ? 'best match' : 'leads these filters')}`,
+    locale
+  )
+---
+
+<div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+  <SearchFilters
+    state={state}
+    vocabulary={vocabulary}
+    labels={labels}
+    formId="search-form"
+    activeCount={chips.length}
+  />
+  <section
+    aria-label={t('Results')}
+    class="group/results flex min-w-0 flex-1 flex-col gap-5"
+  >
+    {result && total > 0 && (
+      <SearchToolbar
+        state={state}
+        total={total}
+        pageSize={SEARCH_PAGE_SIZE}
+        defaultView={state.type === 'music' ? 'list' : 'grid'}
+      />
+    )}
+    <SearchChips state={state} labels={labels} />
+    {imageFact && total > 0 && <SearchImageFact fact={imageFact} />}
+    {topView && (
+      <div class="max-md:hidden">
+        <SearchTopResult view={topView} />
+      </div>
+    )}
+    {isTooShort && <SearchEmpty state={state} filterCount={0} />}
+    {all && <SearchAllSections q={state.q ?? ''} groups={all.groups} />}
+    {result &&
+      (total === 0 ? (
+        isImage ? (
+          <SearchImageEmpty
+            state={state}
+            filterCount={chips.length}
+            isExpired={!imageView?.result}
+          />
+        ) : (
+          <SearchEmpty state={state} filterCount={chips.length} />
+        )
+      ) : (
+        <>
+          <SearchResults heading={heading} {...splitResults(result)} canList />
+          <SearchPagination
+            state={state}
+            pageCount={pageCount}
+            total={result.total}
+            pageSize={SEARCH_PAGE_SIZE}
+          />
+        </>
+      ))}
+  </section>
+</div>

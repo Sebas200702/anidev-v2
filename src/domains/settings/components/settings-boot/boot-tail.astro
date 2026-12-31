@@ -1,0 +1,16 @@
+---
+/**
+ * BootTail — what follows the settings boot script.
+ *
+ * @module domains/settings/components/settings-boot/boot-tail
+ */
+import LanguageMarks from './language-marks.astro'
+---
+
+<LanguageMarks />
+
+<script>
+  import { initViewPreference } from './save-view'
+
+  initViewPreference()
+</script>

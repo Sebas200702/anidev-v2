@@ -10,14 +10,16 @@ import { describe, expect, it } from 'vitest'
 const read = (path: string) =>
   readFileSync(join(process.cwd(), 'src/shared/components', path), 'utf8')
 const card = read('continue-card/continue-card.astro')
+const art = read('continue-card/continue-art.astro')
+const markup = card + art
 
 describe('continue card', () => {
   it('draws a chapter tile as the whole cover with its book spine', () => {
     for (const name of ['card-vol', 'card-spine', 'continue-book'])
-      expect(card).toContain(name)
-    expect(card).toContain("'object-contain'")
-    expect(card).toContain('data-continue-label')
-    expect(card).toContain('data-continue-detail')
+      expect(markup).toContain(name)
+    expect(markup).toContain("'object-contain'")
+    expect(markup).toContain('data-continue-label')
+    expect(markup).toContain('data-continue-detail')
   })
 
   it('gives both kinds of the mixed rail one art height', () => {
@@ -38,10 +40,10 @@ describe('continue card', () => {
 
   it('draws a tile, and a row for a list of chapters alone', () => {
     for (const name of ['card-tile', 'card-art', 'card-wide', 'card-chip'])
-      expect(card).toContain(name)
+      expect(markup).toContain(name)
     for (const name of ['card-row', 'card-thumb card-thumb-book'])
-      expect(card).toContain(name)
-    expect(card).not.toContain('shadow-hard')
+      expect(markup).toContain(name)
+    expect(markup).not.toContain('shadow-hard')
   })
 
   it('keeps every hook the continue shelf fills', () => {
@@ -54,7 +56,7 @@ describe('continue card', () => {
       'duration',
       'dismiss',
     ])
-      expect(card).toContain(`data-continue-${hook}`)
+      expect(markup).toContain(`data-continue-${hook}`)
   })
 
   it('keeps the remove button beside the link, 44px on phone', () => {

@@ -1,0 +1,43 @@
+---
+/**
+ * The catalog and search block of the About page.
+ *
+ * @module layouts/components/about-features/about-catalog-feature
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import { AboutFeature } from '@components/about'
+import { translator } from '@shared/i18n/translate'
+import { ABOUT_CARD_SIZES } from './constants'
+import type { AboutPageData } from './load'
+
+interface Props {
+  cards: AboutPageData['catalogCards']
+}
+
+const t = translator(Astro.locals.locale)
+const { cards: catalogCards } = Astro.props
+---
+
+<AboutFeature
+  headingId="about-catalog-heading"
+  kicker={t('Catalog and search')}
+  kanji="探索"
+  title={t('Find your next favorite')}
+  text={t(
+    'Browse by genre, season, studio or score, or search across anime, manga, music and people at once.'
+  )}
+  points={[
+    t('Filters and a relevance-ranked search'),
+    t('Characters, staff and studios have their own pages'),
+  ]}
+  href="/search/anime"
+  cta={t('Browse anime')}
+>
+  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    {catalogCards.map((card) => (
+      <li class="flex min-w-0">
+        <AnimeCard anime={card} sizes={ABOUT_CARD_SIZES} />
+      </li>
+    ))}
+  </ul>
+</AboutFeature>

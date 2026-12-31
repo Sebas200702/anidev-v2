@@ -1,0 +1,43 @@
+---
+/**
+ * The manga reader block of the About page.
+ *
+ * @module layouts/components/about-features/about-manga-feature
+ */
+import { AboutFeature } from '@components/about'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { translator } from '@shared/i18n/translate'
+import { ABOUT_CARD_SIZES } from './constants'
+import type { AboutPageData } from './load'
+
+interface Props {
+  rows: AboutPageData['mangaRows']
+}
+
+const t = translator(Astro.locals.locale)
+const { rows: mangaRows } = Astro.props
+---
+
+<AboutFeature
+  headingId="about-manga-heading"
+  kicker={t('Manga')}
+  kanji="漫画"
+  title={t('Read it in the chapter reader')}
+  text={t(
+    'Follow a series from its page to its chapters and read them right here.'
+  )}
+  points={[
+    t('Chapter list and a focused reader'),
+    t('Switch language when a series has more than one'),
+  ]}
+  href="/search/manga"
+  cta={t('Browse manga')}
+>
+  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {mangaRows.map((row) => (
+      <li class="flex min-w-0 max-sm:last:hidden">
+        <SearchBookCard row={row} sizes={ABOUT_CARD_SIZES} />
+      </li>
+    ))}
+  </ul>
+</AboutFeature>

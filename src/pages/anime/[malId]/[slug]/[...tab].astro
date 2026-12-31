@@ -11,9 +11,9 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { AnimeDetails } from '@anime/components/anime-details'
-import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { UnavailablePage } from '@layouts/components/unavailable-page'
 import {
   buildAnimeTabHref,
   getAvailableTabs,
@@ -74,19 +74,7 @@ const t = translator(Astro.locals.locale)
 ---
 
 {resolution.kind === 'degraded' ? (
-  <Base
-    title={t('Service unavailable - AniDev')}
-    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-    imageUrl=""
-    url={Astro.url.pathname}
-    noIndex
-  >
-    <ServiceUnavailable
-      title={t('We could not load this anime right now')}
-      message={t('Something went wrong on our side. Please retry in a moment.')}
-      retryHref={Astro.url.pathname}
-    />
-  </Base>
+  <UnavailablePage heading={t('We could not load this anime right now')} />
 ) : (
   <Base
     {...buildAnimePageMeta({

@@ -1,0 +1,46 @@
+---
+/**
+ * CreditsTab — every credited work, anime then manga, paged.
+ *
+ * @module domains/people/components/person-details/credits-tab
+ */
+import { EntitySection } from '@components/entity-page'
+import { ViewSwitch } from '@components/view-switch'
+import { CreditList } from '@people/components/credit-list'
+import { PageNav } from '@people/components/page-nav'
+import { PEOPLE_PAGE_SIZE } from '@people/constants'
+import type { PersonSections } from '@people/utils/load-person-sections'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  /** Link of the tab, for the pager. */
+  path: string
+  anime: PersonSections['animeCredits']
+  manga: PersonSections['mangaCredits']
+  page: PersonSections['page']
+  total: number
+}
+
+const t = translator(Astro.locals.locale)
+const { path, anime, manga, page, total } = Astro.props as Props
+---
+
+<div data-view-root="list" class="contents">
+  {[
+    { id: 'anime', title: t('Anime'), kanji: 'アニメ', data: anime },
+    { id: 'manga', title: t('Manga'), kanji: '漫画', data: manga },
+  ]
+    .filter(({ data }) => data.list.length > 0)
+    .map(({ id, title, kanji, data }, index) => (
+      <EntitySection id={`credits-${id}`} title={title} kanji={kanji}>
+        <p slot="meta" class="plate-label">
+          {t('{count} works', { count: data.total })}
+        </p>
+        {index === 0 && (
+          <ViewSwitch slot="meta" name="credits-view" checked="list" />
+        )}
+        <CreditList credits={data.list} />
+      </EntitySection>
+    ))}
+  <PageNav path={path} page={page} total={total} pageSize={PEOPLE_PAGE_SIZE} />
+</div>

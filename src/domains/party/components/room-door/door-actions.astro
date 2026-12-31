@@ -1,0 +1,55 @@
+---
+/**
+ * DoorActions — the way in on the ticket stub, or the way back from a void one.
+ *
+ * @module domains/party/components/room-door/door-actions
+ */
+import { buildAuthHref } from '@auth/utils/auth-href'
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  code: string
+  isOpen: boolean
+  isGuest: boolean
+}
+
+const { code, isOpen, isGuest } = Astro.props
+const t = translator(Astro.locals.locale)
+/** Both ways to get an account lead back to this room. */
+const here = `/party/${code}`
+---
+
+{!isOpen ? (
+  <a
+    href="/party#rooms"
+    class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!"
+  >
+    {t('Open rooms')}
+    <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+  </a>
+) : isGuest ? (
+  <>
+    <a
+      href={buildAuthHref('/register', here)}
+      class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]! text-center"
+    >
+      {t('Create account')}
+    </a>
+    <a
+      href={buildAuthHref('/login', here)}
+      class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!"
+    >
+      {t('Sign in')}
+    </a>
+  </>
+) : (
+  <button
+    type="submit"
+    class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]!"
+  >
+    {t('Go in')}
+    <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+  </button>
+)}

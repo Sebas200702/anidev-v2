@@ -1,0 +1,70 @@
+---
+/**
+ * LinkedAccounts — social providers, each to link or unlink.
+ *
+ * @module domains/settings/components/security-panel/linked-accounts
+ */
+import { translator } from '@shared/i18n/translate'
+import type { AccountSecurity } from '@auth/services/account-security'
+import { PanelRow } from '@settings/components/panel-row'
+import { Icon } from '@components/icon'
+import {
+  IconBrandDiscordFilled,
+  IconBrandGithubFilled,
+  IconBrandGoogleFilled,
+  IconBrandTwitch,
+  IconLink,
+  IconUnlink,
+} from '@components/icon/icons'
+import { HEADING, RETURN } from './constants'
+
+type Props = Pick<AccountSecurity, 'providers' | 'canUnlink'>
+
+const { providers, canUnlink } = Astro.props
+const t = translator(Astro.locals.locale)
+const ICONS = {
+  google: IconBrandGoogleFilled,
+  discord: IconBrandDiscordFilled,
+  twitch: IconBrandTwitch,
+  github: IconBrandGithubFilled,
+} as const
+---
+
+{providers.length > 0 && (
+  <>
+    <h2 class={HEADING}>{t('Linked accounts')}</h2>
+    {providers.map(({ id, label, isLinked }) => (
+      <PanelRow
+        icon={ICONS[id]}
+        title={label}
+        text={isLinked ? t('Linked') : t('Not linked')}
+      >
+        {isLinked ? (
+          <button
+            type="button"
+            data-security-action={`/api/auth/link/${id}`}
+            data-security-name={label}
+            disabled={!canUnlink}
+            title={canUnlink ? undefined : t('It is your only way to sign in')}
+            class="button-secondary min-h-11"
+          >
+            <Icon icon={IconUnlink} aria-hidden="true" class="size-4.5" />
+            {t('Unlink')}
+          </button>
+        ) : (
+          <form
+            method="post"
+            action={`/api/auth/link/${id}?callbackURL=${RETURN}`}
+            data-security-link={label}
+            data-astro-reload
+          >
+            <button type="submit" class="button-secondary min-h-11">
+              <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
+              {t('Link')}
+            </button>
+          </form>
+        )}
+      </PanelRow>
+    ))}
+  </>
+)}

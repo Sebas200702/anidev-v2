@@ -7,14 +7,15 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
-import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { ShareButton } from '@components/share-button'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { UnavailablePage } from '@layouts/components/unavailable-page'
 import { ArticleBody } from '@news/components/article-body'
 import { bodyNotes } from '@news/components/article-body/blocks'
 import { ArticleCard } from '@news/components/article-card'
 import { ArticleHero } from '@news/components/article-hero'
+import { ArticleMore } from '@news/components/article-more'
 import { ArticleSources } from '@news/components/article-sources'
 import { NewsCard } from '@news/components/news-card'
 import { newsPageService } from '@news/services/news-pages'
@@ -48,13 +49,6 @@ const subjectName = view?.subject ? displayName(view.subject) : undefined
 const meta = view && buildNewsArticleMeta(view.article, config.baseUrl)
 /** Without a catalog card the side column takes the other stories. */
 const isLatestAside = !view?.subject
-const main = view?.article.entities[0]
-const moreTitle = view?.related.some(
-  ({ card }) =>
-    card.mainEntity?.type === main?.type && card.mainEntity?.id === main?.id
-)
-  ? 'Related news'
-  : 'More news'
 ---
 
 {view && meta ? (
@@ -124,36 +118,16 @@ const moreTitle = view?.related.some(
           </aside>
         </div>
         {!isLatestAside && view.related.length > 0 && (
-          <section aria-labelledby="news-related" class="flex flex-col gap-4">
-            <SectionHeading
-              headingId="news-related"
-              title={t(moreTitle)}
-              kanji="関連"
-            />
-            <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5">
-              {view.related.map((story) => (
-                <li class="flex min-w-0">
-                  <NewsCard story={story} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ArticleMore main={view.article.entities[0]} stories={view.related} />
         )}
       </div>
     </article>
   </Base>
 ) : (
-  <Base
+  <UnavailablePage
+    heading={t('We could not load this story right now')}
     title={`${t('News')} - AniDev`}
     description={t('News is temporarily unavailable.')}
-    url={Astro.url.pathname}
     imageUrl={config.baseImage}
-    noIndex
-  >
-    <ServiceUnavailable
-      title={t('We could not load this story right now')}
-      message={t('Something went wrong on our side. Please retry in a moment.')}
-      retryHref={Astro.url.pathname}
-    />
-  </Base>
+  />
 )}

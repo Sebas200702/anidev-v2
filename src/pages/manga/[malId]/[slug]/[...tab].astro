@@ -11,22 +11,11 @@
  * a 503. Tabs are plain server-rendered links.
  */
 import { translator } from '@shared/i18n/translate'
-import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { MangaPage } from '@manga/components/manga-page'
 import { MangaPageActions } from '@manga/components/manga-page-actions'
-import {
-  MANGA_LANGUAGE_COOKIE,
-  parseLanguagePreference,
-  pickRequestedLanguage,
-} from '@manga/utils/manga-language-preference'
-import {
-  CHAPTER_PAGE_PARAM,
-  parseChapterPage,
-} from '@manga/utils/manga-chapter-paging'
-import {
-  chaptersCacheControl,
-  loadMangaChapters,
-} from '@manga/utils/resolve-manga-page'
+import { loadMangaChapterState } from '@manga/utils/manga-chapter-state'
+import { MANGA_LANGUAGE_COOKIE } from '@manga/utils/manga-language-preference'
+import { chaptersCacheControl } from '@manga/utils/resolve-manga-page'
 import {
   getMangaTabs,
   loadMangaPage,
@@ -41,6 +30,7 @@ import {
 } from '@manga/utils/page-meta'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { UnavailablePage } from '@layouts/components/unavailable-page'
 import {
   buildEntityHref,
   buildEntityTabs,
@@ -92,14 +82,12 @@ if (
     302
   )
 }
-const language = parseLanguagePreference(Astro.url.searchParams.get('lang'))
-const requestedLanguage = pickRequestedLanguage(
-  Astro.url.searchParams.get('lang'),
-  Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value
-)
-const chapters = page
-  ? await loadMangaChapters(page.full, requestedLanguage)
-  : undefined
+const { language, chapters, chapterPage, chapterOrder } =
+  await loadMangaChapterState(
+    page?.full,
+    Astro.url.searchParams,
+    Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value
+  )
 const searchingCacheControl = chapters && chaptersCacheControl(chapters)
 if (searchingCacheControl) {
   // Searching state: keep it out of the 1 h anonymous HTML edge cache.
@@ -128,12 +116,8 @@ const target = page && {
       tabs={buildEntityTabs(target, tabInputs)}
       chapters={chapters}
       language={language}
-      chapterPage={parseChapterPage(
-        Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
-      )}
-      chapterOrder={
-        Astro.url.searchParams.get('order') === 'oldest' ? 'oldest' : 'newest'
-      }
+      chapterPage={chapterPage}
+      chapterOrder={chapterOrder}
       chapterBasePath={buildEntityHref(target, 'chapters')}
     >
       <Fragment slot="actions">
@@ -151,17 +135,5 @@ const target = page && {
     </MangaPage>
   </Base>
 ) : (
-  <Base
-    title={t('Service unavailable - AniDev')}
-    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-    imageUrl=""
-    url={Astro.url.pathname}
-    noIndex
-  >
-    <ServiceUnavailable
-      title={t('We could not load this manga right now')}
-      message={t('Something went wrong on our side. Please retry in a moment.')}
-      retryHref={Astro.url.pathname}
-    />
-  </Base>
+  <UnavailablePage heading={t('We could not load this manga right now')} />
 )}

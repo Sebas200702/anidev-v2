@@ -1,0 +1,37 @@
+---
+/**
+ * HeroArt — the artwork behind an article's title, with the side scrim of the
+ * published page.
+ *
+ * @module domains/news/components/article-hero/hero-art
+ */
+import { translator } from '@shared/i18n/translate'
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  art: string
+  subjectName?: string
+  /** The review page shows the artwork without the side scrim. */
+  isReview: boolean
+}
+
+const t = translator(Astro.locals.locale)
+const { art, subjectName, isReview } = Astro.props as Props
+---
+
+<div class="absolute inset-0 -z-10">
+  <Picture
+    imageUrl={art}
+    alt={subjectName ? t('Artwork of {name}', { name: subjectName }) : ''}
+    isBanner
+    imageStyles="size-full"
+    imgStyles="size-full object-cover object-[68%_30%]"
+    sizes="100vw"
+  />
+  {!isReview && (
+    <div
+      aria-hidden="true"
+      class="from-surface via-surface/75 absolute inset-0 bg-linear-to-r via-55% to-transparent max-lg:hidden"
+    />
+  )}
+</div>
