@@ -6,6 +6,7 @@
 export const CLAIM_KINDS = [
   'new-season',
   'new-anime',
+  'new-episode',
   'film',
   'new-manga',
   'ending',
@@ -79,7 +80,7 @@ export const parseClaimLine = (line: string): QuotedClaim | null => {
   const extra = rest.join(';')
   const at = PLACE.exec(place)
   const extras = extrasOf(extra)
-  const quote = /^"(.+)"$/.exec(quoted)?.[1]
+  const quote = /^"(.+)"$/.exec(quoted)?.[1].replaceAll('\\"', '"')
   if (!at || !extras || !quote) return null
   if (novelty !== 'new' && novelty !== 'background') return null
   if (!CLAIM_KINDS.includes(kind as ClaimKind)) return null

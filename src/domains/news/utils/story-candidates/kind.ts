@@ -10,6 +10,7 @@ const ANIME_NEWS = [
   'new-anime',
   'new-season',
   'film',
+  'new-episode',
   'premiere',
   'stream',
   'trailer',

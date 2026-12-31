@@ -217,11 +217,19 @@ describe.skipIf(!enabled)('stories with candidates', () => {
     }
     const told = await add('https://myanimelist.net/news/3', facts)
     const page = await add('https://animecorner.me/unread', { labelled: true })
-    const feed = await add('https://myanimelist.net/news/4', { labelled: true })
+    const feed = await add('https://myanimelist.net/news/4', {
+      labelled: true,
+    })
     const done = await add('https://animecorner.me/done', { labelled: true })
     await m.s.addArticle(done, { slug: `unread-${done}` })
 
-    const mine = [told, page, feed, done]
+    const old = await add('https://animecorner.me/old', { labelled: true })
+    await m.db
+      .update(newsSignal)
+      .set({ publishedAt: new Date(Date.now() - 8 * 86_400_000) })
+      .where(eq(newsSignal.storyId, old))
+
+    const mine = [told, page, feed, done, old]
     const found = await m.newsDraftRepository.pendingStoryIds(100, [
       'animecorner.me',
     ])

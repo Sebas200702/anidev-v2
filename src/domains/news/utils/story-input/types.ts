@@ -40,6 +40,7 @@ export const NEWS_EVENTS = [
   'new-title',
   'new-anime',
   'film',
+  'new-episode',
   'new-manga',
   'ending',
   'delay',

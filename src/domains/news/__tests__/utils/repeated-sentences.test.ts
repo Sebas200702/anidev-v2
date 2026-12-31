@@ -56,6 +56,27 @@ describe('a repeated sentence of the body', () => {
     expect(textsOf(...texts)).toEqual(texts)
   })
 
+  it.each([
+    ['The anime has ended.', 'The manga has ended.'],
+    ['The anime ends in March.', 'The manga ends in March.'],
+    ['Aki Hara directed Ren Ito.', 'Ren Ito directed Aki Hara.'],
+    ['Volume 12 ships on May 3.', 'Volume 3 ships on May 12.'],
+    [
+      'The second season premieres in April 2027 and the manga ends in May 2028.',
+      'The second season premieres in 2028.',
+    ],
+    [
+      'The film may be delayed, and the studio says it is planned for 2027.',
+      'The film is delayed.',
+    ],
+    ['The studio denied the film is delayed.', 'The film is delayed.'],
+    ['Reportedly the film is delayed.', 'The film is delayed.'],
+    ['Yen Press said it is publishing the novel.', 'The novel is publishing.'],
+    ['Aki directs Foo and Ben writes Bar.', 'Aki writes Bar.'],
+  ])('keeps a sentence of another meaning: %s %s', (first, second) => {
+    expect(textsOf(first, second)).toEqual([first, second])
+  })
+
   it('is not denied by the particle of a Japanese title', () => {
     const first = 'Sousou no Frieren premieres on January 15.'
 

@@ -47,8 +47,10 @@ export const prepare = async (
   const matter = graveMatter(story, built, pages, titlesOf(read, written))
   // A grave headline of ours holds the draft whole: a person reads it as it is.
   const isGraveTitle = !!matter?.quote && written.title.includes(matter.quote)
-  // Before anybody reads it: the stored title gives the address.
-  const titled = isGraveTitle ? written : withFittingTitle(built, written)
+  // Before anybody reads it: the stored title gives the address. With a
+  // reading not accepted, the labels alone would write the other one.
+  const isAsWritten = isGraveTitle || read.isUnaccepted
+  const titled = isAsWritten ? written : withFittingTitle(built, written)
   const pruned = pruneStory(titled, built, paragraphs)
   const graveOf = (draft: NewsDraft) =>
     isUnattended && !matter ? graveSentences(built, draft, pages) : []

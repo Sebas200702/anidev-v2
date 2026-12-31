@@ -1,24 +1,25 @@
 /**
- * What a model's title must do: be short and name its work. Never applied to a
- * title a person wrote.
+ * What a model's title must do: be short and name its work. A death is named
+ * by who died, so no work is asked of it, and code never retitles it. Never
+ * applied to a title a person wrote.
  *
  * @module domains/news/services/composer/headline
  */
 import type { NewsDraft } from '@news/types'
-import { repeatsHeadline } from '@news/utils/headline-repeats'
 import { templateDraft } from '@news/utils/news-template'
 import type { StoryInput } from '@news/utils/story-input'
-import { namelessIn } from './nameless'
+import { namesWork } from './headline-names'
 import type { Problem } from './problems'
 
 const MAX_LENGTH = 100
 
-/** Any name of the work or of its event is enough. */
-const isNameless = (story: StoryInput, title: string) => {
-  const { aliases = [], entryTitles = [], eventName } = story
-  const others = [...aliases, ...entryTitles, ...(eventName ? [eventName] : [])]
-  return !!namelessIn({ ...story, aliases: others }, title)
-}
+const isDeath = ({ events, input }: StoryInput) =>
+  !!events?.includes('death') || input?.storyType === 'obituary'
+
+const isLong = (title: string) => title.length > MAX_LENGTH
+
+const isNameless = (story: StoryInput, title: string) =>
+  !isDeath(story) && !namesWork(story, title)
 
 /** @returns Why the title may not stand, as the editor is told, or `null` */
 export const headlineProblem = (
@@ -27,7 +28,7 @@ export const headlineProblem = (
 ): Problem | null => {
   const reasons: string[] = []
   const facts: string[] = []
-  if (title.length > MAX_LENGTH) {
+  if (isLong(title)) {
     reasons.push(`the title is too long: at most ${MAX_LENGTH} characters`)
   }
   if (isNameless(story, title)) {
@@ -40,24 +41,30 @@ export const headlineProblem = (
   return reasons.length ? { reasons, facts, held: [], mayRewrite: true } : null
 }
 
+/**
+ * Only a problem the title did not have refuses its rewrite: a corrected fact
+ * is worth more than a title that stays as long as it was.
+ */
+export const addsHeadlineProblem = (
+  story: StoryInput,
+  from: string,
+  to: string
+): boolean =>
+  (isLong(to) && !isLong(from)) ||
+  (isNameless(story, to) && !isNameless(story, from))
+
 /** The plain title of code, for a model's that fails and only if it passes. */
 export const withFittingTitle = (
   story: StoryInput,
   draft: NewsDraft
 ): NewsDraft => {
-  const isModel = draft.composedBy === 'model'
-  if (!isModel || !headlineProblem(story, draft.title)) return draft
+  const isKept = draft.composedBy !== 'model' || isDeath(story)
+  if (isKept || !headlineProblem(story, draft.title)) return draft
   const title = templateDraft(story)?.title
   if (!title || headlineProblem(story, title)) return draft
-  const isRepeat = repeatsHeadline(draft.standfirst, title)
   // The flags of a text that went speak of nothing.
-  const gone = new Set(['headline', ...(isRepeat ? ['standfirst'] : [])])
-  return {
-    ...draft,
-    title,
-    standfirst: isRepeat ? '' : draft.standfirst,
-    checkFlags: draft.checkFlags.filter(
-      ({ block }) => !gone.has(String(block))
-    ),
-  }
+  const checkFlags = draft.checkFlags.filter(
+    ({ block }) => block !== 'headline'
+  )
+  return { ...draft, title, checkFlags }
 }

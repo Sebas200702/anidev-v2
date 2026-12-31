@@ -6,6 +6,7 @@
 import type { NewsArticle as WriterArticle } from '@ai/agents'
 import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 import { newsBodySchema } from '@news/schemas'
+import { withoutPlaceMarks } from './place-marks'
 import type { NewsBlock, NewsCheckFlag, NewsDraft } from '@news/types'
 import { plainHeadline } from '@news/utils/headline-copied'
 import { repeatsHeadline, withoutRepeat } from '@news/utils/headline-repeats'
@@ -50,14 +51,17 @@ const withoutRepeats = (
 
 /**
  * @param check - What the article says that its sources do not
+ * @param places - Those of the pages and the catalog the writer was given
  * @throws When the answer does not fit the body contract
  */
 export const toModelDraft = (
   story: StoryInput,
   written: WriterArticle,
-  check = (article: WriterArticle) => checkNewsDraft(story.input, article)
+  check = (article: WriterArticle) => checkNewsDraft(story.input, article),
+  places: ReadonlySet<string> = new Set(story.input.catalog.map(({ id }) => id))
 ): Omit<NewsDraft, 'modelName'> => {
-  const article = withoutRepeats(plainDashes(written), titlesOf(story))
+  const unmarked = withoutPlaceMarks(plainDashes(written), places)
+  const article = withoutRepeats(unmarked, titlesOf(story))
   const { blocks, at } = toBlocks(story, article)
   const warnings = check(article).map(
     ({ kind, text, paragraph }): NewsCheckFlag => ({

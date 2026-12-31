@@ -104,5 +104,11 @@ export const readStorySources = async (
     ? 'No main claim was verified'
     : 'No claim of the news stands on a quote of its source page'
   const main = { ...built.main, isConfirmed: false, why }
-  return { ...seen, built: { ...built, main }, sources, isAnswered: true }
+  return {
+    ...seen,
+    built: { ...built, main },
+    sources,
+    isAnswered: true,
+    isUnaccepted: true,
+  }
 }

@@ -106,8 +106,13 @@ export const pageDraft = async (
     factIds: places,
   }))
   try {
-    const draft = toModelDraft(story, { ...trimmed.article, body }, (checked) =>
-      checkPageArticle(story.input, sources.pages, catalog, checked)
+    const places = placesOf(sources.pages, catalog)
+    const draft = toModelDraft(
+      story,
+      { ...trimmed.article, body },
+      (checked) =>
+        checkPageArticle(story.input, sources.pages, catalog, checked),
+      new Set(places.map(({ id }) => id))
     )
     const paragraphs = sources.pages.flatMap((page) => page.paragraphs)
     const settled = settleFlags(

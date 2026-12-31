@@ -64,6 +64,30 @@ describe('a title written by a model', () => {
     expect(title.length).toBeLessThanOrEqual(100)
   })
 
+  it('keeps the standfirst when the plain title says the same', async () => {
+    const standfirst = `${told}.`
+    authorNewsArticle.mockResolvedValue(
+      authored([claim, director], {
+        ...supported.output,
+        headline: NAMELESS,
+        standfirst,
+      })
+    )
+    await composeStory(7)
+
+    expect(stored().standfirst).toBe(standfirst)
+  })
+
+  it('stays when the reading of the page was not accepted', async () => {
+    const wrong = { ...claim, value: '2027-02-20' }
+    authorNewsArticle.mockResolvedValue(
+      authored([wrong], { ...supported.output, headline: NAMELESS })
+    )
+    await composeStory(7)
+
+    expect(stored().title).toBe(NAMELESS)
+  })
+
   it('is not replaced by a repair that fails the check', async () => {
     const built = buildStoryInput(await loadMaterial())
     const draft = {

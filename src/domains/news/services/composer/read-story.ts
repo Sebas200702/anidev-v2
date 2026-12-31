@@ -39,6 +39,8 @@ export interface ReadStory {
   isSuspicious: boolean
   /** A model failed on its pages and will be asked again later. */
   isWaiting?: boolean
+  /** The page was read, and code did not accept what was read. */
+  isUnaccepted?: boolean
   /** Its pages had their request: no model writes it again. */
   isAnswered?: boolean
   /** The pages hold enough for an article, whatever the labelled facts. */

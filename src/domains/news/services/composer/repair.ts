@@ -16,7 +16,7 @@ import { copiesSource } from '@news/utils/source-claims'
 import { wordsOf } from '@news/utils/source-claims/words'
 import { type Place, withYears } from '@news/utils/support'
 import { noteEdit } from './edit-note'
-import { headlineProblem } from './headline'
+import { addsHeadlineProblem } from './headline'
 import type { Ledger } from './ledger'
 
 /** Of one request, and of the lines each sentence is given. */
@@ -97,7 +97,7 @@ export const repairDraft = async (
         !addsDate(sentence, to, dated) &&
         !slipIn(to, dated) &&
         !(isTitle && copiedHeadline(to, texts, names)) &&
-        !(isTitle && headlineProblem(story, to)) &&
+        !(isTitle && addsHeadlineProblem(story, sentence, to)) &&
         !copiesSource([to], texts, names)
       if (isKept) fixed.set(failing[at].quote, to)
     }

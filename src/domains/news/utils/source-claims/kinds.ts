@@ -18,6 +18,7 @@ export const isDate = (kind: ClaimKind) => DATES.includes(kind)
 export const TELLS: Partial<Record<ClaimKind, RegExp>> = {
   'new-season': /season|sequel|cour|part|return|installment|temporada/i,
   'new-anime': /anime|series|adapt/i,
+  'new-episode': /episode|special|\bova\b|episodio/i,
   film: /film|movie|theat|pel[ií]cula/i,
   'new-manga': /manga|novel|series|serializ|launch|spin/i,
   ending: /\bend|final|conclu|last chapter|finish/i,

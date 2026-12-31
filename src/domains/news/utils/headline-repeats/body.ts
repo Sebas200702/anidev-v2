@@ -10,15 +10,20 @@ import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { wordsOf } from './util'
 
 /** Articles, and words that stand for the work without telling anything. */
-const IGNORED = new Set(
-  'a an the series manga anime show title novel it its'.split(' ')
-)
+const IGNORED = new Set('a an the series title work it its'.split(' '))
 /** `t` is what is left of `doesn't`. */
 const NEGATIONS = new Set(
-  'not no never nor without except only cannot t'.split(' ')
+  'not no never nor without except only cannot t deny denies denied false'.split(
+    ' '
+  )
+)
+/** Who says it, a plan or a doubt: without it the sentence says more. */
+const HEDGES = new Set(
+  'may might could would should if unless whether reportedly allegedly rumored rumoured rumor rumour according claims claimed plan plans planned expected aims intends hopes hoped possibly possible perhaps likely tentatively'.split(
+    ' '
+  )
 )
 const QUOTE_MARK = /["“”«»]/g
-
 /** The `no` of "Sousou no Frieren" denies nothing. */
 const PARTICLE = /(?<=\p{Lu}[\p{L}'’-]* )no(?= \p{Lu})/gu
 
@@ -26,21 +31,25 @@ const contentOf = (text: string) =>
   wordsOf(text).filter((word) => !IGNORED.has(word))
 
 const readOf = (text: string) => ({
-  words: new Set(contentOf(text)),
-  denials: wordsOf(text.replace(PARTICLE, '')).filter((word) =>
-    NEGATIONS.has(word)
+  run: ` ${contentOf(text).join(' ')} `,
+  doubts: wordsOf(text.replace(PARTICLE, '')).filter(
+    (word) => NEGATIONS.has(word) || HEDGES.has(word)
   ),
 })
 
-/** One earlier sentence holds every word, and denies nothing more. */
+/**
+ * One earlier sentence holds its words in the same order with nothing between,
+ * so no number or name changes hands, and doubts nothing it states. In doubt
+ * the sentence stays.
+ */
 const isSaid = (piece: string, earlier: ReturnType<typeof readOf>[]) => {
   const words = contentOf(piece)
   return (
     words.length > 0 &&
     earlier.some(
-      (said) =>
-        words.every((word) => said.words.has(word)) &&
-        said.denials.every((word) => words.includes(word))
+      ({ run, doubts }) =>
+        run.includes(` ${words.join(' ')} `) &&
+        doubts.every((word) => words.includes(word))
     )
   )
 }

@@ -47,7 +47,7 @@ either, there is no draft (`too-few-facts`). A page that cannot be fetched, a
 failed model or a spent quota leaves such a story `waiting`: a fetch is tried
 after 1 h and 6 h, and only the third failure ends it as `too-few-facts`. The
 pending queue lists first the stories with an event, then those without one that
-have a signal on a readable outlet and no article.
+have a signal on a readable outlet, no article and a signal of the last 7 days.
 
 - Only Anime News Network, Anime Corner and Anmo Sugoi, two pages at most:
   HTTPS, robots.txt and host checked on every hop, a public address that is the
@@ -67,13 +67,20 @@ have a signal on a readable outlet and no article.
   when one fails, is limited or answers badly, inside 240 s.
 - The answer holds up to 10 claims, one line each,
   `new|kind|value|extras|S1P2|"quote"`, the main one first (a malformed line is
-  dropped), and the article, each paragraph with the places it rests on.
+  dropped), and the article, each paragraph with the places it rests on. A
+  place mark left in the text ("(S1P2)", "[S1P2, C1]") goes by code.
 - Code keeps a claim only if the quote stands in that paragraph and holds the
-  value (`@news/utils/source-claims`). A year the quote lacks is removed. What
+  value (`@news/utils/source-claims`). A quote cut with "..." holds only when
+  every part has three words or more, all stand in that order in one paragraph
+  and one holds the value; doubt is judged on the whole span. A year the quote
+  lacks is removed. What
   no paragraph announces, or says was known, is background. Quotes are discarded.
   A cast list ("Name as Role" or "Name plays Role" lines) is new when the
   headline announces cast and its opening line, or the one before an embed, does
   too; a list of the earlier cast ("stars", "returning") stays listed.
+- `new-episode` is a special or extra episode announced, not a weekly one: its
+  value is the episode's title and its work the series. Another claim counts
+  only from the paragraph that announces it, or one that names the episode.
 - Code also reads the listed credits itself ("Director: X", "X as Y", "anime by
   X Animation"), so the gate does not depend on which ones the model returned.
 - Time counted from today ("this year", "soon", "recently", "upcoming", "now")
@@ -405,18 +412,21 @@ In both modes:
   goes to the editor; if it still repeats it, the template's takes its place
   (`utils/headline-copied`). A full stop at its end is removed.
 - A title a model wrote has at most 100 characters and names its work, by any of
-  its names, or the event (`services/composer/headline`). The editor is told
-  when it does not, and no rewrite of the editor or the repair that fails is
-  kept. Before the readers see the draft, a title that still fails gives way to
-  the template's, if that one passes; else it stays. A grave title of ours is
-  left as it is, since it holds the draft whole. Text a person wrote is never
-  touched.
+  its names, the head of one before its subtitle, or the event
+  (`services/composer/headline`). A head of one everyday word names nothing. A
+  death is named by who died: no work is asked and code never retitles it. The
+  editor is told of a problem, and a rewrite is refused only for a problem the
+  title did not have. Before the readers see the draft, a title that still fails
+  gives way to the template's, if that one passes; else it stays. It also stays
+  when the reading of the page was not accepted, or when it is a grave title of
+  ours, since that holds the draft whole. Text a person wrote is never touched.
 - After the last change by a model, and before the doubts are computed, a
-  sentence of the body goes when one earlier sentence of the body holds every
-  content word of it (`utils/headline-repeats`). Articles and words like
-  "series", "manga" or "it" do not count. A new name, number or other word keeps
-  it, as does quoted speech or a denial only the earlier sentence has. Code
-  removes it although nothing false is in it, and no note says so.
+  sentence of the body goes when one earlier sentence of the body has its words
+  in the same order with nothing between (`utils/headline-repeats`). Only
+  articles and words like "series", "title" or "it" do not count, and a sentence
+  stays when the earlier one denies, doubts or only plans what it states. In
+  doubt it stays. Code removes it although nothing false is in it, and no note
+  says so.
 - A page request that fails is tried after 1 h and 6 h; then the plain draft is
   stored. A spent quota waits an hour each time, up to 3 days. Reasons are logged
   as codes, never text.

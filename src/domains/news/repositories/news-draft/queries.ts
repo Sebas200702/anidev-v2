@@ -71,7 +71,8 @@ export const findStory = async (
  * changed, to say so on them. First the ones with an event or an article, those
  * with most to tell (a full article or several outlets) before the rest, each
  * group newest first. Then those without an event that have a page to read;
- * without one they wait for their facts, unseen.
+ * without one they wait for their facts, unseen, as do those whose newest
+ * signal is over a week old.
  *
  * @param skipped - Left out while they keep this mark
  */
@@ -103,7 +104,8 @@ export const findPendingIds = async (
         FROM unnest(${`{${ids.join()}}`}::int[], ${`{${marks.join()}}`}::text[])
           AS t(id, mark)
         WHERE t.id = s.id AND t.mark = ${thinMarkSql(sql`s.id`)})
-      AND (g.has_event OR g.has_page OR ${hasArticle})
+      AND (g.has_event OR ${hasArticle}
+        OR (g.has_page AND g.at > now() - interval '7 days'))
     ORDER BY (g.has_event OR ${hasArticle}) DESC, g.is_full DESC, g.at DESC,
       s.id DESC
     LIMIT ${limit}`)

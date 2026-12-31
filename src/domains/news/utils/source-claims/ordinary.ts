@@ -67,6 +67,7 @@ const OF_EVENT: Partial<Record<StoryInput['events'][number], string[]>> = {
   'new-season': ['season', 'sequel', 'returns', 'gets', 'another'],
   'new-anime': ['adaptation', 'gets', 'adapted'],
   film: ['film', 'movie', 'theaters', 'gets'],
+  'new-episode': ['episode', 'special', 'titled', 'gets', 'another'],
   'new-manga': ['manga', 'novel', 'launch', 'launches', 'serialization'],
   ending: ['ends', 'end', 'ending', 'final', 'finale', 'chapter', 'manga'],
   delay: ['delay', 'delayed', 'delays', 'postponed'],

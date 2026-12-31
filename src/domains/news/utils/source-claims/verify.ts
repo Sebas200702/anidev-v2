@@ -12,6 +12,7 @@ import { sentencesAround } from './doubt'
 import { keptExtras } from './extras'
 import { isDate, TELLS } from './kinds'
 import { castIntroOf, introOf, isJoining } from './joining'
+import { once, paragraphOf, quoteOn } from './paragraph'
 import { holds } from './words'
 
 /** Words that say a fact is not of today: in its sentence, or its quote. */
@@ -62,34 +63,15 @@ const isAnnounced = (
   )
 }
 
-/** A page's "voices the the hero" is quoted without the slip. */
-const once = (text: string) => text.replace(/\b(the|a|an|of|to) \1\b/gi, '$1')
-
-const MAX_LIST_LINE = 120
-
-/**
- * The paragraph that holds the quote: the named one, else a line of the list it
- * opens, which models count as part of it.
- */
-const paragraphOf = ({ paragraphs }: SourcePage, claim: QuotedClaim) => {
-  const has = (at: number) => holds(once(paragraphs[at] ?? ''), claim.quote)
-  const named = claim.paragraph - 1
-  if (has(named)) return claim.paragraph
-  if (!paragraphs[named]?.endsWith(':')) return null
-  for (let at = named + 1; at < paragraphs.length; at++) {
-    if (paragraphs[at].length > MAX_LIST_LINE) return null
-    if (has(at)) return at + 1
-  }
-  return null
-}
-
 /** Where the claim stands, and its value as the quote gives it. */
 const placeOf = (claim: QuotedClaim, pages: readonly SourcePage[]) => {
-  const { kind, quote } = claim
+  const { kind } = claim
   const page = pages.find(({ number }) => number === claim.source)
   const at = page && paragraphOf(page, claim)
   if (!page || !at) return null
   const paragraph = once(page.paragraphs[at - 1])
+  const quote = quoteOn(claim, paragraph)
+  if (!quote) return null
   const { sentence, isDoubted } = sentencesAround(paragraph, quote)
   if (isDoubted || TELLS[kind]?.test(sentence) === false) return null
   // A stage or a concert on YouTube is no service that has the series.
@@ -100,7 +82,7 @@ const placeOf = (claim: QuotedClaim, pages: readonly SourcePage[]) => {
     ? datedValue(claim.value, quote)
     : holds(given, claim.value) && claim.value
   if (!value || givesOrders(value)) return null
-  return { page, sentence, value, at }
+  return { page, sentence, value, at, quote }
 }
 
 /**
@@ -118,13 +100,13 @@ export const verifyClaim = (
   if (isPerson && said.about?.toLowerCase() === named.toLowerCase()) return null
   const place = placeOf(claim, pages)
   if (!place) return null
-  const { page, sentence, value, at } = place
-  const found = { ...claim, paragraph: at }
+  const { page, sentence, value, at, quote } = place
+  const found = { ...claim, paragraph: at, quote }
   const extras = keptExtras(found, page, sentence, lead !== '')
   if (!extras) return null
   // The main claim is new unless its own words say otherwise.
-  const told = (lead ? sentence : claim.quote).replace(OF_WORK, '')
-  const isKnown = KNOWN.test(told) || OLDER.test(claim.quote)
+  const told = (lead ? sentence : quote).replace(OF_WORK, '')
+  const isKnown = KNOWN.test(told) || OLDER.test(quote)
   const isUnsaid =
     claim.novelty === 'background' || !isAnnounced(page, found, value, lead)
   const isListed =

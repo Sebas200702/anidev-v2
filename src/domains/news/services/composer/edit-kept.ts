@@ -9,7 +9,7 @@ import { plainHeadline } from '@news/utils/headline-copied'
 import { isFaithful } from '@news/utils/reworded'
 import { titlesOf } from '@news/utils/source-claims/titles'
 import type { StoryInput } from '@news/utils/story-input'
-import { headlineProblem } from './headline'
+import { addsHeadlineProblem } from './headline'
 import { namelessIn } from './nameless'
 import { namesOf } from './names'
 import type { Problem, problemFinder } from './problems'
@@ -42,7 +42,7 @@ export const keptFixes = (
       !addsDate([from, ...problem.held].join(' '), to, dated) &&
       !find(to, [], isTitle) &&
       !slipIn(to, dated) &&
-      !(isTitle && headlineProblem(story, to)) &&
+      !(isTitle && addsHeadlineProblem(story, from, to)) &&
       (from !== unnamed || !namelessIn(story, to))
     if (isKept) fixed.set(from, to)
   }
