@@ -55,3 +55,17 @@ export const answers =
       },
     }
   }
+
+/** Every reader finds all but these sentences, whenever it is asked. */
+export const denying =
+  (...wrong: (string | RegExp)[]) =>
+  (input: NewsCheckerInput) =>
+    answers(
+      ...input.sentences.flatMap((sentence, at) =>
+        wrong.some((one) =>
+          typeof one === 'string' ? one === sentence : one.test(sentence)
+        )
+          ? [at + 1]
+          : []
+      )
+    )(input)

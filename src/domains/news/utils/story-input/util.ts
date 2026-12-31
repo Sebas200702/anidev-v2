@@ -51,6 +51,15 @@ const datesOf = (claims: Claim[], novelty: Claim['novelty']) =>
       : []
   )
 
+/** The titles of the main entry: any of them names the work. */
+const titlesOfEntry = (entry: StoryEntry | undefined): string[] => {
+  if (!entry?.isMain) return []
+  const { title, name, titleEnglish, titleJapanese } = entry.data ?? {}
+  return [title, name, titleEnglish, titleJapanese].filter(
+    (one): one is string => typeof one === 'string' && one !== ''
+  )
+}
+
 /** Dates of the work's past, told only as past. */
 const pastOf = (facts: ReportedFacts): DatedFact[] => {
   const { about, work } = facts
@@ -99,8 +108,10 @@ export const buildStoryInput = (
     news,
     context ? unsaid(contextLines(context, facts, !!read), news) : []
   )
+  const entryTitles = titlesOfEntry(entry)
   return {
     ...facts,
+    ...(entryTitles.length > 0 && { entryTitles }),
     main,
     conflicts: [
       ...facts.conflicts,

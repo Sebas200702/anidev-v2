@@ -18,6 +18,7 @@ const FITS: Partial<Record<NewsEvent, SectionName[]>> = {
   'new-anime': ['synopsis'],
   'new-manga': ['synopsis'],
   film: ['synopsis'],
+  'new-episode': ['synopsis'],
   premiere: ['synopsis'],
   cast: ['cast'],
   staff: ['staff'],

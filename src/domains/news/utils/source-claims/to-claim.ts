@@ -18,6 +18,7 @@ export const EVENT_OF: Partial<Record<ClaimKind, NewsEvent>> = {
   'new-season': 'new-season',
   'new-anime': 'new-anime',
   film: 'film',
+  'new-episode': 'new-episode',
   'new-manga': 'new-manga',
   ending: 'ending',
   delay: 'delay',

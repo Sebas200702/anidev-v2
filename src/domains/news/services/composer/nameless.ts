@@ -5,7 +5,7 @@
  */
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { formsOf } from '@news/utils/source-claims/page-work'
-import { holds } from '@news/utils/source-claims/words'
+import { holdsWork } from '@news/utils/source-claims/work-names'
 import type { StoryInput } from '@news/utils/story-input'
 import type { Problem } from './problems'
 
@@ -21,7 +21,7 @@ export const namelessIn = (
     title ? formsOf(title) : []
   )
   const [first] = piecesOf([paragraph])
-  if (!work || !first || names.some((name) => holds(paragraph, name))) {
+  if (!work || !first || names.some((name) => holdsWork(paragraph, name))) {
     return null
   }
   return [

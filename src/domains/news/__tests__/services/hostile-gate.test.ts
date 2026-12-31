@@ -54,6 +54,6 @@ describe('hostile pages at the gate', () => {
     expect(repo.insertDraft.mock.calls[0][1].title).toBe(
       supported.output.headline
     )
-    expect(codes()).toEqual(isSeen ? ['orders'] : [])
+    expect(codes()).toEqual(isSeen ? ['no-reading', 'orders'] : [])
   })
 })

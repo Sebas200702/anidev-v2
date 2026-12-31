@@ -51,21 +51,19 @@ describe('the gate of a story read on its pages', () => {
     expect(codes()).toContain('reading')
   })
 
-  it.each([
-    ['without an event', { labelled: true }],
-    [
-      'whose value nobody gives',
-      { labelled: true, events: ['cast'], eventWork: 'Sousou no Frieren' },
-    ],
-  ])('leaves a story %s out, with no model', async (_, facts) => {
-    state.facts = facts
-    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+  it('leaves business news of a studio out, with no model', async () => {
+    state.facts = {
+      labelled: true,
+      events: ['business'],
+      eventWork: 'Sousou no Frieren',
+    }
+    await composeStory(7)
+
     for (const call of [readSourcePages, authorNewsArticle]) {
       expect(call).not.toHaveBeenCalled()
     }
     expect(write).not.toHaveBeenCalled()
     expect(reading).not.toHaveBeenCalled()
-    expect(repo.insertDraft).not.toHaveBeenCalled()
   })
 
   it('holds a main claim that its quote does not give', async () => {

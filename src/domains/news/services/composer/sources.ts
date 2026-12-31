@@ -19,6 +19,7 @@ import {
 } from '@news/utils/story-input'
 import { mustWait, readPages } from './reader'
 import { type ReadStory, unread } from './read-story'
+import { noteUnfetched, unfetchedKey } from './tries'
 
 export type { PageDraft, ReadStory, StorySources } from './read-story'
 
@@ -36,16 +37,24 @@ export const readStorySources = async (
 ): Promise<ReadStory> => {
   const labelled = buildStoryInput(material)
   const { signals } = material
+  // Labels that hold no claim leave it to the page to tell one.
+  const isUnlabelled = !labelled.main.isFound
   // Studio news waits for a person, and costs no model.
-  if (!labelled.main.isFound || !hasArticlePage(signals)) {
-    return unread(labelled)
-  }
+  const isBusiness = isUnlabelled && labelled.events[0] === 'business'
+  if (isBusiness || !hasArticlePage(signals)) return unread(labelled)
   const urls = signals.flatMap(({ url }) => (url ? [url] : []))
-  if (await mustWait(urls)) return unread(labelled, { isWaiting: true })
+  const isHeldBack =
+    (await mustWait(urls)) ||
+    (isUnlabelled && (await mustWait(unfetchedKey(urls))))
+  if (isHeldBack) return unread(labelled, { isWaiting: true })
   const found = await readSourcePages(signals)
   const { isSuspicious } = found
   const pages = withoutRepeats(found.pages)
-  if (pages.length === 0) return unread(labelled, { isSuspicious })
+  if (pages.length === 0) {
+    // With no claim to stand on, one passing failure must not end the story.
+    const isWaiting = isUnlabelled && (await noteUnfetched(urls))
+    return unread(labelled, { isSuspicious, isWaiting })
+  }
   const looked = await lookUp(material, labelled)
   const texts = pages.flatMap((page) => page.paragraphs)
   // Looked up by code: the author has no tool, so the pages are sent once.
@@ -80,7 +89,14 @@ export const readStorySources = async (
   const modelName = `${provider}/${model}`
   const article = { written, catalog: lines, modelName }
   const { requests = 1, tokens = 0 } = answer.spent ?? {}
-  ledger.note('author', { requests, tokens, changed: 0 })
+  const { dropped } = answer
+  const isLossy = Object.keys(dropped ?? {}).length > 0
+  ledger.note('author', {
+    requests,
+    tokens,
+    changed: 0,
+    ...(isLossy && { dropped }),
+  })
   const sources = {
     pages,
     seen: found.seen,
@@ -95,5 +111,11 @@ export const readStorySources = async (
     ? 'No main claim was verified'
     : 'No claim of the news stands on a quote of its source page'
   const main = { ...built.main, isConfirmed: false, why }
-  return { ...seen, built: { ...built, main }, sources, isAnswered: true }
+  return {
+    ...seen,
+    built: { ...built, main },
+    sources,
+    isAnswered: true,
+    isUnaccepted: true,
+  }
 }

@@ -3,7 +3,7 @@
  *
  * @module domains/news/utils/headline-repeats/util
  */
-const wordsOf = (text: string): string[] =>
+export const wordsOf = (text: string): string[] =>
   text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 
 const EMPTY = new Set(['a', 'an', 'the', 'el', 'la', 'un', 'una'])

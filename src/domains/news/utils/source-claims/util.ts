@@ -9,9 +9,11 @@ import type { SourcePage } from '@ai/tools'
 import type { ReportedFacts } from '@news/utils/story-input'
 import { oneVoiceEach } from '@news/utils/story-input/roles'
 import { SEASON } from './about'
+import { withAnnounced } from './announced-episode'
 import { clashesOf } from './clashes'
 import { creditClaims } from './credits'
 import { leadOf } from './lead'
+import { ofEpisode } from './episode'
 import { livingOnly } from './living'
 import { figureClashes } from './figures'
 import { isOfWork, type KnownWork } from './page-work'
@@ -43,10 +45,11 @@ export interface ReadFacts {
  * @returns `null` when no claim that is news stands on its quote
  */
 export const factsOfReading = (
-  reading: Reading,
+  given: Reading,
   pages: readonly SourcePage[],
   labelled: ReportedFacts & Pick<KnownWork, 'subject'>
 ): ReadFacts | null => {
+  const reading = withAnnounced(given, pages, labelled.events)
   // The model returns some credits and not others: code reads the listed ones.
   const claimed = new Set(reading.claims.map(({ value }) => value))
   const listed = creditClaims(pages).filter(
@@ -70,7 +73,8 @@ export const factsOfReading = (
       .filter(
         (claim) => claim.quote !== lead.quote || claim.value !== lead.value
       )
-      .flatMap((claim) => verifyClaim(claim, pages, leadText) ?? []),
+      .flatMap((claim) => verifyClaim(claim, pages, leadText) ?? [])
+      .filter((claim) => ofEpisode(claim, lead, pages)),
   ]
   const work = workOf(lead, pages) ?? labelled.work
   const season = seasonOf(lead.extras.about) ?? labelled.season
@@ -90,8 +94,11 @@ export const factsOfReading = (
     work,
     season,
     relation: said?.replace(/^spin-?off$/, 'spin-off') ?? null,
+    // An episode is named by its own claim: a title claim may be another's.
     eventName:
-      of('title')?.value ?? (event === 'new-manga' ? lead.value : null),
+      event === 'new-episode'
+        ? lead.value
+        : (of('title')?.value ?? (event === 'new-manga' ? lead.value : null)),
     // Beside the quoted claims, only where the headline says it ends.
     about: labelled.about.filter(
       ({ kind }) => event === 'ending' && LENGTH.includes(kind)

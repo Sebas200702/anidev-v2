@@ -32,6 +32,11 @@ const holdsIn = (kept: string[], words: string) => {
   )
 }
 
+const isFilled = ({ title, standfirst, body }: Texts) =>
+  [title, standfirst, body.flatMap(blockTexts).join('')].every(
+    (text) => text.trim() !== ''
+  )
+
 const textAt = (next: Texts, block: NewsCheckFlag['block']): string[] => {
   if (block === 'headline') return [next.title]
   if (block === 'standfirst') return [next.standfirst]
@@ -60,6 +65,7 @@ export const markEdited = (
   const isGone = (words: string, left: string[]) =>
     holdsIn(old, words) && !holdsIn(left, words)
   const stays = doubts.filter(({ code, quote }) => {
+    if (code === 'empty') return !isFilled(next)
     if (code === 'checked') return changed.length === 0
     return !quote || !isGone(quote, kept)
   })

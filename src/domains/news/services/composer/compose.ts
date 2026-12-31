@@ -19,7 +19,7 @@ import { storePlaceholder } from './placeholder'
 import { save } from './save'
 import { withDeadInText } from './dead'
 import { storable } from './short'
-import { skip } from './skip'
+import { skip, skipThin } from './skip'
 import { withSureLinks } from './sure-links'
 import { type ReadStory, readStorySources } from './sources'
 import type { ComposeResult } from './types'
@@ -68,12 +68,12 @@ export const compose = async (
   const { built, sources } = read
   // Nothing to read behind the headline: no draft, until its facts change.
   if (!built.main.isFound && built.events[0] !== 'business') {
-    return skip(story.id, 'too-few-facts')
+    return skipThin(story.id, sources)
   }
   // Studio business, or one sentence: no model, a person decides.
   const isShort = !sources?.article && !read.isFull && isBrief(built)
   if (!built.main.isFound || isShort) {
-    const kept = previous && skip(story.id, 'too-few-facts')
+    const kept = previous && skipThin(story.id, sources)
     return kept ?? storePlaceholder(story, built, unclear, notes)
   }
   const written = await draftOf(story, read, mode)
@@ -83,6 +83,9 @@ export const compose = async (
   }
   const waitable = { mode, previous, signals: material.signals }
   const draft = await storable(waitable, read, written.draft)
+  if (draft === 'too-few-facts') {
+    return skipThin(story.id, sources, quotaExhausted)
+  }
   if (typeof draft === 'string') return skip(story.id, draft, quotaExhausted)
   const judged = withDeadInText(read, draft)
   const ready = await prepare(story, judged, draft, mode, unclear, editorId)

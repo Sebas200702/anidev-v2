@@ -85,7 +85,11 @@ const noEntry = ({ unclearEntry }: GateInput): Doubt => ({
 })
 
 /** Why the system never publishes a story of this kind, told once. */
-const typeDoubts = ({ type, events = [], grave }: GateInput): Doubt[] => {
+export const typeDoubts = ({
+  type,
+  events = [],
+  grave,
+}: Pick<GateInput, 'type' | 'events' | 'grave'>): Doubt[] => {
   if (type === 'obituary' || events.includes('death')) {
     return [{ code: 'type', kind: 'death' }]
   }
@@ -93,6 +97,9 @@ const typeDoubts = ({ type, events = [], grave }: GateInput): Doubt[] => {
   const isHeld = isForPeople(type) || events.includes('business')
   return isHeld ? [{ code: 'type' }] : []
 }
+
+const isUnsummed = ({ composedBy, standfirst }: GateInput['draft']) =>
+  composedBy === 'model' && !standfirst.trim()
 
 export const newsDoubts = (input: GateInput): Doubt[] => {
   const { draft, language, isAdult } = input
@@ -122,6 +129,10 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
     ),
     ...unconfirmed(input.main, bodyFirst(input), input.isTitleFound),
     ...(blocker ? [{ code: blocker }] : []),
+    // Lists and search engines show it: a person writes one.
+    ...(blocker !== 'empty' && isUnsummed(draft)
+      ? [{ code: 'empty' as const, detail: 'The summary is missing' }]
+      : []),
     ...(input.hasSureMain || (input.isUnattended && input.hasNoEntry)
       ? []
       : [noEntry(input)]),

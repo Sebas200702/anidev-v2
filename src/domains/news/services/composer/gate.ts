@@ -18,14 +18,18 @@ import { pruneStory } from '@news/utils/prune-draft'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { isAutoOn, mayPublish } from './auto'
 import type { Mode } from './blocker'
+import { saidOnce } from './said-once'
 import { cutNote } from './cut-note'
 import { artworkOf, chosenNote, contextOf } from './extras'
+import { withFittingTitle } from './headline'
 import { withoutGrave } from './lighten'
 import { markOf } from './mark'
+import { isForAPerson } from './for-a-person'
 import { recordOf } from './record-of'
 import { secondLook } from './second-look'
 import { graveMatter, graveSentences, titlesOf } from './sensitive'
 import type { ReadStory } from './sources'
+import { withSummary } from './summary'
 import { hasNoEntry } from './sure-links'
 
 export const prepare = async (
@@ -40,14 +44,24 @@ export const prepare = async (
   const art = await artworkOf(story)
   const context = await contextOf(story)
   const paragraphs = sources?.pages.flatMap((page) => page.paragraphs) ?? null
-  const pruned = pruneStory(written, built, paragraphs)
   const isUnattended = mayPublish(mode)
   const pages = paragraphs ?? []
   const matter = graveMatter(story, built, pages, titlesOf(read, written))
+  // A grave headline of ours holds the draft whole: a person reads it as it is.
+  const isGraveTitle = !!matter?.quote && written.title.includes(matter.quote)
+  // Before anybody reads it: the stored title gives the address. With a
+  // reading not accepted, the labels alone would write the other one.
+  const isAsWritten = isGraveTitle || !!read.isUnaccepted
+  const titled = withSummary(
+    built,
+    isAsWritten ? written : withFittingTitle(built, written),
+    isAsWritten
+  )
+  const pruned = pruneStory(titled, built, paragraphs)
   const graveOf = (draft: NewsDraft) =>
     isUnattended && !matter ? graveSentences(built, draft, pages) : []
   // Beside another matter they are not needed, whoever backs them.
-  const lighter = withoutGrave(pruned, written, graveOf(written))
+  const lighter = withoutGrave(pruned, titled, graveOf(titled))
   if (lighter) sources?.ledger?.cut(...lighter.cuts)
   // Added at the end, so doubts keep their blocks.
   const illustrated = (draft: NewsDraft): NewsDraft => {
@@ -58,23 +72,36 @@ export const prepare = async (
     ]
     return { ...draft, body: [...draft.body, ...added] }
   }
-  const { draft, isChecked, heard, ...judged } = await secondLook({
+  const known = {
+    type: story.type,
+    events: built.events,
+    isSuspicious,
+    grave: matter,
+  }
+  const looked = await secondLook({
     read,
-    draft: lighter?.draft ?? written,
+    draft: lighter?.draft ?? titled,
     pruned,
     mayPublish: isUnattended,
+    isHeld:
+      mode === 'compose' &&
+      isForAPerson({
+        ...known,
+        isUnattended,
+        isConfirmed: built.main.isConfirmed,
+      }),
   })
+  // No model writes after this: what is doubted below is what is stored.
+  const { draft, isChecked, heard, ...judged } = saidOnce(looked)
   const [quote] = graveOf(draft)
   // Whoever it is stored for: what the system would ask of it.
   const [own] = matter ? [] : graveSentences(built, draft, pages)
   const final = {
     draft: illustrated(draft),
-    type: story.type,
-    events: built.events,
+    ...known,
     language: NEWS_LANGUAGE,
     main: built.main,
     hasFailed: art.hasFailed,
-    isSuspicious,
     deceased: built.deceased,
     unclearEntry: unclearEntry ?? chosenNote(story, built.subject),
     isUnattended,

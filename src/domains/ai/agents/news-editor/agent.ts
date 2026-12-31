@@ -44,7 +44,7 @@ const render = ({ problems }: z.output<typeof inputSchema>) =>
   )
 
 export interface EditOptions {
-  /** A second round, for what the first left as it was. */
+  /** A copy is among them: the small model seldom turns one around. */
   isRetry?: boolean
   maxAttempts?: number
 }
@@ -54,7 +54,7 @@ export const editSentences = async (
   problems: EditProblem[],
   { isRetry = false, maxAttempts }: EditOptions = {}
 ): Promise<AiResult<z.output<typeof outputSchema>>> => {
-  // What the small one could not fix goes to the big one.
+  // What the small one seldom fixes goes to the big one.
   const turn = isRetry ? 1 : await nextTurn('editor')
   return plainAnswer(
     await runLines(

@@ -1,7 +1,7 @@
 /**
- * Two readers read all of an article, and what fails is repaired once and read
- * again. What fails then stays, marked; only an article the system may publish
- * goes without it.
+ * Two readers read all of an article. When it stands without what fails, no
+ * other request is made: an article the system may publish goes without it, and
+ * a person finds it marked. Else what fails is repaired once and read again.
  *
  * @module domains/news/services/composer/read-whole
  */
@@ -11,6 +11,7 @@ import type { Reading, Unsupported } from '@news/utils/news-doubts'
 import type { pruneStory } from '@news/utils/prune-draft'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { cutsBetween } from './cut-note'
+import { failingIn } from './failing'
 import { newLedger } from './ledger'
 import { namesOf } from './names'
 import { openIn, vetoed } from './open'
@@ -19,7 +20,8 @@ import type { SecondReading } from './reading'
 import { repairDraft } from './repair'
 import type { ReadStory } from './sources'
 import { textsOf } from './texts'
-import { markedIn, trimmed } from './trimmed'
+import { withFoundSummary, withSummary } from './summary'
+import { trimmed } from './trimmed'
 import { readTwice } from './two-readers'
 import { isAllFound, verdictsOf } from './verdicts'
 
@@ -40,6 +42,8 @@ export interface Look {
   pruned: ReturnType<typeof pruneStory>
   /** The system may publish it: the switch is on and nobody asked for it. */
   mayPublish: boolean
+  /** It waits for a person whatever they say: nobody is asked. */
+  isHeld?: boolean
 }
 
 const SKIPPED: Reading = { status: 'skipped' }
@@ -72,47 +76,63 @@ const judged = async (look: Look, heard: Heard[]): Promise<Judged> => {
     }
     return { ...verdicts, whole }
   }
-  const seen = await readTwice(asked, catalog, draft)
+  const seen: SecondReading = look.isHeld
+    ? { status: 'failed' }
+    : await readTwice(asked, catalog, draft)
   const first = judge(draft, seen)
   if (seen.status !== 'read' || first.reading.status !== 'read') {
     return first.whole
   }
-  const failing = [
-    ...first.reading.findings,
-    // Found with a detail is right as it is, unless it is to publish itself.
-    ...first.unsupported.filter(
-      ({ kind }) => mayPublish || !kind?.startsWith('found-')
-    ),
-    ...markedIn(draft).map((quote) => ({ quote })),
-  ].map(({ quote }) => ({ quote, ...seen.answers.get(quote) }))
-  const once = [...new Map(failing.map((one) => [one.quote, one])).values()]
-  const repaired =
-    once.length > 0 &&
-    (await repairDraft(draft, once, places, { ledger, names: namesOf(built) }))
-  let [last, verdicts] = [draft, first]
-  if (repaired) {
-    const fresh = piecesOf(textsOf(repaired)).filter(
-      (text) => !seen.answers.has(text)
-    )
-    const again = ledger.left('checker')
-      ? await readTwice(asked, catalog, repaired, fresh)
-      : SKIPPED
-    // Nobody read the repair: the next round reads it all as it is stored.
-    if (!mayPublish && fresh.length && again.status !== 'read') {
-      return judge(repaired, { status: 'failed' }).whole
-    }
-    // Whatever got no answer stays unread, and goes.
-    const answers = new Map([
-      ...seen.answers,
-      ...('answers' in again ? again.answers : []),
-    ])
-    last = repaired
-    verdicts = judge(repaired, { ...seen, answers })
+  const settled = ({ whole, found }: typeof first) =>
+    withFoundSummary(built, whole, found, ledger)
+  /** What is left of it to publish, or all of it, marked. */
+  const ending = (now: NewsDraft, verdicts: typeof first): Judged | null => {
+    const kept = trimmed(look, now, verdicts)
+    if (!kept) return null
+    if (!mayPublish) return settled(verdicts)
+    const draft = withSummary(built, kept.draft, true)
+    ledger.cut(...cutsBetween(now, draft, 'unsupported'))
+    return { ...kept, draft, isChecked: true }
   }
-  const kept = mayPublish && trimmed(look, last, verdicts)
-  if (!kept) return verdicts.whole
-  ledger.cut(...cutsBetween(last, kept.draft, 'unsupported'))
-  return { ...kept, isChecked: true }
+  const failing = failingIn(draft, first, mayPublish).map((one) => ({
+    ...one,
+    ...seen.answers.get(one.quote),
+  }))
+  const isWhole = !failing.length && !mayPublish
+  const enough = isWhole ? first.whole : ending(draft, first)
+  if (enough) return enough
+  // A copy that stayed holds it for a person whatever a repair does, and a
+  // second author already had the requests of one.
+  const authors = ledger.steps.filter(({ step }) => step === 'author').length
+  if (authors > 1 || failing.some(({ isCopied }) => isCopied)) {
+    return settled(first)
+  }
+  const repaired = await repairDraft(draft, failing, places, {
+    ledger,
+    story: built,
+    names: namesOf(built),
+  })
+  if (!repaired) return settled(first)
+  const texts = piecesOf(textsOf(repaired))
+  const isNew = (text: string) => !seen.answers.has(text)
+  // Those nobody could settle are asked in the same request.
+  const open = texts.filter(
+    (text) => isNew(text) || seen.answers.get(text)?.verdict === 'unclear'
+  )
+  const again = ledger.left('checker')
+    ? await readTwice(asked, catalog, repaired, open)
+    : SKIPPED
+  // Nobody read the repair: the next round reads it all as it is stored.
+  if (!mayPublish && texts.some(isNew) && again.status !== 'read') {
+    return judge(repaired, { status: 'failed' }).whole
+  }
+  // Whatever got no answer stays unread, and goes.
+  const answers = new Map([
+    ...seen.answers,
+    ...('answers' in again ? again.answers : []),
+  ])
+  const last = judge(repaired, { ...seen, answers })
+  return ending(repaired, last) ?? settled(last)
 }
 
 export const readWhole = async (look: Look): Promise<Judged> => {

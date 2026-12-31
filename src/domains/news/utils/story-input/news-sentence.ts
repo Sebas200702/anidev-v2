@@ -29,6 +29,11 @@ const announced = (facts: ReportedFacts, kind: 'season' | 'anime' | 'film') => {
   return `${kind === 'anime' ? 'an' : 'a'} ${kind} of ${work}`
 }
 
+const episodeText = ({ eventName, work }: ReportedFacts) => {
+  const name = eventName ? `, "${eventName}",` : ''
+  return `a new episode of ${work}${name} was announced`
+}
+
 const mangaText = ({ eventName, work, relation, medium }: ReportedFacts) => {
   const kind = medium ?? 'manga'
   if (relation !== 'spin-off') return `the ${kind} "${eventName}" is starting`
@@ -48,6 +53,7 @@ const TELL: Record<NewsEvent, Tell> = {
   film: (facts) => `${announced(facts, 'film')} was announced`,
   'new-title': ({ eventName }, subject) =>
     `${subject} will be titled "${eventName}"`,
+  'new-episode': episodeText,
   'new-manga': mangaText,
   ending: (facts, subject) => {
     // The volumes are those of the manga, not of a season.

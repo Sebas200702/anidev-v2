@@ -13,7 +13,7 @@ const BY_CODE: Record<DoubtCode, string> = {
   adult:
     'The story links an adult entry, so it cannot be published. Discard it',
   language: 'The article is not in English. Rewrite it in English',
-  empty: 'The headline or the text is missing. Write it',
+  empty: 'The headline, the summary or the text is missing. Write it',
   'no-artwork': 'No opening image. Choose one if the entry has artwork',
   reading: 'A second check disagrees with the sources. Compare and correct it',
   'no-reading': 'Nobody has checked it yet. Read it against the sources',

@@ -93,6 +93,7 @@ const termsOf = (claim: Claim): string[] => {
 const NAMED: Partial<Record<NewsEvent, (f: ReportedFacts) => boolean>> = {
   'new-title': (facts) => facts.eventName !== null,
   license: (facts) => facts.licensor !== null,
+  'new-episode': (facts) => facts.eventName !== null,
   'new-manga': (facts) =>
     facts.eventName !== null || facts.relation === 'spin-off',
   business: () => false,
@@ -100,6 +101,7 @@ const NAMED: Partial<Record<NewsEvent, (f: ReportedFacts) => boolean>> = {
 const UNNAMED: Partial<Record<NewsEvent, string>> = {
   'new-title': 'The headline tells of a new title, but no source gives it',
   license: 'The headline tells of a licence without its publisher',
+  'new-episode': 'The headline tells of a new episode without its title',
   'new-manga': 'The headline tells of a new manga or novel without its name',
   business: 'Business news of a studio: a person writes it',
 }

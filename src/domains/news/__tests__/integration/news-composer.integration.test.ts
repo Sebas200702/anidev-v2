@@ -57,7 +57,7 @@ describe.skipIf(!enabled)('news composer on PostgreSQL', () => {
   })
 
   it('gives two stories with one headline their own slugs', async () => {
-    m.writer().mockReset().mockResolvedValue(answer('Twin headline'))
+    m.writer().mockReset().mockResolvedValue(answer('Frieren twin headline'))
     const [a, b] = [await m.story('twin-a'), await m.story('twin-b')]
 
     await Promise.all([m.composeStory(a), m.composeStory(b)])
@@ -66,7 +66,7 @@ describe.skipIf(!enabled)('news composer on PostgreSQL', () => {
       (row) => row.slug
     )
     expect(new Set(slugs).size).toBe(2)
-    expect(slugs).toContain('twin-headline')
+    expect(slugs).toContain('frieren-twin-headline')
   })
 
   it('never links an adult entry into the input', async () => {
@@ -81,14 +81,14 @@ describe.skipIf(!enabled)('news composer on PostgreSQL', () => {
   })
 
   it('recomposes a model draft but not an edited one', async () => {
-    m.writer().mockReset().mockResolvedValue(answer('First take'))
+    m.writer().mockReset().mockResolvedValue(answer('Frieren first take'))
     const id = await m.story('recompose')
     await m.composeStory(id)
-    m.writer().mockResolvedValue(answer('Second take'))
+    m.writer().mockResolvedValue(answer('Frieren second take'))
 
     expect(await m.recomposeStory(id)).toMatchObject({
       status: 'stored',
-      slug: 'second-take',
+      slug: 'frieren-second-take',
     })
 
     await m.db
