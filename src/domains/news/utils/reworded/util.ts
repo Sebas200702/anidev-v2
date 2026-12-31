@@ -42,7 +42,7 @@ const tally = (words: string[], pattern: RegExp) =>
   words
     .filter((word) => pattern.test(word))
     .map((word) => word.toLowerCase())
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .join(' ')
 
 export interface Allowed {

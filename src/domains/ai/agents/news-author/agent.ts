@@ -38,7 +38,7 @@ const catalogLines = (catalog: readonly { text: string }[]) => {
 /** Below this many words of fact no length is asked. */
 const MIN_WORDS = 150
 /** A comment is nothing to tell. */
-const SPEECH = /^["']|\b(?:I|I'm|I've|my|we|We're|We've)\b/
+const SPEECH = /(?:^["'])|(?:\b(?:I|I'm|I've|my|we|We're|We've)\b)/
 
 /** The words of the pages that hold facts, comments apart. */
 export const usableWords = (pages: readonly SourcePage[]) =>

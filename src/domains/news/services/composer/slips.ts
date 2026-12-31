@@ -4,7 +4,7 @@
  * @module domains/news/services/composer/slips
  */
 import { slipIn } from '@news/utils/fact-slips'
-import type { Problem, problemFinder } from './problems'
+import type { problemFinder } from './problems'
 
 type Finder = ReturnType<typeof problemFinder>
 
