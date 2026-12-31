@@ -3,6 +3,23 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.96.2](https://github.com/Sebas200702/anidev-v2/compare/v0.96.1...v0.96.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **news:** keep one episode's facts, drop orphan sentences and hold empty summaries ([3c32d68](https://github.com/Sebas200702/anidev-v2/commit/3c32d685230234490d7c8b93bf45a471e9ff72e7))
+* **news:** open unlabelled pages, fit titles and drop repeated sentences ([9b6ea86](https://github.com/Sebas200702/anidev-v2/commit/9b6ea86de0cc06419324b8437f1408475ea83bee))
+* **news:** read the announced episode by code and accept near claim forms ([3a8d44e](https://github.com/Sebas200702/anidev-v2/commit/3a8d44ef6729c3d8181952aab822dc4ccfc7db81))
+* **news:** read variant claim lines and keep other episodes out of an article ([92a71bb](https://github.com/Sebas200702/anidev-v2/commit/92a71bb6a6f124a67f3c3b6b56edf9817411f232))
+* **news:** tell new episodes, clean place marks and keep distinct facts ([9ad8cc1](https://github.com/Sebas200702/anidev-v2/commit/9ad8cc1834c2e82d485a449ee9af5d194784af10))
+
+
+### Performance Improvements
+
+* **news:** ask the editor once and know a work by its series name ([c572973](https://github.com/Sebas200702/anidev-v2/commit/c572973450351ceac09bacf4d3bd3734b8c74bd2))
+
+
 ## [0.96.1](https://github.com/Sebas200702/anidev-v2/compare/v0.96.0...v0.96.1) (2026-12-31)
 
 
