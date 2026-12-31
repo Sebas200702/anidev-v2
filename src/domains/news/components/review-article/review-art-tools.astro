@@ -1,0 +1,37 @@
+---
+/**
+ * ReviewArtTools — the image button on the hero of the article under review,
+ * and the notes that go with it.
+ *
+ * @module domains/news/components/review-article/review-art-tools
+ */
+import { translator } from '@shared/i18n/translate'
+import { SuggestedNote } from '@news/components/article-body'
+import { ART_BUTTON } from '@news/components/review-pickers'
+
+interface Props {
+  hasArt: boolean
+  isSuggested: boolean
+}
+
+const t = translator(Astro.locals.locale)
+const { hasArt, isSuggested } = Astro.props as Props
+---
+
+<div class="absolute top-2 right-2 flex flex-col items-end gap-1">
+  <button type="button" popovertarget="review-art" class={ART_BUTTON}>
+    {hasArt ? t('Change image') : t('Choose image')}
+  </button>
+  <p
+    data-opening-note
+    hidden
+    class="bg-surface-raised rounded-editorial px-2 py-1 text-xs"
+  >
+    {t('Save to see the image.')}
+  </p>
+  {hasArt && isSuggested && (
+    <div class="bg-surface-raised rounded-editorial px-2 py-1">
+      <SuggestedNote />
+    </div>
+  )}
+</div>

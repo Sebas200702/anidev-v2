@@ -13,22 +13,18 @@
  * section without data renders nothing.
  */
 import { ENTITY_CARD_GRID, EntitySection } from '@components/entity-page'
-import { ViewSwitch } from '@components/view-switch'
 import { CreditList } from '@people/components/credit-list'
 import { DecadeChart } from '@people/components/decade-chart'
 import { PageNav } from '@people/components/page-nav'
-import { PositionList } from '@people/components/position-list'
 import { RoleCard, RoleRows } from '@people/components/role-card'
-import {
-  PEOPLE_OVERVIEW_LIMITS,
-  PEOPLE_PAGE_SIZE,
-  PHONE_PREVIEW_CLASS,
-} from '@people/constants'
+import { PEOPLE_PAGE_SIZE, PHONE_PREVIEW_CLASS } from '@people/constants'
 import type { PersonProfile } from '@people/types'
 import type { PersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
 import { getFilterHref } from '@people/utils/person-filter'
 import Achievements from './achievements.astro'
+import CreditsTab from './credits-tab.astro'
+import Positions from './positions.astro'
 import FilteredPanel from './filtered-panel.astro'
 import { getDecadeBars } from './facts'
 import { isVoiceActor } from './helpers'
@@ -58,28 +54,9 @@ const bars = getDecadeBars(stats).map((bar, index) => ({
 const { filtered } = sections
 const showLanguage = (stats?.languages.length ?? 0) > 1
 const hrefOf = (id: PersonPageTab) => buildPersonHref(profile, id)
-const positions = (stats?.positions ?? []).slice(
-  0,
-  PEOPLE_OVERVIEW_LIMITS.positions
-)
 ---
 
-{isOverview && positions.length > 0 && (
-  <EntitySection id="positions" title={t('Positions')} kanji="役職">
-    <p slot="meta" class="plate-label">
-      {stats?.positions.length}
-    </p>
-    <PositionList
-      positions={positions.map((position) => ({
-        ...position,
-        href: getFilterHref(profile, {
-          kind: 'position',
-          position: position.name,
-        }),
-      }))}
-    />
-  </EntitySection>
-)}
+{isOverview && <Positions profile={profile} stats={stats} />}
 {isOverview && <Achievements profile={profile} />}
 {filtered && (
   <FilteredPanel tab={tab} profile={profile} filtered={filtered} page={page} />
@@ -144,30 +121,13 @@ const positions = (stats?.positions ?? []).slice(
   </EntitySection>
 )}
 {tab === 'credits' && !filtered && (
-  <div data-view-root="list" class="contents">
-    {[
-      { id: 'anime', title: t('Anime'), kanji: 'アニメ', data: animeCredits },
-      { id: 'manga', title: t('Manga'), kanji: '漫画', data: mangaCredits },
-    ]
-      .filter(({ data }) => data.list.length > 0)
-      .map(({ id, title, kanji, data }, index) => (
-        <EntitySection id={`credits-${id}`} title={title} kanji={kanji}>
-          <p slot="meta" class="plate-label">
-            {t('{count} works', { count: data.total })}
-          </p>
-          {index === 0 && (
-            <ViewSwitch slot="meta" name="credits-view" checked="list" />
-          )}
-          <CreditList credits={data.list} />
-        </EntitySection>
-      ))}
-    <PageNav
-      path={hrefOf('credits')}
-      page={page}
-      total={creditTotal}
-      pageSize={PEOPLE_PAGE_SIZE}
-    />
-  </div>
+  <CreditsTab
+    path={hrefOf('credits')}
+    anime={animeCredits}
+    manga={mangaCredits}
+    page={page}
+    total={creditTotal}
+  />
 )}
 {isOverview && isVoiceActor(profile.counts) && bars.length > 0 && (
   <EntitySection id="decades" title={t('Anime by decade')} kanji="活動">

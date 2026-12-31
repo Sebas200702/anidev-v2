@@ -1,0 +1,56 @@
+---
+/**
+ * DossierPoster — poster or logo of a trending dossier entry, linking to it.
+ *
+ * @module domains/search/components/home-dossier/dossier-poster
+ */
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
+import Picture from '@components/picture/picture.astro'
+import PictureFallback from '@components/picture/picture-fallback.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import type { DossierEntryProps as Props } from './types'
+
+const { entry } = Astro.props as Props
+const logo = entry.kind === 'anime' ? undefined : entry.logoUrl
+const poster = entry.imageUrl ?? entry.workUrls[0]
+const fit =
+  entry.kind === 'studio'
+    ? 'object-contain object-center'
+    : 'object-cover object-top'
+---
+
+<a href={entry.href} tabindex="-1" aria-hidden="true" class="trend-poster">
+  {logo ? (
+    <PictureFallback
+      imageUrl={logo}
+      alt=""
+      imageStyles={`size-full ${LOGO_ART_PLATE_CLASS}`}
+      fit="object-contain object-center"
+      sizes="280px"
+      widths={[240, 480]}
+    >
+      {poster && (
+        <Picture
+          imageUrl={poster}
+          alt=""
+          imageStyles="size-full"
+          fit={fit}
+          sizes="280px"
+          widths={[240, 480]}
+        />
+      )}
+    </PictureFallback>
+  ) : (
+    poster && (
+      <Picture
+        imageUrl={poster}
+        smallImageUrl={toLqipUrl(poster)}
+        alt=""
+        imageStyles="size-full"
+        fit={fit}
+        sizes="(min-width: 64rem) 280px, 112px"
+        widths={[240, 480]}
+      />
+    )
+  )}
+</a>

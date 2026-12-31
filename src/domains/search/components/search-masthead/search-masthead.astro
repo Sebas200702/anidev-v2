@@ -1,0 +1,43 @@
+---
+/**
+ * Top of a search page: heading and search bar, centred with the pixel scene
+ * on the landing.
+ *
+ * @module domains/search/components/search-masthead
+ */
+import { PixelScene } from '@components/pixel-scene'
+import { SearchBar } from '@search/components/search-bar'
+import { SearchHeader } from '@search/components/search-header'
+import type { SearchUrlState } from '@search/utils/search-url'
+
+interface Props {
+  /** `null` on the landing. */
+  state: SearchUrlState | null
+  eyebrow: string
+  heading: string
+  summary: string | undefined
+}
+
+const { state, eyebrow, heading, summary } = Astro.props
+---
+
+<SearchHeader
+  eyebrow={eyebrow}
+  heading={heading}
+  summary={state ? summary : undefined}
+  isCentered={!state}
+/>
+<div class:list={[!state && 'mx-auto flex w-full max-w-170 flex-col']}>
+  {!state && <PixelScene name="search" class="mx-auto w-full max-w-160" />}
+  <SearchBar
+    formId="search-form"
+    type={state?.type ?? 'all'}
+    q={state?.q}
+    img={state?.img}
+  />
+  {!state && summary && (
+    <p class="font-label mt-3 text-center text-xs tracking-[0.1em] text-neutral-300 uppercase">
+      {summary}
+    </p>
+  )}
+</div>

@@ -1,0 +1,30 @@
+---
+/**
+ * LockedPage — what a visitor sees on a page that needs an account.
+ *
+ * @module domains/settings/components/settings-page/locked-page
+ */
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import { IconLock, IconUserPlus } from '@components/icon/icons'
+
+interface Props {
+  registerHref: string
+}
+
+const { registerHref } = Astro.props
+const t = translator(Astro.locals.locale)
+---
+
+<div class="border-border-strong rounded-editorial flex flex-col items-center gap-5 border-2 border-dashed px-6 py-14 text-center">
+  <Icon
+    icon={IconLock}
+    aria-hidden="true"
+    class="text-on-surface-muted size-9"
+  />
+  <p class="max-w-96 text-lg">{t('This page appears with your account.')}</p>
+  <a href={registerHref} class="button-primary min-h-11">
+    <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
+    {t('Create account')}
+  </a>
+</div>

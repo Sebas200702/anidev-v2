@@ -23,16 +23,11 @@ import { SectionHeading } from '@components/section-heading'
 import { getLanguageLabel } from '@streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { MangaChapterPager } from '@manga/components/manga-chapter-pager'
-import { buildChapterPageHrefs } from '@manga/utils/manga-chapter-paging'
-import {
-  groupChaptersByVolume,
-  paginateVolumeGroups,
-  type ChapterOrder,
-} from '@manga/utils/manga-chapter-volumes'
+import type { ChapterOrder } from '@manga/utils/manga-chapter-volumes'
 import ChapterLoader from './chapter-loader.astro'
 import ChapterMenus from './chapter-menus.astro'
 import ChapterVolume from './chapter-volume.astro'
-import type { ListedChapter } from './types'
+import { buildChapterListView } from './list-view'
 
 interface Props {
   malId: number
@@ -65,29 +60,17 @@ const {
   loaderPhase,
 } = Astro.props as Props
 const t = translator(Astro.locals.locale)
-const active =
-  state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
-const missingLabel = state.requestedLanguage
-  ? getLanguageLabel(state.requestedLanguage)
-  : undefined
-const chapters: readonly ListedChapter[] =
-  state.chapters.length > 0 ? state.chapters : (state.catalog ?? [])
-const paged = paginateVolumeGroups(groupChaptersByVolume(chapters), {
-  page,
-  order,
-})
-const hrefs = buildChapterPageHrefs(basePath, paged.pageCount, language, order)
-const chapterIndex = chapters.map(({ id, number, pageCount }) => [
-  id,
-  number,
-  pageCount ?? 0,
-])
-const queue = {
-  title: title ?? 'Manga',
-  language: active,
-  artworkUrl,
-  mangaType,
-}
+const { active, missingLabel, chapters, paged, hrefs, chapterIndex, queue } =
+  buildChapterListView({
+    state,
+    language,
+    page,
+    order,
+    basePath,
+    title,
+    artworkUrl,
+    mangaType,
+  })
 ---
 
 <section

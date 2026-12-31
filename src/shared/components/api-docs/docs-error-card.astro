@@ -1,0 +1,55 @@
+---
+/**
+ * DocsErrorCard — the error envelope and the common error codes.
+ *
+ * @module shared/components/api-docs/docs-error-card
+ */
+import { translator } from '@shared/i18n/translate'
+import { ERROR_CODES } from '@shared/content/api-docs/conventions'
+import CodeText from './code-text.astro'
+import DocsCardTitle from './docs-card-title.astro'
+import { TOPIC_ICONS } from './doc-icons'
+import { INTRO_CARD as card } from './intro-card'
+
+const th = 'plate-label px-3 py-2 text-left font-normal'
+const td = 'px-3 py-2 align-top'
+const t = translator(Astro.locals.locale)
+---
+
+<div class:list={[card, 'max-xl:order-4']}>
+  <DocsCardTitle icon={TOPIC_ICONS.errors} label={t('Errors')} />
+  <p class="text-on-surface-muted text-sm">
+    <CodeText
+      text={t(
+        'A failure keeps the envelope: `data` is `null` and `error` plus `code` say why.'
+      )}
+    />
+  </p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <caption class="sr-only">{t('Common error codes')}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class={th}>
+            {t('Status')}
+          </th>
+          <th scope="col" class={th}>
+            {t('Code')}
+          </th>
+          <th scope="col" class={th}>
+            {t('Meaning')}
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-border divide-y">
+        {ERROR_CODES.map(([status, code, meaning]) => (
+          <tr>
+            <td class={`${td} font-label`}>{status}</td>
+            <td class={`${td} font-label text-editorial-ink`}>{code}</td>
+            <td class={`${td} text-on-surface-muted`}>{t(meaning)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

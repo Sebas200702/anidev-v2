@@ -1,0 +1,55 @@
+---
+/**
+ * FilterPanelHeader — title, active count, reset and close of the filter panel.
+ *
+ * @module domains/search/components/search-filters/filter-panel-header
+ */
+import { translator } from '@shared/i18n/translate'
+import { SEARCH_TYPE_LABELS } from '@search/constants'
+import type { SearchUrlState } from '@search/utils/search-url'
+import { Icon } from '@components/icon'
+import { IconAdjustmentsHorizontal, IconX } from '@components/icon/icons'
+
+interface Props {
+  type: SearchUrlState['type']
+  /** Search path without any filter. */
+  clearHref: string
+  activeCount: number
+}
+
+const { type, clearHref, activeCount } = Astro.props as Props
+const t = translator(Astro.locals.locale)
+---
+
+<div class="border-border flex items-center gap-2.5 border-b px-4 py-3.5">
+  <Icon
+    icon={IconAdjustmentsHorizontal}
+    aria-hidden="true"
+    class="text-editorial-ink size-5.5"
+  />
+  <h2 class="font-display flex-1 text-base tracking-[0.12em] text-neutral-50 uppercase">
+    {t('Filters')}
+    <span class="md:hidden"> · {t(SEARCH_TYPE_LABELS[type])}</span>
+  </h2>
+  {activeCount > 0 && (
+    <>
+      <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-px text-10">
+        {activeCount}
+      </span>
+      <a
+        href={clearHref}
+        class="font-label hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 text-11 tracking-[0.16em] text-neutral-300 uppercase"
+      >
+        {t('Reset')}
+      </a>
+    </>
+  )}
+  <button
+    type="button"
+    data-modal-close
+    aria-label={t('Close filters')}
+    class="cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"
+  >
+    <Icon icon={IconX} aria-hidden="true" class="size-4.5" />
+  </button>
+</div>

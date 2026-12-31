@@ -1,0 +1,31 @@
+---
+/**
+ * TocList — the "On this page" items, shared by the rail and the disclosure.
+ *
+ * @module shared/components/content-page/toc-list
+ */
+import { sectionNumber } from './section-number'
+import type { buildToc } from './toc'
+
+interface Props {
+  toc: ReturnType<typeof buildToc>
+  numbered: boolean
+}
+
+const { toc, numbered } = Astro.props
+const tocLink =
+  'text-on-surface-muted hover:text-on-surface hover:border-editorial-accent focus-visible:outline-focus -ml-px flex gap-3 border-l-2 border-transparent py-1.5 pl-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+{toc.map((entry, index) => (
+  <li>
+    <a href={`#${entry.id}`} class={tocLink}>
+      {numbered && (
+        <span class="font-label text-editorial-ink tabular-nums">
+          {sectionNumber(index)}
+        </span>
+      )}
+      {entry.title}
+    </a>
+  </li>
+))}

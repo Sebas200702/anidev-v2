@@ -1,0 +1,41 @@
+---
+/**
+ * The page an entity route renders when its main source fails: the shell,
+ * never indexed, around the retry notice.
+ *
+ * @module layouts/components/unavailable-page
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  /** Translated heading of the notice. */
+  heading: string
+  title?: string
+  description?: string
+  imageUrl?: string
+}
+
+const t = translator(Astro.locals.locale)
+const {
+  heading,
+  title = t('Service unavailable - AniDev'),
+  description = t('AniDev is temporarily unavailable. Please retry shortly.'),
+  imageUrl = '',
+} = Astro.props
+---
+
+<Base
+  title={title}
+  description={description}
+  imageUrl={imageUrl}
+  url={Astro.url.pathname}
+  noIndex
+>
+  <ServiceUnavailable
+    title={heading}
+    message={t('Something went wrong on our side. Please retry in a moment.')}
+    retryHref={Astro.url.pathname}
+  />
+</Base>

@@ -22,12 +22,12 @@
 import { translator } from '@shared/i18n/translate'
 import { ContentHero } from '@components/content-blocks/content-hero'
 import { RelatedPages } from '@components/content-blocks/related-pages'
-import { SectionTitle } from '@components/content-blocks/section-title'
-import { Prose } from '@components/prose'
-import { SectionHeading } from '@components/section-heading'
+import ContentSection from './content-section.astro'
 import { localizeDate, localizeSections } from './localize'
 import { readingMinutes } from './reading-time'
+import { sectionNumber } from './section-number'
 import { buildToc } from './toc'
+import TocList from './toc-list.astro'
 import type { ContentPageProps as Props } from './types'
 
 const {
@@ -54,9 +54,6 @@ const meta = [
   t('{count} min read', { count: readingMinutes(source) }),
   t('{count} sections', { count: sections.length }),
 ].filter((item): item is string => Boolean(item))
-const tocLink =
-  'text-on-surface-muted hover:text-on-surface hover:border-editorial-accent focus-visible:outline-focus -ml-px flex gap-3 border-l-2 border-transparent py-1.5 pl-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
-const pad = (index: number) => String(index + 1).padStart(2, '0')
 ---
 
 <div class="page-gutter pb-12">
@@ -88,58 +85,16 @@ const pad = (index: number) => String(index + 1).padStart(2, '0')
             {t('On this page')}
           </summary>
           <ol class="px-4 pb-3">
-            {toc.map((entry, index) => (
-              <li>
-                <a href={`#${entry.id}`} class={tocLink}>
-                  {numbered && (
-                    <span class="font-label text-editorial-ink tabular-nums">
-                      {pad(index)}
-                    </span>
-                  )}
-                  {entry.title}
-                </a>
-              </li>
-            ))}
+            <TocList toc={toc} numbered={numbered} />
           </ol>
         </details>
       )}
       <div class="flex flex-col gap-14">
         {sections.map((section, index) => (
-          <section
-            aria-labelledby={`${section.id}-heading`}
-            id={section.id}
-            class="scroll-mt-28"
-          >
-            {section.isSectionHeading ? (
-              <SectionHeading
-                variant="flush"
-                headingId={`${section.id}-heading`}
-                title={section.title}
-                kanji={section.kanji ?? ''}
-              >
-                {numbered && (
-                  <span
-                    slot="tools"
-                    aria-hidden="true"
-                    class="font-label text-editorial-ink text-sm font-bold tabular-nums"
-                  >
-                    {pad(index)}
-                  </span>
-                )}
-              </SectionHeading>
-            ) : (
-              <SectionTitle
-                headingId={`${section.id}-heading`}
-                title={section.title}
-                kanji={section.kanji}
-                icon={section.icon}
-                number={numbered ? pad(index) : undefined}
-              />
-            )}
-            <div class="pt-5">
-              <Prose blocks={section.blocks} />
-            </div>
-          </section>
+          <ContentSection
+            section={section}
+            number={numbered ? sectionNumber(index) : undefined}
+          />
         ))}
       </div>
       {footnote && (
@@ -156,18 +111,7 @@ const pad = (index: number) => String(index + 1).padStart(2, '0')
         <div class="sticky top-28 flex flex-col gap-3">
           <p class="plate-label">{t('On this page')}</p>
           <ol class="border-border border-l">
-            {toc.map((entry, index) => (
-              <li>
-                <a href={`#${entry.id}`} class={tocLink}>
-                  {numbered && (
-                    <span class="font-label text-editorial-ink tabular-nums">
-                      {pad(index)}
-                    </span>
-                  )}
-                  {entry.title}
-                </a>
-              </li>
-            ))}
+            <TocList toc={toc} numbered={numbered} />
           </ol>
         </div>
       </nav>

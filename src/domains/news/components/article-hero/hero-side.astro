@@ -1,0 +1,42 @@
+---
+/**
+ * HeroSide — what stands beside the title with no artwork: the portrait of the
+ * person the article is about, or else a pixel drawing.
+ *
+ * @module domains/news/components/article-hero/hero-side
+ */
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import type { ownDrawing } from '@news/utils/news-drawing'
+
+interface Props {
+  portrait?: { url: string; name: string }
+  scene: NonNullable<ReturnType<typeof ownDrawing>>['scene'] | 'expect'
+  isReview: boolean
+}
+
+const { portrait, scene, isReview } = Astro.props as Props
+---
+
+{portrait ? (
+  <span
+    class:list={['flex-none', isReview ? 'w-24 @2xl:w-36' : 'w-28 md:w-44']}
+  >
+    <Picture
+      imageUrl={portrait.url}
+      alt={`Portrait of ${portrait.name}`}
+      aspectRatio="2 / 3"
+      imageStyles="w-full"
+      imgStyles="size-full object-cover"
+      sizes="176px"
+      widths={[160, 320, 480]}
+      width={176}
+      height={264}
+    />
+  </span>
+) : (
+  <PixelScene
+    name={scene}
+    class:list={['max-xl:hidden', isReview ? 'w-44 flex-none' : 'w-52']}
+  />
+)}

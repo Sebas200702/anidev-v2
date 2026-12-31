@@ -12,37 +12,15 @@
  * `data-search-view` is the view preference of every list, not only the
  * search's; `./save-view` stores the choices made on a list.
  */
-import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
-import type { AccountSettings } from '@settings/schemas'
 import { SETTINGS_BOOT_NAMES as names } from './boot-names'
-import DiscoverMarks from './discover-marks.astro'
-import DisplayMarks from './display-marks.astro'
-import LanguageMarks from './language-marks.astro'
-
-interface Props {
-  account?: {
-    userId: string
-    hasLook: boolean
-    settings: AccountSettings | null
-  } | null
-}
+import BootPreamble from './boot-preamble.astro'
+import BootTail from './boot-tail.astro'
+import type { SettingsBootProps as Props } from './types'
 
 const { account } = Astro.props
-const isVisitor = account === undefined
-// `<` would let a value close the element.
-const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
 ---
 
-<DiscoverMarks />
-<DisplayMarks />
-{!isVisitor && (
-  <script
-    is:inline
-    type="application/json"
-    id={ACCOUNT_ELEMENT_ID}
-    set:html={json}
-  />
-)}
+<BootPreamble account={account} />
 <script is:inline define:vars={{ names }}>
   ;(() => {
     const root = document.documentElement
@@ -159,10 +137,4 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
   })()
 </script>
 
-<LanguageMarks />
-
-<script>
-  import { initViewPreference } from './save-view'
-
-  initViewPreference()
-</script>
+<BootTail />

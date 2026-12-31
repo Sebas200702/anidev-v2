@@ -1,0 +1,44 @@
+---
+/**
+ * Positions — the overview's head of the positions a person has held.
+ *
+ * @module domains/people/components/person-details/positions
+ * @remarks Renders nothing without positions.
+ */
+import { EntitySection } from '@components/entity-page'
+import { PositionList } from '@people/components/position-list'
+import { PEOPLE_OVERVIEW_LIMITS } from '@people/constants'
+import type { PersonProfile } from '@people/types'
+import type { PersonSections } from '@people/utils/load-person-sections'
+import { getFilterHref } from '@people/utils/person-filter'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  profile: PersonProfile
+  stats: PersonSections['stats']
+}
+
+const t = translator(Astro.locals.locale)
+const { profile, stats } = Astro.props as Props
+const positions = (stats?.positions ?? []).slice(
+  0,
+  PEOPLE_OVERVIEW_LIMITS.positions
+)
+---
+
+{positions.length > 0 && (
+  <EntitySection id="positions" title={t('Positions')} kanji="役職">
+    <p slot="meta" class="plate-label">
+      {stats?.positions.length}
+    </p>
+    <PositionList
+      positions={positions.map((position) => ({
+        ...position,
+        href: getFilterHref(profile, {
+          kind: 'position',
+          position: position.name,
+        }),
+      }))}
+    />
+  </EntitySection>
+)}

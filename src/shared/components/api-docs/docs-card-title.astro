@@ -1,0 +1,28 @@
+---
+/**
+ * DocsCardTitle — icon tile and label heading of a DocsIntro card.
+ *
+ * @module shared/components/api-docs/docs-card-title
+ */
+import { Icon } from '@components/icon'
+import type { TOPIC_ICONS } from './doc-icons'
+
+interface Props {
+  icon: (typeof TOPIC_ICONS)[keyof typeof TOPIC_ICONS]
+  label: string
+  /** Extra classes of the heading. */
+  class?: string
+}
+
+const { icon, label, class: extra } = Astro.props
+const title = 'plate-label flex items-center gap-2.5'
+const tile =
+  'border-border-strong text-editorial-ink rounded-editorial grid size-8 shrink-0 place-items-center border'
+---
+
+<h3 class={extra ? `${title} ${extra}` : title}>
+  <span class={tile}>
+    <Icon icon={icon} aria-hidden="true" class="size-4.5" />
+  </span>
+  {label}
+</h3>

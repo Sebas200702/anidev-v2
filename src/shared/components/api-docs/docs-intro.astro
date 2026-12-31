@@ -12,25 +12,19 @@ import {
   DOCS_BASE_URL,
   ENVELOPE_EXAMPLE,
   ENVELOPE_FIELDS,
-  ERROR_CODES,
   RATE_LIMITS,
 } from '@shared/content/api-docs/conventions'
 import { prettyJson } from '@shared/content/api-docs/json-tokens'
+import { INTRO_CARD as card } from './intro-card'
 import CodeText from './code-text.astro'
+import DocsCardTitle from './docs-card-title.astro'
+import DocsErrorCard from './docs-error-card.astro'
 import DocsHeading from './docs-heading.astro'
-import { Icon } from '@components/icon'
 import { TOPIC_ICONS } from './doc-icons'
 import JsonView from './json-view.astro'
 
-const title = 'plate-label flex items-center gap-2.5'
-const tile =
-  'border-border-strong text-editorial-ink rounded-editorial grid size-8 shrink-0 place-items-center border'
-const card =
-  'border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-3 border p-5'
 // One column below `xl`, in the phone board's order: base URL, envelope, rest.
 const column = 'flex min-w-0 flex-col gap-5 max-xl:contents'
-const th = 'plate-label px-3 py-2 text-left font-normal'
-const td = 'px-3 py-2 align-top'
 
 const t = translator(Astro.locals.locale)
 ---
@@ -44,16 +38,7 @@ const t = translator(Astro.locals.locale)
   <div class="grid grid-cols-1 items-start gap-5 pt-5 xl:grid-cols-2">
     <div class={column}>
       <div class:list={[card, 'max-xl:order-1']}>
-        <h3 class={title}>
-          <span class={tile}>
-            <Icon
-              icon={TOPIC_ICONS.baseUrl}
-              aria-hidden="true"
-              class="size-4.5"
-            />
-          </span>
-          {t('Base URL')}
-        </h3>
+        <DocsCardTitle icon={TOPIC_ICONS.baseUrl} label={t('Base URL')} />
         <code class="border-border bg-surface rounded-editorial font-label block overflow-x-auto border px-3 py-2 text-sm">
           {DOCS_BASE_URL}
         </code>
@@ -64,16 +49,7 @@ const t = translator(Astro.locals.locale)
         </p>
       </div>
       <div class:list={[card, 'max-xl:order-3']}>
-        <h3 class={title}>
-          <span class={tile}>
-            <Icon
-              icon={TOPIC_ICONS.limits}
-              aria-hidden="true"
-              class="size-4.5"
-            />
-          </span>
-          {t('Rate limits')}
-        </h3>
+        <DocsCardTitle icon={TOPIC_ICONS.limits} label={t('Rate limits')} />
         <p class="text-on-surface-muted text-sm">
           <CodeText
             text={t(
@@ -89,16 +65,11 @@ const t = translator(Astro.locals.locale)
             </li>
           ))}
         </ul>
-        <h3 class={`${title} border-border mt-2 border-t pt-4`}>
-          <span class={tile}>
-            <Icon
-              icon={TOPIC_ICONS.caching}
-              aria-hidden="true"
-              class="size-4.5"
-            />
-          </span>
-          {t('Caching')}
-        </h3>
+        <DocsCardTitle
+          icon={TOPIC_ICONS.caching}
+          label={t('Caching')}
+          class="border-border mt-2 border-t pt-4"
+        />
         <p class="text-on-surface-muted text-sm">
           <CodeText
             text={t(
@@ -120,16 +91,10 @@ const t = translator(Astro.locals.locale)
     </div>
     <div class={column}>
       <div class:list={[card, 'max-xl:order-2']}>
-        <h3 class={title}>
-          <span class={tile}>
-            <Icon
-              icon={TOPIC_ICONS.envelope}
-              aria-hidden="true"
-              class="size-4.5"
-            />
-          </span>
-          {t('Response envelope')}
-        </h3>
+        <DocsCardTitle
+          icon={TOPIC_ICONS.envelope}
+          label={t('Response envelope')}
+        />
         <JsonView
           text={prettyJson(ENVELOPE_EXAMPLE)}
           label={t('Envelope example')}
@@ -143,52 +108,7 @@ const t = translator(Astro.locals.locale)
           ))}
         </dl>
       </div>
-      <div class:list={[card, 'max-xl:order-4']}>
-        <h3 class={title}>
-          <span class={tile}>
-            <Icon
-              icon={TOPIC_ICONS.errors}
-              aria-hidden="true"
-              class="size-4.5"
-            />
-          </span>
-          {t('Errors')}
-        </h3>
-        <p class="text-on-surface-muted text-sm">
-          <CodeText
-            text={t(
-              'A failure keeps the envelope: `data` is `null` and `error` plus `code` say why.'
-            )}
-          />
-        </p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <caption class="sr-only">{t('Common error codes')}</caption>
-            <thead>
-              <tr>
-                <th scope="col" class={th}>
-                  {t('Status')}
-                </th>
-                <th scope="col" class={th}>
-                  {t('Code')}
-                </th>
-                <th scope="col" class={th}>
-                  {t('Meaning')}
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-border divide-y">
-              {ERROR_CODES.map(([status, code, meaning]) => (
-                <tr>
-                  <td class={`${td} font-label`}>{status}</td>
-                  <td class={`${td} font-label text-editorial-ink`}>{code}</td>
-                  <td class={`${td} text-on-surface-muted`}>{t(meaning)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <DocsErrorCard />
     </div>
   </div>
 </section>

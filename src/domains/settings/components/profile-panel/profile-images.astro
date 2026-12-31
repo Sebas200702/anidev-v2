@@ -1,0 +1,56 @@
+---
+/**
+ * ProfileImages — banner and picture, each with its edit button.
+ *
+ * @module domains/settings/components/profile-panel/profile-images
+ */
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import { IconPencil } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import type { ProfilePanelProps } from './types'
+
+type Props = Pick<ProfilePanelProps, 'images'>
+
+const { images } = Astro.props
+const t = translator(Astro.locals.locale)
+---
+
+<div class="relative mt-6 mb-16 aspect-[7/2] min-h-44 w-full max-md:-mx-4 max-md:w-[calc(100%+--spacing(8))]">
+  <Picture
+    imageUrl={images.banner.src}
+    alt=""
+    loading="eager"
+    fetchPriority="auto"
+    imageStyles="size-full md:rounded-lg"
+    fit="object-cover object-[50%_35%]"
+    imgAttrs={{ 'data-profile-image': 'banner' }}
+  />
+  <button
+    type="button"
+    data-edit-image="banner"
+    class="font-label bg-surface/90 rounded-editorial hover:border-on-surface hover:bg-surface-raised focus-visible:outline-focus absolute top-3 right-3 flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <Icon icon={IconPencil} aria-hidden="true" class="size-4.5" />
+    {t('Edit banner')}
+  </button>
+  <button
+    type="button"
+    data-edit-image="avatar"
+    aria-label={t('Edit picture')}
+    class="group/edit bg-surface border-surface focus-visible:outline-focus absolute -bottom-12 left-5 size-32 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <Picture
+      imageUrl={images.avatar.src}
+      alt=""
+      loading="eager"
+      fetchPriority="auto"
+      imageStyles="size-full rounded-full"
+      fit="portrait-crop"
+      imgAttrs={{ 'data-profile-image': 'avatar' }}
+    />
+    <span class="bg-surface group-hover/edit:border-on-surface group-hover/edit:bg-surface-raised absolute -right-1 bottom-0 grid size-11 place-items-center rounded-full border-2 border-neutral-400 transition-colors">
+      <Icon icon={IconPencil} aria-hidden="true" class="size-5" />
+    </span>
+  </button>
+</div>

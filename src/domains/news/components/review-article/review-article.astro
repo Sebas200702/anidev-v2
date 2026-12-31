@@ -6,9 +6,7 @@
  * @module domains/news/components/review-article
  */
 import { translator } from '@shared/i18n/translate'
-import { Icon } from '@components/icon'
-import { IconAlertTriangle } from '@components/icon/icons'
-import { ArticleBody, SuggestedNote } from '@news/components/article-body'
+import { ArticleBody } from '@news/components/article-body'
 import { bodyNotes } from '@news/components/article-body/blocks'
 import { ArticleCard } from '@news/components/article-card'
 import { ArticleHero } from '@news/components/article-hero'
@@ -16,16 +14,14 @@ import { ArticleSources } from '@news/components/article-sources'
 import { ReviewBar } from '@news/components/review-bar'
 import { ReviewNote } from '@news/components/review-note'
 import { ReviewNotice } from '@news/components/review-notice'
-import {
-  ART_BUTTON,
-  ArtPicker,
-  EntryPicker,
-} from '@news/components/review-pickers'
+import { ArtPicker, EntryPicker } from '@news/components/review-pickers'
 import { ReviewHistory } from '@news/components/review-history'
 import { ReviewUnchecked } from '@news/components/review-unchecked'
 import type { HistoryEntry, SelectedArticle } from '@news/services/review-pages'
-import { editableBlocks } from '@news/utils/review-view'
 import { displayName } from '@news/utils/news-subject-name'
+import ReviewArtTools from './review-art-tools.astro'
+import ReviewJump from './review-jump.astro'
+import { reviewMarks } from './marks'
 
 interface Props {
   selected: SelectedArticle
@@ -38,23 +34,7 @@ const t = translator(Astro.locals.locale)
 const { selected, next, history = [] } = Astro.props as Props
 const { article, status, subject, opening, inline } = selected
 const { byField } = selected.alerts
-/** Only a sentence that blocks is underlined, once. */
-const marks = new Map(
-  [
-    'title',
-    'standfirst',
-    ...editableBlocks(article.body).map((b) => String(b.from)),
-  ].map((key) => {
-    const own = (byField.get(key) ?? []).flatMap((alert) =>
-      alert.isBlocking ? [alert.sentence!] : []
-    )
-    const all = new Set([...own, ...(selected.alerts.marks.get(key) ?? [])])
-    return [
-      key,
-      [...all].map((quote) => ({ code: 'flag' as const, quote })),
-    ] as const
-  })
-)
+const marks = reviewMarks(selected)
 /** The first sentence that blocks, for a phone's first line. */
 const marked = [...byField.values()].flat().find((alert) => alert.isBlocking)
 const unchecked = selected.doubts.filter(
@@ -90,23 +70,7 @@ const portrait =
     aria-label={article.title}
     class="@container flex-1 focus:outline-none"
   >
-    {marked && (
-      <button
-        type="button"
-        data-jump
-        class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden"
-      >
-        <Icon
-          icon={IconAlertTriangle}
-          aria-hidden="true"
-          class="text-warning size-4 flex-none"
-        />
-        <span class="truncate">
-          <strong class="text-warning">{t(marked.lines[0].label)}:</strong>{' '}
-          {marked.sentence}
-        </span>
-      </button>
-    )}
+    {marked && <ReviewJump alert={marked} />}
     <ArticleHero
       article={article}
       art={art}
@@ -114,23 +78,10 @@ const portrait =
       subjectName={subjectName}
       review={{ doubts: marks, isDraft: status !== 'published' }}
     >
-      <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-        <button type="button" popovertarget="review-art" class={ART_BUTTON}>
-          {art ? t('Change image') : t('Choose image')}
-        </button>
-        <p
-          data-opening-note
-          hidden
-          class="bg-surface-raised rounded-editorial px-2 py-1 text-xs"
-        >
-          {t('Save to see the image.')}
-        </p>
-        {art && selected.isSuggested && (
-          <div class="bg-surface-raised rounded-editorial px-2 py-1">
-            <SuggestedNote />
-          </div>
-        )}
-      </div>
+      <ReviewArtTools
+        hasArt={Boolean(art)}
+        isSuggested={selected.isSuggested}
+      />
     </ArticleHero>
     <div class="page-gutter py-6">
       <div class="mx-auto flex w-full max-w-[66rem] flex-col gap-10">

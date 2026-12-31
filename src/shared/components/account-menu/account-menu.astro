@@ -12,6 +12,7 @@ import { Icon } from '@components/icon'
 import { MessagesData } from '@components/messages-data'
 import { format, labelOf } from '@shared/i18n/messages'
 import { accountMenuMessages } from './messages'
+import { toLinks } from './links'
 import Picture from '@components/picture/picture.astro'
 import AccountSignOutScript from './account-sign-out-script.astro'
 import {
@@ -21,17 +22,7 @@ import {
   guestAuthEntries,
   guestMenuEntries,
 } from './entries'
-import {
-  IconAdjustments,
-  IconChevronDown,
-  IconLogin2,
-  IconLogout2,
-  IconMailCheck,
-  IconPalette,
-  IconTicket,
-  IconUserEdit,
-  IconUserPlus,
-} from '@components/icon/icons'
+import { IconChevronDown, IconLogout2 } from '@components/icon/icons'
 interface Props {
   /** Local profile of a visitor: no account, nothing to sign out of. */
   guest?: boolean
@@ -54,20 +45,6 @@ const initials = name
   .slice(0, 2)
   .map((part) => part.charAt(0).toUpperCase())
   .join('')
-const ICONS = {
-  userEdit: IconUserEdit,
-  palette: IconPalette,
-  adjustments: IconAdjustments,
-  ticket: IconTicket,
-  mailCheck: IconMailCheck,
-  login2: IconLogin2,
-  userPlus: IconUserPlus,
-}
-const toLinks = (entries: ReturnType<typeof guestMenuEntries>) =>
-  entries.map((entry) => ({
-    ...entry,
-    icon: ICONS[entry.icon],
-  }))
 const LINKS = toLinks(
   guest ? guestMenuEntries() : accountMenuEntries(returnTo, canVerifyEmail)
 )

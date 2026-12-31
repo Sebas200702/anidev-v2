@@ -1,0 +1,37 @@
+---
+/**
+ * The player block of the About page.
+ *
+ * @module shared/components/about/about-player-feature
+ */
+import AboutFeature from './about-feature.astro'
+import AboutPlayerMock from './about-player-mock.astro'
+import { translator } from '@shared/i18n/translate'
+import type { AboutMockProps } from './types'
+
+interface Props {
+  anime: AboutMockProps['anime']
+}
+
+const t = translator(Astro.locals.locale)
+const { anime: playerAnime } = Astro.props
+---
+
+<AboutFeature
+  reverse
+  headingId="about-player-heading"
+  kicker={t('Player')}
+  kanji="再生"
+  title={t('Watch without leaving the page')}
+  text={t(
+    'Open an anime and press play. Subtitles or dubs when a source offers them, and it remembers where you stopped.'
+  )}
+  points={[
+    t('Built-in player with quality and language options'),
+    t('Resume from your last position'),
+  ]}
+  href="/search/anime"
+  cta={t('Pick something to watch')}
+>
+  <AboutPlayerMock anime={playerAnime} />
+</AboutFeature>

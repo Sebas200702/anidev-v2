@@ -1,0 +1,40 @@
+---
+/**
+ * ReviewJump — a phone's first line: the first sentence that blocks, as
+ * a button that jumps to it.
+ *
+ * @module domains/news/components/review-article/review-jump
+ */
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import { IconAlertTriangle } from '@components/icon/icons'
+import type { SelectedArticle } from '@news/services/review-pages'
+
+type Alert =
+  SelectedArticle['alerts']['byField'] extends Map<string, (infer A)[]>
+    ? A
+    : never
+
+interface Props {
+  alert: Alert
+}
+
+const t = translator(Astro.locals.locale)
+const { alert } = Astro.props as Props
+---
+
+<button
+  type="button"
+  data-jump
+  class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden"
+>
+  <Icon
+    icon={IconAlertTriangle}
+    aria-hidden="true"
+    class="text-warning size-4 flex-none"
+  />
+  <span class="truncate">
+    <strong class="text-warning">{t(alert.lines[0].label)}:</strong>{' '}
+    {alert.sentence}
+  </span>
+</button>

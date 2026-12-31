@@ -11,9 +11,9 @@
  * source renders a 503. Only ids with at least one `studio` credit are
  * studios (a magazine namesake or a producer-only company is a 404).
  */
-import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { UnavailablePage } from '@layouts/components/unavailable-page'
 import {
   buildStudioPageJsonLd,
   buildStudioPageMeta,
@@ -137,17 +137,5 @@ const target = page && {
     </StudioPage>
   </Base>
 ) : (
-  <Base
-    title={t('Service unavailable - AniDev')}
-    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-    imageUrl=""
-    url={Astro.url.pathname}
-    noIndex
-  >
-    <ServiceUnavailable
-      title={t('We could not load this studio right now')}
-      message={t('Something went wrong on our side. Please retry in a moment.')}
-      retryHref={Astro.url.pathname}
-    />
-  </Base>
+  <UnavailablePage heading={t('We could not load this studio right now')} />
 )}

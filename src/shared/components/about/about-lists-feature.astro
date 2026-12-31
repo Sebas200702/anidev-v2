@@ -1,0 +1,37 @@
+---
+/**
+ * The lists block of the About page.
+ *
+ * @module shared/components/about/about-lists-feature
+ */
+import AboutFeature from './about-feature.astro'
+import AboutListMock from './about-list-mock.astro'
+import { translator } from '@shared/i18n/translate'
+import type { AboutListMockProps } from './types'
+
+interface Props {
+  items: AboutListMockProps['items']
+}
+
+const t = translator(Astro.locals.locale)
+const { items: listItems } = Astro.props
+---
+
+<AboutFeature
+  reverse
+  headingId="about-lists-heading"
+  kicker={t('Lists')}
+  kanji="一覧"
+  title={t('Keep your lists, bring your history')}
+  text={t(
+    'Track what you watch and read with a free account, or import a public MyAnimeList or AniList list.'
+  )}
+  points={[
+    t('Status, scores and progress'),
+    t('Import a public list in one step'),
+  ]}
+  href="/search/anime"
+  cta={t('Start a list')}
+>
+  <AboutListMock items={listItems} />
+</AboutFeature>

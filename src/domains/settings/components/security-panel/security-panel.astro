@@ -10,20 +10,16 @@ import { Icon } from '@components/icon'
 import type { AccountSecurity } from '@auth/services/account-security'
 import { PanelRow } from '@settings/components/panel-row'
 import {
-  IconBrandDiscordFilled,
-  IconBrandGithubFilled,
-  IconBrandGoogleFilled,
-  IconBrandTwitch,
   IconCircleCheck,
   IconDeviceDesktop,
   IconDeviceMobile,
-  IconLink,
   IconLogout,
   IconMail,
   IconMailCheck,
-  IconUnlink,
 } from '@components/icon/icons'
+import { HEADING, RETURN } from './constants'
 import { localizeDevice } from './device-label'
+import LinkedAccounts from './linked-accounts.astro'
 import PasswordForm from './password-form.astro'
 
 const t = translator(Astro.locals.locale)
@@ -38,15 +34,6 @@ interface Props {
 
 const { security, email, isVerified, canVerify } = Astro.props
 const { hasPassword, canUnlink, providers, sessions } = security
-const ICONS = {
-  google: IconBrandGoogleFilled,
-  discord: IconBrandDiscordFilled,
-  twitch: IconBrandTwitch,
-  github: IconBrandGithubFilled,
-} as const
-const RETURN = encodeURIComponent('/preferences/security')
-const HEADING =
-  'font-heading border-border-strong mt-9 border-b-2 pb-2 text-lg font-bold'
 const GOOD = 'text-success flex items-center gap-1.5 text-sm font-semibold'
 const { locale } = Astro.locals
 const usedAt = new Intl.DateTimeFormat(intlTag(locale), {
@@ -78,46 +65,7 @@ const usedAt = new Intl.DateTimeFormat(intlTag(locale), {
   </PanelRow>
   <PasswordForm hasPassword={hasPassword} email={email} />
 
-  {providers.length > 0 && (
-    <>
-      <h2 class={HEADING}>{t('Linked accounts')}</h2>
-      {providers.map(({ id, label, isLinked }) => (
-        <PanelRow
-          icon={ICONS[id]}
-          title={label}
-          text={isLinked ? t('Linked') : t('Not linked')}
-        >
-          {isLinked ? (
-            <button
-              type="button"
-              data-security-action={`/api/auth/link/${id}`}
-              data-security-name={label}
-              disabled={!canUnlink}
-              title={
-                canUnlink ? undefined : t('It is your only way to sign in')
-              }
-              class="button-secondary min-h-11"
-            >
-              <Icon icon={IconUnlink} aria-hidden="true" class="size-4.5" />
-              {t('Unlink')}
-            </button>
-          ) : (
-            <form
-              method="post"
-              action={`/api/auth/link/${id}?callbackURL=${RETURN}`}
-              data-security-link={label}
-              data-astro-reload
-            >
-              <button type="submit" class="button-secondary min-h-11">
-                <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
-                {t('Link')}
-              </button>
-            </form>
-          )}
-        </PanelRow>
-      ))}
-    </>
-  )}
+  <LinkedAccounts providers={providers} canUnlink={canUnlink} />
 
   <h2 class={HEADING}>{t('Open sessions')}</h2>
   {sessions.map(({ id, name, isPhone, isCurrent, usedAt: date }) => (

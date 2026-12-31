@@ -17,10 +17,11 @@ import { isRealUser } from '@utils/client-session/real-user'
 import { SettingRow } from '@settings/components/setting-row'
 import { SettingsNav } from '@settings/components/settings-nav'
 import { SettingsPreview } from '@settings/components/settings-preview'
-import { IconArrowLeft, IconLock, IconUserPlus } from '@components/icon/icons'
+import { IconArrowLeft, IconUserPlus } from '@components/icon/icons'
 import { Icon } from '@components/icon'
 import { PixelScene } from '@components/pixel-scene'
 import { SETTINGS_HEADINGS } from './headings'
+import LockedPage from './locked-page.astro'
 
 const t = translator(Astro.locals.locale)
 interface Props {
@@ -109,20 +110,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
       )}
     </div>
     {isLocked ? (
-      <div class="border-border-strong rounded-editorial flex flex-col items-center gap-5 border-2 border-dashed px-6 py-14 text-center">
-        <Icon
-          icon={IconLock}
-          aria-hidden="true"
-          class="text-on-surface-muted size-9"
-        />
-        <p class="max-w-96 text-lg">
-          {t('This page appears with your account.')}
-        </p>
-        <a href={registerHref} class="button-primary min-h-11">
-          <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
-          {t('Create account')}
-        </a>
-      </div>
+      <LockedPage registerHref={registerHref} />
     ) : (
       <>
         {page.preview && <SettingsPreview kind={page.preview} />}

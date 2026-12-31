@@ -1,0 +1,81 @@
+---
+/**
+ * TopResultAside — status, headline number and actions of the top result.
+ *
+ * @module domains/search/components/search-top-result/top-result-aside
+ */
+import { localizeNote, translateLabel } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconStarFilled } from '@components/icon/icons'
+import { StatusChip } from '@components/status-chip'
+import type { TopResultView } from './types'
+
+interface Props {
+  view: TopResultView
+}
+
+const { view } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
+const [primary, ...secondary] = view.actions
+const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
+---
+
+<div class="col-span-2 flex flex-row items-end justify-between gap-4 border-t border-neutral-50/10 p-4 @3xl:col-span-1 @3xl:flex-col @3xl:items-stretch @3xl:border-t-0 @3xl:border-l @3xl:p-5">
+  <div class="flex flex-col items-start gap-1.5 @3xl:items-end @3xl:text-right">
+    {view.status && <StatusChip status={view.status} />}
+    {view.metric && (
+      <>
+        <span class="font-heading text-on-surface flex items-center gap-1.5 text-3xl leading-none font-bold drop-shadow-md @3xl:text-4xl">
+          {view.metric.isScore && (
+            <Icon
+              icon={IconStarFilled}
+              class="text-editorial-ink size-6"
+              aria-hidden="true"
+            />
+          )}
+          {words.number(view.metric.value)}
+        </span>
+        {view.metric.label && (
+          <span class:list={[eyebrow, 'text-editorial-ink']}>
+            {translateLabel(words, view.metric.label)}
+          </span>
+        )}
+        {view.metric.note && (
+          <span class:list={[eyebrow, 'text-on-surface-muted']}>
+            {localizeNote(words, view.metric.note)}
+          </span>
+        )}
+      </>
+    )}
+  </div>
+  <div class="flex flex-col gap-2">
+    {primary && (
+      <a
+        href={primary.href}
+        class="button-primary h-11 justify-between! py-0! pr-2! pl-4! text-11! font-bold tracking-[0.16em]!"
+      >
+        {primary.label}
+        <span
+          aria-hidden="true"
+          class="rounded-editorial grid size-7 place-items-center bg-neutral-50/18 text-sm"
+        >
+          ↵
+        </span>
+      </a>
+    )}
+    {secondary.map(({ label, href }) => (
+      <a
+        href={href}
+        class="button-secondary h-10 justify-between! py-0! pr-3.5! pl-4! text-11! font-bold tracking-[0.16em]!"
+      >
+        {label}
+        <Icon
+          icon={IconArrowRight}
+          aria-hidden="true"
+          class="text-editorial-ink size-3.5"
+        />
+      </a>
+    ))}
+  </div>
+</div>

@@ -1,0 +1,30 @@
+---
+/**
+ * BootPreamble — what has to run or exist before the settings boot script.
+ *
+ * @module domains/settings/components/settings-boot/boot-preamble
+ * @remarks
+ * The marks scripts define what the boot script applies; the JSON element
+ * carries the settings of the signed-in account.
+ */
+import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
+import DiscoverMarks from './discover-marks.astro'
+import DisplayMarks from './display-marks.astro'
+import type { SettingsBootProps as Props } from './types'
+
+const { account } = Astro.props
+const isVisitor = account === undefined
+// `<` would let a value close the element.
+const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
+---
+
+<DiscoverMarks />
+<DisplayMarks />
+{!isVisitor && (
+  <script
+    is:inline
+    type="application/json"
+    id={ACCOUNT_ELEMENT_ID}
+    set:html={json}
+  />
+)}

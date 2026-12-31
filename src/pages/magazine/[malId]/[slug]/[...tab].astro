@@ -11,9 +11,9 @@
  * failing main source renders a 503. Only ids that serialize at least one
  * manga are magazines (an anime-studio namesake is a 404).
  */
-import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { UnavailablePage } from '@layouts/components/unavailable-page'
 import {
   buildMagazinePageJsonLd,
   buildMagazinePageMeta,
@@ -137,17 +137,5 @@ const target = page && {
     </MagazinePage>
   </Base>
 ) : (
-  <Base
-    title={t('Service unavailable - AniDev')}
-    description={t('AniDev is temporarily unavailable. Please retry shortly.')}
-    imageUrl=""
-    url={Astro.url.pathname}
-    noIndex
-  >
-    <ServiceUnavailable
-      title={t('We could not load this magazine right now')}
-      message={t('Something went wrong on our side. Please retry in a moment.')}
-      retryHref={Astro.url.pathname}
-    />
-  </Base>
+  <UnavailablePage heading={t('We could not load this magazine right now')} />
 )}

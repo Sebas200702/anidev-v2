@@ -75,6 +75,12 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   { folder: 'news/review-pickers', reason: EDITOR },
   { folder: 'news/review-screen', reason: EDITOR },
   { folder: 'news/review-text', reason: EDITOR },
+  {
+    folder: 'news/article-more',
+    reason: 'Section of the article page: its cards are showcased on their own',
+  },
+  { folder: 'search/search-masthead', reason: PAGE },
+  { folder: 'search/search-results-section', reason: PAGE },
   { folder: 'search/continue-shelf', reason: PENDING },
   {
     folder: 'search/scene-hash-lab',

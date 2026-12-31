@@ -17,10 +17,10 @@
 import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import { MetaList } from '@player/components/meta-list'
-import { ITEM_HEADINGS, NAV_LAYOUT_CLASSES } from './constants'
-import { getArtworkFrame, getItemDescription, getNavFallback } from './helpers'
+import { ITEM_HEADINGS } from './constants'
+import { getArtworkFrame, getItemDescription } from './helpers'
 import ItemArtwork from './item-artwork.astro'
-import NavCard from './nav-card.astro'
+import ItemNav from './item-nav.astro'
 import type { ItemContextProps as Props } from './types'
 
 const {
@@ -126,26 +126,7 @@ const showDescription = !(kind === 'song' && body.isEmpty)
       )}
     </div>
     {nav && (
-      <nav
-        aria-label={t('Neighbour items')}
-        data-queue-nav
-        class={NAV_LAYOUT_CLASSES[aspect]}
-      >
-        <NavCard
-          side="previous"
-          aspect={aspect}
-          card={nav.previous}
-          fallback={t(getNavFallback(kind, 'previous'))}
-          spoilers={spoilers}
-        />
-        <NavCard
-          side="next"
-          aspect={aspect}
-          card={nav.next}
-          fallback={t(getNavFallback(kind, 'next'))}
-          spoilers={spoilers}
-        />
-      </nav>
+      <ItemNav kind={kind} aspect={aspect} nav={nav} spoilers={spoilers} />
     )}
   </section>
 </div>

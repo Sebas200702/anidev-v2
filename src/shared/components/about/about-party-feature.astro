@@ -1,0 +1,36 @@
+---
+/**
+ * The AniParty block of the About page.
+ *
+ * @module shared/components/about/about-party-feature
+ */
+import AboutFeature from './about-feature.astro'
+import AboutPartyMock from './about-party-mock.astro'
+import { translator } from '@shared/i18n/translate'
+import type { AboutMockProps } from './types'
+
+interface Props {
+  anime: AboutMockProps['anime']
+}
+
+const t = translator(Astro.locals.locale)
+const { anime: partyAnime } = Astro.props
+---
+
+<AboutFeature
+  headingId="about-party-heading"
+  kicker="AniParty"
+  kanji="宴"
+  title={t('Watch together, in sync')}
+  text={t(
+    'Create a room and invite friends: playback and the queue stay in sync for everyone in it.'
+  )}
+  points={[
+    t('One play button for the whole room'),
+    t('A shared queue anyone can add to'),
+  ]}
+  href="/party"
+  cta={t('Open a room')}
+>
+  <AboutPartyMock anime={partyAnime} />
+</AboutFeature>
