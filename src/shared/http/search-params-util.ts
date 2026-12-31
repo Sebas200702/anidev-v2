@@ -12,10 +12,12 @@
 export const searchParamsToObject = (
   searchParams: URLSearchParams
 ): Record<string, string | string[]> => {
-  const result: Record<string, string | string[]> = {}
-  for (const key of new Set(searchParams.keys())) {
-    const values = searchParams.getAll(key)
-    result[key] = values.length > 1 ? values : values[0]
-  }
-  return result
+  // `fromEntries` defines own properties, so a `__proto__` param stays a key
+  // instead of replacing the object's prototype.
+  return Object.fromEntries(
+    [...new Set(searchParams.keys())].map((key) => {
+      const values = searchParams.getAll(key)
+      return [key, values.length > 1 ? values : values[0]]
+    })
+  )
 }
