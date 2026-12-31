@@ -9,26 +9,58 @@ import type { Doubt } from '@news/utils/news-doubts'
 import type { CandidateRef } from '@news/utils/story-candidates'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
+import { type CheckMarks, writeCheckMarks } from './check-marks'
 import { findCandidates, findKinship, linkMain } from './candidates'
-import { writeAsked, writeFactsMark } from './marks'
+import { writeFactsMark } from './marks'
 import { findPendingIds, findStory } from './queries'
+import { findDueDrafts, findUnwrittenMarks, settleDueDraft } from './recheck'
 import { countPublishedToday } from './settle'
-import type { Decide, ExistingArticle, FactsMark, GateOptions } from './types'
+import type {
+  Decide,
+  DueDraft,
+  ExistingArticle,
+  FactsMark,
+  GateOptions,
+} from './types'
 import { insertArticle, updateMachineDraft } from './writes'
 
 export const newsDraftRepository = {
   readStory: (storyId: number) =>
     wrapDb('[NEWS_STORY]', {}, () => findStory(storyId, NEWS_LANGUAGE)),
-  /** @param hosts - Outlets whose full articles are read */
-  pendingStoryIds: (limit: number, hosts: readonly string[] = []) =>
-    wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit, hosts)),
+  /**
+   * @param hosts - Outlets whose full articles are read
+   * @param skipped - Left out while they keep this mark
+   */
+  pendingStoryIds: (
+    limit: number,
+    hosts: readonly string[] = [],
+    skipped: readonly { id: number; mark: string }[] = []
+  ) =>
+    wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit, hosts, skipped)),
+  unwrittenMarks: (ids: number[]) =>
+    wrapDb('[NEWS_UNWRITTEN]', {}, () => findUnwrittenMarks(ids)),
+  /** @param storyId - Only of this story */
+  dueDrafts: (storyId?: number) =>
+    wrapDb('[NEWS_DUE]', {}, () => findDueDrafts(NEWS_LANGUAGE, storyId)),
+  settleDue: (
+    storyId: number,
+    article: DueDraft,
+    decide: Decide,
+    options: GateOptions
+  ) =>
+    wrapDb('[NEWS_DUE_SETTLE]', {}, () =>
+      settleDueDraft(storyId, article, decide, options)
+    ),
   readCandidates: (refs: CandidateRef[]) =>
     wrapDb('[NEWS_CANDIDATES]', {}, async () => ({
       found: await findCandidates(refs),
       kin: await findKinship(refs),
     })),
-  linkMain: (storyId: number, entry: CandidateRef) =>
-    wrapDb('[NEWS_LINK]', {}, () => linkMain(storyId, entry)),
+  linkMain: (...args: Parameters<typeof linkMain>) =>
+    wrapDb('[NEWS_LINK]', {}, () => linkMain(...args)),
+  /** The doubts after a reading of changed text. */
+  writeCheck: (marks: CheckMarks) =>
+    wrapDb('[NEWS_CHECK_MARKS]', {}, () => writeCheckMarks(marks)),
   publishedToday: () =>
     wrapDb('[NEWS_PUBLISHED_TODAY]', {}, () => countPublishedToday(db)),
   markFacts: (
@@ -40,8 +72,6 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_DRAFT_MARK]', {}, () =>
       writeFactsMark(articleId, mark, isChanged, deceased)
     ),
-  markAsked: (articleId: number) =>
-    wrapDb('[NEWS_DRAFT_ASKED]', {}, () => writeAsked(articleId)),
   insertDraft: (
     storyId: number,
     draft: NewsDraft,

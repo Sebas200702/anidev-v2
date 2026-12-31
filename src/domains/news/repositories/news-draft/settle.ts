@@ -10,9 +10,10 @@ import {
   shownSql,
   visibleLink,
 } from '@news/repositories/news-article'
+import { recordEvent } from '@news/repositories/news-event'
 import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { eq, sql } from 'drizzle-orm'
-import type { Decide, GateOptions } from './types'
+import type { Decide, GateOptions, SavedDraft } from './types'
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
@@ -47,19 +48,59 @@ const readEvidence = async (tx: Tx, storyId: number, shown: string) => {
   }
 }
 
-/** @returns Whether the article is now public. */
+/** A reading is kept when a reader answered; its pages, whenever read. */
+const record = async (
+  tx: Tx,
+  articleId: number,
+  kind: 'written' | 'rewritten' | null,
+  { record: told = {} }: GateOptions,
+  details: { would_publish: boolean },
+  isPublished: boolean
+) => {
+  const { editorId, models, evidence } = told
+  const isRead = !!evidence?.sentences.length
+  const kept = { ...details, ...(evidence && { evidence }) }
+  if (kind) {
+    await recordEvent(tx, {
+      articleId,
+      kind,
+      editorId,
+      hasText: true,
+      details: { ...(isRead ? details : kept), ...(models && { models }) },
+    })
+  }
+  if (isRead) {
+    await recordEvent(tx, {
+      articleId,
+      kind: 'read',
+      details: { ...kept, ...(models && { models }) },
+    })
+  }
+  if (isPublished) await recordEvent(tx, { articleId, kind: 'published' })
+}
+
+/** @returns Whether the article is now public. Nothing else ends it here. */
 export const settle = async (
   tx: Tx,
   { articleId, storyId }: { articleId: number; storyId: number },
   decide: Decide,
-  { canPublish, shown, mark }: GateOptions
-): Promise<boolean> => {
-  const doubts = decide(await readEvidence(tx, storyId, shown))
+  options: GateOptions,
+  kind: 'written' | 'rewritten' | null = null
+): Promise<Pick<SavedDraft, 'isPublished'>> => {
+  const { canPublish, shown, mark, checkFlags, notes = [], dry } = options
+  const seen = await readEvidence(tx, storyId, shown)
+  const doubts = decide(seen)
+  // Without a dry decision the system is taken to refuse it.
+  const details = { would_publish: !!dry && dry(seen).length === 0 }
   const isPublished = canPublish && doubts.length === 0
   await tx
     .update(newsArticle)
     .set({
-      doubts: mark ? [...doubts, { code: 'read-from', ...mark }] : doubts,
+      // With the sources and links it was written from, for a later judgment.
+      doubts: mark
+        ? [...doubts, ...notes, { code: 'read-from', ...mark, shown }]
+        : [...doubts, ...notes],
+      ...(checkFlags && { checkFlags }),
       ...(isPublished && {
         status: 'published' as const,
         publishedAt: sql`coalesce(${newsArticle.publishedAt}, now())`,
@@ -69,5 +110,6 @@ export const settle = async (
       }),
     })
     .where(eq(newsArticle.id, articleId))
-  return isPublished
+  await record(tx, articleId, kind, options, details, isPublished)
+  return { isPublished }
 }

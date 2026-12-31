@@ -164,3 +164,51 @@ describe('the candidates of a story', () => {
     expect(chooseCandidate(news('ending'), [], [], [])).toBeNull()
   })
 })
+
+describe('the work named behind its owner', () => {
+  const show = (id: number, title: string, titles: string[] = []) =>
+    entry({ type: 'anime', id, title, titles, format: 'TV' })
+  const work = (name: string) => ({
+    events: ['premiere' as const],
+    medium: null,
+    work: name,
+  })
+  const studio = show(2, 'Kyoto Animation: Ajisai-hen')
+  const ruri = show(1, 'Ruri Dragon')
+
+  it('is that entry, whatever spaces and case', () => {
+    const pool = [studio, ruri]
+    expect(
+      chooseCandidate(work("Kyoto Animation's RuriDragon"), pool, pool, [])
+    ).toEqual({ entry: { type: 'anime', id: 1 } })
+  })
+
+  it('counts a synonym', () => {
+    const pool = [studio, show(3, 'Other', ['Ruri-Dragon'])]
+    expect(
+      chooseCandidate(work("Studio X's RuriDragon"), pool, pool, [])
+    ).toEqual({ entry: { type: 'anime', id: 3 } })
+  })
+
+  it('is nobody when two entries have the name', () => {
+    const pool = [studio, ruri, show(4, 'RuriDragon')]
+    expect(
+      chooseCandidate(work("Kyoto Animation's RuriDragon"), pool, pool, [])
+    ).toHaveProperty('unclear')
+  })
+
+  it('is never the one of the studio name', () => {
+    const pool = [studio, show(5, 'Kyoto Animation: Megane-hen')]
+    expect(
+      chooseCandidate(work("Kyoto Animation's Unknown"), pool, pool, [])
+    ).toHaveProperty('unclear')
+  })
+
+  it('keeps a possessive that is part of the title', () => {
+    const jojo = show(6, "JoJo's Bizarre Adventure")
+    const pool = [show(7, 'Bizarre Adventure'), jojo]
+    expect(
+      chooseCandidate(work("JoJo's Bizarre Adventure"), pool, pool, [])
+    ).toEqual({ entry: { type: 'anime', id: 6 } })
+  })
+})

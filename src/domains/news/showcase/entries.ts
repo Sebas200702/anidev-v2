@@ -11,7 +11,12 @@ import ArticleSources from '@news/components/article-sources/article-sources.ast
 import NewsAgo from '@news/components/news-ago/news-ago.astro'
 import NewsCard from '@news/components/news-card/news-card.astro'
 import NewsMeta from '@news/components/news-meta/news-meta.astro'
-import { articleFixture, storyFixture, subjectFixture } from './fixtures'
+import {
+  articleFixture,
+  sectionsFixture,
+  storyFixture,
+  subjectFixture,
+} from './fixtures'
 import { newsListEntries } from './entries-list'
 
 const owner = 'news'
@@ -74,8 +79,9 @@ export const newsShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'Typed blocks as text, with images and trailer.',
     component: ArticleBody,
     fixture: {
-      body: articleFixture.body,
+      body: [...articleFixture.body, { type: 'catalog', section: 'cast' }],
       images: [],
+      sections: sectionsFixture,
       subjectName: subjectFixture.name,
     },
     controls: [{ name: 'body', label: 'Blocks', kind: 'json' }],

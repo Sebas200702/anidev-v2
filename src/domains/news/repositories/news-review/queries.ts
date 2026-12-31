@@ -24,7 +24,8 @@ export const findArticle = async (id: number): Promise<ReviewArticle | null> =>
       s.type, a.language, a.status, a.composed_by AS "composedBy",
       a.model_name AS "modelName", a.slug, a.title, a.standfirst, a.body,
       a.check_flags AS "checkFlags", a.doubts, a.published_at::text AS "publishedAt",
-      a.approved_at::text AS "approvedAt", a.created_at::text AS "createdAt", a.updated_at::text AS "updatedAt"
+      a.approved_at::text AS "approvedAt", a.created_at::text AS "createdAt", a.updated_at::text AS "updatedAt",
+      md5(a.doubts::text || a.check_flags::text) AS marked
     FROM news_article a JOIN news_story s ON s.id = a.story_id
     WHERE a.id = ${id}`)
   )[0] ?? null
@@ -49,23 +50,23 @@ export const findSignals = (storyId: number) =>
 export const findAdultLink = async (storyId: number): Promise<boolean> =>
   (await rows(adultLinkSql(storyId))).length > 0
 
-/** A draft left without facts: kept apart, and only for a few days. */
+/** A draft left without facts: kept apart. */
 const THIN = sql`doubts @> '[{"code":"no-facts"}]'::jsonb`
-const THIN_DAYS = sql`interval '3 days'`
+/** Something in it is still to be looked at. */
+const HAS_DOUBT = sql`EXISTS (SELECT 1 FROM jsonb_array_elements(doubts) d
+  WHERE d->>'code' NOT IN ('auto-off', 'daily-limit', 'checked', 'read-from'))`
 
 const draftIds = async (where: SQL, limit: number): Promise<number[]> =>
   (
     await rows<{ id: number }>(sql`SELECT id FROM news_article
       WHERE status = 'draft' AND ${where}
-      ORDER BY created_at DESC, id DESC LIMIT ${limit}`)
+      ORDER BY ${HAS_DOUBT}, created_at DESC, id DESC LIMIT ${limit}`)
   ).map((row) => row.id)
 
 export const findDraftIds = (limit: number) =>
   draftIds(sql`NOT (${THIN})`, limit)
 
-/** Older ones leave the queue; the row stays. */
-export const findThinIds = (limit: number) =>
-  draftIds(sql`${THIN} AND created_at > now() - ${THIN_DAYS}`, limit)
+export const findThinIds = (limit: number) => draftIds(THIN, limit)
 
 export const findPublished = (limit: number) =>
   rows<PublishedArticle>(sql`SELECT id, slug, title,

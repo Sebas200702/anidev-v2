@@ -127,7 +127,9 @@ describe('provider failures', () => {
       behaviours.set(id, httpError(503))
     }
     expect(await run()).toMatchObject({ error: { reason: 'failed' } })
-    expect(calls).toEqual(['groq', 'cloudflare', 'openrouter'])
+    // Cloudflare has three text models.
+    const cloudflare = Array.from({ length: 3 }, () => 'cloudflare')
+    expect(calls).toEqual(['groq', ...cloudflare, 'openrouter'])
     calls.length = 0
     expect(await run()).toMatchObject({ error: { reason: 'exhausted' } })
     expect(calls).toEqual([])

@@ -7,10 +7,17 @@ vi.mock('@news/repositories/news-review', async () => ({
 vi.mock('@news/services/news-artwork', async () => ({
   newsArtworkService: {
     options: (await import('./service-support')).images,
+    context: async () => null,
   },
 }))
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
+}))
+vi.mock('@news/services/review/source-check', () => ({
+  checkSources: async () => ({ changed: [], unchecked: [] }),
+}))
+vi.mock('@news/services/review-alerts/candidates', () => ({
+  loadCandidates: async () => [],
 }))
 vi.mock('@news/services/public-change/service', async () => ({
   newsPublicChange: (await import('./service-support')).changed,

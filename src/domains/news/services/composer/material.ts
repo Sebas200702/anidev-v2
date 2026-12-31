@@ -62,7 +62,7 @@ export const loadMaterial = async (
       // Context only for the main work, not for a doubtful match.
       const context =
         data && link.isMain && isUsableLink(link)
-          ? await storyContext(link)
+          ? await storyContext(link, story.signals)
           : null
       return { ...link, data, context }
     })

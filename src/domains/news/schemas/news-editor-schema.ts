@@ -27,7 +27,9 @@ export const newsContentSchema = z.strictObject({
     .strictObject({ type: z.enum(NEWS_ENTITY_TYPES), id: int32IdSchema })
     .nullable(),
   opening: int32IdSchema.nullable(),
-  inline: z.array(int32IdSchema).max(2),
+  inline: z.array(int32IdSchema).max(4),
+  /** Indexes of the `catalog` blocks to take out. */
+  removed: z.array(z.number().int().min(0).max(200)).max(5).optional(),
   version,
   confirmWarnings: z.boolean().optional(),
 })
@@ -48,6 +50,11 @@ export const newsPublishSchema = z.strictObject({
   /** Fingerprint of the sources and links on screen. */
   shown: z.string().regex(/^[0-9a-f]{32}$/),
   confirmWarnings: z.boolean().optional(),
+  /** The digest of the open alerts the editor said yes to. */
+  acknowledged: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
 })
 const action = <A extends string, B extends z.ZodType>(name: A, body: B) =>
   z.object({
@@ -61,6 +68,7 @@ export const newsActionRequestSchema = z.union([
   action('unpublish', versionOnly),
   action('discard', versionOnly),
   action('restore', versionOnly),
+  action('check', versionOnly),
   action(
     'rewrite',
     z.strictObject({ version, overwrite: z.boolean().optional() })

@@ -4,6 +4,7 @@ import { vi } from 'vitest'
 export const repo = {
   readArticle: vi.fn(),
   readLinks: vi.fn(),
+  readSignals: vi.fn(),
   hasAdultLink: vi.fn(),
   write: vi.fn(),
   transition: vi.fn(),
@@ -31,6 +32,7 @@ export const article = {
   publishedAt: null,
   approvedAt: null,
   updatedAt: 'v1',
+  type: 'trailer',
 }
 
 export const input = {
@@ -58,6 +60,7 @@ export const resetMocks = () => {
   vi.clearAllMocks()
   repo.readArticle.mockResolvedValue(article)
   repo.readLinks.mockResolvedValue([link])
+  repo.readSignals.mockResolvedValue([])
   repo.hasAdultLink.mockResolvedValue(false)
   repo.write.mockResolvedValue({ id: 7, slug: 'title' })
   repo.transition.mockResolvedValue({ id: 7, slug: 'title' })

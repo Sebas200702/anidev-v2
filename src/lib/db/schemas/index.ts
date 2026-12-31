@@ -88,6 +88,7 @@ export { producerMedia } from './producer-media'
 export { magazine } from './magazine'
 export { magazineMedia } from './magazine-media'
 export { newsArticle } from './news-article'
+export { newsArticleEvent } from './news-article-event'
 export { newsSignal } from './news-signal'
 export {
   newsStory,

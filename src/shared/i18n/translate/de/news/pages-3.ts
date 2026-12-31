@@ -8,6 +8,7 @@ export const PAGES_3_DE: Record<string, string> = {
   'Opening image': 'Aufmacherbild',
   'Between paragraphs, up to two': 'Zwischen den Absätzen, höchstens zwei',
   'No image': 'Kein Bild',
+  'Anime, manga or person': 'Anime, Manga oder Person',
   'Link a catalog entry': 'Katalogeintrag verknüpfen',
   'This story links no catalog entry.':
     'Diese Meldung ist mit keinem Katalogeintrag verknüpft.',

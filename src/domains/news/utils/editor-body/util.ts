@@ -29,6 +29,7 @@ export const buildBody = (
   const written = new Map(content.blocks.map((b) => [b.from, b.text]))
   const body = stored.flatMap((block, index): NewsBlock[] => {
     if (block.type === 'artwork') return []
+    if (block.type === 'catalog' && content.removed?.includes(index)) return []
     if (!isText(block)) return [block]
     const text = written.get(index)
     if (!text) return []

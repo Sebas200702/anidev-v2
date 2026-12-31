@@ -51,8 +51,8 @@ export const insertArticle = (
       .returning({ id: newsArticle.id, slug: newsArticle.slug })
     if (!saved) return null
     const ids = { articleId: saved.id, storyId }
-    const isPublished = await settle(tx, ids, decide, options)
-    return { ...saved, isPublished }
+    const settled = await settle(tx, ids, decide, options, 'written')
+    return { ...saved, ...settled }
   })
 
 /** An editor's own choices survive a rewrite. */
@@ -103,11 +103,6 @@ export const updateMachineDraft = (
           inArray(newsArticle.composedBy, ['model', 'template']),
           isNull(newsArticle.approvedAt),
         ]
-    // Equal dates say no person ever saved it; an automatic write keeps them.
-    const { isAutomatic } = options
-    if (isAutomatic) {
-      untouched.push(eq(newsArticle.createdAt, newsArticle.updatedAt))
-    }
     const [saved] = await tx
       .update(newsArticle)
       .set({
@@ -115,7 +110,6 @@ export const updateMachineDraft = (
         body,
         slug,
         updatedAt: sql`now()`,
-        ...(isAutomatic && { createdAt: sql`now()` }),
       })
       .where(
         and(
@@ -128,6 +122,6 @@ export const updateMachineDraft = (
       .returning({ id: newsArticle.id, slug: newsArticle.slug })
     if (!saved) return null
     const ids = { articleId: saved.id, storyId }
-    const isPublished = await settle(tx, ids, decide, options)
-    return { ...saved, isPublished }
+    const settled = await settle(tx, ids, decide, options, 'rewritten')
+    return { ...saved, ...settled }
   })

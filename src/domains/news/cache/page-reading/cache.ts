@@ -1,6 +1,6 @@
 /**
- * What a model read on the pages of a story, so no page is read twice and a
- * failure is not repeated every round. Outlives the worker.
+ * The failures of the pages of a story, so none is repeated every round.
+ * Outlives the worker.
  *
  * @module domains/news/cache/page-reading/cache
  */
@@ -9,8 +9,8 @@ import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 import type { PageReading } from './types'
 
-/** Raise it with the reader's prompt: every page may be read again, once. */
-const READER_VERSION = 'r1'
+/** Raise it when what is kept changes: old entries are then ignored. */
+const READER_VERSION = 'r2'
 const TTL_S = 30 * 86_400
 
 /** By code unit, never by locale: the order is part of the key. */

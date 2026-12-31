@@ -1,6 +1,6 @@
 ---
 /**
- * ArtPicker — the opening image and up to two between paragraphs, from the
+ * ArtPicker — the opening image and up to four between paragraphs, from the
  * linked entry's catalog artwork only.
  *
  * @module domains/news/components/review-pickers/art-picker
@@ -15,15 +15,21 @@ interface Props {
 }
 
 const t = translator(Astro.locals.locale)
-const { images, opening, inline } = (Astro.props as Props).selected
+const { images, opening, inline, artEntry } = (Astro.props as Props).selected
 const chosen = new Set(inline.map((image) => image.id))
 const GROUPS = [
   ['opening', 'radio', 'Opening image'],
-  ['inline', 'checkbox', 'Between paragraphs, up to two'],
+  ['inline', 'checkbox', 'Between paragraphs, up to four'],
 ] as const
 ---
 
-<div id="review-art" popover aria-label={t('Choose images')} class={POPOVER}>
+<div
+  id="review-art"
+  data-art-entry={artEntry}
+  popover
+  aria-label={t('Choose images')}
+  class={POPOVER}
+>
   <p data-art-later hidden class="mb-3 text-sm">
     {t('The entry changed. Save first, then choose its images.')}
   </p>
@@ -57,7 +63,7 @@ const GROUPS = [
                 value={image.id}
                 data-url={image.url}
                 checked={isOn}
-                disabled={name === 'inline' && !isOn && chosen.size >= 2}
+                disabled={name === 'inline' && !isOn && chosen.size >= 4}
                 class="sr-only"
               />
               <Picture

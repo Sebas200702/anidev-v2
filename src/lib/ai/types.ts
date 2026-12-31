@@ -93,8 +93,10 @@ export type AiResult<T> =
       output: T
       provider: string
       model: string
-      /** Provider calls made, this one included. */
+      /** Models tried, this one included. */
       attempts: number
+      /** Requests sent by all of them: one with tools sends several. */
+      requests: number
       usage: AiUsage
       latencyMs: number
     }

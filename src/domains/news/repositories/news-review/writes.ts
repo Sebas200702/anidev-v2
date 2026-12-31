@@ -5,56 +5,32 @@
  */
 import { db } from '@db/client'
 import { newsArticle } from '@db/schemas/news-article'
-import { newsStoryEntity } from '@db/schemas/news-story'
 import { shownSql } from '@news/repositories/news-article'
+import { recordEvent } from '@news/repositories/news-event'
 import { and, eq, sql } from 'drizzle-orm'
+import { chooseLink, type Tx } from './link'
 import type { ArticleStatus, ReviewWrite } from './types'
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 const sameVersion = (id: number, version: string) =>
   and(eq(newsArticle.id, id), sql`${newsArticle.updatedAt}::text = ${version}`)
 
 const saved = { id: newsArticle.id, slug: newsArticle.slug }
 
-/**
- * Only links at 0.9 or more are public. The chosen one becomes certain and
- * main; "no entry" lowers all of them, keeping the rows as candidates.
- */
-const chooseLink = async (
-  tx: Tx,
-  storyId: number,
-  { entry }: NonNullable<ReviewWrite['link']>
-) => {
-  const ofStory = eq(newsStoryEntity.storyId, storyId)
-  if (!entry) {
-    await tx
-      .update(newsStoryEntity)
-      .set({
-        isMain: false,
-        confidence: sql`LEAST(${newsStoryEntity.confidence}, 0.5)`,
-      })
-      .where(ofStory)
-    return
-  }
-  await tx.update(newsStoryEntity).set({ isMain: false }).where(ofStory)
-  await tx
-    .update(newsStoryEntity)
-    .set({ isMain: true, confidence: 1 })
-    .where(
-      and(
-        ofStory,
-        eq(newsStoryEntity.entityType, entry.type),
-        eq(newsStoryEntity.entityId, entry.id)
-      )
-    )
+const textOf = async (tx: Tx, id: number) => {
+  const found = await tx.execute(sql`SELECT md5(json_build_array(title,
+    standfirst, body)::text) AS text FROM news_article WHERE id = ${id}`)
+  return (found.rows[0] as { text: string } | undefined)?.text
 }
 
 /**
  * Locks the story before its article, the order the scraper uses, so no
  * source or link lands between this comparison and the commit.
  */
-const isStillShown = async (tx: Tx, id: number, shown: string) => {
+const isStillShown = async (
+  tx: Tx,
+  id: number,
+  { shown, marked }: NonNullable<ReviewWrite['publish']>
+) => {
   const [article] = await tx
     .select({ storyId: newsArticle.storyId })
     .from(newsArticle)
@@ -65,7 +41,12 @@ const isStillShown = async (tx: Tx, id: number, shown: string) => {
     sql`SELECT 1 FROM news_story WHERE id = ${storyId} FOR UPDATE`
   )
   const found = await tx.execute(shownSql(storyId))
-  return (found.rows[0] as { shown: string }).shown === shown
+  if ((found.rows[0] as { shown: string }).shown !== shown) return false
+  if (!marked) return true
+  // A reading may have changed the alerts that were agreed to.
+  const now = await tx.execute(sql`SELECT md5(doubts::text || check_flags::text)
+    AS marked FROM news_article WHERE id = ${id}`)
+  return (now.rows[0] as { marked: string }).marked === marked
 }
 
 /**
@@ -80,11 +61,14 @@ export const writeArticle = ({
   values,
   link,
   publish,
+  editorId,
 }: ReviewWrite) =>
   db.transaction(async (tx) => {
-    if (publish && !(await isStillShown(tx, id, publish.shown))) {
+    if (publish && !(await isStillShown(tx, id, publish))) {
       return 'changed' as const
     }
+    // Before the write: whether the text is another one.
+    const before = values && (await textOf(tx, id))
     const [row] = await tx
       .update(newsArticle)
       .set({
@@ -102,19 +86,37 @@ export const writeArticle = ({
       .returning({ ...saved, storyId: newsArticle.storyId })
     if (!row) return null
     if (link) await chooseLink(tx, row.storyId, link)
+    await recordEvent(tx, {
+      articleId: row.id,
+      kind: publish ? 'published' : 'edited',
+      editorId: publish ? publish.approvedBy : editorId,
+      isPerson: true,
+      hasText: !!before && before !== (await textOf(tx, id)),
+      details: publish?.details,
+    })
     return { id: row.id, slug: row.slug }
   })
 
-export const moveArticle = async (
+const MOVED = (from: ArticleStatus, to: ArticleStatus) => {
+  if (to === 'discarded') return 'discarded' as const
+  return from === 'discarded' ? ('restored' as const) : ('unpublished' as const)
+}
+
+export const moveArticle = (
   id: number,
   version: string,
   from: ArticleStatus,
-  to: ArticleStatus
-) => {
-  const [row] = await db
-    .update(newsArticle)
-    .set({ status: to, updatedAt: sql`now()` })
-    .where(and(sameVersion(id, version), eq(newsArticle.status, from)))
-    .returning({ ...saved, version: sql<string>`updated_at::text` })
-  return row ?? null
-}
+  to: ArticleStatus,
+  editorId?: string
+) =>
+  db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(newsArticle)
+      .set({ status: to, updatedAt: sql`now()` })
+      .where(and(sameVersion(id, version), eq(newsArticle.status, from)))
+      .returning({ ...saved, version: sql<string>`updated_at::text` })
+    if (!row) return null
+    const kind = MOVED(from, to)
+    await recordEvent(tx, { articleId: id, kind, editorId, isPerson: true })
+    return row
+  })

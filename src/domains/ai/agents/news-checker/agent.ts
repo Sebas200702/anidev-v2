@@ -1,6 +1,6 @@
 /**
- * A second reading of a news draft against its source pages, by the private
- * provider that did not read them first, nor wrote the draft.
+ * A reading of a news draft against its source pages, by a model of another
+ * family than its author, its editor and the other reader.
  *
  * @module domains/ai/agents/news-checker/agent
  */
@@ -8,34 +8,49 @@ import type { AiResult } from '@lib/ai'
 import { AiError } from '@lib/ai/errors'
 import { lineBlock } from '@ai/tools/line-block'
 import { runLines } from '@ai/agents/news-writer/lines'
-import { TRAINING_PROVIDERS } from '@ai/agents/news-reader/private-providers'
+import {
+  CHECKING_SHARE,
+  modelsOf,
+  nextTurn,
+  turnAfter,
+} from '@ai/agents/news-reader'
 import type { z } from 'zod'
 import { familyOf, relativesOf } from './family'
 import { NEWS_CHECKER_INSTRUCTIONS } from './prompt'
 import { newsCheckerInputSchema, newsCheckerOutputSchema } from './schema'
 import type { NewsCheckerInput, NewsReadingResult } from './types'
 
-const BUDGET_MS = 60_000
-
+/** Requesty needs all of it for one answer. */
+const TIMEOUT_MS = 60_000
 /** The source pages again, not the list of claims, then the article. */
 const checkerPrompt = ({
   sources,
   catalog,
   sentences,
+  asked,
 }: z.output<typeof newsCheckerInputSchema>) =>
   [
-    lineBlock('sources', [...sources, ...catalog.map((text) => `C ${text}`)]),
+    lineBlock('sources', [
+      ...sources,
+      ...catalog.map((text, index) => `C${index + 1} ${text}`),
+    ]),
     lineBlock(
       'article',
       sentences.map((text, index) => `A${index + 1} ${text}`)
     ),
+    `Answer for: ${asked.join(', ')}`,
   ].join('\n')
 
-/** Who must not check: each would repeat its own mistakes. */
+/** Who wrote or edited never checks: it would repeat its own mistakes. */
 export interface Authors {
-  readerProvider: string
   writerProvider: string
   writerModel: string
+  /** Models that reworded sentences of it. */
+  editorModels?: readonly string[]
+  /** The model that read it first; this run is then the second one. */
+  firstReader?: string
+  /** Requests the article has left. */
+  maxAttempts?: number
 }
 
 /**
@@ -43,7 +58,6 @@ export interface Authors {
  * @example
  * ```typescript
  * const result = await checkNewsArticle(input, {
- *   readerProvider: 'groq',
  *   writerProvider: 'gemini',
  *   writerModel: 'gemini-3.5-flash-lite',
  * })
@@ -51,18 +65,23 @@ export interface Authors {
  */
 export const checkNewsArticle = async (
   input: NewsCheckerInput,
-  { readerProvider, writerProvider, writerModel }: Authors
+  { writerModel, editorModels = [], firstReader, maxAttempts }: Authors
 ): Promise<AiResult<NewsReadingResult>> => {
   // A writer behind a router could be any model: nobody can be told apart.
-  if (!familyOf(writerModel)) {
+  const hands = [
+    writerModel,
+    ...editorModels,
+    ...(firstReader === undefined ? [] : [firstReader]),
+  ]
+  if (!hands.every(familyOf)) {
     return { ok: false, error: new AiError('no-provider') }
   }
-  const exclude = [
-    ...TRAINING_PROVIDERS,
-    readerProvider,
-    writerProvider,
-    ...relativesOf(writerModel),
-  ]
+  const without = hands.flatMap(relativesOf)
+  const turn =
+    firstReader === undefined
+      ? await nextTurn('reader')
+      : turnAfter('reader', firstReader, without)
+  const models = modelsOf('reader', turn, without)
   return runLines(
     {
       name: 'news-checker',
@@ -70,11 +89,16 @@ export const checkNewsArticle = async (
       inputSchema: newsCheckerInputSchema,
       outputSchema: newsCheckerOutputSchema,
       render: checkerPrompt,
-      models: { exclude },
-      timeoutMs: 40_000,
-      maxOutputTokens: 700,
+      models,
+      maxQuotaShare: CHECKING_SHARE,
+      // Reasoning ate the whole ceiling of two readers: nothing was answered.
+      isDirect: true,
+      timeoutMs: TIMEOUT_MS,
+      // An answer takes some 40, and up to 80 with the words it lacks.
+      maxOutputTokens: 400 + 80 * input.asked.length,
     },
     input,
-    { budgetMs: BUDGET_MS }
+    // Each one of the list gets its turn, Requesty's whole minute included.
+    { budgetMs: models.prefer.length * TIMEOUT_MS, maxAttempts }
   )
 }

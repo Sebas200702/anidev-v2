@@ -6,6 +6,7 @@
  */
 import { clientText } from '@shared/i18n/translate/client'
 import { navigate } from 'astro:transitions/client'
+import { searchEntries } from '@news/components/review-pickers/entry-search'
 import { type Action, run } from './actions'
 import { mayLeave, setDirty, state } from './dirty'
 import { focus } from './go'
@@ -22,10 +23,11 @@ const click = async (target: HTMLFormElement, button: HTMLButtonElement) => {
   const wasDirty = state.isDirty
   button.disabled = true
   // The page that follows a success must not be stopped by the question.
-  state.isDirty = false
+  // A check blocks no edit, so it leaves what is typed as it is.
+  if (action !== 'check') state.isDirty = false
   const isDone = await run(target, action as Action, button, wasDirty)
   if (isDone) return
-  state.isDirty = wasDirty
+  if (action !== 'check') state.isDirty = wasDirty
   button.disabled = false
 }
 
@@ -35,7 +37,12 @@ const bind = () => {
   target.dataset.bound = 'true'
   setDirty(target, false)
   target.addEventListener('submit', (event) => event.preventDefault())
-  target.addEventListener('input', () => setDirty(target, true))
+  target.addEventListener('input', (event) => {
+    const field = event.target as HTMLInputElement
+    // Looking something up changes nothing of the article.
+    if (field.type === 'search') searchEntries(field)
+    else setDirty(target, true)
+  })
   target.addEventListener('change', (event) => {
     onPick(target, event.target as HTMLInputElement)
   })

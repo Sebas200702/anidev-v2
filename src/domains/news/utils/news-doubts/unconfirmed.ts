@@ -8,9 +8,12 @@ import type { Doubt, GateInput } from './types'
 
 export const unconfirmed = (
   { isConfirmed, why, terms }: GateInput['main'],
-  texts: string[]
+  texts: string[],
+  isTitleFound = false
 ): Doubt[] => {
   if (isConfirmed) return []
+  // It still waits for a person, with nothing of its own to correct.
+  if (isTitleFound) return [{ code: 'unconfirmed', kind: 'found' }]
   const sentences = sentencesOf(texts)
   const quote = terms
     .map((term) =>

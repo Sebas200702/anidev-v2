@@ -13,10 +13,17 @@ vi.mock('@news/repositories/news-review', async () => ({
 vi.mock('@news/services/news-artwork', async () => ({
   newsArtworkService: {
     options: (await import('./service-support')).images,
+    context: async () => null,
   },
 }))
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
+}))
+vi.mock('@news/services/review/source-check', () => ({
+  checkSources: async () => ({ changed: [], unchecked: [] }),
+}))
+vi.mock('@news/services/review-alerts/candidates', () => ({
+  loadCandidates: async () => [],
 }))
 vi.mock('@news/services/public-change/service', async () => ({
   newsPublicChange: (await import('./service-support')).changed,
@@ -33,9 +40,9 @@ describe('status changes', () => {
     ['unpublish', 'published', 'draft'],
   ] as const)('%s moves %s to %s', async (action, from, to) => {
     repo.readArticle.mockResolvedValue({ ...article, status: from })
-    const result = await reviewService[action](7, 'v1')
+    const result = await reviewService[action](7, 'v1', 'ed-1')
     expect(result.ok).toBe(true)
-    expect(repo.transition).toHaveBeenCalledWith(7, 'v1', from, to)
+    expect(repo.transition).toHaveBeenCalledWith(7, 'v1', from, to, 'ed-1')
     expect(changed).toHaveBeenCalledTimes(action === 'unpublish' ? 1 : 0)
   })
 

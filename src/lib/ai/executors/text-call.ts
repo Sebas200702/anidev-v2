@@ -26,7 +26,11 @@ export const callText = async <T>(
     // A hidden retry would spend quota the ledger never saw.
     maxRetries: 0,
   }
-  const providerOptions = providerOptionsOf(target)
+  // The adapter copies the keys of the provider's own options into the body.
+  const providerOptions = {
+    ...providerOptionsOf(target),
+    ...(task.direct && target.direct && { [target.provider]: target.direct }),
+  }
   try {
     if (target.structuredOutput === 'schema') {
       const result = await generateText({

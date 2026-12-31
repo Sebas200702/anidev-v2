@@ -28,5 +28,25 @@ export const cloudflare: ProviderDefinition = {
       reasoningTokens: 2048,
       minTimeMs: 15_000,
     },
+    // After Gemma, so no agent gets it first unless it asks for it by id.
+    {
+      id: '@cf/mistralai/mistral-small-3.1-24b-instruct',
+      modality: 'text',
+      tools: true,
+      structuredOutput: 'prompt',
+      // Pricing page, read on 2026-12-28. It does not reason.
+      rates: { neurons: { inputTokens: 31_876, outputTokens: 50_488 } },
+    },
+    // Last, for the same reason.
+    {
+      id: '@cf/openai/gpt-oss-120b',
+      modality: 'text',
+      tools: true,
+      // Pricing page, read on 2026-12-28.
+      rates: { neurons: { inputTokens: 31_818, outputTokens: 68_182 } },
+      structuredOutput: 'schema',
+      reasoningEffort: 'low',
+      reasoningTokens: 1024,
+    },
   ],
 }

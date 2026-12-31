@@ -10,8 +10,10 @@ import { cleanText } from '@ai/tools/clean-text'
 import { givesOrders, inLatin } from '@news/utils/model-orders'
 import { visibleLines } from './lines'
 
-/** About 900 tokens for all the pages of a story. */
-const MAX_CHARS = 3600
+/** About 1,800 tokens for all the pages of a story, their line marks too. */
+const MAX_CHARS = 7200
+/** `P12 ` and the line break. */
+const MARK = 5
 const MAX_PARAGRAPH = 700
 const MAX_TITLE = 200
 
@@ -20,11 +22,18 @@ const BOILERPLATE =
 const VERB =
   /\b(?:announc|reveal|confirm|unveil|launch|premier|debut|releas|perform|join|star|direct|stream|end|delay|anunci|estren|revel|confirm)\w*/i
 const NAME = /\p{Lu}[\p{L}'-]+ \p{Lu}[\p{L}'-]+/u
+/** `Music: Zuzu` */
+const CREDIT = /^\p{Lu}[\p{L} ,&/'()-]{1,60}: \S/u
+/** What this announces is what the news is about. */
+const OF_STORY = /\b(?:story|synopsis|plot|premise|describes?)\b.*:$/i
 /** A paragraph without any of these tells no fact. */
 const tellsSomething = (text: string) =>
   // A paragraph that opens as speech is a comment, not the news.
   !text.startsWith('"') &&
-  (/[\d"「『《]/.test(text) || NAME.test(text) || VERB.test(text))
+  (/[\d"「『《]/.test(text) ||
+    NAME.test(text) ||
+    VERB.test(text) ||
+    CREDIT.test(text))
 
 /** One line, normalised; `|` is the mark between fields of an answer. */
 export const plainText = (text: string, max: number): string =>
@@ -73,8 +82,9 @@ export const toSourcePage = (
   const paragraphs = found.filter((text, index) => {
     const isOrder = orders[index] || halves[index] || halves[index - 1]
     // The headline and the lead hold the news, whatever their words.
-    if (isOrder || (index > 1 && !tellsSomething(text))) return false
-    left -= text.length
+    const isTold = tellsSomething(text) || OF_STORY.test(found[index - 1] ?? '')
+    if (isOrder || (index > 1 && !isTold)) return false
+    left -= text.length + MARK
     return left >= 0
   })
   return {

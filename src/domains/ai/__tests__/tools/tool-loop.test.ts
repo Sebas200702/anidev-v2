@@ -35,6 +35,8 @@ describe('an agent with tools', () => {
       ok: true,
       output: { title: 'ok' },
       attempts: 1,
+      // One model, two requests to its provider.
+      requests: 2,
       usage: { inputTokens: 110, outputTokens: 55 },
     })
     expect(service).toHaveBeenCalledWith({ id: 1 })

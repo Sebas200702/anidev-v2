@@ -40,6 +40,16 @@ export const newsArticleRepository = {
     return rows[0]?.total ?? 0
   },
 
+  /** What the sources of one article report, for its catalog lists. */
+  async findSignalFacts(id: number): Promise<unknown[]> {
+    const rows = await run<{ facts: unknown }>(
+      '[NEWS_SIGNAL_FACTS]',
+      sql`SELECT g.facts FROM news_signal g
+        JOIN news_article a ON a.story_id = g.story_id WHERE a.id = ${id}`
+    )
+    return rows.map((row) => row.facts)
+  },
+
   async findPublishedById(id: number): Promise<NewsArticleRow | null> {
     const rows = await run<NewsArticleRow>(
       '[NEWS_DETAIL]',

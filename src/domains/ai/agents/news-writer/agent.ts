@@ -5,28 +5,29 @@
  */
 import type { AiResult, RunOptions } from '@lib/ai'
 import type { z } from 'zod'
-import { PROVIDERS } from '@lib/ai/providers/entries'
 import { factBlock, runLines } from './lines'
+import { plainAnswer } from './plain-typography'
 import { NEWS_WRITER_INSTRUCTIONS } from './prompt'
 import { newsArticleSchema, newsWriterInputSchema } from './schema'
 import type { NewsArticle, NewsWriterInput } from './types'
 
 /** Writing happens in the background: nobody waits on a page. */
-const BUDGET_MS = 45_000
-
-/** Best Spanish of the live trial of 2026-12-26, and quick. */
-const FIRST = 'gemini'
+const BUDGET_MS = 60_000
 
 /**
- * Two writers, the second a quick one: each slow provider after them cost up
- * to 25 s and 7,000 reserved tokens, and the plain template needs no model.
+ * No page text is sent here, so any provider may write. The best Spanish of the
+ * trial of 2026-12-26 first, then the quick ones; a failed one rotates.
  */
-export const writersWith = (fallback: string) => ({
-  prefer: [FIRST, fallback],
-  exclude: PROVIDERS.map(({ id }) => id).filter(
-    (id) => id !== FIRST && id !== fallback
-  ),
-})
+export const WRITERS = {
+  prefer: [
+    'gemini',
+    'openai/gpt-oss-120b',
+    '@cf/openai/gpt-oss-120b',
+    '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  ],
+  // They write no article, from pages or from facts.
+  exclude: ['openai/gpt-oss-20b', '@cf/google/gemma-4-26b-a4b-it'],
+}
 
 /** `label: value` lines, no JSON. No outlet is named to the writer. */
 export const writerPrompt = ({
@@ -43,9 +44,10 @@ const agent = {
   inputSchema: newsWriterInputSchema,
   outputSchema: newsArticleSchema,
   render: writerPrompt,
-  timeoutMs: 20_000,
-  // An article takes about 500.
-  maxOutputTokens: 1500,
+  // A slower model has no turn: the plain template needs none.
+  timeoutMs: 30_000,
+  // 400 words with their fact ids take about 900.
+  maxOutputTokens: 2000,
 }
 
 /**
@@ -56,18 +58,10 @@ const agent = {
  * const warnings = result.ok ? checkNewsDraft(input, result.output) : []
  * ```
  */
-export const writeNewsArticle = (
+export const writeNewsArticle = async (
   input: NewsWriterInput,
-  {
-    signal,
-    budgetMs = BUDGET_MS,
-    fallback = 'groq',
-  }: RunOptions & {
-    /** Who writes when the first provider fails; nobody after it. */
-    fallback?: string
-  } = {}
+  { signal, budgetMs = BUDGET_MS }: RunOptions = {}
 ): Promise<AiResult<NewsArticle>> =>
-  runLines({ ...agent, models: writersWith(fallback) }, input, {
-    signal,
-    budgetMs,
-  })
+  plainAnswer(
+    await runLines({ ...agent, models: WRITERS }, input, { signal, budgetMs })
+  )

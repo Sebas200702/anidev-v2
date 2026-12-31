@@ -8,6 +8,7 @@ export const PAGES_3_JA: Record<string, string> = {
   'Opening image': '冒頭の画像',
   'Between paragraphs, up to two': '段落の間（2点まで）',
   'No image': '画像なし',
+  'Anime, manga or person': 'アニメ・漫画・人物',
   'Link a catalog entry': 'カタログ項目をリンク',
   'This story links no catalog entry.':
     'このニュースにはカタログ項目のリンクがありません。',

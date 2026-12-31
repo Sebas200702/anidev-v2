@@ -99,3 +99,131 @@ describe('a list below the news', () => {
     ).toBe(novelty)
   })
 })
+
+describe('what a model gets slightly wrong', () => {
+  const page = {
+    number: 1,
+    outlet: 'animecorner',
+    sourceName: 'Anime Corner',
+    date: '2026-12-25',
+    paragraphs: [
+      'Foo Sets Fall 2027 Premiere',
+      'Foo announced a fall 2027 premiere. Ken Abe voices the the hero and the staff is:',
+      'Director: Emi Oka',
+    ],
+  }
+  const read = (over: Parameters<typeof claim>[0]) =>
+    verifyClaim(claim(over), [page])
+
+  it('reads a month the page only calls a season as that season', () => {
+    const said = read({
+      kind: 'premiere',
+      value: '2027-10',
+      extras: {},
+      paragraph: 2,
+      quote: 'a fall 2027 premiere',
+    })
+    expect(said?.value).toBe('2027-fall')
+  })
+
+  it('finds a quote one list line below the paragraph it names', () => {
+    const said = read({
+      kind: 'staff',
+      value: 'Emi Oka',
+      extras: { role: 'Director' },
+      paragraph: 2,
+      quote: 'Director: Emi Oka',
+    })
+    expect(said?.paragraph).toBe(3)
+  })
+
+  it('takes a quote without a word the page doubles', () => {
+    const said = read({
+      kind: 'cast',
+      value: 'Ken Abe',
+      extras: {},
+      paragraph: 2,
+      quote: 'Ken Abe voices the hero',
+    })
+    expect(said?.value).toBe('Ken Abe')
+  })
+})
+
+describe('what a quote may carry beside its claim', () => {
+  const page = {
+    number: 1,
+    outlet: 'animecorner',
+    sourceName: 'Anime Corner',
+    date: '2026-12-25',
+    paragraphs: [
+      'Foo Reveals Trailer, Fall 2027 Premiere',
+      'The previously announced Foo anime revealed a trailer and a fall 2027 premiere.',
+      'The staff of Foo presented more cast members.',
+    ],
+  }
+  const read = (over: Parameters<typeof claim>[0]) =>
+    verifyClaim(claim({ extras: {}, paragraph: 2, ...over }), [page])
+
+  it('takes an announced work for new news, not for a known one', () => {
+    const said = read({
+      kind: 'premiere',
+      value: '2027-fall',
+      quote:
+        'The previously announced Foo anime revealed a trailer and a fall 2027 premiere',
+    })
+    expect(said?.novelty).toBe('new')
+  })
+
+  it('takes a trailer whose work the page names', () => {
+    const quote = 'revealed a trailer'
+    expect(read({ kind: 'trailer', value: 'Foo', quote })).not.toBeNull()
+    expect(read({ kind: 'trailer', value: 'Bar', quote })).toBeNull()
+  })
+
+  it('takes no work for a person', () => {
+    const said = read({
+      kind: 'cast',
+      value: 'Foo',
+      extras: { about: 'Foo' },
+      paragraph: 3,
+      quote: 'staff of Foo presented more cast members',
+    })
+    expect(said).toBeNull()
+  })
+})
+
+describe('a cast list the headline announces', () => {
+  const role = { extras: {}, kind: 'cast' as const, value: 'Ken Abe' }
+  const read = (paragraphs: string[]) =>
+    verifyClaim(
+      claim({
+        ...role,
+        paragraph: paragraphs.indexOf('Ken Abe plays Rolf.') + 1,
+        quote: 'Ken Abe plays Rolf',
+      }),
+      [{ ...pages[0], paragraphs }],
+      'The lead of the news.'
+    )?.novelty
+  const list = ['Emi Oka plays Vera.', 'Ken Abe plays Rolf.']
+
+  it.each([
+    ['opened by its line', ['Foo Announces Cast', 'The cast includes:']],
+    [
+      'after an embed',
+      [
+        'Foo Unveils More Cast',
+        'The staff of Foo presented more cast members.',
+        'The ending sequence is below:',
+      ],
+    ],
+  ])('is new: %s', (_, head) => {
+    expect(read([...head, ...list])).toBe('new')
+  })
+
+  it.each([
+    ['an earlier list', ['Foo Unveils More Cast', 'The anime stars:']],
+    ['no cast in the headline', ['Foo Gets a Date', 'The cast includes:']],
+  ])('is only listed: %s', (_, head) => {
+    expect(read([...head, ...list])).toBe('background')
+  })
+})

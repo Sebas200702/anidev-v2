@@ -6,43 +6,27 @@
  */
 import type { SourcePage } from '@ai/tools'
 import { toSourcePage } from '@news/mappers/source-page'
+import { pageHash, type SeenPage } from '@news/utils/evidence'
 import type { StorySignal } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
-import { outletOf } from './outlets'
-import { createPageReader } from './request'
-
-/** Two outlets are enough to read one story within its budget. */
-const MAX_PAGES = 2
-
-const reader = createPageReader()
-
-/** The scraper's switch: it leaves every outlet on its feed. */
-// eslint-disable-next-line node/no-process-env -- shared with the scraper, optional
-const isOn = () => process.env.NEWS_PAGES?.toLowerCase() !== 'off'
+import { isOn, readable } from './readable'
+import { pageReader } from './reader'
 
 export interface SourcePages {
   pages: SourcePage[]
   /** Some paragraph gave orders to a model and was left out. */
   isSuspicious: boolean
-}
-
-const readable = (signals: StorySignal[]) => {
-  const seen = new Set<string>()
-  return signals.flatMap((signal) => {
-    const outlet = signal.url ? outletOf(signal.url) : null
-    if (!signal.url || !outlet || seen.has(outlet.host)) return []
-    seen.add(outlet.host)
-    return [{ signal, url: signal.url, outlet }]
-  })
+  /** Each page by address, time and hash of its text. */
+  seen?: SeenPage[]
 }
 
 /** @returns No pages when none may or could be read; never throws. */
 export const readSourcePages = async (
   signals: StorySignal[],
-  read = reader
+  read = pageReader
 ): Promise<SourcePages> => {
   if (!isOn()) return { pages: [], isSuspicious: false }
-  const wanted = readable(signals).slice(0, MAX_PAGES)
+  const wanted = readable(signals)
   const results = await Promise.all(
     wanted.map(async ({ signal, url, outlet }) => {
       try {
@@ -62,13 +46,24 @@ export const readSourcePages = async (
     })
   )
   const found = results.filter((page) => page !== null)
+  const told = results.flatMap((page, at) =>
+    page && page.paragraphs.length > 1 ? [{ page, url: wanted[at].url }] : []
+  )
+  const readAt = new Date().toISOString()
   return {
-    pages: found
-      .filter(({ paragraphs }) => paragraphs.length > 1)
-      .map(({ isSuspicious: _, ...page }, index) => ({
-        ...page,
+    pages: told.map(({ page: { isSuspicious: _, ...page } }, index) => ({
+      ...page,
+      number: index + 1,
+    })),
+    ...(told.length > 0 && {
+      seen: told.map(({ page: { paragraphs }, url }, index) => ({
         number: index + 1,
+        url,
+        readAt,
+        hash: pageHash(paragraphs),
+        paragraphs,
       })),
+    }),
     isSuspicious: found.some((page) => page.isSuspicious),
   }
 }

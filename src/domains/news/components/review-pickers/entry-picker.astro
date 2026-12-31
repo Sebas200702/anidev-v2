@@ -30,7 +30,9 @@ const isNone = candidates.every((entry) => !entry.isSelected)
   <fieldset class="mb-4 flex flex-col gap-2">
     <legend class="plate-label mb-2">{t('Link a catalog entry')}</legend>
     {candidates.length === 0 && (
-      <p class="text-sm">{t('This story links no catalog entry.')}</p>
+      <p class="text-sm">
+        This story links no catalog entry. Search for one below.
+      </p>
     )}
     {candidates.map((entry) => (
       <label class={OPTION}>
@@ -77,6 +79,20 @@ const isNone = candidates.every((entry) => !entry.isSelected)
       />
       {t('No catalog entry')}
     </label>
+    <div data-entry-search class="mt-2 flex flex-col gap-2">
+      <label for="review-entry-search" class="plate-label">
+        {t('Search the catalog')}
+      </label>
+      <input
+        id="review-entry-search"
+        type="search"
+        autocomplete="off"
+        placeholder={t('Anime, manga or person')}
+        class="border-border-strong bg-surface rounded-editorial focus-visible:outline-focus min-h-11 w-full border-2 px-3 text-sm focus-visible:outline-2"
+      />
+      <p role="status" class="text-on-surface-muted text-xs"></p>
+      <div data-entry-results class="flex flex-col gap-2"></div>
+    </div>
   </fieldset>
   <button
     type="button"

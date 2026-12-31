@@ -31,7 +31,7 @@ export const newsWriterInputSchema = z.object({
 const LINK = /https?:\/\/|www\./i
 
 /** Plain text: no link and no markup. */
-const plain = (max: number) =>
+export const plain = (max: number) =>
   z
     .string()
     .trim()

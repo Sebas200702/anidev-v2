@@ -2,6 +2,7 @@
  * @module domains/news/utils/news-doubts/types
  */
 import type { NewsBlock, NewsCheckFlag, NewsStoryType } from '@news/types'
+import type { GraveTopic } from '@news/utils/source-claims/grave'
 import type { MainClaim } from '@news/utils/story-input'
 
 export type DoubtCode =
@@ -32,6 +33,10 @@ export type DoubtCode =
   | 'unsupported'
   | 'no-facts'
   | 'facts-changed'
+  /** Not a doubt: both readers support every sentence. */
+  | 'checked'
+  /** Not a doubt: sentences that went before it was stored, and why. */
+  | 'cut'
   /** Not a doubt: what the facts were when the draft was written. */
   | 'read-from'
 
@@ -51,8 +56,17 @@ export interface ReadingFinding {
 }
 
 export type Reading =
-  | { status: 'read'; findings: ReadingFinding[] }
+  | {
+      status: 'read'
+      findings: ReadingFinding[]
+    }
   | { status: 'failed' | 'skipped' }
+
+export interface Unsupported {
+  quote: string
+  kind?: string
+  detail?: string
+}
 
 export interface GateInput {
   draft: {
@@ -73,17 +87,29 @@ export interface GateInput {
   isAdult: boolean
   /** The claim the story stands on. */
   main: Pick<MainClaim, 'isConfirmed' | 'why' | 'terms'>
+  /** The headline stands on a page, whether or not its claim was verified. */
+  isTitleFound?: boolean
   reading: Reading
   /** A paragraph of a source spoke to a model and was left out. */
   isSuspicious?: boolean
   deceased?: string[]
-  /** Sentences that rest on no quoted claim. */
-  unsupported?: string[]
+  /** Sentences code cannot vouch for, each with what it knows. */
+  unsupported?: Unsupported[]
   /** No source or link came since the story was read. */
   isStillShown: boolean
   /** Something unexpected failed while gathering the evidence. */
   hasFailed: boolean
   isAutoOn: boolean
+  /**
+   * Nobody reviews it: a story no entry is known for goes without one, and
+   * without a picture; a dead person it does not name, or calls dead, is no
+   * doubt.
+   */
+  isUnattended?: boolean
+  /** The grave matter it is about, and the sentence of ours that tells it. */
+  grave?: { kind: GraveTopic | 'sentence'; quote?: string } | null
+  /** The catalog has nothing that could be its entry. */
+  hasNoEntry?: boolean
   /** Automatic publications since midnight UTC. */
   publishedToday: number
 }

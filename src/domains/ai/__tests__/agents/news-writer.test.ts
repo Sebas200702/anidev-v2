@@ -50,15 +50,27 @@ describe('news writer agent', () => {
     expect(calls).toEqual(['gemini', 'gemini'])
   })
 
-  it.each(['groq', 'cloudflare'])(
-    'asks only %s after Gemini, then gives up',
-    async (fallback) => {
-      for (const id of IDS) behaviours.set(id, bad)
-      const result = await writeNewsArticle(input, { fallback })
-      expect(result).toMatchObject({ ok: false, error: { attempts: 2 } })
-      expect(calls).toEqual(['gemini', fallback])
-    }
-  )
+  it('gives plain spaces, whatever the model wrote', async () => {
+    const headline = 'April\u202f16'
+    behaviours.set(
+      'gemini',
+      reply(JSON.stringify({ ...spanishTrial, headline }))
+    )
+    expect(await writeNewsArticle(input)).toMatchObject({
+      output: { headline: 'April 16' },
+    })
+  })
+
+  it('rotates to Groq, then Cloudflare, then any other', async () => {
+    env.AI_GROQ_API_KEY = 'q'
+    env.AI_CLOUDFLARE_API_TOKEN = 't'
+    env.AI_CLOUDFLARE_ACCOUNT_ID = 'a'
+    for (const id of IDS) behaviours.set(id, bad)
+    expect((await writeNewsArticle(input)).ok).toBe(false)
+    expect(calls.slice(0, 3)).toEqual(['gemini', 'groq', 'cloudflare'])
+    expect(calls).toContain('cohere')
+    expect(calls).toContain('kilo')
+  })
 
   it('sends all outside text as data, under the data rule', async () => {
     await writeNewsArticle(input)
@@ -82,8 +94,8 @@ describe('news writer agent', () => {
     behaviours.set('gemini', reply(JSON.stringify({ ...spanishTrial, body })))
     expect(await writeNewsArticle(input)).toMatchObject({
       ok: true,
-      provider: 'groq',
     })
+    expect(calls).toHaveLength(2)
   })
 
   it('refuses bad input without calling anyone', async () => {

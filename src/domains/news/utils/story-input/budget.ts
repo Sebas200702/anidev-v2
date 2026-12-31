@@ -1,11 +1,11 @@
 /**
- * The writer reads about 600 tokens of facts at most: news first, then the
+ * The writer reads about 2,000 tokens of facts at most: news first, then the
  * catalog, each cut from the end.
  *
  * @module domains/news/utils/story-input/budget
  */
-/** 600 tokens at 3 bytes each. */
-const MAX_BYTES = 1800
+/** 2,000 tokens at 3 bytes each. */
+const MAX_BYTES = 6000
 const MAX_LINES = 40
 
 export const withinBudget = (news: string[], catalog: string[]) => {

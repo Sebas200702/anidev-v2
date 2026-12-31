@@ -32,9 +32,10 @@ export const newsReviewRepository = {
     id: number,
     version: string,
     from: ArticleStatus,
-    to: ArticleStatus
+    to: ArticleStatus,
+    editorId?: string
   ) =>
     wrapDb('[NEWS_REVIEW_STATUS]', {}, () =>
-      moveArticle(id, version, from, to)
+      moveArticle(id, version, from, to, editorId)
     ),
 }

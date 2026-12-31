@@ -8,11 +8,13 @@ import { PROVIDERS } from '@lib/ai/providers/entries'
 /** Picks its model on each call: it could be the writer's. */
 const ROUTERS = ['kilo-auto/free']
 
-/** `requesty` `google/gemma-4-31b-it:free` and `@cf/…/gemma-4-26b`: `gemma`. */
+/** `google/gemma-4-31b-it:free` and `gemini-3.5-flash-lite`: `google`. */
 export const familyOf = (model: string): string | null => {
   if (ROUTERS.includes(model)) return null
   const name = model.toLowerCase().split('/').at(-1) ?? ''
-  return name.match(/^[a-z]+/)?.[0] ?? null
+  const family = name.match(/^[a-z]+/)?.[0] ?? null
+  // Both are Google's, and share their mistakes.
+  return family === 'gemini' || family === 'gemma' ? 'google' : family
 }
 
 /** @returns Ids of the models that may not read what `writer` wrote */

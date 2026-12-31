@@ -26,3 +26,14 @@ export const isUsableLink = ({ confidence }: Sureness): boolean =>
 /** The entry the public page shows, from links ordered as that page does. */
 export const selectedLink = <T extends Sureness>(links: T[]): T | null =>
   links.find(isSureLink) ?? null
+
+/**
+ * The main entry that waits for a person to confirm it: none once one is sure.
+ * The review page shows its lists and artwork, readers do not.
+ */
+export const suggestedLink = <T extends Sureness & { isMain: boolean }>(
+  links: T[]
+): T | null =>
+  selectedLink(links)
+    ? null
+    : (links.find((link) => link.isMain && isUsableLink(link)) ?? null)

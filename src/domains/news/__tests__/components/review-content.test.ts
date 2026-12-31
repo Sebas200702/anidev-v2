@@ -30,6 +30,7 @@ describe('readContent', () => {
       entry: { type: 'anime', id: 10 },
       opening: 5,
       inline: [8],
+      removed: [],
       version: 'v1',
     })
   })

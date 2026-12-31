@@ -26,7 +26,7 @@ vi.mock('@news/cache/compose-lock/cache', () => ({
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
 vi.mock('@news/services/news-artwork/service', () => ({
-  newsArtworkService: { options: async () => [] },
+  newsArtworkService: { options: async () => [], context: async () => null },
 }))
 vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),
@@ -70,12 +70,12 @@ describe('a story without its main claim', () => {
     )
   })
 
-  it('is left as it is until the facts arrive', async () => {
+  it('is left as it is once stored', async () => {
     repo.readStory.mockResolvedValue(
-      story(draftRow({ composedBy: 'template', isPlaceholder: true }))
+      story(draftRow({ composedBy: 'template' }))
     )
 
-    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
     expect(repo.insertDraft).not.toHaveBeenCalled()
     expect(repo.replaceDraft).not.toHaveBeenCalled()
   })

@@ -16,13 +16,14 @@ import type { ReviewResult } from './types'
 
 export const saveArticle = (
   id: number,
-  content: NewsContent
+  content: NewsContent,
+  editorId?: string
 ): Promise<ReviewResult> =>
   onVersion(id, content.version, async (article) => {
     if (article.status === 'discarded') return refuse('status')
     const choice = await entryChoice(article.storyId, content.entry)
     if (!choice) return refuse('entry')
-    if (!(await ownsArtwork(content))) return refuse('artwork')
+    if (!(await ownsArtwork(content, article.storyId))) return refuse('artwork')
 
     const values = draftOf(article, content)
     const isPublic = article.status === 'published'
@@ -37,6 +38,7 @@ export const saveArticle = (
       version: content.version,
       values,
       link: choice.link,
+      editorId,
     })
     if (!saved || saved === 'changed') return refuse('stale')
     return isPublic

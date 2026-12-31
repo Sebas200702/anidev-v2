@@ -7,7 +7,9 @@ import { animeSourceMangaService } from '@anime/services/anime-source-manga'
 import { animeStaffService } from '@anime/services/anime-staff'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import type { AnimeCharacter, AnimeFullDetails } from '@anime/types'
+import { studioNames } from '@news/services/studio-names'
 import type { CatalogContext } from '@news/utils/story-input'
+import { type Voices, voiceOf } from '@news/utils/voices'
 import { orNone } from './or-none'
 
 const STAFF_ROLES = [
@@ -18,6 +20,7 @@ const STAFF_ROLES = [
 ]
 const UPCOMING = 'Not yet aired'
 const MAX_EARLIER = 3
+const MAX_PER_ROLE = 3
 
 /** MAL stores a bare year as January 1: that is no full date. */
 const fullDay = (value: string | null) => {
@@ -34,15 +37,15 @@ const seasonOf = (anime: AnimeFullDetails) => ({
   episodes: anime.episodes || null,
 })
 
-const castOf = (characters: AnimeCharacter[]) =>
+/** A line backs sentences about people: none unless the voice is certain. */
+const castOf = (characters: AnimeCharacter[], isNamed: Voices) =>
   characters
     .filter((c) => c.role === 'Main')
     .slice(0, 4)
-    .flatMap((c) => {
-      const actor = c.voiceActors?.find((v) => v.language === 'Japanese')
-      return c.name && actor
-        ? [{ character: c.name, actor: actor.person.name }]
-        : []
+    .flatMap(({ name, voiceActors }) => {
+      if (!name) return []
+      const { actor } = voiceOf(name, voiceActors, isNamed)
+      return actor ? [{ character: name, actor: actor.person.name }] : []
     })
 
 const STATUS: Record<string, CatalogContext['holds']['status']> = {
@@ -70,7 +73,10 @@ const holdingsOf = (
   trailerId: anime.trailerYoutubeId ?? null,
 })
 
-export const animeContext = async (id: number): Promise<CatalogContext> => {
+export const animeContext = async (
+  id: number,
+  isNamed: Voices
+): Promise<CatalogContext> => {
   const anime = await full(id)
   const chain = await orNone(animeWatchOrderService.getWatchOrder(id), [])
   const at = chain.findIndex((entry) => entry.malId === id)
@@ -103,10 +109,9 @@ export const animeContext = async (id: number): Promise<CatalogContext> => {
     value && value !== 'Unknown' ? value : null
   return {
     name: anime.title,
+    synopsis: anime.synopsis,
     format: known(anime.type),
-    studios: anime.producers
-      .filter((p) => p.role === 'studio')
-      .map((p) => p.name),
+    studios: await studioNames(anime.producers),
     source: known(anime.source),
     sourceTitle: manga?.title ?? null,
     genres: anime.genres.map((g) => g.name),
@@ -116,10 +121,11 @@ export const animeContext = async (id: number): Promise<CatalogContext> => {
       (entry) => (entry ? [seasonOf(entry)] : [])
     ),
     announced: upcoming ? seasonOf(upcoming) : null,
-    cast: castOf(characters?.value ?? []),
+    cast: castOf(characters?.value ?? [], isNamed),
     holds: holdingsOf(anime, characters?.value ?? []),
+    // Every holder of a role: naming only the first would deny the others.
     staff: STAFF_ROLES.flatMap((role) =>
-      credits.filter((c) => c.role === role).slice(0, 1)
+      credits.filter((c) => c.role === role).slice(0, MAX_PER_ROLE)
     ),
   }
 }

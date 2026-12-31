@@ -8,6 +8,7 @@
 import { writtenDate } from './dates'
 import { isEntryOfNews } from './held'
 import { knownPeople, MAX_KNOWN } from './known-people'
+import { premiseLines } from './premise'
 import { printLines } from './print-context'
 import type {
   CatalogContext,
@@ -18,10 +19,18 @@ import type {
 } from './types'
 
 type Part =
-  'format' | 'print' | 'previous' | 'studio' | 'source' | 'cast' | 'staff'
+  | 'format'
+  | 'premise'
+  | 'print'
+  | 'previous'
+  | 'studio'
+  | 'source'
+  | 'cast'
+  | 'staff'
 
 const DEFAULT: Part[] = [
   'format',
+  'premise',
   'print',
   'previous',
   'studio',
@@ -33,10 +42,10 @@ const DEFAULT: Part[] = [
 const BY_EVENT: Partial<Record<NewsEvent, Part[]>> = {
   death: [],
   business: [],
-  license: ['format', 'print', 'source'],
-  cast: ['format', 'cast', 'studio', 'source'],
-  staff: ['format', 'staff', 'studio', 'source'],
-  music: ['format', 'previous', 'source'],
+  license: ['format', 'premise', 'print', 'source'],
+  cast: ['format', 'premise', 'cast', 'studio', 'source'],
+  staff: ['format', 'premise', 'staff', 'studio', 'source'],
+  music: ['format', 'premise', 'previous', 'source'],
   // The new work is not in the catalog: its author's earlier one may be.
   'new-manga': ['source'],
 }
@@ -55,7 +64,7 @@ const lines = (
   /** The entry is the very season or film of the news. */
   isOfNews: boolean,
   isEnding: boolean
-): Record<Part, string[]> => {
+): Record<Exclude<Part, 'premise'>, string[]> => {
   const { source, sourceTitle } = context
   const { print } = context
   // A printed work has no seasons: its entry is always the one of the news.
@@ -90,9 +99,11 @@ const isTold = (line: string, { claims, about }: ReportedFacts) =>
       'text' in claim && line.includes(claim.text.split(': ').at(-1) as string)
   )
 
+/** @param isRead - Told from its pages: no cast or staff, and the premise. */
 export const contextLines = (
   context: CatalogContext,
-  facts: ReportedFacts
+  facts: ReportedFacts,
+  isRead = false
 ): string[] => {
   const {
     events: [event],
@@ -100,18 +111,20 @@ export const contextLines = (
     season: number,
   } = facts
   const name = work ?? context.name
-  const all = lines(
-    context,
-    name,
-    isEntryOfNews(context, number),
-    event === 'ending'
+  const all = {
+    ...lines(context, name, isEntryOfNews(context, number), event === 'ending'),
+    premise: isRead ? premiseLines(context, name, facts) : [],
+  }
+  const parts = ((event && BY_EVENT[event]) ?? DEFAULT).filter(
+    (part) => !isRead || (part !== 'cast' && part !== 'staff')
   )
-  const parts = (event && BY_EVENT[event]) ?? DEFAULT
   // With those the sources name, few people in all.
   let left = MAX_KNOWN - knownPeople(facts).length
   return [
     ...new Set(
       parts.flatMap((part) => {
+        // A premise is prose: a name in it repeats nothing.
+        if (part === 'premise') return all.premise
         const untold = all[part].filter((line) => !isTold(line, facts))
         if (part !== 'cast' && part !== 'staff') return untold
         const kept = untold.slice(0, left)
