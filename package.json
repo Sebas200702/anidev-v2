@@ -1,7 +1,7 @@
 {
   "name": "anidev-v2",
   "type": "module",
-  "version": "0.96.0",
+  "version": "0.96.1",
   "license": "MIT",
   "packageManager": "bun@1.5.0",
   "contributors": [

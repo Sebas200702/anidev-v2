@@ -3,6 +3,25 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.96.1](https://github.com/Sebas200702/anidev-v2/compare/v0.96.0...v0.96.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** override vulnerable transitive dependencies ([8a7b622](https://github.com/Sebas200702/anidev-v2/commit/8a7b62284ac6004ba596091aef8bf7dedf0cb8ab))
+* **http:** keep __proto__ query params as plain keys ([293b5f7](https://github.com/Sebas200702/anidev-v2/commit/293b5f72ce48837241bd6d5a3d84d0656e5b9354))
+
+
+### Continuous Integration
+
+* run e2e on 6 workers and trim the deploy ([#384](https://github.com/Sebas200702/anidev-v2/issues/384)) ([988fe41](https://github.com/Sebas200702/anidev-v2/commit/988fe41d900c0901428c898d946fbe3ee1896773))
+
+
+### Code Refactoring
+
+* split the files that grew past 150 lines ([097ffe7](https://github.com/Sebas200702/anidev-v2/commit/097ffe7dce2d0f621e5ad4d14783f1b9a2b79a51))
+
+
 ## [0.96.0](https://github.com/Sebas200702/anidev-v2/compare/v0.95.2...v0.96.0) (2026-12-31)
 
 
