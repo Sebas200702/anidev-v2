@@ -1,9 +1,8 @@
 /**
  * What code and the second reader say together of each open sentence. Pure.
  *
- * Found and without a fault, it is no doubt at all. Found with a fault, it is
- * a detail for the editor that still keeps the draft from publishing itself.
- * Not found, it is an alert.
+ * Found without a fault is no doubt; found with one, a detail for the editor
+ * that still holds the draft. Not found is an alert.
  *
  * @module domains/news/services/composer/verdicts
  */
@@ -85,6 +84,10 @@ const unread = (
   return { reading: { status }, unsupported, checkFlags, found: new Set() }
 }
 
+/** A harmful fault keeps its name; anything else is only not read. */
+const heldAs = (fault: Fault | null) =>
+  fault && HARMFUL.has(fault) ? fault : 'unread'
+
 /** @returns The flags, without those on a word the reader found */
 const stillOpen = (
   draft: NewsDraft,
@@ -128,8 +131,7 @@ export const verdictsOf = (
       continue
     }
     if (!answer || !isBorne(quote, answer, isHeldBy)) {
-      const isHarmful = fault && HARMFUL.has(fault)
-      unsupported.push({ quote, kind: isHarmful ? fault : 'unread' })
+      unsupported.push({ quote, kind: heldAs(fault) })
       continue
     }
     found.add(quote)
