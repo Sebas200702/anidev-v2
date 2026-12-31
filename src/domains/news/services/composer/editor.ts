@@ -1,9 +1,9 @@
 /**
  * The news editor: the sentences code finds a problem in go to it together,
  * each with its reason and the facts it needs, never the page. A fix is kept
- * when code finds no problem in it and it still says the same; what is still
- * copied goes once more, to a stronger model; else the sentence stays as it
- * was, to be cut or flagged.
+ * when code finds no problem in it and it still says the same; else the
+ * sentence stays as it was, to be cut or flagged. What is still copied goes once
+ * more, to the big model; what code will cut anyway is never asked.
  *
  * @module domains/news/services/composer/editor
  */
@@ -17,6 +17,7 @@ import { noteEdit } from './edit-note'
 import type { Ledger } from './ledger'
 import { namelessIn } from './nameless'
 import { withSlips } from './slips'
+import { isOrphan } from './orphans'
 import type { Planned } from './planned'
 import { COPIED, type Problem, problemFinder } from './problems'
 
@@ -26,15 +27,19 @@ const MAX_SENTENCES = 20
 const scan = (
   [headline, ...texts]: string[],
   finder: ReturnType<typeof problemFinder>,
-  dated: readonly string[]
+  dated: readonly string[],
+  isCut: (sentence: string) => boolean
 ) => {
   const find = withSlips(finder, dated)
   const found = new Map<string, Problem>()
-  const title = find(headline, [], true)
+  const title = isCut(headline) ? null : find(headline, [], true)
   if (title) found.set(headline, title)
   for (const text of texts) {
     const before: string[] = []
+    let hasFallen = false
     for (const piece of piecesOf([text])) {
+      hasFallen = isCut(piece) || isOrphan(piece, hasFallen, [], [])
+      if (hasFallen) continue
       const problem = find(piece, before)
       if (problem) found.set(piece, problem)
       else before.push(piece)
@@ -68,25 +73,35 @@ export interface Edited {
   ledger?: Ledger
   denied?: ReadonlyMap<string, string>
   plannedOf?: Planned
+  /** Goes whatever an edit does to it. */
+  isCut?: (sentence: string) => boolean
 }
 
 /** @returns `null` when there was nothing to ask, or no answer */
 const editOnce = async (
   written: PageArticle,
-  { story, sources, dated = sources, ledger, denied, plannedOf }: Edited,
+  {
+    story,
+    sources,
+    dated = sources,
+    ledger,
+    denied,
+    plannedOf,
+    isCut = () => false,
+  }: Edited,
   isRetry: boolean
 ): Promise<PageArticle | null> => {
   const find = problemFinder(story, sources, denied, plannedOf)
-  const isAgain = ({ reasons }: Problem) =>
+  const isCopied = ({ reasons }: Problem) =>
     reasons.some((reason) => reason.startsWith(COPIED))
   const { headline, standfirst, body } = written
   const texts = [headline, standfirst, ...body.map((part) => part.text)]
-  const all = scan(texts, find, dated)
+  const all = scan(texts, find, dated, isCut)
   const unnamed = namelessIn(story, body[0]?.text)
   if (unnamed) addTo(all, ...unnamed)
   const unfit = headlineProblem(story, headline)
-  if (unfit) addTo(all, headline, unfit)
-  const found = isRetry ? all.filter(([, problem]) => isAgain(problem)) : all
+  if (unfit && !isCut(headline)) addTo(all, headline, unfit)
+  const found = isRetry ? all.filter(([, problem]) => isCopied(problem)) : all
   const isRun = ledger?.decide('editor', { marked: found.length })
   if (!(isRun ?? found.length > 0)) return null
   const result = await editSentences(

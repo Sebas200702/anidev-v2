@@ -6,7 +6,6 @@ import { composeStory } from '@news/services/composer'
 import type { Doubt } from '@news/utils/news-doubts'
 import { draftRow, story } from './composer-support'
 import {
-  answers,
   changed,
   env,
   evidence,
@@ -17,6 +16,7 @@ import {
   state,
   sure,
 } from './gate-fakes'
+import { denying } from './reader-fake'
 
 const DAY = 86_400_000
 const WAITING = { status: 'stored', isPublished: false }
@@ -65,7 +65,9 @@ describe.each(['false', 'true'])('with the switch at %s', (value) => {
       expect.objectContaining({ code: 'type', kind: 'death' })
     )
     expect(options()).not.toHaveProperty('isFinal')
-    expect(reading).toHaveBeenCalled()
+    // Whatever two readers said, a person decides: none is paid.
+    expect(reading).not.toHaveBeenCalled()
+    expect(codes()).toContain('no-reading')
   })
 
   it('stores at once a news of 8 days ago', async () => {
@@ -83,7 +85,7 @@ describe.each(['false', 'true'])('with the switch at %s', (value) => {
   })
 
   it('stores one that failed, marked and whole', async () => {
-    reading.mockImplementation(answers(2))
+    reading.mockImplementation(denying(`${told}.`))
     expect(await composeStory(7)).toMatchObject(WAITING)
     expect(state.decided).toContainEqual(
       expect.objectContaining({ code: 'reading', quote: `${told}.` })
@@ -114,7 +116,7 @@ describe('while the user decides', () => {
   })
 
   it('leaves a failed sentence in the text, marked', async () => {
-    reading.mockImplementation(answers(6))
+    reading.mockImplementation(denying(FALSE))
     const { text, isPublished } = await compose({ paragraphs, body })
     expect(isPublished).toBe(false)
     expect(text).toContain(FALSE)

@@ -9,7 +9,6 @@ import { calm, compose, told, who } from '@news/__tests__/utils/gate-compose'
 import { buildStoryInput } from '@news/utils/story-input'
 import { material } from '@news/__tests__/utils/story-material'
 import {
-  answers,
   authored,
   authorNewsArticle,
   claim,
@@ -24,7 +23,7 @@ import {
   supported,
 } from './gate-fakes'
 
-import { rejecting } from './reader-fake'
+import { denying, rejecting } from './reader-fake'
 import { logger } from '@utils/logger-util'
 
 beforeEach(reset)
@@ -35,7 +34,7 @@ const body = `${who} ${told}. ${calm} ${FALSE}`
 describe('a draft a person will review', () => {
   it('keeps a doubtful sentence, with one alert', async () => {
     env.NEWS_AUTO_PUBLISH = 'false'
-    reading.mockImplementation(answers(6))
+    reading.mockImplementation(denying(FALSE))
     const { text } = await compose({ paragraphs, body })
     expect(text).toContain(FALSE)
     const own = state.decided.filter(({ quote }) => quote === FALSE)

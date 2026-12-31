@@ -47,6 +47,8 @@ const answer = (sentence: string) => ({
   usage: {},
 })
 
+const WHO = 'Keiichiro Saito is the director of the show.'
+
 describe('a title written by a model', () => {
   it('is told to the editor, and its good rewrite kept', async () => {
     edit.mockResolvedValueOnce(answer(told))
@@ -71,6 +73,7 @@ describe('a title written by a model', () => {
         ...supported.output,
         headline: NAMELESS,
         standfirst,
+        body: [{ ...supported.output.body[0], text: WHO }],
       })
     )
     await composeStory(7)

@@ -10,11 +10,14 @@ import {
 } from '@news/repositories/news-draft'
 import { logger } from '@utils/logger-util'
 import { isAutoOn, isDayFull } from './auto'
+import { isLeftUnread } from './for-a-person'
 import { recheckDraft } from './recheck'
 import type { RecheckRun } from './types'
 
 /** @returns How one draft ended; `full` at the daily limit */
-const judgeIfDue = async ({ id, storyId, facts, createdMs }: DueDraft) => {
+const judgeIfDue = async (draft: DueDraft) => {
+  const { id, storyId, facts, createdMs } = draft
+  if (isLeftUnread(draft)) return 'left'
   if (!(await recheckAttempts.due(id, facts, createdMs))) return 'left'
   if (isAutoOn() && (await isDayFull())) return 'full'
   try {

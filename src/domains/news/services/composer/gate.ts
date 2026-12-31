@@ -24,10 +24,12 @@ import { artworkOf, chosenNote, contextOf } from './extras'
 import { withFittingTitle } from './headline'
 import { withoutGrave } from './lighten'
 import { markOf } from './mark'
+import { isForAPerson } from './for-a-person'
 import { recordOf } from './record-of'
 import { secondLook } from './second-look'
 import { graveMatter, graveSentences, titlesOf } from './sensitive'
 import type { ReadStory } from './sources'
+import { withSummary } from './summary'
 import { hasNoEntry } from './sure-links'
 
 export const prepare = async (
@@ -49,8 +51,12 @@ export const prepare = async (
   const isGraveTitle = !!matter?.quote && written.title.includes(matter.quote)
   // Before anybody reads it: the stored title gives the address. With a
   // reading not accepted, the labels alone would write the other one.
-  const isAsWritten = isGraveTitle || read.isUnaccepted
-  const titled = isAsWritten ? written : withFittingTitle(built, written)
+  const isAsWritten = isGraveTitle || !!read.isUnaccepted
+  const titled = withSummary(
+    built,
+    isAsWritten ? written : withFittingTitle(built, written),
+    isAsWritten
+  )
   const pruned = pruneStory(titled, built, paragraphs)
   const graveOf = (draft: NewsDraft) =>
     isUnattended && !matter ? graveSentences(built, draft, pages) : []
@@ -66,11 +72,24 @@ export const prepare = async (
     ]
     return { ...draft, body: [...draft.body, ...added] }
   }
+  const known = {
+    type: story.type,
+    events: built.events,
+    isSuspicious,
+    grave: matter,
+  }
   const looked = await secondLook({
     read,
     draft: lighter?.draft ?? titled,
     pruned,
     mayPublish: isUnattended,
+    isHeld:
+      mode === 'compose' &&
+      isForAPerson({
+        ...known,
+        isUnattended,
+        isConfirmed: built.main.isConfirmed,
+      }),
   })
   // No model writes after this: what is doubted below is what is stored.
   const { draft, isChecked, heard, ...judged } = saidOnce(looked)
@@ -79,12 +98,10 @@ export const prepare = async (
   const [own] = matter ? [] : graveSentences(built, draft, pages)
   const final = {
     draft: illustrated(draft),
-    type: story.type,
-    events: built.events,
+    ...known,
     language: NEWS_LANGUAGE,
     main: built.main,
     hasFailed: art.hasFailed,
-    isSuspicious,
     deceased: built.deceased,
     unclearEntry: unclearEntry ?? chosenNote(story, built.subject),
     isUnattended,

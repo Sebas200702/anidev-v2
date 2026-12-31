@@ -1,7 +1,7 @@
 /** An ordinary article publishes whole: the gate cuts and doubts nothing. */
 import { describe, expect, it, vi } from 'vitest'
 import { prepare } from '@news/services/composer/gate'
-import { pageDraft } from '@news/services/composer/page-draft'
+import { preparePage } from '@news/services/composer/page-draft'
 import type { NewsDraft } from '@news/types'
 import { article, catalog, page, read, story } from './full-article'
 import { material } from './story-material'
@@ -39,7 +39,9 @@ describe('an article of some 240 words', () => {
   it('publishes with every sentence it was written with', async () => {
     const written = { written: article, catalog, modelName: 'groq/x' }
     const sources = { pages: [page], article: written }
-    const draft = (await pageDraft(story, sources, written)) as NewsDraft
+    const draft = (
+      await preparePage(story, sources, written)
+    )?.build() as NewsDraft
     const ready = await prepare(
       record,
       { built: story, sources, isSuspicious: false },

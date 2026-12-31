@@ -64,3 +64,29 @@ it('never publishes with the switch on what waited with it off', async () => {
   expect(await recheckDue(5)).toEqual({ checked: 1, published: 0 })
   expect(codes()).toContain('auto-off')
 })
+
+describe('a draft a person decides on whatever two readers say', () => {
+  const writer = 'model' as const
+  const waiting = (over: object, ...doubts: object[]) =>
+    dueDrafts.mockResolvedValue([
+      { ...row, writer, doubts: [{ code: 'no-reading' }, ...doubts], ...over },
+    ])
+
+  it.each([
+    ['its type', 'false', { code: 'type' }],
+    ['a page that gives orders', 'false', { code: 'orders' }],
+    ['no confirmed claim', 'true', { code: 'unconfirmed' }],
+  ])('is left unread: %s', async (_, isOn, doubt) => {
+    env.NEWS_AUTO_PUBLISH = isOn
+    waiting({}, doubt)
+    await recheckDue(5)
+    expect(reading).not.toHaveBeenCalled()
+    expect(settleDue).not.toHaveBeenCalled()
+  })
+
+  it('is read once a person touched it', async () => {
+    waiting({ isUntouched: false }, { code: 'type' })
+    await recheckDue(5)
+    expect(reading).toHaveBeenCalled()
+  })
+})

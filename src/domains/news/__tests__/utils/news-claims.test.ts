@@ -50,6 +50,8 @@ const doubtsOf = (story: StoryInput) => {
     draft: {
       ...draft,
       composedBy: 'model',
+      // One is written from whatever else the story has.
+      standfirst: draft.standfirst || 'What the news is about.',
       body: [
         ...draft.body,
         { type: 'artwork', mediaId: 1, place: 'opening' as const },

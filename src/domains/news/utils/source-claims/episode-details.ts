@@ -18,8 +18,11 @@ const CALENDAR = new Set(
   )
 )
 
+/** Words any of which tells it. */
+export type Detail = readonly string[]
+
 /** One thing told each, however it is worded. */
-const TOLD = [
+const TOLD: Detail[] = [
   'air airs aired airing broadcast broadcasts broadcasting',
   'premiere premieres premiered premiering debut debuts debuted debuting',
   'stream streams streamed streaming',
@@ -33,6 +36,12 @@ const TOLD = [
   singer song songs theme`,
 ].map((words) => words.split(/\s+/))
 
+/** Ways to say that something was shown. */
+export const BROADCASTS = TOLD.slice(0, 3)
+export const isBroadcast = (detail: Detail) => BROADCASTS.includes(detail)
+/** Of what was told, not of whom or when. */
+export const isTold = (detail: Detail) => TOLD.includes(detail)
+
 /** A teaser put online is no place to watch the episode. */
 const VIDEO =
   /\bstream\w*(?=[^.]*\b(?:trailer|teaser|video|promo|commercial)\b)/gi
@@ -41,9 +50,6 @@ const withoutVideo = (text: string) => text.replace(VIDEO, '')
 const isPlain = (word: string) =>
   !CALENDAR.has(word) &&
   (COMMON.has(word) || PEOPLE_WORDS.has(word) || word === 'franchise')
-
-/** Words any of which tells it. */
-export type Detail = readonly string[]
 
 export const detailsIn = (sentence: string): Detail[] => {
   const text = withoutVideo(sentence)

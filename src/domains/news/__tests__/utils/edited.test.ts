@@ -75,3 +75,21 @@ describe('markEdited', () => {
     }
   )
 })
+
+describe('the doubt of a missing summary', () => {
+  const blank = { ...stored, standfirst: '' }
+  const empty = [{ code: 'empty' as const }, { code: 'type' as const }]
+  const codesOf = (to: typeof stored) =>
+    markEdited(blank, to, { doubts: empty, checkFlags: [] }).doubts.map(
+      ({ code }) => code
+    )
+
+  it('goes once a person writes one', () => {
+    expect(codesOf(stored)).toEqual(['type', 'unsupported'])
+  })
+
+  it('stays while there is none', () => {
+    expect(codesOf({ ...next, standfirst: ' ' })).toContain('empty')
+    expect(codesOf({ ...stored, title: ' ' })).toContain('empty')
+  })
+})

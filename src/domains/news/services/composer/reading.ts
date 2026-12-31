@@ -16,6 +16,7 @@ import { withDays, withYears } from '@news/utils/support'
 import { textsOf } from './texts'
 import { logger } from '@utils/logger-util'
 import type { StorySources } from './sources'
+import { lackOf } from './lack'
 
 /** More than an article has: the rest stays unread, so it is in doubt. */
 const MAX_ASKED = 60
@@ -48,22 +49,23 @@ const answersOf = (
   asked: ReadonlyMap<number, string>
 ): Map<string, Answer> => {
   const answers = new Map<string, Answer>()
-  for (const { number, places, missing, ...told } of given) {
+  for (const { number, places, missing: lack, ...told } of given) {
     const sentence = asked.get(number)
     if (!sentence) continue
+    const missing = lackOf(lack, sentence)
     // It lacks words and is supported: the model contradicts itself.
-    const isTorn = told.verdict === 'supported' && missing.trim() !== ''
+    const isTorn = told.verdict === 'supported' && missing !== ''
     const verdict = isTorn ? 'unclear' : told.verdict
     const before = answers.get(sentence)
     if (before && WORST.indexOf(before.verdict) <= WORST.indexOf(verdict)) {
       continue
     }
     // Words of a page may not come back through it.
-    const isOwn = sentence.toLowerCase().includes(missing.trim().toLowerCase())
+    const isOwn = sentence.toLowerCase().includes(missing.toLowerCase())
     answers.set(sentence, {
       verdict,
       places,
-      missing: isOwn ? missing.trim() : '',
+      missing: isOwn ? missing : '',
     })
   }
   return answers

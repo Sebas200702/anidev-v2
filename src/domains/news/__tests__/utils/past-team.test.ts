@@ -1,3 +1,5 @@
+import { episodePage } from '@ai/__tests__/fixtures/new-episode-page'
+import { page as castPage } from './full-article'
 import { withoutPastTeam } from '@news/utils/past-team'
 import { describe, expect, it } from 'vitest'
 
@@ -47,5 +49,35 @@ describe('withoutPastTeam', () => {
   it('leaves other news as it is', () => {
     const pages = [{ number: 1, paragraphs: ['Sako took over as director.'] }]
     expect(withoutPastTeam(pages, ['staff'], null)).toEqual(pages)
+  })
+})
+
+describe('a page that announces one new episode', () => {
+  const given = (paragraphs: string[]) =>
+    withoutPastTeam([{ number: 1, paragraphs }], [], null)[0].paragraphs
+  const [head, news, other, team, songs, series] = episodePage.paragraphs
+
+  it('goes to the author without what it tells of another', () => {
+    expect(given(episodePage.paragraphs)).toEqual([
+      head,
+      news,
+      '',
+      '',
+      '',
+      series,
+    ])
+  })
+
+  it.each([
+    ['episodes', [head.replace('Episode', 'Episodes'), news, other, team]],
+    ['no other title', [head, news, team, songs, series]],
+    ['another to come', [head, news, other.replace('aired', 'will air')]],
+    [
+      'two announced',
+      [head, news.replace('titled', 'after the "Karen Ogre" special, titled')],
+    ],
+    ['another kind of news', castPage.paragraphs],
+  ])('stays whole in doubt: %s', (_, paragraphs) => {
+    expect(given(paragraphs)).toEqual(paragraphs)
   })
 })

@@ -9,7 +9,7 @@ import type { NewsDraft } from '@news/types'
 import { tellsEventAsStart } from '@news/utils/news-meaning'
 import { templateDraft } from '@news/utils/news-template'
 import { authorAgain, inOwnWords } from './own-words'
-import { pageDraft } from './page-draft'
+import { preparePage } from './page-draft'
 import type { StorySources } from './sources'
 import type { StoryInput } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
@@ -66,11 +66,16 @@ export const writeDraft = async (
 ): Promise<Written> => {
   if (sources?.article) {
     const { article, tried } = await inOwnWords(story, sources, sources.article)
-    const draft = await pageDraft(story, sources, article)
+    const first = await preparePage(story, sources, article)
+    const draft = first && !first.isPoor ? first.build() : null
     if (draft) return { draft, quotaExhausted: false }
-    // Too little of it is true: the next model is asked, once.
-    const next = await authorAgain(story, sources, article, tried)
-    const other = await pageDraft(story, sources, next ?? article, true)
+    // Too little of it is true: the next model is asked, once an article.
+    const next =
+      tried.length > 1
+        ? null
+        : await authorAgain(story, sources, article, tried)
+    const second = next && (await preparePage(story, sources, next))
+    const other = (second ?? first)?.build()
     return other ? { draft: other, quotaExhausted: false } : plain(story)
   }
   if (sources || isAnswered) return plain(story)

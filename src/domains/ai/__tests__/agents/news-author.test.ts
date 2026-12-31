@@ -95,6 +95,28 @@ describe('news-author', () => {
     )
   })
 
+  it('asks for the length of what is left of a page cut by code', async () => {
+    const fact = (at: number) => `Fact ${at} ${'is told here '.repeat(20)}`
+    const paragraphs = ['Foo Gets an Episode', ...[1, 2, 3, 4].map(fact)]
+    const cut = paragraphs.map((text, at) => (at === 2 || at === 3 ? '' : text))
+    const promptOf = async (given: string[]) => {
+      await authorNewsArticle([{ ...page, paragraphs: given }], [])
+      return run.mock.lastCall?.[0].render() as string
+    }
+
+    expect(await promptOf(paragraphs)).toContain('Length: 200 to 250 words')
+    const prompt = await promptOf(cut)
+    expect(prompt).not.toContain('Length:')
+    // Numbers stay true: the last one is still cited as P5.
+    expect(prompt.split('\n').filter((line) => /^P\d/.test(line))).toEqual([
+      expect.stringMatching(/^P1 Foo Gets/),
+      expect.stringMatching(/^P2 Fact 1/),
+      expect.stringMatching(/^P3\s*$/),
+      expect.stringMatching(/^P4\s*$/),
+      expect.stringMatching(/^P5 Fact 4/),
+    ])
+  })
+
   it('gives each model of its list a whole turn, a hung one before or not', async () => {
     await ask()
     const [{ timeoutMs, models }, , { budgetMs }] = run.mock.calls[0]

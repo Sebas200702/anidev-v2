@@ -86,6 +86,12 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   sentence of the article that gives a name, number, day, credit or broadcast
   found only in other paragraphs is removed (`episodeReader`), unless it names
   the other episode and its paragraph says so, or it is background of the series.
+  The run of the series may be told with another word for its broadcast.
+- When the headline announces one new episode and its paragraph names one title,
+  paragraphs about another episode that ran are emptied before the author reads
+  the page (`utils/past-team/episode`); their numbers stay, and the length asked
+  follows what is left. Checks and readers see the whole page. In doubt a
+  paragraph stays.
 - Code also reads the listed credits itself ("Director: X", "X as Y", "anime by
   X Animation"), so the gate does not depend on which ones the model returned.
 - Time counted from today ("this year", "soon", "recently", "upcoming", "now")
@@ -167,9 +173,15 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   (`cut`), but for words of a page. Anything else wrong after the edit stays,
   flagged: time counted from today (`time`), first-person words (`speech`), a
   sentence that refers to a removed one (`leans`), filler (`filler`), a copy
-  (`copied`). A headline that may not stand becomes the template's; a standfirst
-  becomes the template's, else the first sentence that stayed. A removed
+  (`copied`). A headline that may not stand becomes the template's. A removed
   premiere date is flagged, and so is a removed main claim.
+- What only spoke of a removed sentence goes with it ("All staff members...",
+  "Both songs..."), an "also" after a cut is dropped, and a paragraph left with
+  one sentence joins its neighbour (`services/composer/orphans`).
+- A summary that is false, that the readers do not find or that repeats a body
+  sentence is not kept. Code writes one from the verified facts, else takes a
+  sentence up from the body (`services/composer/summary`). A model draft without
+  any gets the doubt `empty`, which holds it until a person writes one.
 - When fewer than two sentences stay, or more than a third of the body fell and
   what is left is under 60 words or lost the main claim, the next author is
   asked. The last answer is stored however short, and says so; only when no
@@ -237,7 +249,11 @@ not publish. Direction words (`before`, `after`, `from`, `to`, `by`) must stand
 beside the same word on the page.
 
 The name, number, date and `known` flags of a found sentence go. Both readers are
-asked about every sentence of a model draft, whoever will decide on it. When
+asked about every sentence of a model draft, whoever will decide on it, unless a
+person decides whatever they say (`for-a-person`): its type or event, a death,
+health or crime, a page that gives orders, or, with the switch on, a main claim
+not confirmed. Such a draft says `no-reading`, no later round reads it, and
+"Check changes" still does. When
 they do not answer, the draft is stored with `no-reading` ("Nobody has checked it
 yet") and each reason code knows.
 
@@ -283,7 +299,8 @@ hand never waits.
 ### Held drafts judged again
 
 Before new stories, with the switch on or off, a round reads the stored drafts
-with something nobody checked, of any age: a draft nobody read (`no-reading`),
+with something nobody checked, of any age: a draft nobody read (`no-reading`,
+but for one a person decides on anyway),
 rewritten with the button or written by a person included; a draft with changed
 text that is not checked; and an untouched model draft (never saved, moved or
 rewritten) the daily limit stopped. Only an untouched one may publish. A text a
@@ -365,7 +382,8 @@ publishes nothing and discards nothing:
 - Nothing but a repeated sentence goes from the text in silence. Else only what
   code proves false is removed
   (`services/composer/trim`), and shown as a detail. What the readers or code
-  doubt goes once to the editor; what still fails stays in the text, marked.
+  doubt stays in the text, marked; it goes once to the editor only when the
+  article would not stand without it.
 - The readers inform: "Both checks agree with the sources" (`checked`), "Nobody
   has checked it yet" (`no-reading`), or the marked sentences. Without quota the
   next rounds read the same stored text (see "Held drafts judged again").
@@ -376,7 +394,7 @@ cannot stays in Waiting too, with the reason:
 
 - A story about a death, health or crime is not published by the system: its
   type or event, a headline of any source, or our own headline tells it
-  (`services/composer/sensitive`). It is written and read, and waits: "Not
+  (`services/composer/sensitive`). It is written, not read, and waits: "Not
   published: the story is about a death".
 - One grave sentence about somebody real inside another story
   (`utils/support/sensitive`) is removed, backed by a page or not, with what
@@ -406,8 +424,9 @@ In both modes:
   absent from pages and catalog; a denial; a lost hedge or changed time; a grave
   fact. No reader overrides it. That code does not recognize the pairing of a
   person and a job is no veto: both readers decide.
-- What fails goes once to the editor with the lines of the page it needs
-  (`repair`), through the code checks, and both readers read the new sentences.
+- What fails is removed when the article stands without it. Else it goes once to
+  the editor with the lines of the page it needs (`repair`), through the code
+  checks, and both readers read the new sentences and those left unclear.
   When nobody can read them, the draft says `no-reading`.
 - A phrase that counts time from today goes by code (`timeless`) when its
   sentence stands without it; else the editor takes it out. A date the editor
@@ -439,7 +458,7 @@ In both modes:
 
 The limits of a removal (`@news/utils/prune-draft`): with a sentence goes every
 one after it until another names the work or a person, or a heading starts anew.
-A doubtful summary is emptied; a headline code doubts becomes the template's, if
+A doubtful summary is replaced as above; a headline code doubts becomes the template's, if
 that passes the same checks. The draft stays whole when a sentence telling the
 main claim would fall, more than a third of the body, or all but one sentence;
 when under 120 words would stay of pages with 150 or more; when no template

@@ -1,11 +1,12 @@
 /**
- * The team of a season that already ran, taken out of what the author of a new
- * season's news reads. A model tells it as the team of the new one.
+ * What a page tells of an earlier season's team, or of another episode, taken
+ * out of what the author of the news reads. A model tells it as of the new one.
  *
  * @module domains/news/utils/past-team/util
  */
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import type { NewsEvent } from '@news/utils/story-input'
+import { withoutOtherEpisodes } from './episode'
 
 const PAST = new RegExp(
   [
@@ -42,7 +43,12 @@ export const withoutPastTeam = <Page extends { paragraphs: string[] }>(
   events: readonly NewsEvent[],
   season: string | null
 ): Page[] => {
-  if (!events.includes('new-season')) return [...pages]
+  if (!events.includes('new-season')) {
+    return pages.map((page) => ({
+      ...page,
+      paragraphs: withoutOtherEpisodes(page.paragraphs),
+    }))
+  }
   const coming = comingOf(season)
   const isPast = (piece: string) =>
     LIST.test(piece) || (PAST.test(piece) && !coming.test(piece))

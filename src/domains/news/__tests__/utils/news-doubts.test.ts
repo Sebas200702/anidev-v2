@@ -37,6 +37,7 @@ describe('newsDoubts', () => {
 
   it.each([
     ['template', { draft: { ...clean.draft, composedBy: 'template' } }],
+    ['empty', { draft: { ...clean.draft, standfirst: ' ' } }],
     ['type', { type: 'obituary' }],
     ['type', { type: 'interview' }],
     ['type', { type: 'industry' }],

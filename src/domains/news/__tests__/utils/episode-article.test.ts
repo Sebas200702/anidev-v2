@@ -29,6 +29,9 @@ describe('an article on a new episode', () => {
     'The new episode is animated by SHAFT.',
     'Yoimonogatari: Mayoi Snail will stream on ABEMA.',
     'It began streaming on ABEMA in July 2024.',
+    'The anime aired on Thursday.',
+    'The anime aired in Japan on Thursday.',
+    'The anime aired on Tokyo MX in October 2024.',
     'The anime returns with chief director Akiyuki Simbo.',
     'The anime stars Eri Kitamura as Karen Araragi.',
     'The new anime episode follows "Wazamonogatari: Karen Ogre" and stars Eri Kitamura.',
@@ -46,6 +49,7 @@ describe('an article on a new episode', () => {
     'The special episode Wazamonogatari: Karen Ogre stars Eri Kitamura as Karen Araragi.',
     'The anime began streaming on ABEMA in July 2024.',
     "The anime's 14th episode followed in October 2024.",
+    "The series began exclusive streaming on Japan's ABEMA service in July 2024, and its 14th episode aired in October 2024.",
     'Crunchyroll streamed the series outside Japan.',
     'Shaft animates the series.',
   ])('may say: %s', (sentence) => {

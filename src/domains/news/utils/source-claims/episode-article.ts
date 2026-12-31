@@ -6,7 +6,15 @@
  */
 import type { StoryInput } from '@news/utils/story-input'
 import { shortTitle } from './episode'
-import { type Detail, detailsIn, giverOf } from './episode-details'
+import {
+  BROADCASTS,
+  type Detail,
+  detailsIn,
+  giverOf,
+  isBroadcast,
+  isTold,
+} from './episode-details'
+import { episodeTitles, KIND, NUMBERED, UNNAMED } from './episode-words'
 import { without } from './strip'
 import { titlesOf } from './titles'
 import { holds } from './words'
@@ -14,21 +22,6 @@ import { holds } from './words'
 /** Why such a sentence goes. */
 export const OTHER_EPISODE = 'the page tells it of another episode'
 
-const KIND = String.raw`(?:episodes?|specials?|ovas?)\b`
-/** `The "Karen Ogre" special episode`, `an episode titled "Karen Ogre"`. */
-const TITLED = new RegExp(
-  [
-    String.raw`["“]([^"“”]+)["”] (?:(?:special|new|extra|bonus) )*${KIND}`,
-    String.raw`\b${KIND}(?: (?:titled|called|named))? ["“]([^"“”]+)["”]`,
-  ].join('|'),
-  'giu'
-)
-/** An episode told of without its title: `the new episode`. */
-const UNNAMED = new RegExp(
-  String.raw`\b(?:the|this) (?:[\p{L}-]+ ){0,2}${KIND}`,
-  'iu'
-)
-const NUMBERED = /\b\d+(?:st|nd|rd|th) episodes?\b|\bepisodes? \d+\b/gi
 const OF_EPISODE = new RegExp(String.raw`\b${KIND}|^(?:it|its)\b`, 'i')
 const OF_SERIES =
   /\b(?:anime|series|manga|novels?|franchise|seasons?|volumes?|books?)\b/i
@@ -55,8 +48,8 @@ export const episodeReader = (story: StoryInput, places: Placed) => {
   }
   const known = titlesOf(story).filter((title) => title !== eventName)
   const titles = others
-    .flatMap((text) => [...text.matchAll(TITLED)])
-    .map(([, before, after]) => shortTitle(before ?? after, series))
+    .flatMap(episodeTitles)
+    .map((title) => shortTitle(title, series))
     .filter((title) => !known.some((ours) => holds(ours, title)))
   const isTitled = (text: string) => titles.some((title) => holds(text, title))
   const givesOwn = giverOf([...own, ...titlesOf(story)].join('\n'))
@@ -79,10 +72,22 @@ export const episodeReader = (story: StoryInput, places: Placed) => {
           ({ text, gives }) => holds(text, title) && details.every(gives)
         )
     )
+  /** `aired` for `streamed`: every name, number and day is of the series. */
+  const isSeriesRun = (said: string) => {
+    const exact = detailsIn(said).filter((detail) => !isTold(detail))
+    return (
+      exact.some(([word]) => /\d/.test(word)) &&
+      exact.every(givesSeries) &&
+      BROADCASTS.some(givesSeries)
+    )
+  }
   const isOfSeries = (sentence: string, said: string, details: Detail[]) =>
     !OF_EPISODE.test(said.replace(NUMBERED, '')) &&
     (OF_SERIES.test(said) || known.some((title) => holds(sentence, title))) &&
-    details.every(givesSeries)
+    details.every(
+      (detail) =>
+        givesSeries(detail) || (isBroadcast(detail) && isSeriesRun(said))
+    )
 
   return (sentence: string): boolean => {
     const details = detailsIn(sentence).filter(
