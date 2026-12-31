@@ -25,7 +25,7 @@ bun run test:e2e:install      # one-time: chromium for the ui project
 bun run test:e2e              # builds the bun artifact, boots it, runs specs
 ```
 
-`test:integration` runs the Vitest `*.integration.test.ts` files (repository
+`test:integration` runs the `*.integration.test.ts` files (repository
 layer against the real Postgres) — the same seed data feeds them and the E2E
 specs. In CI the `e2e` job runs both, back to back, against service containers.
 
@@ -54,6 +54,6 @@ bun run test:e2e:ui                 # interactive UI mode
 ## Scope guard
 
 E2E covers **critical paths and cross-layer wiring**, not exhaustive input
-combinations — those belong in Vitest unit/integration. Prefer a unit test unless
+combinations — those belong in unit/integration. Prefer a unit test unless
 the value is specifically in the _integration of running parts_ (HTTP, auth,
 real DB/cache). Keep this layer lean.

@@ -26,7 +26,9 @@ interface Props {
 const { malId, chapter, queue } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const title = chapter.title ?? t('Chapter {number}', { number: chapter.number })
-const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt, Astro.locals.locale) : undefined
+const date = chapter.publishedAt
+  ? formatChapterDate(chapter.publishedAt, Astro.locals.locale)
+  : undefined
 ---
 
 <li
@@ -46,9 +48,18 @@ const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt, Astro.
     <span class="font-label text-on-surface group-data-[state=current]/row:text-brand-300 group-data-[state=read]/row:text-on-surface-muted w-11 shrink-0 text-right text-base font-bold tabular-nums md:w-15">
       {chapter.number}
     </span>
-    <span aria-hidden="true" class="card-thumb card-thumb-book group-data-[state=read]/row:opacity-40">
+    <span
+      aria-hidden="true"
+      class="card-thumb card-thumb-book group-data-[state=read]/row:opacity-40"
+    >
       {chapter.thumbnailUrl && (
-        <Picture imageUrl={chapter.thumbnailUrl} alt="" width={40} height={56} imageStyles="size-full object-cover" />
+        <Picture
+          imageUrl={chapter.thumbnailUrl}
+          alt=""
+          width={40}
+          height={56}
+          imageStyles="size-full object-cover"
+        />
       )}
     </span>
     <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
@@ -56,7 +67,9 @@ const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt, Astro.
         {title}
       </span>
       {date && (
-        <time datetime={chapter.publishedAt!} class="card-meta">{date}</time>
+        <time datetime={chapter.publishedAt!} class="card-meta">
+          {date}
+        </time>
       )}
       <span class="hidden group-data-[state=current]/row:block">
         <span class="card-meta text-on-surface!">{t('Continue')}</span>
@@ -64,7 +77,13 @@ const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt, Astro.
     </span>
   </a>
   <QueueAddButton
-    request={{ kind: 'chapter', malId, chapterId: String(chapter.id), number: chapter.number, ...queue }}
+    request={{
+      kind: 'chapter',
+      malId,
+      chapterId: String(chapter.id),
+      number: chapter.number,
+      ...queue,
+    }}
     class="size-11"
   />
 </li>

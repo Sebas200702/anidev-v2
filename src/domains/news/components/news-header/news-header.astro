@@ -26,41 +26,91 @@ const t = translator(Astro.locals.locale)
 const { today, lead } = Astro.props as Props
 ---
 
-<header class:list={['grid min-w-0 items-center gap-6', lead && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10']}>
+<header
+  class:list={[
+    'grid min-w-0 items-center gap-6',
+    lead && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10',
+  ]}
+>
   <div class="flex min-w-0 flex-col gap-3">
     <h1 class="font-heading text-on-surface text-34 leading-none font-bold uppercase md:text-5xl">
-      {t('News')}<span lang="ja" aria-hidden="true" class="text-brand-300 ml-3 text-2xl tracking-[0.2em]">速報</span>
+      {t('News')}
+      <span
+        lang="ja"
+        aria-hidden="true"
+        class="text-brand-300 ml-3 text-2xl tracking-[0.2em]"
+      >
+        速報
+      </span>
     </h1>
-    <p class="kicker" data-news-zoned="pending">{t('Latest')} · <span data-news-weekday>{weekdayName(today, Astro.locals.locale)}</span></p>
-    <p data-news-zoned="pending" class="font-heading text-on-surface text-52 leading-none font-bold md:text-64 xl:text-84">
-      <span data-news-date>{Number(today.slice(8))}</span>{' '}
-      <span data-news-month class="text-brand-300">{monthShort(today, Astro.locals.locale)}</span>
+    <p class="kicker" data-news-zoned="pending">
+      {t('Latest')} ·{' '}
+      <span data-news-weekday>{weekdayName(today, Astro.locals.locale)}</span>
     </p>
-    <p class="text-on-surface-muted max-w-sm">{t('Anime, manga and music news, next to everything our catalog knows about each title.')}</p>
+    <p
+      data-news-zoned="pending"
+      class="font-heading text-on-surface text-52 leading-none font-bold md:text-64 xl:text-84"
+    >
+      <span data-news-date>{Number(today.slice(8))}</span>{' '}
+      <span data-news-month class="text-brand-300">
+        {monthShort(today, Astro.locals.locale)}
+      </span>
+    </p>
+    <p class="text-on-surface-muted max-w-sm">
+      {t(
+        'Anime, manga and music news, next to everything our catalog knows about each title.'
+      )}
+    </p>
     <ViewSwitch name="news-view" class="self-start" />
   </div>
-  {
-    lead && (
-      <a href={newsArticleHref(lead.card)} class="border-border-strong rounded-editorial shadow-hard focus-visible:outline-focus bg-surface-raised relative isolate flex min-h-64 min-w-0 items-end overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-4">
+  {lead && (
+    <a
+      href={newsArticleHref(lead.card)}
+      class="border-border-strong rounded-editorial shadow-hard focus-visible:outline-focus bg-surface-raised relative isolate flex min-h-64 min-w-0 items-end overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-4"
+    >
+      {lead.subject && (
+        <span aria-hidden="true" class="absolute inset-0 -z-10">
+          <Picture
+            imageUrl={lead.subject.artUrl ?? lead.subject.coverUrl}
+            alt=""
+            imageStyles="size-full"
+            imgStyles="size-full object-cover"
+            width={720}
+            height={320}
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            widths={mediaWidthsUpTo(1440)}
+            loading="eager"
+            fetchPriority="high"
+          />
+        </span>
+      )}
+      <span class="from-surface via-surface/85 flex w-full items-end gap-4 bg-linear-to-t via-70% to-transparent p-4 pt-20">
         {lead.subject && (
-          <span aria-hidden="true" class="absolute inset-0 -z-10">
-            <Picture imageUrl={lead.subject.artUrl ?? lead.subject.coverUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={720} height={320} sizes="(min-width: 1024px) 60vw, 100vw" widths={mediaWidthsUpTo(1440)} loading="eager" fetchPriority="high" />
+          <span class="w-24 flex-none max-sm:hidden">
+            <Picture
+              imageUrl={lead.subject.coverUrl}
+              alt=""
+              aspectRatio="2 / 3"
+              imageStyles="w-full"
+              imgStyles="size-full object-cover"
+              sizes="96px"
+              widths={[160, 240, 320]}
+              width={96}
+              height={144}
+            />
           </span>
         )}
-        <span class="from-surface via-surface/85 flex w-full items-end gap-4 bg-linear-to-t via-70% to-transparent p-4 pt-20">
-          {lead.subject && (
-            <span class="w-24 flex-none max-sm:hidden">
-              <Picture imageUrl={lead.subject.coverUrl} alt="" aspectRatio="2 / 3" imageStyles="w-full" imgStyles="size-full object-cover" sizes="96px" widths={[160, 240, 320]} width={96} height={144} />
-            </span>
-          )}
-          <span class="flex min-w-0 flex-col gap-2">
-            <span class="plate-label text-on-surface">{t('Lead story')}</span>
-            <h2 class="font-heading text-on-surface text-22 leading-tight font-bold wrap-anywhere md:text-3xl">{lead.card.title}</h2>
-            <NewsMeta card={lead.card} />
-            <span class="text-on-surface line-clamp-2 text-sm">{lead.card.standfirst}</span>
+        <span class="flex min-w-0 flex-col gap-2">
+          <span class="plate-label text-on-surface">{t('Lead story')}</span>
+          <h2 class="font-heading text-on-surface text-22 leading-tight font-bold wrap-anywhere md:text-3xl">
+            {lead.card.title}
+          </h2>
+          <NewsMeta card={lead.card} />
+          <span class="text-on-surface line-clamp-2 text-sm">
+            {lead.card.standfirst}
           </span>
         </span>
-      </a>
-    )
-  }
+      </span>
+    </a>
+  )}
 </header>

@@ -27,7 +27,8 @@ const frame = {
   play: 'lg:flex-[3_1_0]',
 }[kind]
 const art = {
-  watch: 'aspect-video lg:aspect-auto lg:h-[min(20rem,42dvh)] shadow-[10px_10px_0_var(--color-brand-950)]',
+  watch:
+    'aspect-video lg:aspect-auto lg:h-[min(20rem,42dvh)] shadow-[10px_10px_0_var(--color-brand-950)]',
   read: 'hidden aspect-2/3 lg:aspect-auto lg:h-[min(20rem,42dvh)] border-l-8 border-neutral-950 shadow-[8px_8px_0_var(--color-brand-950)] lg:block',
   play: 'hidden aspect-square lg:mx-auto lg:w-[min(16rem,34dvh)] shadow-[8px_8px_0_var(--color-brand-950)] lg:block',
 }[kind]
@@ -43,14 +44,53 @@ const art = {
     data-theme-cover={song?.imageUrl}
     class="group focus-visible:outline-focus relative isolate flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-4"
   >
-    {kind === 'play' && <span aria-hidden="true" class="record-disc max-lg:hidden" />}
+    {kind === 'play' && (
+      <span aria-hidden="true" class="record-disc max-lg:hidden" />
+    )}
     <span class:list={['relative block overflow-hidden', art]}>
-      <Picture imageUrl={pick.imageUrl} alt="" width={isWatch ? 960 : 360} height={isWatch ? 540 : kind === 'read' ? 540 : 360} sizes={isWatch ? '(min-width: 1024px) 50vw, 92vw' : '22vw'} widths={isWatch ? [480, 720, 960] : [240, 360]} imageStyles="size-full object-cover transition-transform group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none" />
-      {spine && <span aria-hidden="true" class="bg-surface font-label absolute inset-y-0 left-0 hidden w-7 truncate py-3 text-center text-11 tracking-[0.2em] uppercase [writing-mode:vertical-rl] lg:block">{spine}</span>}
+      <Picture
+        imageUrl={pick.imageUrl}
+        alt=""
+        width={isWatch ? 960 : 360}
+        height={isWatch ? 540 : kind === 'read' ? 540 : 360}
+        sizes={isWatch ? '(min-width: 1024px) 50vw, 92vw' : '22vw'}
+        widths={isWatch ? [480, 720, 960] : [240, 360]}
+        imageStyles="size-full object-cover transition-transform group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
+      />
+      {spine && (
+        <span
+          aria-hidden="true"
+          class="bg-surface font-label absolute inset-y-0 left-0 hidden w-7 truncate py-3 text-center text-11 tracking-[0.2em] uppercase [writing-mode:vertical-rl] lg:block"
+        >
+          {spine}
+        </span>
+      )}
     </span>
-    <span class:list={['flex gap-1 lg:relative lg:-mt-8 lg:flex-col lg:items-start lg:gap-0', isWatch ? 'flex-col-reverse gap-3' : 'flex-col']}>
-      <span class:list={['font-label font-bold uppercase lg:bg-surface lg:text-on-surface lg:font-heading lg:min-h-0 lg:px-3 lg:py-1 lg:text-4xl xl:text-5xl', isWatch ? 'max-lg:bg-neutral-50 max-lg:text-neutral-950 max-lg:grid max-lg:min-h-12 max-lg:place-items-center max-lg:text-13' : 'text-11 tracking-[0.2em] lg:tracking-normal']}>{label}</span>
-      <span class:list={['font-heading lg:bg-surface text-15 font-bold wrap-anywhere lg:max-w-full lg:px-3 lg:py-1.5', !isWatch && 'flex min-h-11 items-center underline underline-offset-4 lg:min-h-0 lg:no-underline']}>{pick.line}</span>
+    <span
+      class:list={[
+        'flex gap-1 lg:relative lg:-mt-8 lg:flex-col lg:items-start lg:gap-0',
+        isWatch ? 'flex-col-reverse gap-3' : 'flex-col',
+      ]}
+    >
+      <span
+        class:list={[
+          'font-label font-bold uppercase lg:bg-surface lg:text-on-surface lg:font-heading lg:min-h-0 lg:px-3 lg:py-1 lg:text-4xl xl:text-5xl',
+          isWatch
+            ? 'max-lg:bg-neutral-50 max-lg:text-neutral-950 max-lg:grid max-lg:min-h-12 max-lg:place-items-center max-lg:text-13'
+            : 'text-11 tracking-[0.2em] lg:tracking-normal',
+        ]}
+      >
+        {label}
+      </span>
+      <span
+        class:list={[
+          'font-heading lg:bg-surface text-15 font-bold wrap-anywhere lg:max-w-full lg:px-3 lg:py-1.5',
+          !isWatch &&
+            'flex min-h-11 items-center underline underline-offset-4 lg:min-h-0 lg:no-underline',
+        ]}
+      >
+        {pick.line}
+      </span>
     </span>
   </a>
 </li>

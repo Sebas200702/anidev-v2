@@ -53,7 +53,9 @@ const { range, sorts } = buildToolbarView(
       data: { 'data-sort-key': sort.key },
     }))}
   />
-  {state.type !== 'all' && <ViewSwitch name="search-view" checked={defaultView} />}
+  {state.type !== 'all' && (
+    <ViewSwitch name="search-view" checked={defaultView} />
+  )}
 </div>
 
 <script>

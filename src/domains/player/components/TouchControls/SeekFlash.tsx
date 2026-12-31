@@ -9,7 +9,7 @@ export function SeekFlash({ direction, seconds }: Readonly<SeekFlashState>) {
   return (
     <output
       data-seek-flash
-      className={`font-label bg-surface/80 pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 rounded-editorial border-2 border-neutral-50 px-3 py-2 text-sm tracking-[0.1em] text-neutral-50 tabular-nums ${
+      className={`font-label bg-surface/80 rounded-editorial pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 border-2 border-neutral-50 px-3 py-2 text-sm tracking-[0.1em] text-neutral-50 tabular-nums ${
         direction < 0 ? 'left-[12%]' : 'right-[12%]'
       }`}
     >

@@ -103,6 +103,11 @@ jobs:
         # is tagged `:$BUILD_SHA`, so it must contain exactly that commit.
         run: git checkout --detach "$BUILD_SHA"
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
+
       - name: Compute the version this build will release
         id: next-version
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
@@ -131,10 +136,10 @@ jobs:
           fi
           if [ -z "$tag" ]; then
             echo "No release for this commit — keeping the package.json version"
-            echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+            echo "version=$(bun -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          VERSION="${tag#v}" node -e '
+          VERSION="${tag#v}" bun -e '
             const fs = require("fs")
             const source = fs.readFileSync("package.json", "utf8")
             const pattern = /^(  "version": ")[^"]*(")/m
@@ -424,6 +429,12 @@ jobs:
           git fetch origin master
           git switch -C release-write-back origin/master
 
+      - name: Set up Bun
+        if: steps.resolve.outputs.tag != ''
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
+
       - name: Update CHANGELOG.md and package.json
         id: write-back
         if: steps.resolve.outputs.tag != ''
@@ -489,10 +500,10 @@ jobs:
 
           # Only move package.json forward (a re-run of an older release must
           # never downgrade it); only the version line is rewritten.
-          current="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("package.json", "utf8")).version)')"
+          current="$(bun -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("package.json", "utf8")).version)')"
           newest="$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)"
           if [ "$current" != "$version" ] && [ "$newest" = "$version" ]; then
-            VERSION="$version" node -e '
+            VERSION="$version" bun -e '
               const fs = require("fs")
               const source = fs.readFileSync("package.json", "utf8")
               const pattern = /^(  "version": ")[^"]*(")/m
@@ -513,21 +524,16 @@ jobs:
           fi
 
       # The release commit is pushed with [skip ci], so CI never checks it:
-      # format what it writes with the repo's pinned Biome, or the next PR
+      # format what it writes with the repo's formatter, or the next PR
       # merged with master fails the gate on CHANGELOG.md.
-      - name: Set up Bun
-        if: steps.write-back.outputs.changed == 'true'
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.5.0
-
-      - name: Format the release files with Biome
+      - name: Format the release files
         if: steps.write-back.outputs.changed == 'true'
         run: |
           set -euo pipefail
           bun install --frozen-lockfile --ignore-scripts
-          ./node_modules/.bin/biome format --write CHANGELOG.md package.json
-          ./node_modules/.bin/biome check CHANGELOG.md package.json
+          # CHANGELOG.md is prose, outside the formatter (.prettierignore).
+          bun fmt --no-script package.json
+          bun fmt --no-script --check package.json
 
       - name: Commit and push the release to master
         if: steps.write-back.outputs.changed == 'true'

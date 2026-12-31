@@ -18,28 +18,62 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 const [lead, ...rest] = (Astro.props as Props).stories
-const section = newsTabLabel(newsTabOf(lead.card.type, lead.card.mainEntity?.type))
+const section = newsTabLabel(
+  newsTabOf(lead.card.type, lead.card.mainEntity?.type)
+)
 ---
 
-<section aria-labelledby="welcome-news-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-4">
+<section
+  aria-labelledby="welcome-news-heading"
+  class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-4"
+>
   <div class="border-on-surface flex flex-col justify-between gap-2 border-t-3 pt-3 lg:flex-row lg:items-center">
-    <p class="font-heading text-2xl font-bold tracking-[0.3em] uppercase">{t('News')}</p>
-    <p class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">{t('Announcements · Trailers · Release dates · Cast and staff · Music · Manga · Industry')}</p>
+    <p class="font-heading text-2xl font-bold tracking-[0.3em] uppercase">
+      {t('News')}
+    </p>
+    <p class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">
+      {t(
+        'Announcements · Trailers · Release dates · Cast and staff · Music · Manga · Industry'
+      )}
+    </p>
   </div>
-  <h2 id="welcome-news-heading" class="wl-title"><a href="/news" class="focus-visible:outline-focus focus-visible:outline-2">{t('The news behind what you watch.')}</a></h2>
+  <h2 id="welcome-news-heading" class="wl-title">
+    <a href="/news" class="focus-visible:outline-focus focus-visible:outline-2">
+      {t('The news behind what you watch.')}
+    </a>
+  </h2>
   <div class="grid gap-4 lg:grid-cols-[minmax(0,9fr)_minmax(0,5fr)]">
-    <a href={newsArticleHref(lead.card)} class="focus-visible:outline-focus flex min-w-0 flex-col gap-2 focus-visible:outline-2">
+    <a
+      href={newsArticleHref(lead.card)}
+      class="focus-visible:outline-focus flex min-w-0 flex-col gap-2 focus-visible:outline-2"
+    >
       {lead.subject && (
         <span class="wl-px aspect-video">
-          <Picture imageUrl={toSizedMediaUrl(lead.subject.coverUrl, 960)} alt="" width={960} height={540} sizes="(min-width: 64rem) 56vw, 92vw" imageStyles="size-full" imgStyles="size-full object-cover object-top" />
+          <Picture
+            imageUrl={toSizedMediaUrl(lead.subject.coverUrl, 960)}
+            alt=""
+            width={960}
+            height={540}
+            sizes="(min-width: 64rem) 56vw, 92vw"
+            imageStyles="size-full"
+            imgStyles="size-full object-cover object-top"
+          />
         </span>
       )}
-      <span class="font-label text-brand-300 text-11 tracking-[0.2em] uppercase">{t(section)}</span>
-      <h3 class="font-heading text-xl leading-tight font-bold lg:text-3xl">{lead.card.title}</h3>
+      <span class="font-label text-brand-300 text-11 tracking-[0.2em] uppercase">
+        {t(section)}
+      </span>
+      <h3 class="font-heading text-xl leading-tight font-bold lg:text-3xl">
+        {lead.card.title}
+      </h3>
     </a>
     {rest.length > 0 && (
       <ul class="divide-border flex min-w-0 flex-col divide-y">
-        {rest.slice(0, 3).map((story) => <li class="flex min-w-0"><NewsCard story={story} isCompact /></li>)}
+        {rest.slice(0, 3).map((story) => (
+          <li class="flex min-w-0">
+            <NewsCard story={story} isCompact />
+          </li>
+        ))}
       </ul>
     )}
   </div>

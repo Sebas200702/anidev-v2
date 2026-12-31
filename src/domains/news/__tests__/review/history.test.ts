@@ -4,9 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const repo = vi.hoisted(() => ({ history: vi.fn(), decisions: vi.fn() }))
 vi.mock('@news/repositories/news-event', () => ({ newsEventRepository: repo }))
 
-const { decisionLine, loadHistory } = await import(
-  '@news/services/review-pages/history'
-)
+const { decisionLine, loadHistory } =
+  await import('@news/services/review-pages/history')
 const at = '2026-12-20 10:00:00+00'
 
 beforeEach(() => {

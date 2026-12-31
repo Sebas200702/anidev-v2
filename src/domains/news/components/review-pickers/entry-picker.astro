@@ -21,30 +21,90 @@ const { candidates } = (Astro.props as Props).selected
 const isNone = candidates.every((entry) => !entry.isSelected)
 ---
 
-<div id="review-entry" popover aria-label={t('Link a catalog entry')} class={POPOVER}>
+<div
+  id="review-entry"
+  popover
+  aria-label={t('Link a catalog entry')}
+  class={POPOVER}
+>
   <fieldset class="mb-4 flex flex-col gap-2">
     <legend class="plate-label mb-2">{t('Link a catalog entry')}</legend>
-    {candidates.length === 0 && <p class="text-sm">This story links no catalog entry. Search for one below.</p>}
+    {candidates.length === 0 && (
+      <p class="text-sm">
+        This story links no catalog entry. Search for one below.
+      </p>
+    )}
     {candidates.map((entry) => (
       <label class={OPTION}>
-        <input type="radio" name="entry" value={`${entry.type}:${entry.id}`} checked={entry.isSelected} class="sr-only" />
-        <span class="w-11 flex-none"><Picture imageUrl={entry.card.coverUrl} alt="" aspectRatio="2 / 3" imageStyles="w-full" imgStyles="size-full object-cover" sizes="44px" widths={[160, 320]} width={44} height={66} /></span>
+        <input
+          type="radio"
+          name="entry"
+          value={`${entry.type}:${entry.id}`}
+          checked={entry.isSelected}
+          class="sr-only"
+        />
+        <span class="w-11 flex-none">
+          <Picture
+            imageUrl={entry.card.coverUrl}
+            alt=""
+            aspectRatio="2 / 3"
+            imageStyles="w-full"
+            imgStyles="size-full object-cover"
+            sizes="44px"
+            widths={[160, 320]}
+            width={44}
+            height={66}
+          />
+        </span>
         <span class="flex min-w-0 flex-col">
-          <span class="font-heading font-bold wrap-anywhere">{entry.card.name}</span>
-          <span class="text-on-surface-muted text-xs">{entry.card.meta ? localizeValue(Astro.locals.locale, entry.card.meta) : t(entry.type)} · {t('{match}% match', { match: entry.match })}</span>
+          <span class="font-heading font-bold wrap-anywhere">
+            {entry.card.name}
+          </span>
+          <span class="text-on-surface-muted text-xs">
+            {entry.card.meta
+              ? localizeValue(Astro.locals.locale, entry.card.meta)
+              : t(entry.type)}{' '}
+            · {t('{match}% match', { match: entry.match })}
+          </span>
         </span>
       </label>
     ))}
-    <label class={OPTION}><input type="radio" name="entry" value="" checked={isNone} class="sr-only" />{t('No catalog entry')}</label>
+    <label class={OPTION}>
+      <input
+        type="radio"
+        name="entry"
+        value=""
+        checked={isNone}
+        class="sr-only"
+      />
+      {t('No catalog entry')}
+    </label>
     <div data-entry-search class="mt-2 flex flex-col gap-2">
-      <label for="review-entry-search" class="plate-label">{t('Search the catalog')}</label>
-      <input id="review-entry-search" type="search" autocomplete="off" placeholder={t('Anime, manga or person')} class="border-border-strong bg-surface rounded-editorial focus-visible:outline-focus min-h-11 w-full border-2 px-3 text-sm focus-visible:outline-2" />
+      <label for="review-entry-search" class="plate-label">
+        {t('Search the catalog')}
+      </label>
+      <input
+        id="review-entry-search"
+        type="search"
+        autocomplete="off"
+        placeholder={t('Anime, manga or person')}
+        class="border-border-strong bg-surface rounded-editorial focus-visible:outline-focus min-h-11 w-full border-2 px-3 text-sm focus-visible:outline-2"
+      />
       <p role="status" class="text-on-surface-muted text-xs"></p>
       <div data-entry-results class="flex flex-col gap-2"></div>
     </div>
   </fieldset>
-  <button type="button" popovertarget="review-entry" popovertargetaction="hide" class="button-primary min-h-11">{t('Done')}</button>
+  <button
+    type="button"
+    popovertarget="review-entry"
+    popovertargetaction="hide"
+    class="button-primary min-h-11"
+  >
+    {t('Done')}
+  </button>
 </div>
 {candidates.map((entry) => (
-  <template data-entry-card={`${entry.type}:${entry.id}`}><ArticleCard subject={entry.card} /></template>
+  <template data-entry-card={`${entry.type}:${entry.id}`}>
+    <ArticleCard subject={entry.card} />
+  </template>
 ))}

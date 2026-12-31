@@ -22,7 +22,10 @@ const t = translator(Astro.locals.locale)
 const href = featured
   ? buildCatalogHref('manga', featured.malId, featured.title)
   : undefined
-const facts = [author && formatPersonName(author), featured?.year ? t('Since {year}', { year: featured.year }) : null]
+const facts = [
+  author && formatPersonName(author),
+  featured?.year ? t('Since {year}', { year: featured.year }) : null,
+]
   .filter(Boolean)
   .join(' · ')
 const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
@@ -35,29 +38,33 @@ const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
         count: total.toLocaleString(Astro.locals.locale ?? 'en'),
       })}
     </p>
-    <h1 class="font-heading text-on-surface text-[clamp(48px,8vw,104px)] leading-[0.95] tracking-[-0.03em] font-bold uppercase">Manga</h1>
-    {
-      featured && (
-        <div class="flex flex-col gap-2.5">
-          <p class="plate-label">{t('Pulled from the shelf')}</p>
-          <p class="font-heading text-on-surface text-2xl font-bold">{featured.title}</p>
-          {facts && <p class="plate-label">{facts}</p>}
-          {featured.score != null && (
-            <p class="font-label text-brand-300 flex items-center gap-1.5 text-lg font-bold">
-              <Icon icon={IconStarFilled} aria-hidden="true" class="size-4" />
-              {localizeNumber(Astro.locals.locale, featured.score.toFixed(2))}
-            </p>
-          )}
-          <div class="flex flex-col gap-3 pt-1 sm:flex-row">
-            <a href={`${href}/chapters`} class="button-primary gap-2">
-              <Icon icon={IconBook} aria-hidden="true" class="size-4" />
-              {t('Start reading')}
-            </a>
-            <a href={href} class="button-secondary">{t('Details')}</a>
-          </div>
+    <h1 class="font-heading text-on-surface text-[clamp(48px,8vw,104px)] leading-[0.95] tracking-[-0.03em] font-bold uppercase">
+      Manga
+    </h1>
+    {featured && (
+      <div class="flex flex-col gap-2.5">
+        <p class="plate-label">{t('Pulled from the shelf')}</p>
+        <p class="font-heading text-on-surface text-2xl font-bold">
+          {featured.title}
+        </p>
+        {facts && <p class="plate-label">{facts}</p>}
+        {featured.score != null && (
+          <p class="font-label text-brand-300 flex items-center gap-1.5 text-lg font-bold">
+            <Icon icon={IconStarFilled} aria-hidden="true" class="size-4" />
+            {localizeNumber(Astro.locals.locale, featured.score.toFixed(2))}
+          </p>
+        )}
+        <div class="flex flex-col gap-3 pt-1 sm:flex-row">
+          <a href={`${href}/chapters`} class="button-primary gap-2">
+            <Icon icon={IconBook} aria-hidden="true" class="size-4" />
+            {t('Start reading')}
+          </a>
+          <a href={href} class="button-secondary">
+            {t('Details')}
+          </a>
         </div>
-      )
-    }
+      </div>
+    )}
     <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
       <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
       {t('Search {count} manga', {
@@ -66,29 +73,51 @@ const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
     </a>
   </div>
   <div class="border-surface-overlay flex w-full min-w-0 items-end gap-5 overflow-x-auto border-b-8 pt-3 pr-1 pl-3.5 lg:max-w-264 lg:gap-8 lg:justify-self-end lg:overflow-visible lg:border-b-0 lg:p-0">
-    {
-      featured && (
-        <a href={href} tabindex="-1" aria-hidden="true" class="border-surface-overlay shrink-0 lg:w-[calc(28.5%+1.125rem)] lg:border-b-8 lg:pr-1 lg:pl-3.5">
-          <span class="manga-spine-pulled mb-3 block aspect-2/3 w-46 overflow-hidden lg:w-full">
-            <Picture imageUrl={featured.imageUrl} smallImageUrl={toLqipUrl(featured.imageUrl)} alt="" imageStyles="size-full object-cover" sizes={PULLED_COVER_SIZES} widths={PULLED_COVER_WIDTHS} loading="eager" fetchPriority="high" />
-          </span>
-        </a>
-      )
-    }
+    {featured && (
+      <a
+        href={href}
+        tabindex="-1"
+        aria-hidden="true"
+        class="border-surface-overlay shrink-0 lg:w-[calc(28.5%+1.125rem)] lg:border-b-8 lg:pr-1 lg:pl-3.5"
+      >
+        <span class="manga-spine-pulled mb-3 block aspect-2/3 w-46 overflow-hidden lg:w-full">
+          <Picture
+            imageUrl={featured.imageUrl}
+            smallImageUrl={toLqipUrl(featured.imageUrl)}
+            alt=""
+            imageStyles="size-full object-cover"
+            sizes={PULLED_COVER_SIZES}
+            widths={PULLED_COVER_WIDTHS}
+            loading="eager"
+            fetchPriority="high"
+          />
+        </span>
+      </a>
+    )}
     <div class="flex shrink-0 gap-3.5 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
-      {
-        shelves.map((shelf, row) => (
-          <ul class="border-surface-overlay flex items-end gap-3.5 lg:grid lg:grid-cols-5 lg:gap-3 lg:border-b-8 lg:pt-1 lg:pl-1.5">
-            {shelf.map((work, index) => (
-              <li class="w-26 shrink-0 lg:w-auto lg:min-w-0">
-                <a href={buildCatalogHref('manga', work.malId, work.title)} aria-label={work.title} class="manga-spine hover:outline-focus bg-surface-raised block aspect-2/3 overflow-hidden transition-transform hover:-translate-y-1 hover:outline motion-reduce:transform-none">
-                  <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1536px) 8.25rem, (min-width: 1024px) 8vw, 6.5rem" widths={[160, 320]} {...picturePriority(index, row === 0 ? 5 : 0)} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        ))
-      }
+      {shelves.map((shelf, row) => (
+        <ul class="border-surface-overlay flex items-end gap-3.5 lg:grid lg:grid-cols-5 lg:gap-3 lg:border-b-8 lg:pt-1 lg:pl-1.5">
+          {shelf.map((work, index) => (
+            <li class="w-26 shrink-0 lg:w-auto lg:min-w-0">
+              <a
+                href={buildCatalogHref('manga', work.malId, work.title)}
+                aria-label={work.title}
+                class="manga-spine hover:outline-focus bg-surface-raised block aspect-2/3 overflow-hidden transition-transform hover:-translate-y-1 hover:outline motion-reduce:transform-none"
+              >
+                <Picture
+                  imageUrl={work.imageUrl}
+                  smallImageUrl={toLqipUrl(work.imageUrl)}
+                  alt=""
+                  imageStyles="size-full object-cover"
+                  sizes="(min-width: 1536px) 8.25rem, (min-width: 1024px) 8vw, 6.5rem"
+                  widths={[160, 320]}
+                  {...picturePriority(index, row === 0 ? 5 : 0)}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   </div>
 </header>

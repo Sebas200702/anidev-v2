@@ -14,20 +14,27 @@ const t = footerMessages(Astro.locals.locale)
 ---
 
 <div class="footer-edge relative isolate -mx-(--page-gutter) flex flex-col gap-4 px-(--page-gutter) pt-10 pb-15 text-neutral-50 md:mx-0 md:pt-14 md:pr-18 md:pb-12">
-  <a href="/" aria-label={t.home} class="focus-visible:outline-brand-300 flex min-h-11 items-center gap-3 self-start focus-visible:outline-2 focus-visible:outline-offset-4">
+  <a
+    href="/"
+    aria-label={t.home}
+    class="focus-visible:outline-brand-300 flex min-h-11 items-center gap-3 self-start focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
     <Isotipo className="h-7.5 w-auto" />
     <span class="flex flex-col text-xl leading-tight font-bold">
       AniDev
       <small class="text-xs font-normal tracking-[0.06em]">{t.tagline}</small>
     </span>
   </a>
-  <p class="font-sans text-13 leading-normal">
-    {t.pitch}
-  </p>
+  <p class="font-sans text-13 leading-normal">{t.pitch}</p>
   <ul aria-label={t.social} class="flex gap-2">
     {FOOTER_SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
       <li>
-        <a href={href} aria-label={name} title={name} class="border-brand-600 hover:border-brand-300 hover:text-brand-300 focus-visible:outline-brand-300 rounded-editorial grid size-11 place-items-center border transition-colors focus-visible:outline-2 md:size-10">
+        <a
+          href={href}
+          aria-label={name}
+          title={name}
+          class="border-brand-600 hover:border-brand-300 hover:text-brand-300 focus-visible:outline-brand-300 rounded-editorial grid size-11 place-items-center border transition-colors focus-visible:outline-2 md:size-10"
+        >
           <Icon className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
         </a>
       </li>

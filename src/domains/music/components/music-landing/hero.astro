@@ -26,7 +26,12 @@ const { song, total, searchHref } = Astro.props as Props
 const row = song ? toSongRows([song])[0] : undefined
 const queue = row ? getRowQueueRequest(row) : undefined
 const artists = song?.artists.map((artist) => artist.name).join(', ')
-const byline = [artists, song?.anime && t('From {anime}', { anime: song.anime.title })].filter(Boolean).join(' · ')
+const byline = [
+  artists,
+  song?.anime && t('From {anime}', { anime: song.anime.title }),
+]
+  .filter(Boolean)
+  .join(' · ')
 // A long title is set smaller, so it stays within its column.
 const isLong = (song?.title.length ?? 0) > 22
 ---
@@ -34,45 +39,59 @@ const isLong = (song?.title.length ?? 0) > 22
 <header class="lead-piece min-w-0">
   <div class="lead-stage bg-brand-950 overflow-hidden min-[43.75rem]:min-h-[calc(720*var(--u))]">
     <HeroRecord coverUrl={song?.coverUrl} />
-    {
-      song && (
-        <span class="lead-card absolute top-11 left-10 size-57.5 -rotate-6 min-[43.75rem]:top-[calc(135*var(--u))] min-[43.75rem]:left-[calc(660*var(--u))] min-[43.75rem]:size-[calc(440*var(--u))]">
-          <span>
-            <SongArt imageUrl={song.coverUrl} size={440} sizes={HERO_SLEEVE_SIZES} priority={{ loading: 'eager', fetchPriority: 'high' }} />
-          </span>
+    {song && (
+      <span class="lead-card absolute top-11 left-10 size-57.5 -rotate-6 min-[43.75rem]:top-[calc(135*var(--u))] min-[43.75rem]:left-[calc(660*var(--u))] min-[43.75rem]:size-[calc(440*var(--u))]">
+        <span>
+          <SongArt
+            imageUrl={song.coverUrl}
+            size={440}
+            sizes={HERO_SLEEVE_SIZES}
+            priority={{ loading: 'eager', fetchPriority: 'high' }}
+          />
         </span>
-      )
-    }
+      </span>
+    )}
     <div class="page-gutter relative z-1 flex flex-col items-start gap-3 pt-75 pb-10 min-[43.75rem]:max-w-[calc(660*var(--u))] min-[43.75rem]:gap-[calc(22*var(--u))] min-[43.75rem]:pt-[calc(80*var(--u))]">
-      <p class="bg-brand-800 text-on-surface font-label rounded-editorial px-3.5 py-2 text-11 font-bold tracking-[0.3em] uppercase md:text-15">{song ? t('Opening 1 · featured song') : t('Openings and endings')}</p>
-      <h1 class:list={['font-heading text-on-surface leading-[0.94] font-bold tracking-[-0.05em] wrap-anywhere uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:[text-shadow:0.07em_0.07em_0_var(--color-surface)]', isLong ? 'text-32 min-[43.75rem]:text-[calc(64*var(--u))]' : 'text-42 min-[43.75rem]:text-[calc(100*var(--u))]']}>
+      <p class="bg-brand-800 text-on-surface font-label rounded-editorial px-3.5 py-2 text-11 font-bold tracking-[0.3em] uppercase md:text-15">
+        {song ? t('Opening 1 · featured song') : t('Openings and endings')}
+      </p>
+      <h1
+        class:list={[
+          'font-heading text-on-surface leading-[0.94] font-bold tracking-[-0.05em] wrap-anywhere uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:[text-shadow:0.07em_0.07em_0_var(--color-surface)]',
+          isLong
+            ? 'text-32 min-[43.75rem]:text-[calc(64*var(--u))]'
+            : 'text-42 min-[43.75rem]:text-[calc(100*var(--u))]',
+        ]}
+      >
         {song ? localizeUnknown(Astro.locals.locale, song.title) : t('Music')}
       </h1>
-      {
-        song && (
-          <>
-            <p class="font-heading text-on-surface text-15 font-bold md:text-xl">{byline}</p>
-            <div class="flex flex-wrap gap-3 pt-1">
-              <a
-                href={getMusicRoute(song.id, song.title)}
-                data-theme-play={song.audioUrl}
-                data-theme-title={song.title}
-                data-theme-artist={artists}
-                data-theme-cover={song.coverUrl}
-                aria-pressed="false"
-                class="button-primary min-h-11 gap-2"
-              >
-                <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
-                {t('Play')}
-              </a>
-              {queue && <QueueAddButton request={queue} variant="hero" />}
-            </div>
-          </>
-        )
-      }
+      {song && (
+        <>
+          <p class="font-heading text-on-surface text-15 font-bold md:text-xl">
+            {byline}
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a
+              href={getMusicRoute(song.id, song.title)}
+              data-theme-play={song.audioUrl}
+              data-theme-title={song.title}
+              data-theme-artist={artists}
+              data-theme-cover={song.coverUrl}
+              aria-pressed="false"
+              class="button-primary min-h-11 gap-2"
+            >
+              <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
+              {t('Play')}
+            </a>
+            {queue && <QueueAddButton request={queue} variant="hero" />}
+          </div>
+        </>
+      )}
       <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
         <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
-        {t('Search {count} songs', { count: groupNumber(Astro.locals.locale, total) })}
+        {t('Search {count} songs', {
+          count: groupNumber(Astro.locals.locale, total),
+        })}
       </a>
     </div>
   </div>

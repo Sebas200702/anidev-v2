@@ -30,16 +30,16 @@ const STAFF = 999_001_401
 describe.skipIf(!enabled)('anime repositories (integration)', () => {
   let pool: PgPool
   let repos: {
-    anime: typeof import('@anime/repositories/anime')['animeRepository']
-    taxonomy: typeof import('@anime/repositories/anime-taxonomy')['animeTaxonomyRepository']
-    relations: typeof import('@anime/repositories/anime-relations')['animeRelationsRepository']
-    title: typeof import('@anime/repositories/anime-title')['animeTitleRepository']
-    external: typeof import('@anime/repositories/anime-external')['animeExternalRepository']
-    characters: typeof import('@anime/repositories/anime-characters')['animeCharacterRepository']
-    character: typeof import('@anime/repositories/character')['characterRepository']
-    characterStaff: typeof import('@anime/repositories/character-staff')['characterStaffRepository']
-    staff: typeof import('@anime/repositories/staff')['staffRepository']
-    animeStaff: typeof import('@anime/repositories/anime-staff')['animeStaffRepository']
+    anime: (typeof import('@anime/repositories/anime'))['animeRepository']
+    taxonomy: (typeof import('@anime/repositories/anime-taxonomy'))['animeTaxonomyRepository']
+    relations: (typeof import('@anime/repositories/anime-relations'))['animeRelationsRepository']
+    title: (typeof import('@anime/repositories/anime-title'))['animeTitleRepository']
+    external: (typeof import('@anime/repositories/anime-external'))['animeExternalRepository']
+    characters: (typeof import('@anime/repositories/anime-characters'))['animeCharacterRepository']
+    character: (typeof import('@anime/repositories/character'))['characterRepository']
+    characterStaff: (typeof import('@anime/repositories/character-staff'))['characterStaffRepository']
+    staff: (typeof import('@anime/repositories/staff'))['staffRepository']
+    animeStaff: (typeof import('@anime/repositories/anime-staff'))['animeStaffRepository']
   }
 
   beforeAll(async () => {

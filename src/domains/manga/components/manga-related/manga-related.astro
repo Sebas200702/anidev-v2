@@ -57,7 +57,9 @@ const SUMMARY_GRID = 'grid-cols-2 @lg:grid-cols-4 @3xl:grid-cols-6'
   title={t('Related')}
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={t('View all {count}', { count: total })}
-  count={isFull ? `${total} ${total === 1 ? t('title') : t('titles')}` : undefined}
+  count={
+    isFull ? `${total} ${total === 1 ? t('title') : t('titles')}` : undefined
+  }
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
@@ -68,14 +70,14 @@ const SUMMARY_GRID = 'grid-cols-2 @lg:grid-cols-4 @3xl:grid-cols-6'
         isFull ? getDetailCardGrid('poster', true) : SUMMARY_GRID,
       ]}
     >
-      {
-        shown.map(({ key, label, anime: card, row }) => (
-          <li class="flex min-w-0 flex-col gap-1 [&>article]:max-w-none">
-            {card ? <AnimeCard anime={card} /> : <SearchBookCard row={row!} />}
-            <span class="card-meta">{localizeValue(Astro.locals.locale, label)}</span>
-          </li>
-        ))
-      }
+      {shown.map(({ key, label, anime: card, row }) => (
+        <li class="flex min-w-0 flex-col gap-1 [&>article]:max-w-none">
+          {card ? <AnimeCard anime={card} /> : <SearchBookCard row={row!} />}
+          <span class="card-meta">
+            {localizeValue(Astro.locals.locale, label)}
+          </span>
+        </li>
+      ))}
     </ul>
   </div>
   <MangaRelatedRows items={shown} />

@@ -11,9 +11,8 @@ vi.mock('@config/env', () => ({
 }))
 
 const { PgDialect } = await import('drizzle-orm/pg-core')
-const { personNameMatchSql, personSearchOrderSql } = await import(
-  '@people/repositories/person-search/helpers'
-)
+const { personNameMatchSql, personSearchOrderSql } =
+  await import('@people/repositories/person-search/helpers')
 
 const dialect = new PgDialect()
 

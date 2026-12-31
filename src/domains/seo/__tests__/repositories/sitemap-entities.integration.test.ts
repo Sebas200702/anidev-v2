@@ -34,8 +34,8 @@ const UNSAFE: Record<string, string> = {
 }
 
 describe.skipIf(!enabled)('entity sitemap segments (integration)', () => {
-  let segments: typeof import('@seo/config')['SITEMAP_SEGMENTS']
-  let repo: typeof import('@seo/repositories/sitemap-entities')['sitemapEntitiesRepository']
+  let segments: (typeof import('@seo/config'))['SITEMAP_SEGMENTS']
+  let repo: (typeof import('@seo/repositories/sitemap-entities'))['sitemapEntitiesRepository']
   let pool: import('pg').Pool
 
   /** Every eligible row of a family, whatever its source kind. */
@@ -43,7 +43,7 @@ describe.skipIf(!enabled)('entity sitemap segments (integration)', () => {
     const source = repo[name as keyof typeof repo]
     if ('all' in source) return source.all()
     const rows: { id: number; name: string | null }[] = []
-    for (let after: number | null = null; ; ) {
+    for (let after: number | null = null; ;) {
       const page: typeof rows = await source.after(after, 5_000)
       rows.push(...page)
       if (page.length < 5_000) return rows

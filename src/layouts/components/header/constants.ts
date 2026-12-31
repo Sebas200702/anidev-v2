@@ -6,8 +6,8 @@
  * @module layouts/components/header/constants
  */
 
-/** Scroll offset (px) past which a full header condenses. */
-export const HEADER_CONDENSE_AT = 64
+// Shared with the scroll restore, which may not import a layout.
+export { HEADER_CONDENSE_AT } from '@utils/scroll-restore/condense'
 
 /**
  * Scroll offset (px) under which a condensed header expands again. Lower than

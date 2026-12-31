@@ -76,17 +76,27 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   imageShape="portrait"
   backdropUrl={sections.backdropUrl}
   stat={getPersonStat(profile, stats, Astro.locals.locale)}
-  tabs={getPersonTabs(profile, sections, Astro.locals.locale).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
+  tabs={getPersonTabs(profile, sections, Astro.locals.locale).map((entry) => ({
+    ...entry,
+    Icon: PERSON_TAB_ICONS[entry.id],
+  }))}
   activeTab={tab}
   label={t('Person')}
   hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
-  {profile.pictureCredit && <PictureCredit slot="picture-credit" credit={profile.pictureCredit} />}
+  {profile.pictureCredit && (
+    <PictureCredit slot="picture-credit" credit={profile.pictureCredit} />
+  )}
   <InfoCard
     slot="aside"
     label={t('Person information')}
-    groups={buildPersonInfoGroups(profile, stats, languages, Astro.locals.locale)}
+    groups={buildPersonInfoGroups(
+      profile,
+      stats,
+      languages,
+      Astro.locals.locale
+    )}
   >
     {isTmdbSourced && <TmdbCredit />}
   </InfoCard>
@@ -96,5 +106,10 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
     </EntitySection>
   )}
   <PersonPanel tab={tab} profile={profile} sections={sections} />
-  <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildPersonHref(profile, 'media')} />
+  <PeopleMediaSection
+    tab={tab}
+    media={sections.media}
+    name={name}
+    href={buildPersonHref(profile, 'media')}
+  />
 </EntityPage>

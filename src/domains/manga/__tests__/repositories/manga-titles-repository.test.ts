@@ -19,9 +19,8 @@ vi.mock('drizzle-orm', async (orig) =>
   )
 )
 
-const { mangaTitlesRepository } = await import(
-  '@manga/repositories/manga-titles'
-)
+const { mangaTitlesRepository } =
+  await import('@manga/repositories/manga-titles')
 
 beforeEach(() => {
   vi.clearAllMocks()

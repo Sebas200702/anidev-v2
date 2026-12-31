@@ -13,7 +13,11 @@ import { animeCardFixture } from '@anime/fixtures'
 import { PREVIEW_ART } from './constants'
 
 const cards = [
-  { ...animeCardFixture, imageUrl: PREVIEW_ART.song, smallImageUrl: PREVIEW_ART.song },
+  {
+    ...animeCardFixture,
+    imageUrl: PREVIEW_ART.song,
+    smallImageUrl: PREVIEW_ART.song,
+  },
   {
     ...animeCardFixture,
     malId: 33352,
@@ -51,11 +55,9 @@ const cards = [
   inert
   class="absolute inset-0 flex items-center justify-center gap-4 p-4 [--preview-card:6.75rem] md:gap-6"
 >
-  {
-    cards.map((card) => (
-      <div class="min-w-0 w-(--preview-card)">
-        <AnimeCard anime={card} sizes="160px" />
-      </div>
-    ))
-  }
+  {cards.map((card) => (
+    <div class="min-w-0 w-(--preview-card)">
+      <AnimeCard anime={card} sizes="160px" />
+    </div>
+  ))}
 </div>

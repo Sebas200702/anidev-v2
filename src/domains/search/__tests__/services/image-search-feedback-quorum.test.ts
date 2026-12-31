@@ -14,9 +14,8 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheSet: vi.fn(),
 }))
 
-const { submitFeedback } = await import(
-  '@search/services/image-search/feedback'
-)
+const { submitFeedback } =
+  await import('@search/services/image-search/feedback')
 
 const multi = {
   sha256: 'b'.repeat(64),

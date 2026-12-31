@@ -40,18 +40,65 @@ const local = next ? zonedParts(next.at, JST_ZONE) : null
   hidden={!next}
   class="border-border-strong rounded-editorial focus-visible:outline-focus relative isolate flex min-h-50 items-end gap-4 overflow-hidden border p-4.5 shadow-[8px_8px_0_var(--color-brand-800)] focus-visible:outline-2 focus-visible:outline-offset-4"
 >
-  <Picture imageUrl={next?.artUrl ?? ''} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 50vw, 100vw" widths={NEXT_ART_WIDTHS} loading="eager" fetchPriority="auto" placeholder={false} imgAttrs={{ 'data-next-art': true }} />
-  <span aria-hidden="true" class="from-surface/95 via-surface/75 to-surface/25 absolute inset-0 -z-1 bg-linear-to-r via-60%"></span>
+  <Picture
+    imageUrl={next?.artUrl ?? ''}
+    alt=""
+    imageStyles="absolute inset-0 -z-2 size-full"
+    imgStyles="size-full object-cover"
+    sizes="(min-width: 1024px) 50vw, 100vw"
+    widths={NEXT_ART_WIDTHS}
+    loading="eager"
+    fetchPriority="auto"
+    placeholder={false}
+    imgAttrs={{ 'data-next-art': true }}
+  />
+  <span
+    aria-hidden="true"
+    class="from-surface/95 via-surface/75 to-surface/25 absolute inset-0 -z-1 bg-linear-to-r via-60%"
+  ></span>
   <span class="rounded-editorial h-36 w-24 shrink-0 overflow-hidden">
-    <Picture imageUrl={nextPosterUrl(next?.posterUrl ?? '')} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} loading="eager" fetchPriority="high" imgAttrs={{ 'data-next-poster': true }} />
+    <Picture
+      imageUrl={nextPosterUrl(next?.posterUrl ?? '')}
+      alt=""
+      imageStyles="size-full"
+      imgStyles="size-full object-cover"
+      width={96}
+      height={144}
+      loading="eager"
+      fetchPriority="high"
+      imgAttrs={{ 'data-next-poster': true }}
+    />
   </span>
   <span class="flex min-w-0 flex-col gap-1.5">
     <span class="plate-label">{t('Next on air')}</span>
-    <b data-next-title class="font-heading text-on-surface line-clamp-3 text-xl leading-tight">{next?.title}</b>
-    <span data-next-countdown class="font-heading text-brand-300 text-22 font-bold">{next && countdownLabel(next.at - now)}</span>
+    <b
+      data-next-title
+      class="font-heading text-on-surface line-clamp-3 text-xl leading-tight"
+    >
+      {next?.title}
+    </b>
+    <span
+      data-next-countdown
+      class="font-heading text-brand-300 text-22 font-bold"
+    >
+      {next && countdownLabel(next.at - now)}
+    </span>
     <span data-next-when class="text-on-surface-muted text-13">
-      {next && local && `${weekdayName(local.date)} ${formatClock(local.minutes)} · ${jstLabelAt(next.at)}`}
+      {next &&
+        local &&
+        `${weekdayName(local.date)} ${formatClock(local.minutes)} · ${jstLabelAt(next.at)}`}
     </span>
   </span>
-  {slots.map((slot) => <i hidden data-entry data-kind="anime" data-at={slot.at} data-cover={slot.posterUrl} data-art={slot.artUrl} data-href={slot.href} data-title={slot.title} />)}
+  {slots.map((slot) => (
+    <i
+      hidden
+      data-entry
+      data-kind="anime"
+      data-at={slot.at}
+      data-cover={slot.posterUrl}
+      data-art={slot.artUrl}
+      data-href={slot.href}
+      data-title={slot.title}
+    />
+  ))}
 </a>

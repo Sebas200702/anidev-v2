@@ -83,15 +83,13 @@ export const descriptionLinksRepository = {
             const { rows } = await db.execute<RawRow>(
               sql.join(parts, sql` UNION ALL `)
             )
-            return rows.map(
-              (row): LinkTargetRow => ({
-                kind,
-                provider: row.provider,
-                refId: row.ref_id,
-                id: Number(row.id),
-                name: row.name,
-              })
-            )
+            return rows.map((row): LinkTargetRow => ({
+              kind,
+              provider: row.provider,
+              refId: row.ref_id,
+              id: Number(row.id),
+              name: row.name,
+            }))
           })
         )
         return batches.flat()

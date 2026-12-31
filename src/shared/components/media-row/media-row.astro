@@ -21,8 +21,16 @@ import { PixelEmblem } from '@components/pixel-emblem'
 import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 import type { MediaRowProps } from './types'
 
-const { title, titleEnglish, titleJapanese, href, imageUrl, badge, meta, spine } =
-  Astro.props as MediaRowProps
+const {
+  title,
+  titleEnglish,
+  titleJapanese,
+  href,
+  imageUrl,
+  badge,
+  meta,
+  spine,
+} = Astro.props as MediaRowProps
 const line = [badge, meta].filter(Boolean).join(' · ')
 ---
 
@@ -36,13 +44,20 @@ const line = [badge, meta].filter(Boolean).join(' · ')
   arrow={!Astro.slots.has('default')}
 >
   <Fragment slot="thumb">
-    {
-      imageUrl ? (
-        <Picture imageUrl={imageUrl} sizes="40px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" fit="portrait-crop" width={40} height={56} alt="" />
-      ) : (
-        <PixelEmblem name="star" class="size-6 grayscale" />
-      )
-    }
+    {imageUrl ? (
+      <Picture
+        imageUrl={imageUrl}
+        sizes="40px"
+        widths={MEDIA_THUMB_WIDTHS}
+        imageStyles="size-full"
+        fit="portrait-crop"
+        width={40}
+        height={56}
+        alt=""
+      />
+    ) : (
+      <PixelEmblem name="star" class="size-6 grayscale" />
+    )}
   </Fragment>
   <slot />
 </CardRow>

@@ -83,13 +83,11 @@ export const toModelDraft = (
     checkFlags: [
       ...warnings,
       ...meaning,
-      ...story.conflicts.map(
-        (text): NewsCheckFlag => ({
-          kind: 'source-conflict',
-          text,
-          block: null,
-        })
-      ),
+      ...story.conflicts.map((text): NewsCheckFlag => ({
+        kind: 'source-conflict',
+        text,
+        block: null,
+      })),
     ],
   }
 }

@@ -34,16 +34,14 @@ const isLong = text.length > ABOUT_CLAMP_LENGTH
 ---
 
 <div class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3">
-  {
-    isLong && (
-      <input
-        id={`${id}-toggle`}
-        type="checkbox"
-        class="peer sr-only"
-        aria-controls={`${id}-body`}
-      />
-    )
-  }
+  {isLong && (
+    <input
+      id={`${id}-toggle`}
+      type="checkbox"
+      class="peer sr-only"
+      aria-controls={`${id}-body`}
+    />
+  )}
   <div
     id={`${id}-body`}
     class:list={[
@@ -54,15 +52,13 @@ const isLong = text.length > ABOUT_CLAMP_LENGTH
   >
     <RichText text={text} links={links} />
   </div>
-  {
-    isLong && (
-      <label
-        for={`${id}-toggle`}
-        class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
-      >
-        <span class="group-has-checked:hidden">{t('Read more')}</span>
-        <span class="hidden group-has-checked:inline">{t('Read less')}</span>
-      </label>
-    )
-  }
+  {isLong && (
+    <label
+      for={`${id}-toggle`}
+      class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+    >
+      <span class="group-has-checked:hidden">{t('Read more')}</span>
+      <span class="hidden group-has-checked:inline">{t('Read less')}</span>
+    </label>
+  )}
 </div>

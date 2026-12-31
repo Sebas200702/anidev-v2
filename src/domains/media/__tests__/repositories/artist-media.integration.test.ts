@@ -66,15 +66,12 @@ describe.skipIf(!enabled)('entity images (integration)', () => {
   })
 
   it('leaves a duplicate out of every gallery and keeps the /media rows', async () => {
-    const { artistMediaRepository } = await import(
-      '@media/repositories/artist-media'
-    )
-    const { staffMediaRepository } = await import(
-      '@media/repositories/staff-media'
-    )
-    const { characterMediaRepository } = await import(
-      '@media/repositories/character-media'
-    )
+    const { artistMediaRepository } =
+      await import('@media/repositories/artist-media')
+    const { staffMediaRepository } =
+      await import('@media/repositories/staff-media')
+    const { characterMediaRepository } =
+      await import('@media/repositories/character-media')
     const { mapEntityGallery } = await import('@media/mappers/entity-gallery')
 
     const galleries = [
@@ -98,12 +95,10 @@ describe.skipIf(!enabled)('entity images (integration)', () => {
   })
 
   it('gives the artist page and the cards the artist own posters', async () => {
-    const { artistDetailRepository } = await import(
-      '@music/repositories/artist-detail'
-    )
-    const { searchPreviewRepository } = await import(
-      '@search/repositories/search-preview'
-    )
+    const { artistDetailRepository } =
+      await import('@music/repositories/artist-detail')
+    const { searchPreviewRepository } =
+      await import('@search/repositories/search-preview')
     const expected = [
       expect.objectContaining({ id: artistRows[0] }),
       expect.objectContaining({ id: artistRows[1], duplicateOf: null }),
@@ -120,12 +115,10 @@ describe.skipIf(!enabled)('entity images (integration)', () => {
 
   it('runs the artist list queries with the images column', async () => {
     const { db } = await import('@db/client')
-    const { artistPickSql } = await import(
-      '@search/repositories/home-trending/sql-people'
-    )
-    const { artistSearchRepository } = await import(
-      '@music/repositories/artist-search'
-    )
+    const { artistPickSql } =
+      await import('@search/repositories/home-trending/sql-people')
+    const { artistSearchRepository } =
+      await import('@music/repositories/artist-search')
 
     await expect(db.execute(artistPickSql())).resolves.toBeDefined()
     await expect(

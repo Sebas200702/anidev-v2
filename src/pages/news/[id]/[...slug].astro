@@ -57,68 +57,109 @@ const moreTitle = view?.related.some(
   : 'More news'
 ---
 
-{
-  view && meta ? (
-    <Base
-      {...meta}
-      imageUrl={meta.imageUrl ?? config.baseImage}
-      jsonLd={buildJsonLdGraph([buildNewsArticleJsonLd(view.article, config.baseUrl)])}
-    >
-      <script>
-        import '@news/components/news-time/client'
-      </script>
-      <article>
-        <ArticleHero article={view.article} art={view.artwork.hero} subjectName={subjectName} portrait={view.subject?.type === 'staff' ? { url: view.subject.coverUrl, name: view.subject.name } : undefined} />
-        <div class="page-gutter flex flex-col gap-12 pt-8 pb-16">
-          <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
-            <div class="flex min-w-0 flex-col gap-8">
-              <ArticleBody body={view.article.body} images={view.artwork.inline} sections={view.sections} subjectName={subjectName ?? view.article.title} artworkUrl={view.artwork.hero ?? view.subject?.coverUrl} />
-              {bodyNotes(view.article.body).map((note) => (
-                <aside class="border-border-strong rounded-editorial flex max-w-[40rem] flex-col gap-2 border p-4">
-                  <p class="kicker">{t("Editor's note")}</p>
-                  <p class="text-on-surface text-sm">{note}</p>
-                </aside>
-              ))}
-            </div>
-            <aside aria-label={t('Story information')} class="border-border flex min-w-0 flex-col gap-8 lg:self-start lg:border-l lg:pl-8 lg:[@media(min-height:44rem)]:sticky lg:[@media(min-height:44rem)]:top-24">
-              {view.subject && <ArticleCard subject={view.subject} />}
-              <ArticleSources sources={view.article.sources} />
-              <div class="flex items-center gap-3">
-                <ShareButton url={meta.url} title={view.article.title} />
-                <span aria-hidden="true" class="plate-label">{t('Share this story')}</span>
-              </div>
-              {isLatestAside && view.related.length > 0 && (
-                <section aria-labelledby="news-related" class="flex flex-col gap-3">
-                  <SectionHeading headingId="news-related" title={t('Latest news')} kanji="速報" />
-                  <ul class="grid gap-3 md:max-lg:grid-cols-2">
-                    {view.related.map((story) => (
-                      <li class="flex min-w-0"><NewsCard story={story} isCompact /></li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </aside>
-          </div>
-          {!isLatestAside && view.related.length > 0 && (
-            <section aria-labelledby="news-related" class="flex flex-col gap-4">
-              <SectionHeading headingId="news-related" title={t(moreTitle)} kanji="関連" />
-              <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5">
-                {view.related.map((story) => (
-                  <li class="flex min-w-0"><NewsCard story={story} /></li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-      </article>
-    </Base>
-  ) : (
-    <Base title={`${t('News')} - AniDev`} description={t('News is temporarily unavailable.')} url={Astro.url.pathname} imageUrl={config.baseImage} noIndex>
-      <ServiceUnavailable
-        title={t('We could not load this story right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
+{view && meta ? (
+  <Base
+    {...meta}
+    imageUrl={meta.imageUrl ?? config.baseImage}
+    jsonLd={buildJsonLdGraph([
+      buildNewsArticleJsonLd(view.article, config.baseUrl),
+    ])}
+  >
+    <script>
+      import '@news/components/news-time/client'
+    </script>
+    <article>
+      <ArticleHero
+        article={view.article}
+        art={view.artwork.hero}
+        subjectName={subjectName}
+        portrait={
+          view.subject?.type === 'staff'
+            ? { url: view.subject.coverUrl, name: view.subject.name }
+            : undefined
+        }
       />
-    </Base>
-  )
-}
+      <div class="page-gutter flex flex-col gap-12 pt-8 pb-16">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+          <div class="flex min-w-0 flex-col gap-8">
+            <ArticleBody
+              body={view.article.body}
+              images={view.artwork.inline}
+              sections={view.sections}
+              subjectName={subjectName ?? view.article.title}
+              artworkUrl={view.artwork.hero ?? view.subject?.coverUrl}
+            />
+            {bodyNotes(view.article.body).map((note) => (
+              <aside class="border-border-strong rounded-editorial flex max-w-[40rem] flex-col gap-2 border p-4">
+                <p class="kicker">{t("Editor's note")}</p>
+                <p class="text-on-surface text-sm">{note}</p>
+              </aside>
+            ))}
+          </div>
+          <aside
+            aria-label={t('Story information')}
+            class="border-border flex min-w-0 flex-col gap-8 lg:self-start lg:border-l lg:pl-8 lg:[@media(min-height:44rem)]:sticky lg:[@media(min-height:44rem)]:top-24"
+          >
+            {view.subject && <ArticleCard subject={view.subject} />}
+            <ArticleSources sources={view.article.sources} />
+            <div class="flex items-center gap-3">
+              <ShareButton url={meta.url} title={view.article.title} />
+              <span aria-hidden="true" class="plate-label">
+                {t('Share this story')}
+              </span>
+            </div>
+            {isLatestAside && view.related.length > 0 && (
+              <section
+                aria-labelledby="news-related"
+                class="flex flex-col gap-3"
+              >
+                <SectionHeading
+                  headingId="news-related"
+                  title={t('Latest news')}
+                  kanji="速報"
+                />
+                <ul class="grid gap-3 md:max-lg:grid-cols-2">
+                  {view.related.map((story) => (
+                    <li class="flex min-w-0">
+                      <NewsCard story={story} isCompact />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </aside>
+        </div>
+        {!isLatestAside && view.related.length > 0 && (
+          <section aria-labelledby="news-related" class="flex flex-col gap-4">
+            <SectionHeading
+              headingId="news-related"
+              title={t(moreTitle)}
+              kanji="関連"
+            />
+            <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5">
+              {view.related.map((story) => (
+                <li class="flex min-w-0">
+                  <NewsCard story={story} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </article>
+  </Base>
+) : (
+  <Base
+    title={`${t('News')} - AniDev`}
+    description={t('News is temporarily unavailable.')}
+    url={Astro.url.pathname}
+    imageUrl={config.baseImage}
+    noIndex
+  >
+    <ServiceUnavailable
+      title={t('We could not load this story right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  </Base>
+)}

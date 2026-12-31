@@ -32,12 +32,22 @@ const t = translator(Astro.locals.locale)
 
 <div class="grid gap-6 pt-2 md:grid-cols-2 md:items-start">
   <div class="border-border bg-surface border p-3">
-    <p class="font-label text-on-surface-muted text-11"><b class="text-on-surface">surface</b> {readToken(tokens, 'color-neutral-950')}</p>
+    <p class="font-label text-on-surface-muted text-11">
+      <b class="text-on-surface">surface</b>{' '}
+      {readToken(tokens, 'color-neutral-950')}
+    </p>
     <div class="border-border bg-surface-raised mt-2 border p-3">
-      <p class="font-label text-on-surface-muted text-11"><b class="text-on-surface">surface-raised</b> {readToken(tokens, 'color-complementary')}</p>
+      <p class="font-label text-on-surface-muted text-11">
+        <b class="text-on-surface">surface-raised</b>{' '}
+        {readToken(tokens, 'color-complementary')}
+      </p>
       <div class="border-border bg-surface-overlay mt-2 border p-3">
-        <p class="font-label text-on-surface-muted text-11"><b class="text-on-surface">surface-overlay</b> {layers}</p>
-        <span class="border-border-strong outline-focus rounded-editorial text-13 mt-2 inline-block border-2 px-3 py-2 outline-2 outline-offset-2">{t('border-strong + focus ring')}</span>
+        <p class="font-label text-on-surface-muted text-11">
+          <b class="text-on-surface">surface-overlay</b> {layers}
+        </p>
+        <span class="border-border-strong outline-focus rounded-editorial text-13 mt-2 inline-block border-2 px-3 py-2 outline-2 outline-offset-2">
+          {t('border-strong + focus ring')}
+        </span>
       </div>
     </div>
   </div>
@@ -50,15 +60,26 @@ const t = translator(Astro.locals.locale)
     {t('The passwords do not match.')}
   </p>
   <p class="border-warning rounded-editorial flex items-center gap-3 border-2 px-3.5 py-2.5">
-    <Icon icon={IconAlertCircle} aria-hidden="true" class="text-warning size-5 shrink-0" />
-    {t('Never put a password or any other secret in an email or a public issue.')}
+    <Icon
+      icon={IconAlertCircle}
+      aria-hidden="true"
+      class="text-warning size-5 shrink-0"
+    />
+    {t(
+      'Never put a password or any other secret in an email or a public issue.'
+    )}
   </p>
   <p class="text-success flex items-center gap-1.5 text-sm font-semibold">
     <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
     {t('Verified')}
   </p>
   <p class="text-on-surface-muted text-13 w-full">
-    danger {readToken(tokens, 'color-danger')} · warning {readToken(tokens, 'color-warning')} ·
-    success {readToken(tokens, 'color-success')} ({t('{ratio} on surface', { ratio: localizeNumber(Astro.locals.locale, successRatio) })})
+    danger {readToken(tokens, 'color-danger')} · warning{' '}
+    {readToken(tokens, 'color-warning')} · success{' '}
+    {readToken(tokens, 'color-success')} (
+    {t('{ratio} on surface', {
+      ratio: localizeNumber(Astro.locals.locale, successRatio),
+    })}
+    )
   </p>
 </div>

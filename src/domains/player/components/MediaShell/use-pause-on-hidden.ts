@@ -29,8 +29,8 @@ const setFloatHandler = (handler: (() => void) | null): void => {
 const isFloating = (): boolean =>
   Boolean(
     document.pictureInPictureElement ||
-      (window as { documentPictureInPicture?: { window?: unknown } })
-        .documentPictureInPicture?.window
+    (window as { documentPictureInPicture?: { window?: unknown } })
+      .documentPictureInPicture?.window
   )
 
 const float = (): void => {

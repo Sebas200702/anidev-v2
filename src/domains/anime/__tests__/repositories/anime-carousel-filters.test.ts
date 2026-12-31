@@ -11,9 +11,8 @@ vi.mock('@config/env', () => ({
 
 const { db } = await import('@db/client')
 const { anime } = await import('@db/schemas/anime')
-const { buildCarouselFilters } = await import(
-  '@anime/repositories/anime-carousel'
-)
+const { buildCarouselFilters } =
+  await import('@anime/repositories/anime-carousel')
 
 describe('buildCarouselFilters', () => {
   it('drops adult anime and the 0 popularity sentinel', () => {

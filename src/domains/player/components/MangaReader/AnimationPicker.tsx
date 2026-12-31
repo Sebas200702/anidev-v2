@@ -103,10 +103,10 @@ export function AnimationPicker(props: Readonly<AnimationPickerProps>) {
             type="button"
             aria-pressed={isOn}
             onClick={() => props.onChange(value)}
-            className="bg-surface-raised focus-visible:outline-focus rounded-editorial aria-pressed:border-brand-700 aria-pressed:shadow-[inset_0_0_0_1px_var(--color-brand-300)] cursor-pointer border border-neutral-700 p-2 text-left focus-visible:outline-2 aria-pressed:border-2"
+            className="bg-surface-raised focus-visible:outline-focus rounded-editorial aria-pressed:border-brand-700 cursor-pointer border border-neutral-700 p-2 text-left focus-visible:outline-2 aria-pressed:border-2 aria-pressed:shadow-[inset_0_0_0_1px_var(--color-brand-300)]"
           >
             <Preview animation={value} isStill={props.isReducedMotion} />
-            <span className="font-label flex items-center justify-between px-0.5 pt-2 text-11 tracking-[0.14em] text-neutral-50 uppercase">
+            <span className="font-label text-11 flex items-center justify-between px-0.5 pt-2 tracking-[0.14em] text-neutral-50 uppercase">
               {clientText(LABELS[value])}
               {isOn ? (
                 <IconCheck

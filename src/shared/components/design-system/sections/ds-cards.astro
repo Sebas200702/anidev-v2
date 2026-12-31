@@ -9,10 +9,22 @@ import { translator } from '@shared/i18n/translate'
 
 const t = translator(Astro.locals.locale)
 const notes = [
-  { name: 'Anime card.', text: 'Catalog grids and shelves; pixel corners, details below the art.' },
-  { name: 'Manga card.', text: 'Same tile, a lettered spine says it is a book.' },
-  { name: 'Song card.', text: 'Music grids; the disc peeks out of the sleeve.' },
-  { name: 'Person portrait.', text: 'Characters, staff and voice actors: a rectangle, facts below it.' },
+  {
+    name: 'Anime card.',
+    text: 'Catalog grids and shelves; pixel corners, details below the art.',
+  },
+  {
+    name: 'Manga card.',
+    text: 'Same tile, a lettered spine says it is a book.',
+  },
+  {
+    name: 'Song card.',
+    text: 'Music grids; the disc peeks out of the sleeve.',
+  },
+  {
+    name: 'Person portrait.',
+    text: 'Characters, staff and voice actors: a rectangle, facts below it.',
+  },
 ]
 const note = 'text-on-surface-muted text-13'
 ---
@@ -22,17 +34,45 @@ const note = 'text-on-surface-muted text-13'
 </div>
 <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
   {notes.map((item) => (
-    <li class={note}><b class="text-on-surface">{t(item.name)}</b> {t(item.text)}</li>
+    <li class={note}>
+      <b class="text-on-surface">{t(item.name)}</b> {t(item.text)}
+    </li>
   ))}
 </ul>
 <div class="grid gap-6 pt-4 md:grid-cols-2 md:items-start">
   <slot name="rows" />
 </div>
 <div class="grid gap-6 md:grid-cols-2">
-  <p class={note}><b class="text-on-surface">{t('Horizontal card.')}</b> {t('A neutral row: plain small art, a score, action or arrow at the end.')}</p>
-  <p class={note}><b class="text-on-surface">{t('Current row.')}</b> {t('An accent line at the left; episode, chapter, related and review rows share it.')}</p>
-  <p class={note}><b class="text-on-surface">{t('Song row.')}</b> {t('Track lists on anime, artist and search pages; second row playing.')}</p>
-  <p class={note}><b class="text-on-surface">{t('Card over video.')}</b> {t('Resume, next episode and next season: solid ground, plain small art, its buttons, the countdown at its foot.')}</p>
-  <p class={note}><b class="text-on-surface">{t('Work under the player.')}</b> {t('No box: large art with pixel corners (a book for a manga), one line of facts and one button.')}</p>
-  <p class={note}><b class="text-on-surface">{t('Pick card.')}</b> {t('Onboarding favorites and genres: a tile as a toggle, a line under the art and a square check when picked.')}</p>
+  <p class={note}>
+    <b class="text-on-surface">{t('Horizontal card.')}</b>{' '}
+    {t('A neutral row: plain small art, a score, action or arrow at the end.')}
+  </p>
+  <p class={note}>
+    <b class="text-on-surface">{t('Current row.')}</b>{' '}
+    {t(
+      'An accent line at the left; episode, chapter, related and review rows share it.'
+    )}
+  </p>
+  <p class={note}>
+    <b class="text-on-surface">{t('Song row.')}</b>{' '}
+    {t('Track lists on anime, artist and search pages; second row playing.')}
+  </p>
+  <p class={note}>
+    <b class="text-on-surface">{t('Card over video.')}</b>{' '}
+    {t(
+      'Resume, next episode and next season: solid ground, plain small art, its buttons, the countdown at its foot.'
+    )}
+  </p>
+  <p class={note}>
+    <b class="text-on-surface">{t('Work under the player.')}</b>{' '}
+    {t(
+      'No box: large art with pixel corners (a book for a manga), one line of facts and one button.'
+    )}
+  </p>
+  <p class={note}>
+    <b class="text-on-surface">{t('Pick card.')}</b>{' '}
+    {t(
+      'Onboarding favorites and genres: a tile as a toggle, a line under the art and a square check when picked.'
+    )}
+  </p>
 </div>

@@ -19,9 +19,8 @@ const { db } = await import('@db/client')
 const { music } = await import('@db/schemas/music')
 const { buildMusicListSort } = await import('@music/repositories/music-list')
 const { mapMusicListFilters } = await import('@music/mappers/music-filters')
-const { musicListRequestSchema } = await import(
-  '@music/schemas/music-list-schema'
-)
+const { musicListRequestSchema } =
+  await import('@music/schemas/music-list-schema')
 
 const orderSql = (filters: Parameters<typeof buildMusicListSort>[0]) =>
   db

@@ -15,9 +15,8 @@ const BLOCKED_ANIME = 30831
 
 describe.skipIf(!process.env.RUN_DB_TESTS)('carousel clear art', () => {
   it('does not offer a title whose clear art is all blocked', async () => {
-    const { animeCarouselRepository } = await import(
-      '@anime/repositories/anime-carousel/repository'
-    )
+    const { animeCarouselRepository } =
+      await import('@anime/repositories/anime-carousel/repository')
 
     const rows = await animeCarouselRepository.getPopularWithMedia(5000, {}, [
       'clearart',

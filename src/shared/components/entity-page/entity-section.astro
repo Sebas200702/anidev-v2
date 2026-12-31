@@ -34,7 +34,8 @@ interface Props {
   defaultView?: CatalogView
 }
 
-const { id, title, kanji, viewAllHref, viewAllLabel, view, defaultView } = Astro.props as Props
+const { id, title, kanji, viewAllHref, viewAllLabel, view, defaultView } =
+  Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
@@ -55,5 +56,12 @@ const headingId = `${id}-heading`
     {view && <ViewSwitch slot="tools" name={`${id}-view`} checked={view} />}
   </SectionHeading>
   <slot />
-  {viewAllHref && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} placement="below" />}
+  {viewAllHref && (
+    <SectionViewAll
+      title={title}
+      href={viewAllHref}
+      label={viewAllLabel}
+      placement="below"
+    />
+  )}
 </section>

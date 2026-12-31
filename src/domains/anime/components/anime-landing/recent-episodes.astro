@@ -24,29 +24,52 @@ const count = episodes.filter((episode) => hasAired(episode.at)).length
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  episodes.length > 0 && (
-    <div data-recent-episodes hidden={count === 0}>
-      <ShelfRail headingId="recent-episodes" title={t('Recent episodes')} kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide" viewAllLabel={t('Full calendar')} count={t('{count} in 24 h', { count })}>
-        {episodes.map((episode) => (
-          <li class="flex min-w-0 snap-start" data-at={episode.at} data-episode={episode.number} hidden={!hasAired(episode.at)}>
-            <CardTile
-              title={episode.title}
-              href={`/anime/${episode.malId}/episode/${episode.number}`}
-              meta={`Ep ${episode.number} · ${formatClock(zonedParts(episode.at, JST_ZONE).minutes)} JST`}
-              shape="wide"
-              class="max-w-none! **:data-[card-part=meta]:whitespace-normal"
-            >
-              <MediaPlaceholder kind="anime-poster" />
-              <Picture imageUrl={episode.imageUrl} alt="" placeholder={false} imageStyles="absolute inset-0 size-full object-cover" sizes="(min-width: 1280px) 20rem, (min-width: 640px) 45vw, 42vw" widths={[320, 640]} />
-              {episode.episodeTitle && <p slot="under" class="card-meta -mt-1">{episode.episodeTitle}</p>}
-            </CardTile>
-          </li>
-        ))}
-      </ShelfRail>
-    </div>
-  )
-}
+{episodes.length > 0 && (
+  <div data-recent-episodes hidden={count === 0}>
+    <ShelfRail
+      headingId="recent-episodes"
+      title={t('Recent episodes')}
+      kanji="新着"
+      viewAllHref={calendarHref()}
+      viewAllVariant="text"
+      shape="wide"
+      viewAllLabel={t('Full calendar')}
+      count={t('{count} in 24 h', { count })}
+    >
+      {episodes.map((episode) => (
+        <li
+          class="flex min-w-0 snap-start"
+          data-at={episode.at}
+          data-episode={episode.number}
+          hidden={!hasAired(episode.at)}
+        >
+          <CardTile
+            title={episode.title}
+            href={`/anime/${episode.malId}/episode/${episode.number}`}
+            meta={`Ep ${episode.number} · ${formatClock(zonedParts(episode.at, JST_ZONE).minutes)} JST`}
+            shape="wide"
+            class="max-w-none! **:data-[card-part=meta]:whitespace-normal"
+          >
+            <MediaPlaceholder kind="anime-poster" />
+            <Picture
+              imageUrl={episode.imageUrl}
+              alt=""
+              placeholder={false}
+              imageStyles="absolute inset-0 size-full object-cover"
+              sizes="(min-width: 1280px) 20rem, (min-width: 640px) 45vw, 42vw"
+              widths={[320, 640]}
+            />
+            {episode.episodeTitle && (
+              <p slot="under" class="card-meta -mt-1">
+                {episode.episodeTitle}
+              </p>
+            )}
+          </CardTile>
+        </li>
+      ))}
+    </ShelfRail>
+  </div>
+)}
 
 <script>
   import { showRecentEpisodes } from './recent-episodes'

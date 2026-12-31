@@ -20,9 +20,9 @@ const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('character repositories (integration)', () => {
   let pool: PgPool
-  let search: typeof import('@people/repositories/character-search')['characterSearchRepository']
-  let profile: typeof import('@people/repositories/character-profile')['characterProfileRepository']
-  let appearances: typeof import('@people/repositories/character-appearances')['characterAppearancesRepository']
+  let search: (typeof import('@people/repositories/character-search'))['characterSearchRepository']
+  let profile: (typeof import('@people/repositories/character-profile'))['characterProfileRepository']
+  let appearances: (typeof import('@people/repositories/character-appearances'))['characterAppearancesRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

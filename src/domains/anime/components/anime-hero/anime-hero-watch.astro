@@ -7,10 +7,7 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { ComingSoon } from '@anime/components/coming-soon'
-import {
-  type EpisodeRelease,
-  isReleased,
-} from '@anime/utils/episode-release'
+import { type EpisodeRelease, isReleased } from '@anime/utils/episode-release'
 import type { AnimeDetails } from '@anime/types'
 import ContinueBar from '@components/continue-bar/continue-bar.astro'
 import { Icon } from '@components/icon'
@@ -27,24 +24,29 @@ const isLocked = !isReleased(premiere, Date.now())
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  isLocked ? (
-    <div class="border-border rounded-editorial col-span-full flex min-h-11 items-center border-2 border-dashed px-3 py-2">
-      <ComingSoon release={premiere} countdown />
-    </div>
-  ) : (
-    <a
-      href={buildWatchHref(details)}
-      data-hero-continue
-      data-mal-id={details.malId}
-      class="button-primary relative col-span-full justify-center"
-    >
-      <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-      <span data-hero-continue-label class="text-sm font-medium">{t('Watch Now')}</span>
-      <ContinueBar />
-    </a>
-  )
-}
+{isLocked ? (
+  <div class="border-border rounded-editorial col-span-full flex min-h-11 items-center border-2 border-dashed px-3 py-2">
+    <ComingSoon release={premiere} countdown />
+  </div>
+) : (
+  <a
+    href={buildWatchHref(details)}
+    data-hero-continue
+    data-mal-id={details.malId}
+    class="button-primary relative col-span-full justify-center"
+  >
+    <Icon
+      icon={IconPlayerPlay}
+      class="size-5"
+      strokeWidth={2}
+      aria-hidden="true"
+    />
+    <span data-hero-continue-label class="text-sm font-medium">
+      {t('Watch Now')}
+    </span>
+    <ContinueBar />
+  </a>
+)}
 
 <script>
   import { hydrateHeroContinue } from './continue'

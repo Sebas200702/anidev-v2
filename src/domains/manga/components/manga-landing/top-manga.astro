@@ -19,17 +19,26 @@ const t = translator(Astro.locals.locale)
 const { items, viewAllHref } = Astro.props as Props
 ---
 
-{
-  items.length > 0 && (
-    <section aria-labelledby="manga-top" class="flex min-w-0 flex-col gap-4">
-      <div class="page-gutter">
-        <SectionHeading headingId="manga-top" title={t('Top rated')} kanji="名作" viewAllHref={viewAllHref} viewAllVariant="text" />
-      </div>
-      <TopPiece items={items} />
-      <div class="page-gutter flex flex-col gap-4">
-        <RankList items={items} />
-        <SectionViewAll title={t('Top rated manga')} href={viewAllHref} placement="below" variant="text" />
-      </div>
-    </section>
-  )
-}
+{items.length > 0 && (
+  <section aria-labelledby="manga-top" class="flex min-w-0 flex-col gap-4">
+    <div class="page-gutter">
+      <SectionHeading
+        headingId="manga-top"
+        title={t('Top rated')}
+        kanji="名作"
+        viewAllHref={viewAllHref}
+        viewAllVariant="text"
+      />
+    </div>
+    <TopPiece items={items} />
+    <div class="page-gutter flex flex-col gap-4">
+      <RankList items={items} />
+      <SectionViewAll
+        title={t('Top rated manga')}
+        href={viewAllHref}
+        placement="below"
+        variant="text"
+      />
+    </div>
+  </section>
+)}

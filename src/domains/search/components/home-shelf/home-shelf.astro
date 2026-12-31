@@ -28,7 +28,11 @@ const rows =
   shelf.kind === 'manga'
     ? mapMangaListRows(shelf.items)
     : shelf.kind === 'music'
-      ? mapSearchResultRows({ type: 'music', list: shelf.items, total: shelf.items.length })
+      ? mapSearchResultRows({
+          type: 'music',
+          list: shelf.items,
+          total: shelf.items.length,
+        })
       : []
 const t = translator(Astro.locals.locale)
 ---
@@ -42,7 +46,26 @@ const t = translator(Astro.locals.locale)
   shape={shelf.kind === 'music' ? 'square' : 'poster'}
   size="lg"
 >
-  {shelf.kind === 'anime' && shelf.items.map((anime) => <li class="flex min-w-0 snap-start"><AnimeCard anime={anime} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
-  {shelf.kind === 'manga' && rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
-  {shelf.kind === 'music' && rows.map((row, rank) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} rank={rank + 1} sizes={SHELF_RAIL_SIZES.square} /></li>)}
+  {shelf.kind === 'anime' &&
+    shelf.items.map((anime) => (
+      <li class="flex min-w-0 snap-start">
+        <AnimeCard anime={anime} sizes={SHELF_RAIL_SIZES.poster} />
+      </li>
+    ))}
+  {shelf.kind === 'manga' &&
+    rows.map((row) => (
+      <li class="flex min-w-0 snap-start">
+        <SearchBookCard row={row} sizes={SHELF_RAIL_SIZES.poster} />
+      </li>
+    ))}
+  {shelf.kind === 'music' &&
+    rows.map((row, rank) => (
+      <li class="flex min-w-0 snap-start">
+        <SearchSongTile
+          row={row}
+          rank={rank + 1}
+          sizes={SHELF_RAIL_SIZES.square}
+        />
+      </li>
+    ))}
 </ShelfRail>

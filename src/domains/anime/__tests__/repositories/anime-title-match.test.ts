@@ -10,9 +10,8 @@ vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
 }))
 
-const { animeTitleMatch, safeAnimeIdsByTitle } = await import(
-  '@anime/repositories/anime-title-match'
-)
+const { animeTitleMatch, safeAnimeIdsByTitle } =
+  await import('@anime/repositories/anime-title-match')
 
 describe('anime title match', () => {
   it('folds the titles and the query alike (accents, case, punctuation)', () => {

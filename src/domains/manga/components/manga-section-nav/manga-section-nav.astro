@@ -38,7 +38,9 @@ const activeSelectors = [
   ...(firstId
     ? [`:root:not(:has(${targetList})) [data-manga-tabs] a[href="#${firstId}"]`]
     : []),
-  ...safeIds.map((id) => `:root:has(#${id}:target) [data-manga-tabs] a[href="#${id}"]`),
+  ...safeIds.map(
+    (id) => `:root:has(#${id}:target) [data-manga-tabs] a[href="#${id}"]`
+  ),
 ]
 const navCss =
   sections.length > 1 && activeSelectors.length > 0
@@ -48,25 +50,23 @@ const navCss =
 
 {navCss && <style set:html={navCss} />}
 
-{
-  sections.length > 1 && (
-    <nav
-      aria-label={t('Manga sections')}
-      data-manga-tabs
-      class="border-border mx-auto mt-9 max-w-[100rem] border-b px-4 md:px-8"
-    >
-      <ul class="-mb-px flex gap-1 overflow-x-auto">
-        {sections.map(({ id, label }) => (
-          <li class="shrink-0">
-            <a
-              href={`#${id}`}
-              class="font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
-            >
-              {t(label)}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
+{sections.length > 1 && (
+  <nav
+    aria-label={t('Manga sections')}
+    data-manga-tabs
+    class="border-border mx-auto mt-9 max-w-[100rem] border-b px-4 md:px-8"
+  >
+    <ul class="-mb-px flex gap-1 overflow-x-auto">
+      {sections.map(({ id, label }) => (
+        <li class="shrink-0">
+          <a
+            href={`#${id}`}
+            class="font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            {t(label)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

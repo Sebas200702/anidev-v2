@@ -9,9 +9,8 @@ vi.mock('@config/env', () => ({
 const m = vi.hoisted(() => ({ getEpisodeDurations: vi.fn() }))
 vi.mock('@anime/services/anime-episodes', () => ({ animeEpisodesService: m }))
 
-const { GET } = await import(
-  '@/pages/api/anime/[malId]/episodes/[number]/durations'
-)
+const { GET } =
+  await import('@/pages/api/anime/[malId]/episodes/[number]/durations')
 
 const call = (locals: object) =>
   (GET as unknown as (ctx: unknown) => Promise<Response>)({

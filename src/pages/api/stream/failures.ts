@@ -47,29 +47,30 @@ const failureReportSchema = z.object({
     .strict(),
 })
 
-export const POST: APIRoute = withZodValidation(failureReportSchema)(
-  async ({ validated, request }) => {
-    const { sourceId, expiry, hmac, variant } = validated.body
-    try {
-      if (variant === 'full') {
-        verifyFullStreamSignature(sourceId, expiry, hmac)
-      } else {
-        verifyStreamSignature(sourceId, expiry, hmac)
-      }
-      await recordReportedFailure(
-        sourceId,
-        getClientIpFromHeaders(request.headers)
-      )
-      return new Response(null, { status: 204 })
-    } catch (error) {
-      const { payload, headers } = createErrorResponse(error)
-      const isBadSignature =
-        error instanceof DomainError &&
-        error.code === ErrorCodes.SIGNATURE_INVALID
-      return jsonResponse(
-        isBadSignature ? { ...payload, status: 403 } : payload,
-        headers
-      )
+export const POST: APIRoute = withZodValidation(failureReportSchema)(async ({
+  validated,
+  request,
+}) => {
+  const { sourceId, expiry, hmac, variant } = validated.body
+  try {
+    if (variant === 'full') {
+      verifyFullStreamSignature(sourceId, expiry, hmac)
+    } else {
+      verifyStreamSignature(sourceId, expiry, hmac)
     }
+    await recordReportedFailure(
+      sourceId,
+      getClientIpFromHeaders(request.headers)
+    )
+    return new Response(null, { status: 204 })
+  } catch (error) {
+    const { payload, headers } = createErrorResponse(error)
+    const isBadSignature =
+      error instanceof DomainError &&
+      error.code === ErrorCodes.SIGNATURE_INVALID
+    return jsonResponse(
+      isBadSignature ? { ...payload, status: 403 } : payload,
+      headers
+    )
   }
-)
+})

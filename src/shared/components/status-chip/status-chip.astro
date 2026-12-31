@@ -29,13 +29,13 @@ const { status } = Astro.props as StatusChipProps
 const parts = getStatusChipParts(status)
 ---
 
-{
-  parts && (
-    <span class={STATUS_CHIP_CLASSES.root} data-status={parts.status}>
-      <span aria-hidden="true" class={getStatusMarkClass(parts)}>
-        {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
-      </span>
-      <span class={STATUS_CHIP_CLASSES.label}>{localizeValue(Astro.locals.locale, parts.label)}</span>
+{parts && (
+  <span class={STATUS_CHIP_CLASSES.root} data-status={parts.status}>
+    <span aria-hidden="true" class={getStatusMarkClass(parts)}>
+      {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
     </span>
-  )
-}
+    <span class={STATUS_CHIP_CLASSES.label}>
+      {localizeValue(Astro.locals.locale, parts.label)}
+    </span>
+  </span>
+)}

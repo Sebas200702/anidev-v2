@@ -19,9 +19,8 @@ const companyOf = async (malId: number, names: string[]) => {
   if (names.length === 1) return names
   try {
     // Loaded on use: that service pulls the whole studio page with it.
-    const { producerStudioService } = await import(
-      '@producer/services/producer-studio'
-    )
+    const { producerStudioService } =
+      await import('@producer/services/producer-studio')
     const { value } = await producerStudioService.getStudioPage(malId)
     return names.filter((name) => name === value.name)
   } catch (error) {

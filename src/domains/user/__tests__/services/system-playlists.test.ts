@@ -30,9 +30,8 @@ vi.mock('@user/repositories/playlist', () => ({
   playlistRepository: playlists,
 }))
 
-const { systemPlaylistService } = await import(
-  '@user/services/system-playlists'
-)
+const { systemPlaylistService } =
+  await import('@user/services/system-playlists')
 const constants = await import('@user/services/system-playlists/constants')
 
 const ids = (count: number, from = 1) =>

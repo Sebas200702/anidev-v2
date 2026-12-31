@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noTemplateCurlyInString: fixtures hold template-literal text
 import { describe, expect, it } from 'vitest'
 import { run } from './helpers'
 

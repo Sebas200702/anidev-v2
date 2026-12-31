@@ -112,19 +112,17 @@ const seasons = async (id: number) => {
   const next = chain.slice(at + 1).find((e) => e.status === UPCOMING)
   const all = [...earlier, chain[at], ...(next ? [next] : [])]
   if (all.length < 2) return []
-  return all.map(
-    (e): SectionRow => ({
-      name: e.title,
-      titleEnglish: e.titleEnglish,
-      titleJapanese: e.titleJapanese,
-      href: e.href,
-      image: e.smallImageUrl,
-      thumb: 'portrait',
-      meta: [e.premiered, e.episodes && `${e.episodes} episodes`]
-        .filter(Boolean)
-        .join(' · '),
-    })
-  )
+  return all.map((e): SectionRow => ({
+    name: e.title,
+    titleEnglish: e.titleEnglish,
+    titleJapanese: e.titleJapanese,
+    href: e.href,
+    image: e.smallImageUrl,
+    thumb: 'portrait',
+    meta: [e.premiered, e.episodes && `${e.episodes} episodes`]
+      .filter(Boolean)
+      .join(' · '),
+  }))
 }
 
 const LISTS = { staff, songs, seasons }

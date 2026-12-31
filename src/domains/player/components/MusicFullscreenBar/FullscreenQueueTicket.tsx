@@ -27,7 +27,7 @@ export function FullscreenQueueTicket(
       title={clientText('Queue')}
       aria-expanded={props.isOpen}
       onClick={props.onClick}
-      className="font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-1.5 px-2 text-xs text-neutral-200 hover:bg-veil/10 focus-visible:outline-2"
+      className="font-label focus-visible:outline-focus rounded-editorial hover:bg-veil/10 inline-flex h-9 cursor-pointer items-center gap-1.5 px-2 text-xs text-neutral-200 focus-visible:outline-2"
     >
       <IconPlaylist
         aria-hidden="true"

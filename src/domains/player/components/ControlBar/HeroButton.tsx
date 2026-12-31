@@ -39,7 +39,7 @@ export function HeroButton({
       aria-label={lockedLabel(heroLabel(status), isLocked)}
       aria-busy={status === 'loading' || isBusy === true}
       onClick={onToggle}
-      className={`focus-visible:outline-focus grid size-14 shrink-0 cursor-pointer place-items-center rounded-editorial border-2 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-10 ${
+      className={`focus-visible:outline-focus rounded-editorial grid size-14 shrink-0 cursor-pointer place-items-center border-2 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-10 ${
         isLocked
           ? 'bg-surface-raised border-border-strong text-on-surface-muted border-dashed'
           : OPEN

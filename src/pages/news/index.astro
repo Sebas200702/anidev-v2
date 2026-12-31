@@ -33,7 +33,10 @@ import { InfraError } from '@shared/errors/app-error'
 const t = translator(Astro.locals.locale)
 const tab = parseNewsTab(Astro.url.searchParams.get('tab'))
 const requested = Number(Astro.url.searchParams.get('page') ?? 1)
-const page = Number.isInteger(requested) && requested > 0 && requested <= 10_000 ? requested : 1
+const page =
+  Number.isInteger(requested) && requested > 0 && requested <= 10_000
+    ? requested
+    : 1
 if (!tab) return Astro.rewrite('/404')
 
 let view: Awaited<ReturnType<typeof newsPageService.getLanding>> | undefined
@@ -52,7 +55,9 @@ const loadPicks = async () => {
   const season = getAnimeSeason(new Date())
   const [episodes, chapters, music] = await Promise.all([
     calendarService.getWeek(monday).catch(() => []),
-    mangaCalendarService.getChapters(monday, addDays(monday, 6)).catch(() => []),
+    mangaCalendarService
+      .getChapters(monday, addDays(monday, 6))
+      .catch(() => []),
     musicLandingService
       .getLanding(season.name.toLowerCase(), season.year)
       .catch(() => null),
@@ -80,33 +85,42 @@ const metadata = buildNewsListMeta(
   {...metadata}
   imageUrl={config.baseImage}
   prevUrl={page > 1 ? newsListHref(tab, page - 1) : undefined}
-  nextUrl={view && page < view.pageCount ? newsListHref(tab, page + 1) : undefined}
+  nextUrl={
+    view && page < view.pageCount ? newsListHref(tab, page + 1) : undefined
+  }
 >
   <script>
     import '@news/components/news-time/client'
   </script>
-  {
-    view ? (
-      <>
+  {view ? (
+    <>
       <div class="page-gutter flex flex-col gap-8 py-8">
-        <NewsHeader today={new Date().toISOString().slice(0, 10)} lead={view.lead ?? undefined} />
+        <NewsHeader
+          today={new Date().toISOString().slice(0, 10)}
+          lead={view.lead ?? undefined}
+        />
         <NewsTabs current={tab} />
         {view.days.length > 0 && (
-          <div data-news-days data-news-zoned="pending" class="flex flex-col gap-8">
-            {view.days.map(({ day, items }) => <NewsDay day={day} items={items} />)}
+          <div
+            data-news-days
+            data-news-zoned="pending"
+            class="flex flex-col gap-8"
+          >
+            {view.days.map(({ day, items }) => (
+              <NewsDay day={day} items={items} />
+            ))}
           </div>
         )}
         {view.total === 0 && <NewsEmpty isFiltered={tab !== 'all'} />}
         <NewsPagination tab={tab} page={page} pageCount={view.pageCount} />
       </div>
       <NewsCta picks={loadPicks()} />
-      </>
-    ) : (
-      <ServiceUnavailable
-        title={t('We could not load the news right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
-      />
-    )
-  }
+    </>
+  ) : (
+    <ServiceUnavailable
+      title={t('We could not load the news right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  )}
 </Base>

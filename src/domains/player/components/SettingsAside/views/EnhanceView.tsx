@@ -86,7 +86,7 @@ export function EnhanceView({
           />
         ))}
       </OptionGroup>
-      <div className="border-t border-border pt-2">
+      <div className="border-border border-t pt-2">
         <SettingsOption
           label={clientText('Fine-tune')}
           hint={clientText('Every quality and performance setting.')}

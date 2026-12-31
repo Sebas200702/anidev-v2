@@ -105,9 +105,8 @@ describe.skipIf(!enabled)('the catalog lookup', () => {
       .values({ type: 'obituary' })
       .returning({ id: newsStory.id })
     story = row.id
-    const { newsDraftRepository } = await import(
-      '@news/repositories/news-draft'
-    )
+    const { newsDraftRepository } =
+      await import('@news/repositories/news-draft')
     const entry = { type: 'staff' as const, id: AUTHOR }
     expect(await newsDraftRepository.linkMain(story, entry, true)).toBe(true)
     const links = await db
@@ -134,9 +133,8 @@ describe.skipIf(!enabled)('the catalog lookup', () => {
         id: newsArticle.id,
         version: sql<string>`updated_at::text`,
       })
-    const { newsReviewRepository } = await import(
-      '@news/repositories/news-review'
-    )
+    const { newsReviewRepository } =
+      await import('@news/repositories/news-review')
     const link = { entry: { type: 'manga' as const, id: WORK } }
     await newsReviewRepository.write({ ...article, link })
     expect(await newsReviewRepository.readLinks(story)).toEqual([

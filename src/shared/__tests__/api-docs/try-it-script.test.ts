@@ -48,8 +48,7 @@ const missingEl = () => host.querySelector('[data-try-missing]') as HTMLElement
 const resultEl = () => host.querySelector('[data-try-result]') as HTMLElement
 const field = (name: string) =>
   host.querySelector(`[data-try-param="${name}"]`) as
-    | HTMLInputElement
-    | HTMLSelectElement
+    HTMLInputElement | HTMLSelectElement
 
 beforeEach(() => {
   host = document.createElement('div')

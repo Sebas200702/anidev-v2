@@ -53,7 +53,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
       aria-label={clientText('Mini player')}
       data-mini-player
       data-mini-variant="reader"
-      className="border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 flex w-80 touch-none items-stretch overflow-hidden max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
+      className="border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus rounded-editorial fixed top-0 left-0 z-30 flex w-80 touch-none items-stretch overflow-hidden border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out max-md:hidden"
     >
       <span
         data-mini-drag
@@ -79,7 +79,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
       </div>
       <div className="flex min-w-0 flex-1 flex-wrap content-center gap-0.5 pt-1.5 pr-0.5 pb-0.5 pl-2.5">
         <div className="w-full min-w-0">
-          <p className="font-heading text-on-surface truncate text-13 leading-tight font-bold">
+          <p className="font-heading text-on-surface text-13 truncate leading-tight font-bold">
             {props.title}
           </p>
           {details.length > 0 ? (
@@ -140,7 +140,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
         aria-label={clientText('Chapter progress')}
         max={100}
         value={Math.round(props.progress * 100)}
-        className="absolute inset-x-0 bottom-0 h-[3px] w-full appearance-none overflow-hidden border-0 bg-neutral-700 [&::-moz-progress-bar]:bg-brand-700 [&::-webkit-progress-bar]:bg-neutral-700 [&::-webkit-progress-value]:bg-brand-700"
+        className="[&::-moz-progress-bar]:bg-brand-700 [&::-webkit-progress-value]:bg-brand-700 absolute inset-x-0 bottom-0 h-[3px] w-full appearance-none overflow-hidden border-0 bg-neutral-700 [&::-webkit-progress-bar]:bg-neutral-700"
       />
       <p aria-live="polite" className="sr-only">
         {props.announcement}

@@ -35,5 +35,9 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   noIndex
   isBare
 >
-  <OnboardingHabits {...step} userId={user.id} links={getOnboardingStep('habits', callbackURL)} />
+  <OnboardingHabits
+    {...step}
+    userId={user.id}
+    links={getOnboardingStep('habits', callbackURL)}
+  />
 </Base>

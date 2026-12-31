@@ -25,18 +25,39 @@ const densities = ['Compact', 'Normal', 'Roomy'].map((label) => ({
 const range = { kind: 'range', min: 50, max: 150, step: 5, unit: '%' } as const
 ---
 
-<Specimen id="ds-select-label" name={t('Select')} note={t('One of many options.')}>
+<Specimen
+  id="ds-select-label"
+  name={t('Select')}
+  note={t('One of many options.')}
+>
   <SelectControl name="ds-select" options={languages} icon={IconLanguage} />
 </Specimen>
-<Specimen id="ds-switch-label" name={t('Switch')} note={t('On or off, saved at once.')}>
-  <div data-ds-checked><SwitchControl name="ds-switch" /></div>
+<Specimen
+  id="ds-switch-label"
+  name={t('Switch')}
+  note={t('On or off, saved at once.')}
+>
+  <div data-ds-checked>
+    <SwitchControl name="ds-switch" />
+  </div>
 </Specimen>
-<Specimen id="ds-density-label" name={t('Segmented choice')} note={t('One of two to four, all visible.')}>
-  <div data-ds-checked={JSON.stringify('Normal')} class="w-84 max-w-full [&>*]:w-full">
+<Specimen
+  id="ds-density-label"
+  name={t('Segmented choice')}
+  note={t('One of two to four, all visible.')}
+>
+  <div
+    data-ds-checked={JSON.stringify('Normal')}
+    class="w-84 max-w-full [&>*]:w-full"
+  >
     <SegmentsControl name="ds-density" options={densities} />
   </div>
 </Specimen>
-<Specimen id="ds-size-label" name={t('Stepper')} note={t('A number in a range.')}>
+<Specimen
+  id="ds-size-label"
+  name={t('Stepper')}
+  note={t('A number in a range.')}
+>
   <div data-ds-value="100" class="max-w-full">
     <RangeControl name="ds-size" control={range} />
   </div>
@@ -44,13 +65,17 @@ const range = { kind: 'range', min: 50, max: 150, step: 5, unit: '%' } as const
 
 <script>
   const fill = () => {
-    for (const box of document.querySelectorAll<HTMLElement>('[data-ds-checked]')) {
+    for (const box of document.querySelectorAll<HTMLElement>(
+      '[data-ds-checked]'
+    )) {
       const value = box.dataset.dsChecked
       for (const input of box.querySelectorAll('input')) {
         if (!value || input.value === value) input.checked = true
       }
     }
-    for (const box of document.querySelectorAll<HTMLElement>('[data-ds-value]')) {
+    for (const box of document.querySelectorAll<HTMLElement>(
+      '[data-ds-value]'
+    )) {
       const input = box.querySelector('input')
       const output = box.querySelector('output')
       if (!input || !output) continue

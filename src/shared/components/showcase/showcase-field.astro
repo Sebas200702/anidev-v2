@@ -33,58 +33,79 @@ const box =
   'rounded-editorial bg-surface-raised border-border-strong text-on-surface hover:border-neutral-500 focus-visible:outline-focus w-full border-2 px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
 
-{
-  control.kind === 'number' ? (
-    <div class="flex items-center justify-between gap-3">
-      <label for={id} class={label}>
-        {name}
-      </label>
-      <div class="flex items-center gap-2">
-        <button type="button" data-step="-1" data-step-for={id} hidden class={step} aria-label={t('Lower {name}', { name })}>−</button>
-        <input
-          id={id}
-          name={control.name}
-          value={value}
-          placeholder={control.placeholder}
-          inputmode="decimal"
-          autocomplete="off"
-          class={`${box} font-label h-11 w-20! text-center`}
-        />
-        <button type="button" data-step="1" data-step-for={id} hidden class={step} aria-label={t('Raise {name}', { name })}>+</button>
-      </div>
-    </div>
-  ) : control.kind === 'text' ? (
-    <TextField
-      id={id}
-      name={control.name}
-      label={name}
-      value={value}
-      placeholder={control.placeholder}
-      autocomplete="off"
-    />
-  ) : control.kind === 'boolean' ? (
-    <div class="flex items-center justify-between gap-3">
-      <label for={id} class={label}>
-        {name}
-      </label>
-      <input type="hidden" name={control.name} value="false" />
+{control.kind === 'number' ? (
+  <div class="flex items-center justify-between gap-3">
+    <label for={id} class={label}>
+      {name}
+    </label>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-step="-1"
+        data-step-for={id}
+        hidden
+        class={step}
+        aria-label={t('Lower {name}', { name })}
+      >
+        −
+      </button>
       <input
         id={id}
-        type="checkbox"
         name={control.name}
-        value="true"
-        checked={value === 'true'}
-        class="accent-editorial-accent focus-visible:outline-focus size-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+        value={value}
+        placeholder={control.placeholder}
+        inputmode="decimal"
+        autocomplete="off"
+        class={`${box} font-label h-11 w-20! text-center`}
       />
+      <button
+        type="button"
+        data-step="1"
+        data-step-for={id}
+        hidden
+        class={step}
+        aria-label={t('Raise {name}', { name })}
+      >
+        +
+      </button>
     </div>
-  ) : (
-    <div class="flex flex-col gap-2">
-      <label for={id} class={label}>
-        {name}
-      </label>
-      {control.kind === 'select' ? (
-        <div class="relative">
-        <select id={id} name={control.name} class={`${box} h-12 appearance-none pr-10`}>
+  </div>
+) : control.kind === 'text' ? (
+  <TextField
+    id={id}
+    name={control.name}
+    label={name}
+    value={value}
+    placeholder={control.placeholder}
+    autocomplete="off"
+  />
+) : control.kind === 'boolean' ? (
+  <div class="flex items-center justify-between gap-3">
+    <label for={id} class={label}>
+      {name}
+    </label>
+    <input type="hidden" name={control.name} value="false" />
+    <input
+      id={id}
+      type="checkbox"
+      name={control.name}
+      value="true"
+      checked={value === 'true'}
+      class="accent-editorial-accent focus-visible:outline-focus size-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+    />
+  </div>
+) : (
+  <div class="flex flex-col gap-2">
+    <label for={id} class={label}>
+      {name}
+    </label>
+    {control.kind === 'select' ? (
+      <div class="relative">
+        <select
+          id={id}
+          name={control.name}
+          class={`${box} h-12 appearance-none pr-10`}
+        >
           <option value="">{t('Unset')}</option>
           {control.options.map((option) => (
             <option value={option} selected={value === option}>
@@ -92,27 +113,30 @@ const box =
             </option>
           ))}
         </select>
-        <Icon icon={IconChevronDown} aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" />
-        </div>
-      ) : control.kind === 'json' ? (
-        <textarea
-          id={id}
-          name={control.name}
-          rows="4"
-          spellcheck="false"
-          placeholder={control.placeholder}
-          class={`${box} font-label py-2 text-xs`}
-          set:text={value}
+        <Icon
+          icon={IconChevronDown}
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
         />
-      ) : (
-        <input
-          id={id}
-          type="color"
-          name={control.name}
-          value={value || '#000000'}
-          class={`${box} h-12 cursor-pointer p-1`}
-        />
-      )}
-    </div>
-  )
-}
+      </div>
+    ) : control.kind === 'json' ? (
+      <textarea
+        id={id}
+        name={control.name}
+        rows="4"
+        spellcheck="false"
+        placeholder={control.placeholder}
+        class={`${box} font-label py-2 text-xs`}
+        set:text={value}
+      />
+    ) : (
+      <input
+        id={id}
+        type="color"
+        name={control.name}
+        value={value || '#000000'}
+        class={`${box} h-12 cursor-pointer p-1`}
+      />
+    )}
+  </div>
+)}

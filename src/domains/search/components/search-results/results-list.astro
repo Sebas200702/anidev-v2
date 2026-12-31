@@ -34,7 +34,11 @@ const isPeople = layout === 'people'
 const isCompanies = layout === 'list'
 ---
 
-<ul data-view="list" aria-label={heading} class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}>
+<ul
+  data-view="list"
+  aria-label={heading}
+  class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}
+>
   {characters.map((card) => (
     <li class="flex min-w-0 flex-col">
       <SearchCharacterRow character={card} />

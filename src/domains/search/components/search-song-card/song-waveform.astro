@@ -26,12 +26,27 @@ const lane = 'song-wave-bar block h-5 max-w-none shrink-0 origin-center'
 import '@styles/song-wave.css'
 ---
 
-<span aria-hidden="true" class="relative block h-5 min-w-0 flex-1 overflow-hidden">
-  <svg class:list={[lane, 'fill-border-strong']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
+<span
+  aria-hidden="true"
+  class="relative block h-5 min-w-0 flex-1 overflow-hidden"
+>
+  <svg
+    class:list={[lane, 'fill-border-strong']}
+    width={width}
+    height={height}
+    viewBox={`0 0 ${width} ${height}`}
+    style="--wave-index:0"
+  >
     <path d={path}></path>
   </svg>
   <span class="absolute inset-y-0 left-0 w-[var(--theme-progress,0%)] overflow-hidden">
-    <svg class:list={[lane, 'fill-brand-300']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
+    <svg
+      class:list={[lane, 'fill-brand-300']}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      style="--wave-index:0"
+    >
       <path d={path}></path>
     </svg>
   </span>

@@ -68,8 +68,7 @@ export async function submitImageSearch(input: {
     if (response.status === 429) return { error: rateLimitMessage(response) }
 
     const payload = (await response.json().catch(() => null)) as
-      | ImageSearchResponse
-      | ErrorPayload
+      ImageSearchResponse | ErrorPayload
 
     if (!response.ok) {
       const errPayload = payload as ErrorPayload

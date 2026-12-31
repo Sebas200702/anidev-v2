@@ -16,12 +16,10 @@ vi.mock('@player/components/MediaShell/browser', () => ({
   navigateTo: (href: string) => navigate(href),
 }))
 
-const { applyChapters, findRoot, syncReadButton } = await import(
-  '@manga/components/manga-read-button/controller'
-)
-const { handleReadClick, handleReadKey, loadAndRead } = await import(
-  '@manga/components/manga-read-button/launch'
-)
+const { applyChapters, findRoot, syncReadButton } =
+  await import('@manga/components/manga-read-button/controller')
+const { handleReadClick, handleReadKey, loadAndRead } =
+  await import('@manga/components/manga-read-button/launch')
 
 const build = (state: 'ready' | 'unknown', attrs = ''): HTMLElement => {
   document.body.innerHTML = `

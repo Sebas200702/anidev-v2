@@ -19,7 +19,7 @@ const PROBE_TERM = 'Zqxw Unique Synonym'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('animeListRepository (integration)', () => {
-  let getAnimeList: typeof import('@anime/repositories/anime-list')['animeListRepository']['getAnimeList']
+  let getAnimeList: (typeof import('@anime/repositories/anime-list'))['animeListRepository']['getAnimeList']
 
   beforeAll(async () => {
     await import('dotenv/config')
@@ -60,9 +60,8 @@ describe.skipIf(!enabled)('animeListRepository (integration)', () => {
         [PROBE_ID, PROBE_TERM]
       )
 
-      const { animeListRepository } = await import(
-        '@anime/repositories/anime-list'
-      )
+      const { animeListRepository } =
+        await import('@anime/repositories/anime-list')
       const rows = await animeListRepository.getAnimeList({
         page: 1,
         limit: 10,
@@ -99,9 +98,8 @@ describe.skipIf(!enabled)('animeListRepository (integration)', () => {
         [PROBE_ID, PROBE_TERM]
       )
 
-      const { animeListRepository } = await import(
-        '@anime/repositories/anime-list'
-      )
+      const { animeListRepository } =
+        await import('@anime/repositories/anime-list')
       const filters = {
         page: 1,
         limit: 10,

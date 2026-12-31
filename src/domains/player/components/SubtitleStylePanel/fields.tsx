@@ -57,7 +57,7 @@ export function SelectBox<T extends string>({
       aria-label={label}
       value={value}
       onChange={(event) => onSelect(event.target.value as T)}
-      className="focus-visible:outline-focus h-9 w-full cursor-pointer rounded-editorial border-2 border-neutral-500 bg-transparent px-3 text-13 text-neutral-50 focus-visible:outline-2"
+      className="focus-visible:outline-focus rounded-editorial text-13 h-9 w-full cursor-pointer border-2 border-neutral-500 bg-transparent px-3 text-neutral-50 focus-visible:outline-2"
     >
       {options.map((option) => (
         <option key={option} value={option} className="bg-surface-raised">

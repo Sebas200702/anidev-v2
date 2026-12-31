@@ -25,15 +25,12 @@ vi.mock('@search/services/image-search/normalize-image', () => ({
   downscaleForLlm: async (i: unknown) => i,
 }))
 
-const { LEARNED_AUTOMATIC_CAP } = await import(
-  '@search/services/image-search/hash-config'
-)
-const { writeBackLearned } = await import(
-  '@search/services/image-search/learned-memory'
-)
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
+const { LEARNED_AUTOMATIC_CAP } =
+  await import('@search/services/image-search/hash-config')
+const { writeBackLearned } =
+  await import('@search/services/image-search/learned-memory')
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
 
 const card = { malId: 20, title: 'A' } as AnimeSearchCard
 const result = (over: Partial<ImageSearchResult> = {}): ImageSearchResult => ({

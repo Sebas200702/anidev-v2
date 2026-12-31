@@ -12,9 +12,8 @@ const {
   resolveMangaImageCacheTtl,
   resolveMangaImageHeaders,
 } = await import('@manga/services/manga-image/hosts')
-const { MANGA_IMAGE_CACHE_TTL_SECONDS } = await import(
-  '@manga/cache/manga-image-cache'
-)
+const { MANGA_IMAGE_CACHE_TTL_SECONDS } =
+  await import('@manga/cache/manga-image-cache')
 
 const REFERERS: Array<[string, string]> = [
   ['i1.mangakatana.com', 'https://mangakatana.com/'],

@@ -52,8 +52,10 @@ export const pickArtwork = (
     .slice(0, Math.min(MAX_INLINE, Math.floor(paragraphs / 2)))
   return [
     { type: 'artwork', place: 'opening', mediaId: opening.id },
-    ...inline.map(
-      ({ id }): NewsBlock => ({ type: 'artwork', place: 'inline', mediaId: id })
-    ),
+    ...inline.map(({ id }): NewsBlock => ({
+      type: 'artwork',
+      place: 'inline',
+      mediaId: id,
+    })),
   ]
 }

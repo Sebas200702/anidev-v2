@@ -60,7 +60,7 @@ export function PanelTabs({
     <div
       role="tablist"
       aria-label={clientText('Room')}
-      className="border-border grid shrink-0 max-md:-mx-4 grid-cols-3 border-b"
+      className="border-border grid shrink-0 grid-cols-3 border-b max-md:-mx-4"
     >
       {TABS.map(({ id, label, Icon }) => (
         <button

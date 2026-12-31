@@ -18,9 +18,8 @@ vi.mock('@config/env', () => ({
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { searchProducersRepository: repo } = await import(
-  '@search/repositories/search-producers'
-)
+const { searchProducersRepository: repo } =
+  await import('@search/repositories/search-producers')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const render = (value: unknown) => new PgDialect().sqlToQuery(value as SQL)

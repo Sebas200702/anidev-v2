@@ -14,9 +14,8 @@ const envMock = vi.hoisted(() => ({
 }))
 vi.mock('@config/env', () => envMock)
 
-const { musicProviderClient } = await import(
-  '@music/services/music-provider-client'
-)
+const { musicProviderClient } =
+  await import('@music/services/music-provider-client')
 
 const fetchMock = vi.fn()
 

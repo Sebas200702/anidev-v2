@@ -8,9 +8,7 @@ import type { MusicControls } from './session'
 
 /** Music engine: the generic contract plus the audio/video controls. */
 export interface MusicEngine
-  extends MediaEngine<MusicItem>,
-    MusicControls,
-    WarmableEngine {}
+  extends MediaEngine<MusicItem>, MusicControls, WarmableEngine {}
 
 /**
  * A warm engine is loaded ahead of its turn (gapless, crossfade): it must not

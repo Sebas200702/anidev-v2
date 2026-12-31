@@ -22,7 +22,11 @@ import { StartKinds } from '@party/components/start-kinds'
 import { loadLobbyArt } from '@party/services/lobby-art'
 import { OpenRooms } from '@party/components/open-rooms'
 import { PartyHero } from '@party/components/party-hero'
-import { PartyTicket, toTicketPicks, type TicketSources } from '@party/components/party-ticket'
+import {
+  PartyTicket,
+  toTicketPicks,
+  type TicketSources,
+} from '@party/components/party-ticket'
 import { RoleGuide } from '@party/components/role-guide'
 import { DEFAULT_ROOM_LIST_LIMIT } from '@party/constants'
 import { partyRoomRequestSchema } from '@party/schemas'
@@ -40,9 +44,14 @@ const t = translator(Astro.locals.locale)
 const code = Astro.url.searchParams.get('code')?.trim().toUpperCase()
 let codeError: string | undefined
 if (code) {
-  const parsed = partyRoomRequestSchema.safeParse({ params: { code }, query: {} })
+  const parsed = partyRoomRequestSchema.safeParse({
+    params: { code },
+    query: {},
+  })
   const room = parsed.success
-    ? await partyRoomService.get(code, Astro.locals.user?.id ?? '').catch(() => null)
+    ? await partyRoomService
+        .get(code, Astro.locals.user?.id ?? '')
+        .catch(() => null)
     : null
   if (room) return Astro.redirect(wayIn(code, !isRealUser(Astro.locals.user)))
   codeError = t('No room has that code. Check it with whoever sent it.')

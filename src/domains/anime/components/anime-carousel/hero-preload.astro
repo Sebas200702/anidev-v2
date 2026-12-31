@@ -33,15 +33,13 @@ const { bannerImage, logo } = Astro.props as Props
   imagesizes={CAROUSEL_BANNER_SIZES}
   fetchpriority="high"
 />
-{
-  logo && (
-    <link
-      rel="preload"
-      as="image"
-      href={logo}
-      imagesrcset={toMediaSrcSet(logo, CAROUSEL_LOGO_WIDTHS)}
-      imagesizes={CAROUSEL_LOGO_SIZES}
-      fetchpriority="high"
-    />
-  )
-}
+{logo && (
+  <link
+    rel="preload"
+    as="image"
+    href={logo}
+    imagesrcset={toMediaSrcSet(logo, CAROUSEL_LOGO_WIDTHS)}
+    imagesizes={CAROUSEL_LOGO_SIZES}
+    fetchpriority="high"
+  />
+)}

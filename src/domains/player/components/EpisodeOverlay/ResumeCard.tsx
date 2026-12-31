@@ -41,7 +41,7 @@ export function ResumeDim({
       <div
         data-resume-dim
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-shade/45"
+        className="bg-shade/45 pointer-events-none absolute inset-0"
       />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <button

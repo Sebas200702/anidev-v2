@@ -16,9 +16,8 @@ describe.skipIf(!process.env.RUN_DB_TESTS)('welcomeRepository', () => {
     const { Pool } = (await import('pg')).default
     const pool = new Pool({ connectionString: process.env.DATABASE_URL })
     const { welcomeRepository } = await import('@search/repositories/welcome')
-    const { animeSourceMangaRepository } = await import(
-      '@anime/repositories/anime-source-manga'
-    )
+    const { animeSourceMangaRepository } =
+      await import('@anime/repositories/anime-source-manga')
     const { rows } = await pool.query<{ id: number }>(
       `SELECT mal_id AS id FROM anime WHERE NOT is_adult
         ORDER BY members DESC NULLS LAST, mal_id LIMIT 60`

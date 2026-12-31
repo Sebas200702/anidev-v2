@@ -16,13 +16,11 @@ vi.mock('@search/services/catalog-search', () => ({
   catalogSearchService: { search },
 }))
 
-const { catalogSearchAllService } = await import(
-  '@search/services/catalog-search-all'
-)
+const { catalogSearchAllService } =
+  await import('@search/services/catalog-search-all')
 const { CacheTtl } = await import('@lib/cache/ttl')
-const { CATALOG_SEARCH_API_TYPES, SEARCH_ALL_CONCURRENCY } = await import(
-  '@search/constants'
-)
+const { CATALOG_SEARCH_API_TYPES, SEARCH_ALL_CONCURRENCY } =
+  await import('@search/constants')
 
 const pageOf = (type: string, total = 1) => ({
   value: { type, list: [{ id: `${type}-1` }], total },

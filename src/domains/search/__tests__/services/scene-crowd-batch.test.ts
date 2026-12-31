@@ -57,12 +57,10 @@ vi.mock('@search/repositories/scene-coverage', () => ({
 }))
 
 const { submitBatch } = await import('@search/services/scene-crowd/batch')
-const { issueToken, hashIp } = await import(
-  '@search/services/scene-crowd/token'
-)
-const { SceneCrowdConflictError } = await import(
-  '@search/services/scene-crowd/errors'
-)
+const { issueToken, hashIp } =
+  await import('@search/services/scene-crowd/token')
+const { SceneCrowdConflictError } =
+  await import('@search/services/scene-crowd/errors')
 
 const IP = '203.0.113.7'
 const H = 'a'.repeat(16)

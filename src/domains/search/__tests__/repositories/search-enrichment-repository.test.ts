@@ -24,9 +24,8 @@ vi.mock('@music/repositories/safe-music', async () =>
   ).safeMusicFloorMock()
 )
 
-const { searchEnrichmentRepository: repo } = await import(
-  '@search/repositories/search-enrichment'
-)
+const { searchEnrichmentRepository: repo } =
+  await import('@search/repositories/search-enrichment')
 const { PgDialect } = await import('drizzle-orm/pg-core')
 
 const lastQuery = () =>

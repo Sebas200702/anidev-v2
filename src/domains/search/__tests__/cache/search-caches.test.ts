@@ -12,9 +12,8 @@ vi.mock('@lib/cache/cache-primitives', () => ({
 }))
 
 const { catalogStatsCache } = await import('@search/cache/catalog-stats')
-const { searchMagazinesCache, searchStudiosCache } = await import(
-  '@search/cache/search-producers'
-)
+const { searchMagazinesCache, searchStudiosCache } =
+  await import('@search/cache/search-producers')
 const { cacheSet } = await import('@lib/cache/cache-primitives')
 
 describe('search caches', () => {

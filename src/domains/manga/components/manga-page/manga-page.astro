@@ -86,63 +86,51 @@ const hasRelated = relatedAnime.length + relatedWorks.length > 0
 >
   <slot name="actions" slot="actions" />
   <MangaAside slot="aside" page={page} />
-  {
-    isOverview && (
-      <MangaOverviewLead
-        page={page}
-        readingOrderHref={buildEntityHref(target, 'reading-order')}
-      />
-    )
-  }
+  {isOverview && (
+    <MangaOverviewLead
+      page={page}
+      readingOrderHref={buildEntityHref(target, 'reading-order')}
+    />
+  )}
   {tab === 'reading-order' && <MangaReadingOrder entries={page.readingOrder} />}
-  {
-    tab === 'chapters' && (
-      <MangaChapterList
-        malId={full.malId}
-        state={chapters}
-        language={language}
-        page={chapterPage}
-        order={chapterOrder}
-        basePath={chapterBasePath}
-        {...buildReaderProps(full)}
-      />
-    )
-  }
-  {
-    tab === 'media' && (
-      <AnimeMediaGallery
-        media={page.media}
-        title={full.title}
-        backdropUrl={page.backdropUrl ?? ''}
-      />
-    )
-  }
-  {
-    shows('characters') && characters.length > 0 && (
-      <AnimeCast
-        characters={characters}
-        limit={limitOf('characters')}
-        viewAllHref={hrefOf('characters')}
-      />
-    )
-  }
-  {
-    shows('staff') && staff.length > 0 && (
-      <AnimeStaffList
-        staff={staff}
-        limit={limitOf('staff')}
-        viewAllHref={hrefOf('staff')}
-      />
-    )
-  }
-  {
-    shows('related') && hasRelated && (
-      <MangaRelated
-        anime={relatedAnime}
-        works={relatedWorks}
-        limit={limitOf('related')}
-        viewAllHref={hrefOf('related')}
-      />
-    )
-  }
+  {tab === 'chapters' && (
+    <MangaChapterList
+      malId={full.malId}
+      state={chapters}
+      language={language}
+      page={chapterPage}
+      order={chapterOrder}
+      basePath={chapterBasePath}
+      {...buildReaderProps(full)}
+    />
+  )}
+  {tab === 'media' && (
+    <AnimeMediaGallery
+      media={page.media}
+      title={full.title}
+      backdropUrl={page.backdropUrl ?? ''}
+    />
+  )}
+  {shows('characters') && characters.length > 0 && (
+    <AnimeCast
+      characters={characters}
+      limit={limitOf('characters')}
+      viewAllHref={hrefOf('characters')}
+    />
+  )}
+  {shows('staff') && staff.length > 0 && (
+    <AnimeStaffList
+      staff={staff}
+      limit={limitOf('staff')}
+      viewAllHref={hrefOf('staff')}
+    />
+  )}
+  {shows('related') && hasRelated && (
+    <MangaRelated
+      anime={relatedAnime}
+      works={relatedWorks}
+      limit={limitOf('related')}
+      viewAllHref={hrefOf('related')}
+    />
+  )}
 </EntityPage>

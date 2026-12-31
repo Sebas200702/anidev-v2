@@ -41,18 +41,16 @@ const isActive = (preset: ShowcasePreset) =>
 
 <nav aria-label={t('Presets')}>
   <ul class="flex flex-wrap gap-2">
-    {
-      presets.map((preset) => (
-        <li>
-          <a
-            href={hrefFor(preset)}
-            aria-current={isActive(preset) ? 'true' : undefined}
-            class="font-label rounded-editorial border-border-strong bg-surface-raised aria-[current=true]:border-brand-300 aria-[current=true]:bg-brand-700 aria-[current=true]:text-on-brand focus-visible:outline-focus inline-flex min-h-11 items-center border-2 px-3.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4"
-          >
-            {t(preset.label)}
-          </a>
-        </li>
-      ))
-    }
+    {presets.map((preset) => (
+      <li>
+        <a
+          href={hrefFor(preset)}
+          aria-current={isActive(preset) ? 'true' : undefined}
+          class="font-label rounded-editorial border-border-strong bg-surface-raised aria-[current=true]:border-brand-300 aria-[current=true]:bg-brand-700 aria-[current=true]:text-on-brand focus-visible:outline-focus inline-flex min-h-11 items-center border-2 px-3.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4"
+        >
+          {t(preset.label)}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>

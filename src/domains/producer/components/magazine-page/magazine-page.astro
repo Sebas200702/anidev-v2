@@ -70,7 +70,9 @@ const gallery = getMediaSectionProps(
 )
 ---
 
-<div class:list={['contents', treatment && MAGAZINE_LOGO_HERO_CLASS[treatment]]}>
+<div
+  class:list={['contents', treatment && MAGAZINE_LOGO_HERO_CLASS[treatment]]}
+>
   <EntityPage
     title={page.name}
     kicker={t('Magazine · Manga serialization')}
@@ -82,59 +84,73 @@ const gallery = getMediaSectionProps(
     {...buildMagazineHeroImage(page, Astro.locals.locale)}
   >
     <slot name="actions" slot="actions" />
-  <InfoCard slot="aside" label={t('Magazine information')} groups={buildMagazineInfoGroups(page, Astro.locals.locale)} />
-    {
-      tab === 'overview' && (
-        <EntitySection id="status" title={t('Publication status')} kanji="連載状況">
-          <p slot="meta" class="plate-label">
-            {t('{count} series', { count: groupNumber(Astro.locals.locale, page.series) })}
-          </p>
-          <StatusStack segments={page.segments} />
-        </EntitySection>
-      )
-    }
-    {
-      tab === 'overview' && popularRows.length > 0 && (
-        <EntitySection
-          id="popular"
-          title={t('Most popular series')}
-          kanji="人気作品"
-          defaultView="grid"
-          viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
-          viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, page.series) })}
-        >
-          <div data-view="grid" class="@container">
-            <ul class={ENTITY_CARD_GRID_WIDE}>
-              {popularRows.map((row) => (
-                <li class="min-w-0 [&>article]:max-w-none">
-                  <SearchBookCard row={row} />
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ul data-view="list" class={ENTITY_ROW_LIST}>
-            {popularRows.map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+    <InfoCard
+      slot="aside"
+      label={t('Magazine information')}
+      groups={buildMagazineInfoGroups(page, Astro.locals.locale)}
+    />
+    {tab === 'overview' && (
+      <EntitySection
+        id="status"
+        title={t('Publication status')}
+        kanji="連載状況"
+      >
+        <p slot="meta" class="plate-label">
+          {t('{count} series', {
+            count: groupNumber(Astro.locals.locale, page.series),
+          })}
+        </p>
+        <StatusStack segments={page.segments} />
+      </EntitySection>
+    )}
+    {tab === 'overview' && popularRows.length > 0 && (
+      <EntitySection
+        id="popular"
+        title={t('Most popular series')}
+        kanji="人気作品"
+        defaultView="grid"
+        viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
+        viewAllLabel={t('View all {count}', {
+          count: groupNumber(Astro.locals.locale, page.series),
+        })}
+      >
+        <div data-view="grid" class="@container">
+          <ul class={ENTITY_CARD_GRID_WIDE}>
+            {popularRows.map((row) => (
+              <li class="min-w-0 [&>article]:max-w-none">
+                <SearchBookCard row={row} />
+              </li>
+            ))}
           </ul>
-        </EntitySection>
-      )
-    }
-    {
-      gallery && (
-        <AnimeMediaGallery media={page.media} title={page.name} backdropUrl="" isLogoArt {...gallery} />
-      )
-    }
-    {
-      tab === 'series' && seriesPage && (
-        <ProducerWorks
-          title={t('Series')}
-          kind="manga"
-          manga={seriesPage.list}
-          page={seriesPage.page}
-          pageCount={seriesPage.pageCount}
-          total={seriesPage.total}
-          path={seriesPath}
-        />
-      )
-    }
+        </div>
+        <ul data-view="list" class={ENTITY_ROW_LIST}>
+          {popularRows.map((row) => (
+            <li class="min-w-0">
+              <SearchListRow row={row} />
+            </li>
+          ))}
+        </ul>
+      </EntitySection>
+    )}
+    {gallery && (
+      <AnimeMediaGallery
+        media={page.media}
+        title={page.name}
+        backdropUrl=""
+        isLogoArt
+        {...gallery}
+      />
+    )}
+    {tab === 'series' && seriesPage && (
+      <ProducerWorks
+        title={t('Series')}
+        kind="manga"
+        manga={seriesPage.list}
+        page={seriesPage.page}
+        pageCount={seriesPage.pageCount}
+        total={seriesPage.total}
+        path={seriesPath}
+      />
+    )}
   </EntityPage>
 </div>

@@ -17,9 +17,8 @@ vi.mock('@config/env', () => ({
 const { evalMock } = vi.hoisted(() => ({ evalMock: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: evalMock } }))
 
-const { chargeMediaMiss, withMediaMissBudget, MEDIA_RATE_LIMIT } = await import(
-  '@middleware/rate-limit'
-)
+const { chargeMediaMiss, withMediaMissBudget, MEDIA_RATE_LIMIT } =
+  await import('@middleware/rate-limit')
 const { RateLimitedError } = await import('@shared/errors/app-error')
 
 const IP = '203.0.113.9'

@@ -67,7 +67,7 @@ export function EdgeFields({ style, onChange }: Readonly<EdgeFieldsProps>) {
                   aria-label={clientText(EDGE_COLOR_SWATCH[edgeColor].label)}
                   aria-pressed={style.edgeColor === edgeColor}
                   onClick={() => onChange({ edgeColor })}
-                  className={`focus-visible:outline-focus size-6 cursor-pointer rounded-full border-2 border-neutral-500 focus-visible:outline-2 aria-pressed:border-brand-300 ${EDGE_COLOR_SWATCH[edgeColor].className}`}
+                  className={`focus-visible:outline-focus aria-pressed:border-brand-300 size-6 cursor-pointer rounded-full border-2 border-neutral-500 focus-visible:outline-2 ${EDGE_COLOR_SWATCH[edgeColor].className}`}
                 />
               ))}
             </div>

@@ -140,7 +140,7 @@ export type ForYouFixtureContext = {
   pool: Pool
   lock: PoolClient
   artists: FixtureArtists
-  forYouService: typeof import('@user/services/for-you')['forYouService']
+  forYouService: (typeof import('@user/services/for-you'))['forYouService']
 }
 
 /** Connects, takes the shared advisory lock and seeds the catalog fixture. */

@@ -10,9 +10,8 @@ vi.mock('@config/env', () => ({
 }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: vi.fn() } }))
 
-const { resolveRateLimit, ANONYMOUS_SIGN_IN_RATE_LIMIT } = await import(
-  '@middleware/rate-limit'
-)
+const { resolveRateLimit, ANONYMOUS_SIGN_IN_RATE_LIMIT } =
+  await import('@middleware/rate-limit')
 
 describe('resolveRateLimit for anonymous sign-in', () => {
   it('gives the anonymous endpoint its own strict per-IP bucket', () => {

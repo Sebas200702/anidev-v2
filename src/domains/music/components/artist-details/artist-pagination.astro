@@ -30,38 +30,45 @@ const linkClass =
   'font-label rounded-editorial border border-border-strong px-3 py-1.5 text-xs transition-colors hover:border-focus focus-visible:outline-2 focus-visible:outline-focus'
 ---
 
-{
-  pageCount > 1 && (
-    <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-      <p class="font-label text-on-surface-muted text-xs tracking-[0.1em] uppercase">
-        {t('Showing {first}–{last} of {total}', { first, last, total: groupNumber(Astro.locals.locale, total) })}
-      </p>
-      <nav aria-label={label} class="flex flex-wrap items-center gap-2">
-        {page > 1 && (
-          <a href={pageHref(page - 1)} rel="prev" class={linkClass}>
-            {t('← Previous')}
+{pageCount > 1 && (
+  <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+    <p class="font-label text-on-surface-muted text-xs tracking-[0.1em] uppercase">
+      {t('Showing {first}–{last} of {total}', {
+        first,
+        last,
+        total: groupNumber(Astro.locals.locale, total),
+      })}
+    </p>
+    <nav aria-label={label} class="flex flex-wrap items-center gap-2">
+      {page > 1 && (
+        <a href={pageHref(page - 1)} rel="prev" class={linkClass}>
+          {t('← Previous')}
+        </a>
+      )}
+      {getPaginationItems(page, pageCount).map((item) =>
+        item === 'gap' ? (
+          <span aria-hidden="true" class="text-on-surface-subtle px-1">
+            …
+          </span>
+        ) : (
+          <a
+            href={pageHref(item)}
+            aria-current={item === page ? 'page' : undefined}
+            aria-label={t('Page {page}', { page: item })}
+            class:list={[
+              linkClass,
+              item === page && 'border-brand-700 bg-brand-700 text-on-brand',
+            ]}
+          >
+            {item}
           </a>
-        )}
-        {getPaginationItems(page, pageCount).map((item) =>
-          item === 'gap' ? (
-            <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
-          ) : (
-            <a
-              href={pageHref(item)}
-              aria-current={item === page ? 'page' : undefined}
-              aria-label={t('Page {page}', { page: item })}
-              class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-on-brand']}
-            >
-              {item}
-            </a>
-          )
-        )}
-        {page < pageCount && (
-          <a href={pageHref(page + 1)} rel="next" class={linkClass}>
-            {t('Next →')}
-          </a>
-        )}
-      </nav>
-    </div>
-  )
-}
+        )
+      )}
+      {page < pageCount && (
+        <a href={pageHref(page + 1)} rel="next" class={linkClass}>
+          {t('Next →')}
+        </a>
+      )}
+    </nav>
+  </div>
+)}

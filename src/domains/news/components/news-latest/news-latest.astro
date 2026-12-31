@@ -20,21 +20,27 @@ const stories = await (Astro.props as Props).stories
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  stories.length > 0 && (
-    <div class="page-gutter pb-12">
-      <section aria-labelledby="home-news-heading" class="flex flex-col gap-5">
-        <SectionHeading headingId="home-news-heading" title={t('Latest news')} kanji="速報" size="lg" viewAllHref="/news" />
-        <ul class="grid gap-x-5 md:grid-cols-2 xl:grid-cols-3">
-          {stories.map((story) => (
-            <li class="border-border flex min-w-0 border-b"><NewsCard story={story} isCompact /></li>
-          ))}
-        </ul>
-        <SectionViewAll title={t('Latest news')} href="/news" placement="below" />
-      </section>
-    </div>
-  )
-}
+{stories.length > 0 && (
+  <div class="page-gutter pb-12">
+    <section aria-labelledby="home-news-heading" class="flex flex-col gap-5">
+      <SectionHeading
+        headingId="home-news-heading"
+        title={t('Latest news')}
+        kanji="速報"
+        size="lg"
+        viewAllHref="/news"
+      />
+      <ul class="grid gap-x-5 md:grid-cols-2 xl:grid-cols-3">
+        {stories.map((story) => (
+          <li class="border-border flex min-w-0 border-b">
+            <NewsCard story={story} isCompact />
+          </li>
+        ))}
+      </ul>
+      <SectionViewAll title={t('Latest news')} href="/news" placement="below" />
+    </section>
+  </div>
+)}
 <script>
   import '@news/components/news-time/client'
 </script>

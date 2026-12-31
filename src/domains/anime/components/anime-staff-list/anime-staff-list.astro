@@ -21,7 +21,10 @@ import { localizeRole } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
-import { getPhoneHideClass, summarizeItems } from '@anime/utils/anime-detail-tab'
+import {
+  getPhoneHideClass,
+  summarizeItems,
+} from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import { MediaRow } from '@components/media-row'
 import StaffGrid from './staff-grid.astro'
@@ -41,7 +44,13 @@ interface Props {
   defaultView?: CatalogView
 }
 
-const { staff, limit, phoneLimit, viewAllHref, defaultView = 'list' } = Astro.props as Props
+const {
+  staff,
+  limit,
+  phoneLimit,
+  viewAllHref,
+  defaultView = 'list',
+} = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(staff, limit, phoneLimit)
 const isFull = limit === undefined
 const t = translator(Astro.locals.locale)
@@ -64,20 +73,18 @@ const t = translator(Astro.locals.locale)
       getPhoneHideClass(phoneLimit),
     ]}
   >
-    {
-      shown.map(({ person, positions }) => (
-        <li class="min-w-0">
-          <MediaRow
-            title={formatPersonName(person.name)}
-            href={buildPersonHref(person)}
-            imageUrl={person.imageUrl}
-            meta={getPositionLines(positions)
-              .map((line) => localizeRole(Astro.locals.locale, line))
-              .join(' · ')}
-          />
-        </li>
-      ))
-    }
+    {shown.map(({ person, positions }) => (
+      <li class="min-w-0">
+        <MediaRow
+          title={formatPersonName(person.name)}
+          href={buildPersonHref(person)}
+          imageUrl={person.imageUrl}
+          meta={getPositionLines(positions)
+            .map((line) => localizeRole(Astro.locals.locale, line))
+            .join(' · ')}
+        />
+      </li>
+    ))}
   </ul>
   <div data-view="grid" class="@container">
     <StaffGrid

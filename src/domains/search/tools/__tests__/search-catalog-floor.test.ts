@@ -71,8 +71,9 @@ describe('search_catalog parental floor', () => {
   })
 
   /** Entry 1 answers, entry 3 never does, entry 4 waits its turn. */
-  const hangsOn3 = (answer: (id: number) => Promise<unknown>) => (id: number) =>
-    id === 3 ? new Promise(() => {}) : answer(id)
+  const hangsOn3 =
+    (answer: (id: number) => Promise<unknown>) => (id: number) =>
+      id === 3 ? new Promise(() => {}) : answer(id)
 
   const askUntilDeadline = async (catalog: string) => {
     vi.useFakeTimers()

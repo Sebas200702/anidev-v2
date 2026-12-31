@@ -29,7 +29,7 @@ export function LayerBlockedScrim({
     <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
       <div className="flex flex-col items-center gap-3">
         {status === 'loading' ? <LoadingSpinner /> : null}
-        <output className="block font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
+        <output className="font-label block text-xs tracking-[0.16em] text-neutral-50 uppercase">
           {status === 'loading' ? clientText('Loading…') : message}
         </output>
         {status === 'error' && !isNotAired ? (

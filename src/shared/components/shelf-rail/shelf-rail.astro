@@ -28,19 +28,53 @@ import { IconChevronLeft, IconChevronRight } from '@components/icon/icons'
 import { SHELF_RAIL_COLUMNS } from './constants'
 import type { ShelfRailProps as Props } from './types'
 
-const { headingId, title, kanji, detail, viewAllHref, viewAllVariant, viewAllLabel, count, size, shape = 'poster' } =
-  Astro.props as Props
+const {
+  headingId,
+  title,
+  kanji,
+  detail,
+  viewAllHref,
+  viewAllVariant,
+  viewAllLabel,
+  count,
+  size,
+  shape = 'poster',
+} = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const control = 'button-secondary button-icon button-icon-sm'
 ---
 
-<section aria-labelledby={headingId} data-shelf-rail class="flex flex-col gap-5">
-  <SectionHeading headingId={headingId} title={title} kanji={kanji} note={detail} size={size} viewAllHref={viewAllHref} viewAllVariant={viewAllVariant} viewAllLabel={viewAllLabel} count={count}>
+<section
+  aria-labelledby={headingId}
+  data-shelf-rail
+  class="flex flex-col gap-5"
+>
+  <SectionHeading
+    headingId={headingId}
+    title={title}
+    kanji={kanji}
+    note={detail}
+    size={size}
+    viewAllHref={viewAllHref}
+    viewAllVariant={viewAllVariant}
+    viewAllLabel={viewAllLabel}
+    count={count}
+  >
     <Fragment slot="controls">
-      <button type="button" data-rail-scroll="prev" aria-label={t('Previous: {title}', { title })} class={control}>
+      <button
+        type="button"
+        data-rail-scroll="prev"
+        aria-label={t('Previous: {title}', { title })}
+        class={control}
+      >
         <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
       </button>
-      <button type="button" data-rail-scroll="next" aria-label={t('Next: {title}', { title })} class={control}>
+      <button
+        type="button"
+        data-rail-scroll="next"
+        aria-label={t('Next: {title}', { title })}
+        class={control}
+      >
         <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
       </button>
     </Fragment>
@@ -55,7 +89,15 @@ const control = 'button-secondary button-icon button-icon-sm'
   >
     <slot />
   </ul>
-  {viewAllHref && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} variant={viewAllVariant} placement="below" />}
+  {viewAllHref && (
+    <SectionViewAll
+      title={title}
+      href={viewAllHref}
+      label={viewAllLabel}
+      variant={viewAllVariant}
+      placement="below"
+    />
+  )}
 </section>
 
 <script>

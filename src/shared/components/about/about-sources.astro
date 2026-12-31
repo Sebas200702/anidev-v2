@@ -22,20 +22,50 @@ const { sources } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 ---
 
-<section aria-labelledby="about-sources-heading" class="flex flex-col gap-6 py-8">
-  <AboutSectionTitle headingId="about-sources-heading" title={t('Where the data comes from')} kanji="出典" />
+<section
+  aria-labelledby="about-sources-heading"
+  class="flex flex-col gap-6 py-8"
+>
+  <AboutSectionTitle
+    headingId="about-sources-heading"
+    title={t('Where the data comes from')}
+    kanji="出典"
+  />
   <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {sources.map(({ name, href, provides, notice }) => (
       <li class="border-border bg-surface-raised rounded-editorial flex flex-col gap-2 border p-4">
-        <a href={href} target="_blank" rel="noopener noreferrer" class="font-heading text-on-surface hover:text-brand-300 focus-visible:outline-focus inline-flex items-center gap-2 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-          {name}<Icon icon={IconExternalLink} aria-hidden="true" class="text-on-surface-subtle size-3.5" />
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-heading text-on-surface hover:text-brand-300 focus-visible:outline-focus inline-flex items-center gap-2 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {name}
+          <Icon
+            icon={IconExternalLink}
+            aria-hidden="true"
+            class="text-on-surface-subtle size-3.5"
+          />
         </a>
-        <p class="text-on-surface-muted text-sm leading-relaxed">{t(provides)}</p>
-        {notice && <p class="text-on-surface-subtle text-xs leading-relaxed">{notice}</p>}
+        <p class="text-on-surface-muted text-sm leading-relaxed">
+          {t(provides)}
+        </p>
+        {notice && (
+          <p class="text-on-surface-subtle text-xs leading-relaxed">{notice}</p>
+        )}
       </li>
     ))}
   </ul>
   <p class="text-on-surface-subtle max-w-[70ch] text-sm">
-    {t('AniDev does not host video. Episodes come from third-party providers through our own proxy; see the')} <a href="/faq" class="text-editorial-ink hover:text-on-surface underline underline-offset-4">{t('FAQ')}</a>.
+    {t(
+      'AniDev does not host video. Episodes come from third-party providers through our own proxy; see the'
+    )}{' '}
+    <a
+      href="/faq"
+      class="text-editorial-ink hover:text-on-surface underline underline-offset-4"
+    >
+      {t('FAQ')}
+    </a>
+    .
   </p>
 </section>

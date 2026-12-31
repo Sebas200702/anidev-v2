@@ -32,13 +32,24 @@ const { imageUrl, size, sizes, priority } = Astro.props as Props
 ---
 
 <span aria-hidden="true" class="relative block size-full overflow-hidden">
-  {
-    imageUrl ? (
-      <span class="absolute inset-0">
-        <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={size} height={size} sizes={sizes} widths={COVER_WIDTHS} {...priority} />
-      </span>
-    ) : (
-      <MediaPlaceholder kind="music-cover" tier={getMediaPlaceholderSlotTier(size)} />
-    )
-  }
+  {imageUrl ? (
+    <span class="absolute inset-0">
+      <Picture
+        imageUrl={imageUrl}
+        smallImageUrl={toLqipUrl(imageUrl)}
+        alt=""
+        imageStyles="size-full object-cover"
+        width={size}
+        height={size}
+        sizes={sizes}
+        widths={COVER_WIDTHS}
+        {...priority}
+      />
+    </span>
+  ) : (
+    <MediaPlaceholder
+      kind="music-cover"
+      tier={getMediaPlaceholderSlotTier(size)}
+    />
+  )}
 </span>

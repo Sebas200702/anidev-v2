@@ -64,9 +64,8 @@ describe('createConcurrencyLimiter depth', () => {
 
 describe('small lane', () => {
   it('is independent from the main lane', async () => {
-    const { runOptimization, runSmallOptimization } = await import(
-      '@media/utils/image/concurrency-limit'
-    )
+    const { runOptimization, runSmallOptimization } =
+      await import('@media/utils/image/concurrency-limit')
     expect(runSmallOptimization).not.toBe(runOptimization)
     let release!: () => void
     const gate = new Promise<void>((r) => {

@@ -20,7 +20,12 @@ import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconExternalLink, IconPlayerPlay } from '@components/icon/icons'
 import { getDownloadName } from './bento'
-import { MEDIA_TYPE_LABELS, TILE_SIZES, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
+import {
+  MEDIA_TYPE_LABELS,
+  TILE_SIZES,
+  TILE_SPAN_CLASSES,
+  VIEWER_GROUP,
+} from './constants'
 import {
   getMediaCategory,
   getTileTrailerId,
@@ -46,8 +51,16 @@ interface Props {
 }
 
 const t = translator(Astro.locals.locale)
-const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId, hasKindTag, isLogo } =
-  Astro.props as Props
+const {
+  item,
+  shape,
+  title,
+  backdropUrl,
+  hasPreview,
+  trailerYoutubeId,
+  hasKindTag,
+  isLogo,
+} = Astro.props as Props
 const isVideo = isVideoMedia(item)
 const kindLabel = t(
   isVideo
@@ -71,26 +84,29 @@ const linkProps = trailerRef
       'data-trailer-cover': backdropUrl,
     }
   : isVideo
-  ? {
-      target: '_blank',
-      rel: 'noopener',
-      'aria-label': t('{kind} of {title} (opens in a new tab)', {
-        kind: kindLabel,
-        title,
-      }),
-    }
-  : {
-      'aria-label': t('View {kind} of {title}', { kind: kindLabel, title }),
-      'data-viewer-group': VIEWER_GROUP,
-      'data-viewer-title': `${kindLabel} — ${title}`,
-      'data-viewer-download-name': getDownloadName(item, title),
-    }
+    ? {
+        target: '_blank',
+        rel: 'noopener',
+        'aria-label': t('{kind} of {title} (opens in a new tab)', {
+          kind: kindLabel,
+          title,
+        }),
+      }
+    : {
+        'aria-label': t('View {kind} of {title}', { kind: kindLabel, title }),
+        'data-viewer-group': VIEWER_GROUP,
+        'data-viewer-title': `${kindLabel} — ${title}`,
+        'data-viewer-download-name': getDownloadName(item, title),
+      }
 ---
 
 <li
   data-media-kind={getMediaCategory(item)}
   data-tile-shape={shape}
-  class:list={['card-tile relative flex min-w-0 flex-col gap-1.5', TILE_SPAN_CLASSES[shape]]}
+  class:list={[
+    'card-tile relative flex min-w-0 flex-col gap-1.5',
+    TILE_SPAN_CLASSES[shape],
+  ]}
 >
   <Tag
     href={trailerRef ? undefined : item.url}
@@ -119,30 +135,43 @@ const linkProps = trailerRef
             imageStyles={`h-full w-full ${isArt ? '*:object-contain! *:p-4' : ''}`}
             alt=""
           />
-          {
-            isVideo && (
-              <span class="bg-editorial-accent text-on-brand rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center">
-                <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-              </span>
-            )
-          }
+          {isVideo && (
+            <span class="bg-editorial-accent text-on-brand rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center">
+              <Icon
+                icon={IconPlayerPlay}
+                class="size-5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </span>
+          )}
         </span>
       </span>
     </span>
   </Tag>
-  {hasKindTag && <span aria-hidden="true" class="card-meta">{kindLabel}</span>}
-  {
-    trailerRef && (
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t('Open on YouTube: {kind} of {title} (opens in a new tab)', { kind: kindLabel, title })}
-        title={t('Open on YouTube')}
-        class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-11 place-items-center md:size-8 focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        <Icon icon={IconExternalLink} class="size-4" strokeWidth={2} aria-hidden="true" />
-      </a>
-    )
-  }
+  {hasKindTag && (
+    <span aria-hidden="true" class="card-meta">
+      {kindLabel}
+    </span>
+  )}
+  {trailerRef && (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t('Open on YouTube: {kind} of {title} (opens in a new tab)', {
+        kind: kindLabel,
+        title,
+      })}
+      title={t('Open on YouTube')}
+      class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-11 place-items-center md:size-8 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <Icon
+        icon={IconExternalLink}
+        class="size-4"
+        strokeWidth={2}
+        aria-hidden="true"
+      />
+    </a>
+  )}
 </li>

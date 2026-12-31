@@ -51,7 +51,7 @@ export function ImageSearchWatchRow({
           <span className={`card-title ${wrap ? '' : 'truncate'}`}>
             {entry.title}
           </span>
-          <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase">
+          <span className="font-label text-on-surface-muted text-11 flex min-w-0 items-center gap-2 tracking-[0.08em] uppercase">
             {entry.probable ? (
               <span className={TAG_ACCENT_CLASS}>
                 {clientText('Likely this image')}

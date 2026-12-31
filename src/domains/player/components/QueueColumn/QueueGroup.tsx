@@ -62,7 +62,7 @@ export function QueueGroup({
       key="placeholder"
       aria-hidden="true"
       style={{ '--h': `${drag.rect.h}px` } as never}
-      className="rounded-editorial border border-dashed border-brand-400 h-(--h)"
+      className="rounded-editorial border-brand-400 h-(--h) border border-dashed"
     />
   ) : null
   return (
@@ -75,14 +75,14 @@ export function QueueGroup({
           <button
             type="button"
             onClick={(event) => action.onClick(event.currentTarget)}
-            className="focus-visible:outline-focus font-label tap-target cursor-pointer rounded-editorial px-1.5 py-1 text-10 tracking-[0.06em] text-neutral-300 underline-offset-4 hover:text-neutral-50 hover:underline focus-visible:outline-2"
+            className="focus-visible:outline-focus font-label tap-target rounded-editorial text-10 cursor-pointer px-1.5 py-1 tracking-[0.06em] text-neutral-300 underline-offset-4 hover:text-neutral-50 hover:underline focus-visible:outline-2"
           >
             {action.label}
           </button>
         ) : null}
       </div>
       {isEmpty ? (
-        <p className="rounded-editorial border border-dashed border-neutral-800 px-3 py-3 text-11 text-neutral-400">
+        <p className="rounded-editorial text-11 border border-dashed border-neutral-800 px-3 py-3 text-neutral-400">
           {emptyText}
         </p>
       ) : null}

@@ -19,9 +19,8 @@ vi.mock('@user/repositories/playlist', () => ({
   playlistRepository: { findPublished },
 }))
 
-const { catalogSearchAllService } = await import(
-  '@search/services/catalog-search-all'
-)
+const { catalogSearchAllService } =
+  await import('@search/services/catalog-search-all')
 const {
   catalogSearchAllResultSchema,
   catalogSearchAllWithPlaylistsResultSchema,

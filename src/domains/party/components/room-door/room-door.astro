@@ -39,18 +39,21 @@ const { nowPlaying } = room
   </a>
   <div class="page-gutter flex flex-col gap-5 py-16 max-md:mt-auto max-md:pt-20 max-md:pb-6">
     <DoorTicket room={room} state={state} isGuest={isGuest} />
-    {
-      state === 'open' && (
-        <p class="text-on-surface-muted max-w-[44ch]">
-          {isGuest
-            ? t('It takes an account to go in. It is free, and you come right back to this room.')
-            : t('You come in as a listener, right where the room is now.')}{' '}
-          <a href="/party#rooms" class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">
-            {t('See open rooms instead')}
-          </a>
-        </p>
-      )
-    }
+    {state === 'open' && (
+      <p class="text-on-surface-muted max-w-[44ch]">
+        {isGuest
+          ? t(
+              'It takes an account to go in. It is free, and you come right back to this room.'
+            )
+          : t('You come in as a listener, right where the room is now.')}{' '}
+        <a
+          href="/party#rooms"
+          class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2"
+        >
+          {t('See open rooms instead')}
+        </a>
+      </p>
+    )}
   </div>
 </section>
 

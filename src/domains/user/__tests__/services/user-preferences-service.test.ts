@@ -22,9 +22,8 @@ vi.mock('@user/cache', () => ({
   userAppearanceCache: { invalidate: m.invalidateAppearance },
 }))
 
-const { userPreferencesService } = await import(
-  '@user/services/user-preferences'
-)
+const { userPreferencesService } =
+  await import('@user/services/user-preferences')
 
 const row = {
   id: 'u1',

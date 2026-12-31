@@ -33,15 +33,12 @@ vi.mock('@utils/logger-util', () => ({
   },
 }))
 
-const { createProxyPool } = await import(
-  '@search/services/image-search/proxy-pool'
-)
-const { searchTraceMoe, TRACE_MOE_CONFIDENT_SIMILARITY } = await import(
-  '@search/services/image-search/trace-moe'
-)
-const { getAnimeTraceModels, searchAnimeTrace } = await import(
-  '@search/services/image-search/animetrace'
-)
+const { createProxyPool } =
+  await import('@search/services/image-search/proxy-pool')
+const { searchTraceMoe, TRACE_MOE_CONFIDENT_SIMILARITY } =
+  await import('@search/services/image-search/trace-moe')
+const { getAnimeTraceModels, searchAnimeTrace } =
+  await import('@search/services/image-search/animetrace')
 const SAMPLE_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0])
 
 describe('searchTraceMoe', () => {

@@ -14,7 +14,10 @@ const t = translator(Astro.locals.locale)
 const resolution = await resolveCharacterPage({ malId: Astro.params.malId })
 
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
+  return Astro.redirect(
+    withRequestSearch(resolution.location, Astro.url.search),
+    301
+  )
 }
 if (resolution.kind !== 'degraded') {
   return Astro.rewrite('/404')

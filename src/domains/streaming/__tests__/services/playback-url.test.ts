@@ -17,9 +17,8 @@ vi.mock('@streaming/services/edge-warm', () => ({
   edgeWarmService: { isWarm, startWarm },
 }))
 
-const { mintPlaybackUrl } = await import(
-  '@streaming/services/streaming/playback-url'
-)
+const { mintPlaybackUrl } =
+  await import('@streaming/services/streaming/playback-url')
 
 beforeEach(() => {
   isWarm.mockReset()

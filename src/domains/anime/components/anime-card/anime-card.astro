@@ -59,40 +59,52 @@ const t = translator(Astro.locals.locale)
   class="anime-card"
   data-format={anime.type || undefined}
   href={buildCatalogHref('anime', anime.malId, anime.title)}
-  label={status ? `${anime.title} (${localizeValue(Astro.locals.locale, status)})` : anime.title}
+  label={
+    status
+      ? `${anime.title} (${localizeValue(Astro.locals.locale, status)})`
+      : anime.title
+  }
   title={anime.title}
   titleEnglish={anime.titleEnglish}
   titleJapanese={anime.titleJapanese}
   meta={localizeValue(Astro.locals.locale, meta)}
 >
-  {
-    anime.imageUrl ? (
-      <Picture
-        imageUrl={anime.imageUrl}
-        smallImageUrl={toLqipUrl(anime.imageUrl)}
-        alt={anime.altImageText}
-        imageStyles="w-full h-full"
-        sizes={sizes}
-        widths={POSTER_WIDTHS}
-      />
-    ) : (
-      <CardNoImage />
-    )
-  }
-  <span data-card-part="status" class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]">
+  {anime.imageUrl ? (
+    <Picture
+      imageUrl={anime.imageUrl}
+      smallImageUrl={toLqipUrl(anime.imageUrl)}
+      alt={anime.altImageText}
+      imageStyles="w-full h-full"
+      sizes={sizes}
+      widths={POSTER_WIDTHS}
+    />
+  ) : (
+    <CardNoImage />
+  )}
+  <span
+    data-card-part="status"
+    class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]"
+  >
     <StatusChip status={status} />
   </span>
-  {
-    rankLabel && (
-      <span data-card-part="rank" class="card-chip top-2 right-2 inline-flex" title={t('MyAnimeList rank')}>
-        {rankLabel}
-      </span>
-    )
-  }
+  {rankLabel && (
+    <span
+      data-card-part="rank"
+      class="card-chip top-2 right-2 inline-flex"
+      title={t('MyAnimeList rank')}
+    >
+      {rankLabel}
+    </span>
+  )}
   {anime.score != null && <ScoreCorner score={anime.score} shape="chip" />}
   <QueueAddButton
     slot="action"
-    request={{ kind: 'anime', malId: anime.malId, title: anime.title, artworkUrl: anime.imageUrl }}
+    request={{
+      kind: 'anime',
+      malId: anime.malId,
+      title: anime.title,
+      artworkUrl: anime.imageUrl,
+    }}
     variant="overlay"
     class="pointer-events-auto absolute bottom-2 left-2"
   />

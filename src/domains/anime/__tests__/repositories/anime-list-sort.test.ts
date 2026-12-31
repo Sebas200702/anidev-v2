@@ -13,9 +13,8 @@ vi.mock('@config/env', () => ({
 
 const { db } = await import('@db/client')
 const { anime } = await import('@db/schemas/anime')
-const { buildAnimeListSort } = await import(
-  '@anime/repositories/anime-list/sort'
-)
+const { buildAnimeListSort } =
+  await import('@anime/repositories/anime-list/sort')
 
 const toOrderSql = (filters: Parameters<typeof buildAnimeListSort>[0]) =>
   db

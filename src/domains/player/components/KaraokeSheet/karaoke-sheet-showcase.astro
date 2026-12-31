@@ -7,13 +7,24 @@
  * @remarks
  * The live sheet is `fixed` over the page; the playground shows it in flow.
  */
-import { LyricsStageView, type LyricsStageViewProps } from '@player/components/LyricsStage'
-import { KaraokeSheetView, type KaraokeSheetViewProps } from './KaraokeSheetView'
+import {
+  LyricsStageView,
+  type LyricsStageViewProps,
+} from '@player/components/LyricsStage'
+import {
+  KaraokeSheetView,
+  type KaraokeSheetViewProps,
+} from './KaraokeSheetView'
 
 type Props = Omit<
   KaraokeSheetViewProps,
   'children' | 'onClose' | 'onToggle' | 'onSeek' | 'onPrevious' | 'onNext'
-> & { lyrics: Omit<LyricsStageViewProps, 'onSeekLine' | 'onToggleLayer' | 'onNudge' | 'onResetOffset' | 'onRetry'> }
+> & {
+  lyrics: Omit<
+    LyricsStageViewProps,
+    'onSeekLine' | 'onToggleLayer' | 'onNudge' | 'onResetOffset' | 'onRetry'
+  >
+}
 
 const { lyrics, ...sheet } = Astro.props as Props
 const noop = () => {}

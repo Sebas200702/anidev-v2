@@ -72,14 +72,22 @@ const missingLabel = state.requestedLanguage
   : undefined
 const chapters: readonly ListedChapter[] =
   state.chapters.length > 0 ? state.chapters : (state.catalog ?? [])
-const paged = paginateVolumeGroups(groupChaptersByVolume(chapters), { page, order })
+const paged = paginateVolumeGroups(groupChaptersByVolume(chapters), {
+  page,
+  order,
+})
 const hrefs = buildChapterPageHrefs(basePath, paged.pageCount, language, order)
 const chapterIndex = chapters.map(({ id, number, pageCount }) => [
   id,
   number,
   pageCount ?? 0,
 ])
-const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType }
+const queue = {
+  title: title ?? 'Manga',
+  language: active,
+  artworkUrl,
+  mangaType,
+}
 ---
 
 <section
@@ -96,27 +104,50 @@ const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType
   data-pending={String(state.pending || state.chapters.length === 0)}
 >
   <SectionHeading headingId="chapters-heading" title={t('Chapters')} kanji="話">
-    <div slot="meta" class="flex items-center gap-3 max-md:w-screen max-md:max-w-full max-md:flex-col max-md:items-start">
-      {chapters.length > 0 && <p class="plate-label">{t('{count} chapters', { count: chapters.length })}</p>}
-      <ChapterMenus languages={state.languages} active={active} order={order} basePath={basePath} />
+    <div
+      slot="meta"
+      class="flex items-center gap-3 max-md:w-screen max-md:max-w-full max-md:flex-col max-md:items-start"
+    >
+      {chapters.length > 0 && (
+        <p class="plate-label">
+          {t('{count} chapters', { count: chapters.length })}
+        </p>
+      )}
+      <ChapterMenus
+        languages={state.languages}
+        active={active}
+        order={order}
+        basePath={basePath}
+      />
     </div>
   </SectionHeading>
-  {
-    missingLabel && (
-      <p role="status" data-manga-language-notice class="text-on-surface-muted mt-2 text-13">
-        {t('No chapters in {missing} yet. Showing {shown}.', {
-          missing: missingLabel,
-          shown: getLanguageLabel(active),
-        })}
-      </p>
-    )
-  }
+  {missingLabel && (
+    <p
+      role="status"
+      data-manga-language-notice
+      class="text-on-surface-muted mt-2 text-13"
+    >
+      {t('No chapters in {missing} yet. Showing {shown}.', {
+        missing: missingLabel,
+        shown: getLanguageLabel(active),
+      })}
+    </p>
+  )}
   <div class="mt-4 flex flex-col">
     {paged.groups.map((group, index) => (
-      <ChapterVolume malId={malId} group={group} queue={queue} open={index === 0} />
+      <ChapterVolume
+        malId={malId}
+        group={group}
+        queue={queue}
+        open={index === 0}
+      />
     ))}
   </div>
-  <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
+  <MangaChapterPager
+    page={paged.page}
+    pageCount={paged.pageCount}
+    hrefs={hrefs}
+  />
   {chapters.length === 0 && <ChapterLoader phase={loaderPhase} />}
   <script
     type="application/json"

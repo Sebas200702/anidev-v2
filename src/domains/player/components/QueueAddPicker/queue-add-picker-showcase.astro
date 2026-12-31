@@ -46,27 +46,25 @@ const noop = () => {}
     onBack={view === 'choose' ? noop : undefined}
     isStatic
   >
-    {
-      view === 'choose' ? (
-        <PickerChecklist
-          noun="episode"
-          entries={entries}
-          selected={selected}
-          onToggle={noop}
-          onSelectAll={noop}
-          onClear={noop}
-          onAdd={noop}
-        />
-      ) : (
-        <PickerRoot
-          noun="episode"
-          status={status}
-          count={count}
-          total={total}
-          onAll={noop}
-          onChoose={noop}
-        />
-      )
-    }
+    {view === 'choose' ? (
+      <PickerChecklist
+        noun="episode"
+        entries={entries}
+        selected={selected}
+        onToggle={noop}
+        onSelectAll={noop}
+        onClear={noop}
+        onAdd={noop}
+      />
+    ) : (
+      <PickerRoot
+        noun="episode"
+        status={status}
+        count={count}
+        total={total}
+        onAll={noop}
+        onChoose={noop}
+      />
+    )}
   </PickerFrame>
 </div>

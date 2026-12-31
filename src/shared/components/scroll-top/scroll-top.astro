@@ -25,7 +25,12 @@ const t = translator(Astro.locals.locale)
   title={t('Scroll to top')}
   class="scroll-top-fab bg-surface-raised border-border-strong text-on-surface shadow-hard-sm rounded-editorial focus-visible:outline-focus fixed right-4 bottom-[var(--fab-bottom,1rem)] z-40 grid size-11 cursor-pointer place-items-center overflow-hidden border-2 transition-[border-color,bottom] duration-200 ease-out hover:border-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none md:right-6 md:bottom-[max(1.5rem,var(--player-mini-lift,0px))]"
 >
-  <Icon icon={IconChevronUp} class="size-5" strokeWidth={2} aria-hidden="true" />
+  <Icon
+    icon={IconChevronUp}
+    class="size-5"
+    strokeWidth={2}
+    aria-hidden="true"
+  />
   <span
     aria-hidden="true"
     class="scroll-top-progress bg-brand-400 absolute bottom-0 left-0 h-[3px] w-full"

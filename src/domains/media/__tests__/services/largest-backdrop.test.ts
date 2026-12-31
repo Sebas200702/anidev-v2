@@ -11,9 +11,8 @@ import { InfraError } from '@shared/errors/app-error'
 
 vi.mock('@lib/cache', () => ({ cacheGet: vi.fn(), cacheSet: vi.fn() }))
 
-const { fetchLargestBackdrop } = await import(
-  '@media/services/largest-backdrop'
-)
+const { fetchLargestBackdrop } =
+  await import('@media/services/largest-backdrop')
 
 const FANART = 'https://artworks.thetvdb.com/banners/fanart/original'
 const V4 = 'https://artworks.thetvdb.com/banners/v4/series/1/backgrounds'

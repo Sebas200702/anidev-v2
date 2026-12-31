@@ -21,7 +21,17 @@ import {
   guestAuthEntries,
   guestMenuEntries,
 } from './entries'
-import { IconAdjustments, IconChevronDown, IconLogin2, IconLogout2, IconMailCheck, IconPalette, IconTicket, IconUserEdit, IconUserPlus } from '@components/icon/icons'
+import {
+  IconAdjustments,
+  IconChevronDown,
+  IconLogin2,
+  IconLogout2,
+  IconMailCheck,
+  IconPalette,
+  IconTicket,
+  IconUserEdit,
+  IconUserPlus,
+} from '@components/icon/icons'
 interface Props {
   /** Local profile of a visitor: no account, nothing to sign out of. */
   guest?: boolean
@@ -58,62 +68,84 @@ const toLinks = (entries: ReturnType<typeof guestMenuEntries>) =>
     ...entry,
     icon: ICONS[entry.icon],
   }))
-const LINKS = toLinks(guest ? guestMenuEntries() : accountMenuEntries(returnTo, canVerifyEmail))
+const LINKS = toLinks(
+  guest ? guestMenuEntries() : accountMenuEntries(returnTo, canVerifyEmail)
+)
 const AUTH_LINKS = guest ? toLinks(guestAuthEntries(returnTo)) : []
 const ITEM =
   'font-label text-on-surface hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-wait disabled:opacity-50'
 ---
 
-<details data-account-menu name="header-menu" data-account-guest={guest ? '' : undefined} class="group/account relative">
+<details
+  data-account-menu
+  name="header-menu"
+  data-account-guest={guest ? '' : undefined}
+  class="group/account relative"
+>
   <summary
     aria-label={format(t.accountOf, { name })}
     class="border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface focus-visible:outline-focus rounded-editorial flex cursor-pointer list-none items-center gap-2 border-2 p-0.5 pr-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
   >
-    <span
-      class="bg-editorial-accent text-on-brand grid size-7.5 place-items-center overflow-hidden rounded-full text-xs font-bold transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6"
-    >
-      {avatar ? <Picture imageUrl={avatar} alt="" loading="eager" fetchPriority="auto" optimize={false} imageStyles="size-full" referrerPolicy="no-referrer" /> : initials}
+    <span class="bg-editorial-accent text-on-brand grid size-7.5 place-items-center overflow-hidden rounded-full text-xs font-bold transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6">
+      {avatar ? (
+        <Picture
+          imageUrl={avatar}
+          alt=""
+          loading="eager"
+          fetchPriority="auto"
+          optimize={false}
+          imageStyles="size-full"
+          referrerPolicy="no-referrer"
+        />
+      ) : (
+        initials
+      )}
     </span>
-    <Icon icon={IconChevronDown}
+    <Icon
+      icon={IconChevronDown}
       aria-hidden="true"
       class="size-3.5 transition-transform group-open/account:rotate-180 motion-reduce:transition-none"
     />
   </summary>
-  <div
-    class="border-border-strong bg-surface rounded-editorial shadow-hard absolute top-full right-0 z-30 mt-2 w-[min(17rem,calc(100vw-2rem))] border"
-  >
+  <div class="border-border-strong bg-surface rounded-editorial shadow-hard absolute top-full right-0 z-30 mt-2 w-[min(17rem,calc(100vw-2rem))] border">
     <div class="border-border border-b px-4 py-3">
       <p class="truncate font-bold">{name}</p>
       <p class="text-on-surface-muted truncate font-sans text-sm">{email}</p>
     </div>
     <ul class="py-1">
-      {
-        LINKS.map(({ label, href, icon: LinkIcon, phoneOnly }) => (
-          <li class:list={[phoneOnly && 'md:hidden']}>
-            <a href={href} class={ITEM}>
-              <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
-              {labelOf(t, label)}
-            </a>
-          </li>
-        ))
-      }
+      {LINKS.map(({ label, href, icon: LinkIcon, phoneOnly }) => (
+        <li class:list={[phoneOnly && 'md:hidden']}>
+          <a href={href} class={ITEM}>
+            <LinkIcon
+              aria-hidden="true"
+              className="text-on-surface-muted size-4.5"
+            />
+            {labelOf(t, label)}
+          </a>
+        </li>
+      ))}
     </ul>
     <div class="border-border border-t py-1">
-      {
-        guest ? (
-          AUTH_LINKS.map(({ label, href, icon: LinkIcon }) => (
-            <a href={href} data-astro-reload class={ITEM}>
-              <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
-              {labelOf(t, label)}
-            </a>
-          ))
-        ) : (
-          <button type="button" data-sign-out class={ITEM}>
-            <Icon icon={IconLogout2} aria-hidden="true" class="text-on-surface-muted size-4.5" />
-            <span data-sign-out-label>{t['Sign out']}</span>
-          </button>
-        )
-      }
+      {guest ? (
+        AUTH_LINKS.map(({ label, href, icon: LinkIcon }) => (
+          <a href={href} data-astro-reload class={ITEM}>
+            <LinkIcon
+              aria-hidden="true"
+              className="text-on-surface-muted size-4.5"
+            />
+            {labelOf(t, label)}
+          </a>
+        ))
+      ) : (
+        <button type="button" data-sign-out class={ITEM}>
+          <Icon
+            icon={IconLogout2}
+            aria-hidden="true"
+            class="text-on-surface-muted size-4.5"
+          />
+          <span data-sign-out-label>{t['Sign out']}</span>
+        </button>
+      )}
     </div>
   </div>
 </details>

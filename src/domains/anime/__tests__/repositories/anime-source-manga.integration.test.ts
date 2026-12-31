@@ -35,15 +35,14 @@ describe.skipIf(!enabled)(
   { timeout: 60_000 },
   () => {
     let pool: PgPool
-    let repo: typeof import('@anime/repositories/anime-source-manga')['animeSourceMangaRepository']
+    let repo: (typeof import('@anime/repositories/anime-source-manga'))['animeSourceMangaRepository']
 
     beforeAll(async () => {
       await import('dotenv/config')
       const { Pool } = await import('pg')
       pool = new Pool({ connectionString: process.env.DATABASE_URL })
-      ;({ animeSourceMangaRepository: repo } = await import(
-        '@anime/repositories/anime-source-manga'
-      ))
+      ;({ animeSourceMangaRepository: repo } =
+        await import('@anime/repositories/anime-source-manga'))
     })
 
     afterAll(async () => {

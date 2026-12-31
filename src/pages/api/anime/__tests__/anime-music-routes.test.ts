@@ -29,9 +29,8 @@ vi.mock('@anime/services/anime-music', () => ({
 }))
 
 const { GET: listRoute } = await import('@/pages/api/anime/[malId]/music/index')
-const { GET: detailRoute } = await import(
-  '@/pages/api/anime/[malId]/music/[musicId]'
-)
+const { GET: detailRoute } =
+  await import('@/pages/api/anime/[malId]/music/[musicId]')
 const { animeNotFound, animeMusicNotFound } = await import('@anime/errors')
 
 type RouteFn = (ctx: unknown) => Promise<Response>

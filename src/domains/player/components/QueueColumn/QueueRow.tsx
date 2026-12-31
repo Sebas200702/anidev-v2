@@ -81,11 +81,11 @@ export function QueueRow({
       data-queue-row={uid}
       data-dragging={dragStyle ? '' : undefined}
       style={dragStyle}
-      className="group/row relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy) data-dragging:shadow-lift"
+      className="group/row data-dragging:shadow-lift relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy)"
     >
       <div
         data-state={isCurrent ? 'current' : undefined}
-        className={`card-row border border-transparent py-1 pr-0.5 pl-1.5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${isHistory ? 'opacity-70' : ''}`}
+        className={`card-row group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay border border-transparent py-1 pr-0.5 pl-1.5 ${isHistory ? 'opacity-70' : ''}`}
       >
         {editing?.onGripDown ? (
           <button
@@ -107,7 +107,7 @@ export function QueueRow({
           }
           onClick={() => onSelect(uid)}
           onKeyDown={onKeyDown}
-          className="focus-visible:outline-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <QueueThumb kind={kind} artworkUrl={artworkUrl} />
           <span className="flex min-w-0 flex-col gap-0.5">

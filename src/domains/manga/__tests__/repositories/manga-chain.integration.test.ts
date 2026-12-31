@@ -16,7 +16,7 @@ const IDS = [A, B, C]
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('manga chain (integration)', () => {
-  let repo: typeof import('@manga/repositories/manga-chain')['mangaChainRepository']
+  let repo: (typeof import('@manga/repositories/manga-chain'))['mangaChainRepository']
   let pool: PgPool
 
   const cleanup = async () => {
@@ -43,9 +43,8 @@ describe.skipIf(!enabled)('manga chain (integration)', () => {
 
   beforeAll(async () => {
     await import('dotenv/config')
-    ;({ mangaChainRepository: repo } = await import(
-      '@manga/repositories/manga-chain'
-    ))
+    ;({ mangaChainRepository: repo } =
+      await import('@manga/repositories/manga-chain'))
     const { Pool } = await import('pg')
     pool = new Pool({ connectionString: process.env.DATABASE_URL })
     await cleanup()

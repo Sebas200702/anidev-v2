@@ -19,21 +19,37 @@ const { groups } = Astro.props as Props
 <section aria-labelledby="manga-types" class="flex min-w-0 flex-col gap-4">
   <SectionHeading headingId="manga-types" title={t('By type')} kanji="形式" />
   <ul class="grid gap-x-4 xl:grid-cols-5">
-    {
-      groups.map((group) => (
-        <li class="border-border min-w-0 border-b last:border-b-0 xl:border-b-0">
-          <a href={group.href} class="group flex items-center gap-3 py-2.5 xl:flex-col xl:items-start">
-            <span class="bg-surface-raised border-border group-hover:border-focus block aspect-2/3 w-14 shrink-0 overflow-hidden border xl:w-full">
-              {group.coverUrls[0] && <Picture imageUrl={group.coverUrls[0]} smallImageUrl={toLqipUrl(group.coverUrls[0])} alt="" imageStyles="size-full object-cover" sizes="(min-width: 2240px) 23.2rem, (min-width: 1920px) calc(20vw - 4.8rem), (min-width: 1536px) calc(20vw - 4rem), (min-width: 1280px) calc(20vw - 2.8rem), 3.5rem" widths={[160, 320, 480, 640]} />}
+    {groups.map((group) => (
+      <li class="border-border min-w-0 border-b last:border-b-0 xl:border-b-0">
+        <a
+          href={group.href}
+          class="group flex items-center gap-3 py-2.5 xl:flex-col xl:items-start"
+        >
+          <span class="bg-surface-raised border-border group-hover:border-focus block aspect-2/3 w-14 shrink-0 overflow-hidden border xl:w-full">
+            {group.coverUrls[0] && (
+              <Picture
+                imageUrl={group.coverUrls[0]}
+                smallImageUrl={toLqipUrl(group.coverUrls[0])}
+                alt=""
+                imageStyles="size-full object-cover"
+                sizes="(min-width: 2240px) 23.2rem, (min-width: 1920px) calc(20vw - 4.8rem), (min-width: 1536px) calc(20vw - 4rem), (min-width: 1280px) calc(20vw - 2.8rem), 3.5rem"
+                widths={[160, 320, 480, 640]}
+              />
+            )}
+          </span>
+          <span class="min-w-0 flex-1">
+            <b class="font-heading group-hover:text-focus block text-base uppercase">
+              {t(MANGA_FORMATS[group.name].label)}
+            </b>
+            <span class="font-label text-on-surface-muted block text-11 tracking-[0.12em] uppercase">
+              {t(MANGA_FORMATS[group.name].line)}
             </span>
-            <span class="min-w-0 flex-1">
-              <b class="font-heading group-hover:text-focus block text-base uppercase">{t(MANGA_FORMATS[group.name].label)}</b>
-              <span class="font-label text-on-surface-muted block text-11 tracking-[0.12em] uppercase">{t(MANGA_FORMATS[group.name].line)}</span>
-            </span>
-            <em class="font-heading text-brand-300 text-22 not-italic">{group.count.toLocaleString(Astro.locals.locale ?? 'en')}</em>
-          </a>
-        </li>
-      ))
-    }
+          </span>
+          <em class="font-heading text-brand-300 text-22 not-italic">
+            {group.count.toLocaleString(Astro.locals.locale ?? 'en')}
+          </em>
+        </a>
+      </li>
+    ))}
   </ul>
 </section>

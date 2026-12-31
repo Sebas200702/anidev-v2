@@ -31,14 +31,21 @@ try {
 }
 ---
 
-<div class:list={['sc-preview sc-canvas border-border border-b', className]} aria-hidden="true" inert>
-  <div class="sc-scaled" data-slug={entry.slug} data-top={spec.isTop ? '' : undefined} style={`--w:${spec.width};--s:${spec.scale}`}>
-    {
-      isMock ? (
-        <ShowcaseMock slug={entry.slug as 'header' | 'button'} />
-      ) : html ? (
-        <div class:list={[entry.stageClass]} set:html={html} />
-      ) : null
-    }
+<div
+  class:list={['sc-preview sc-canvas border-border border-b', className]}
+  aria-hidden="true"
+  inert
+>
+  <div
+    class="sc-scaled"
+    data-slug={entry.slug}
+    data-top={spec.isTop ? '' : undefined}
+    style={`--w:${spec.width};--s:${spec.scale}`}
+  >
+    {isMock ? (
+      <ShowcaseMock slug={entry.slug as 'header' | 'button'} />
+    ) : html ? (
+      <div class:list={[entry.stageClass]} set:html={html} />
+    ) : null}
   </div>
 </div>

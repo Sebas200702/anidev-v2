@@ -26,10 +26,23 @@ import { IconCalendar } from '@components/icon/icons'
 import { SectionViewAll } from '@components/section-view-all'
 import type { SectionHeadingProps as Props } from './types'
 
-const { headingId, title, kanji, note, count, tally, size = 'md', variant, viewAllHref, viewAllLabel, viewAllVariant } =
-  Astro.props as Props
+const {
+  headingId,
+  title,
+  kanji,
+  note,
+  count,
+  tally,
+  size = 'md',
+  variant,
+  viewAllHref,
+  viewAllLabel,
+  viewAllVariant,
+} = Astro.props as Props
 // Rendered first: a forwarded slot exists even when it prints nothing.
-const meta = Astro.slots.has('meta') ? (await Astro.slots.render('meta')).trim() : ''
+const meta = Astro.slots.has('meta')
+  ? (await Astro.slots.render('meta')).trim()
+  : ''
 const hasMeta = meta !== ''
 const hasTools = Astro.slots.has('tools')
 const hasControls = Astro.slots.has('controls')
@@ -37,37 +50,76 @@ const hasSide = hasMeta || hasTools || hasControls || Boolean(viewAllHref)
 const isViewAllFirst = viewAllVariant === 'text'
 ---
 
-<div class:list={['section-heading', size === 'lg' && 'section-lg', variant && `section-${variant}`, 'flex flex-wrap items-end justify-between gap-3 pt-4 pb-3 md:gap-y-1']}>
+<div
+  class:list={[
+    'section-heading',
+    size === 'lg' && 'section-lg',
+    variant && `section-${variant}`,
+    'flex flex-wrap items-end justify-between gap-3 pt-4 pb-3 md:gap-y-1',
+  ]}
+>
   <div class="section-lead flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
     <h2
       id={headingId}
       class="section-title font-heading text-on-surface text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
     >
-      <span class="section-text min-w-0">{title}{tally && <small class="font-label text-on-surface-muted ml-1 text-xs font-bold tracking-[0.08em]">{tally}</small>}</span>{kanji && <Fragment>&nbsp;<span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span></Fragment>}
+      <span class="section-text min-w-0">
+        {title}
+        {tally && (
+          <small class="font-label text-on-surface-muted ml-1 text-xs font-bold tracking-[0.08em]">
+            {tally}
+          </small>
+        )}
+      </span>
+      {kanji && (
+        <Fragment>
+          &nbsp;
+          <span lang="ja" aria-hidden="true" class="section-ja">
+            {kanji}
+          </span>
+        </Fragment>
+      )}
     </h2>
     {count && <p class="section-note section-tally plate-label">{count}</p>}
-    {
-      note && (
-        <p class="section-note font-label text-on-surface-muted text-11 inline-flex items-center gap-1.5 tracking-[0.12em] uppercase">
-          <Icon icon={IconCalendar} aria-hidden="true" class="size-3.5" />
-          {note}
-        </p>
-      )
-    }
+    {note && (
+      <p class="section-note font-label text-on-surface-muted text-11 inline-flex items-center gap-1.5 tracking-[0.12em] uppercase">
+        <Icon icon={IconCalendar} aria-hidden="true" class="size-3.5" />
+        {note}
+      </p>
+    )}
   </div>
-  {
-    hasSide && (
-      <div class:list={['flex min-w-0 flex-wrap items-center gap-3', !hasMeta && (hasTools ? 'ml-auto' : 'max-md:hidden')]}>
-        {hasMeta && <div class="section-meta contents" set:html={meta} />}
-        <slot name="tools" />
-        {viewAllHref && isViewAllFirst && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} variant={viewAllVariant} placement="header" />}
-        {hasControls && (
-          <span class="flex gap-2 max-md:hidden">
-            <slot name="controls" />
-          </span>
-        )}
-        {viewAllHref && !isViewAllFirst && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} variant={viewAllVariant} placement="header" />}
-      </div>
-    )
-  }
+  {hasSide && (
+    <div
+      class:list={[
+        'flex min-w-0 flex-wrap items-center gap-3',
+        !hasMeta && (hasTools ? 'ml-auto' : 'max-md:hidden'),
+      ]}
+    >
+      {hasMeta && <div class="section-meta contents" set:html={meta} />}
+      <slot name="tools" />
+      {viewAllHref && isViewAllFirst && (
+        <SectionViewAll
+          title={title}
+          href={viewAllHref}
+          label={viewAllLabel}
+          variant={viewAllVariant}
+          placement="header"
+        />
+      )}
+      {hasControls && (
+        <span class="flex gap-2 max-md:hidden">
+          <slot name="controls" />
+        </span>
+      )}
+      {viewAllHref && !isViewAllFirst && (
+        <SectionViewAll
+          title={title}
+          href={viewAllHref}
+          label={viewAllLabel}
+          variant={viewAllVariant}
+          placement="header"
+        />
+      )}
+    </div>
+  )}
 </div>

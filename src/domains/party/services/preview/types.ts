@@ -7,11 +7,10 @@ import type { PublicPartyRoom, RoomPeople } from '@party/repositories/room'
 import type { PartyMediaItem } from '@party/schemas'
 
 /** What the room plays at the moment the preview was built. */
-export interface RoomNowPlaying
-  extends Pick<
-    PartyMediaItem,
-    'kind' | 'title' | 'subtitle' | 'artworkUrl' | 'durationSeconds'
-  > {
+export interface RoomNowPlaying extends Pick<
+  PartyMediaItem,
+  'kind' | 'title' | 'subtitle' | 'artworkUrl' | 'durationSeconds'
+> {
   /** Seconds, or the page index of a chapter. */
   position: number
   isPlaying: boolean

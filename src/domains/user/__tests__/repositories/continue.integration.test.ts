@@ -21,9 +21,9 @@ describe.skipIf(!enabled)('continue repositories', () => {
   const M2 = A1 + 4
   const A4 = A1 + 5
   const M3 = A1 + 6
-  let db: typeof import('@db/client')['db']
-  let continueRepository: typeof import('@user/repositories/continue')['continueRepository']
-  let mangaProgressRepository: typeof import('@user/repositories/manga-progress')['mangaProgressRepository']
+  let db: (typeof import('@db/client'))['db']
+  let continueRepository: (typeof import('@user/repositories/continue'))['continueRepository']
+  let mangaProgressRepository: (typeof import('@user/repositories/manga-progress'))['mangaProgressRepository']
   let ep: Record<string, number> = {}
 
   const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000)
@@ -334,8 +334,8 @@ describe.skipIf(!enabled)('continue list after a finished episode', () => {
   const base = 8_100_000 + stamp
   const [FULL, NINETY_FIVE, LAST, OPEN] = [base, base + 1, base + 2, base + 3]
   const ids = [FULL, NINETY_FIVE, LAST, OPEN]
-  let db: typeof import('@db/client')['db']
-  let continueRepository: typeof import('@user/repositories/continue')['continueRepository']
+  let db: (typeof import('@db/client'))['db']
+  let continueRepository: (typeof import('@user/repositories/continue'))['continueRepository']
   let ep: Record<string, number> = {}
 
   beforeAll(async () => {
@@ -424,8 +424,8 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
     (n) => base + n
   )
   const ids = [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED]
-  let db: typeof import('@db/client')['db']
-  let continueRepository: typeof import('@user/repositories/continue')['continueRepository']
+  let db: (typeof import('@db/client'))['db']
+  let continueRepository: (typeof import('@user/repositories/continue'))['continueRepository']
   let chapter: Record<string, number> = {}
 
   beforeAll(async () => {
@@ -435,9 +435,8 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
       .continueRepository
     const { user } = await import('@db/schemas/auth-schema')
     const { manga } = await import('@db/schemas/manga')
-    const { mangaChapter, mangaChapterSource } = await import(
-      '@db/schemas/manga-chapter'
-    )
+    const { mangaChapter, mangaChapterSource } =
+      await import('@db/schemas/manga-chapter')
     const { mangaProgress } = await import('@db/schemas/manga-progress')
     await db.insert(user).values({
       id: userId,
@@ -557,9 +556,8 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
   })
 
   it('answers the same next chapter through the manga chapter repository', async () => {
-    const { mangaChapterRepository } = await import(
-      '@manga/repositories/manga-chapter'
-    )
+    const { mangaChapterRepository } =
+      await import('@manga/repositories/manga-chapter')
     const next = await mangaChapterRepository.findNext(
       FULL,
       chapter[`${FULL}:en:1`] as number

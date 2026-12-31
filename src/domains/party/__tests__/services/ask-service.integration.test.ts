@@ -17,12 +17,12 @@ const NOA = 'party-ask-noa'
 
 describe.skipIf(!enabled)('party asks (integration)', () => {
   let pool: PgPool
-  let rooms: typeof import('@party/services/room')['partyRoomService']
-  let people: typeof import('@party/services/member')['partyMemberService']
-  let asks: typeof import('@party/services/ask')['partyAskService']
-  let commands: typeof import('@party/services/command')['partyCommandService']
-  let queue: typeof import('@party/cache/queue-state')['queueStateStore']
-  let playback: typeof import('@party/cache/playback-state')['playbackStateStore']
+  let rooms: (typeof import('@party/services/room'))['partyRoomService']
+  let people: (typeof import('@party/services/member'))['partyMemberService']
+  let asks: (typeof import('@party/services/ask'))['partyAskService']
+  let commands: (typeof import('@party/services/command'))['partyCommandService']
+  let queue: (typeof import('@party/cache/queue-state'))['queueStateStore']
+  let playback: (typeof import('@party/cache/playback-state'))['playbackStateStore']
   let code: string
   let count = 0
 
@@ -63,13 +63,11 @@ describe.skipIf(!enabled)('party asks (integration)', () => {
     ;({ partyRoomService: rooms } = await import('@party/services/room'))
     ;({ partyMemberService: people } = await import('@party/services/member'))
     ;({ partyAskService: asks } = await import('@party/services/ask'))
-    ;({ partyCommandService: commands } = await import(
-      '@party/services/command'
-    ))
+    ;({ partyCommandService: commands } =
+      await import('@party/services/command'))
     ;({ queueStateStore: queue } = await import('@party/cache/queue-state'))
-    ;({ playbackStateStore: playback } = await import(
-      '@party/cache/playback-state'
-    ))
+    ;({ playbackStateStore: playback } =
+      await import('@party/cache/playback-state'))
   })
 
   beforeEach(async () => {

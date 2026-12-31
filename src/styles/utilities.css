@@ -74,7 +74,7 @@
   .button-rule,
   .button-manifesto
 ) {
-  @apply font-label flex items-center justify-center gap-2 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+  @apply font-label focus-visible:outline-focus flex items-center justify-center gap-2 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
 }
 /* Shared by the five roles and terminal/manifesto: the box. */
 :is(
@@ -111,7 +111,7 @@
   @apply bg-on-surface border-border-strong text-surface shadow-hard-sm hover:shadow-hard hover:bg-neutral-100;
 }
 .button-ghost {
-  @apply border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface bg-transparent border-dashed hover:border-solid hover:bg-neutral-300/10;
+  @apply border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface border-dashed bg-transparent hover:border-solid hover:bg-neutral-300/10;
 }
 .button-destructive {
   @apply bg-danger border-border-strong text-on-danger shadow-hard-danger-sm hover:shadow-hard-danger md:hover:bg-danger/90;
@@ -142,7 +142,7 @@
   @apply font-display text-32 font-bold tracking-tight uppercase md:text-start xl:text-[50px];
 }
 .subtitle {
-  @apply font-display text-24 font-bold tracking-tight uppercase md:text-32;
+  @apply font-display text-24 md:text-32 font-bold tracking-tight uppercase;
 }
 .text-l {
   @apply text-[16px] font-medium xl:text-[20px];

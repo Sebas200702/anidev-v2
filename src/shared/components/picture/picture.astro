@@ -45,24 +45,32 @@ const wrapperProps = view.lightSrcset ? { class: 'contents' } : {}
   {...(view.hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
   {view.initials && <Initials name={props.initials as string} />}
-  {(view.src || !view.initials) && <Wrapper {...wrapperProps}>
-    {view.lightSrcset && <source media="(prefers-color-scheme: light)" srcset={view.lightSrcset} sizes={view.sizes} />}
-    <img
-      class={view.imgClass}
-      src={view.src}
-      srcset={view.srcset}
-      sizes={view.sizes}
-      alt={localizeAlt(Astro.locals.locale, props.alt)}
-      width={view.width}
-      height={view.height}
-      loading={view.loading}
-      fetchpriority={view.fetchPriority}
-      referrerpolicy={view.referrerPolicy}
-      decoding="async"
-      {...{ [PICTURE_ATTRIBUTE]: '' }}
-      {...view.attrs}
-    />
-  </Wrapper>}
+  {(view.src || !view.initials) && (
+    <Wrapper {...wrapperProps}>
+      {view.lightSrcset && (
+        <source
+          media="(prefers-color-scheme: light)"
+          srcset={view.lightSrcset}
+          sizes={view.sizes}
+        />
+      )}
+      <img
+        class={view.imgClass}
+        src={view.src}
+        srcset={view.srcset}
+        sizes={view.sizes}
+        alt={localizeAlt(Astro.locals.locale, props.alt)}
+        width={view.width}
+        height={view.height}
+        loading={view.loading}
+        fetchpriority={view.fetchPriority}
+        referrerpolicy={view.referrerPolicy}
+        decoding="async"
+        {...{ [PICTURE_ATTRIBUTE]: '' }}
+        {...view.attrs}
+      />
+    </Wrapper>
+  )}
 </figure>
 
 <script>

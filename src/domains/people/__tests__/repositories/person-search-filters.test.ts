@@ -18,9 +18,8 @@ vi.mock('@config/env', () => ({
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { execute } }))
 
-const { personSearchRepository } = await import(
-  '@people/repositories/person-search'
-)
+const { personSearchRepository } =
+  await import('@people/repositories/person-search')
 const lastSql = createSqlProbe(execute)
 const page = { page: 3, limit: 10 }
 

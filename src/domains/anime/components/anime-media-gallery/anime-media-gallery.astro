@@ -87,7 +87,10 @@ const t = translator(Astro.locals.locale)
   })
 </script>
 
-<div data-media-gallery class:list={[isLogoArt && '[&_[data-viewer-stage]]:bg-neutral-400']}>
+<div
+  data-media-gallery
+  class:list={[isLogoArt && '[&_[data-viewer-stage]]:bg-neutral-400']}
+>
   <DetailSection
     id="media"
     title={t('Media gallery')}
@@ -95,48 +98,49 @@ const t = translator(Astro.locals.locale)
     viewAllLabel={t('View all {count}', { count: media.length })}
   >
     <div slot="meta" class="flex flex-wrap items-center gap-2">
-      {
-        filters.length > 1 && (
-          <div role="radiogroup" aria-label={t('Filter media')} class="flex flex-wrap gap-2">
-            {filters.map(({ id, label, count }) => (
-              <label
-                class="font-label border-border-strong text-on-surface-muted hover:text-on-surface has-checked:bg-editorial-accent has-checked:text-on-brand has-checked:border-editorial-accent rounded-editorial has-focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-              >
-                <input
-                  type="radio"
-                  name="media-gallery-filter"
-                  value={id}
-                  data-media-filter={id}
-                  checked={id === 'all'}
-                  class="peer sr-only"
-                />
-                {t(label)}
-                <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">
-                  {count}
-                </span>
-              </label>
-            ))}
-          </div>
-        )
-      }
+      {filters.length > 1 && (
+        <div
+          role="radiogroup"
+          aria-label={t('Filter media')}
+          class="flex flex-wrap gap-2"
+        >
+          {filters.map(({ id, label, count }) => (
+            <label class="font-label border-border-strong text-on-surface-muted hover:text-on-surface has-checked:bg-editorial-accent has-checked:text-on-brand has-checked:border-editorial-accent rounded-editorial has-focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+              <input
+                type="radio"
+                name="media-gallery-filter"
+                value={id}
+                data-media-filter={id}
+                checked={id === 'all'}
+                class="peer sr-only"
+              />
+              {t(label)}
+              <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">
+                {count}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
     </div>
     <ul
-      class:list={[getPhoneHideClass(phoneLimit), "grid auto-rows-[7.5rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[8.5rem] md:grid-cols-4 2xl:auto-rows-[10rem]"]}
+      class:list={[
+        getPhoneHideClass(phoneLimit),
+        'grid auto-rows-[7.5rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[8.5rem] md:grid-cols-4 2xl:auto-rows-[10rem]',
+      ]}
     >
-      {
-        tiles.map(({ item, shape }, index) => (
-          <MediaTile
-            item={item}
-            shape={shape}
-            title={title}
-            backdropUrl={backdropUrl}
-            hasPreview={index < PREVIEW_TILES}
-            trailerYoutubeId={trailerYoutubeId}
-            hasKindTag={hasKindLabels}
-            isLogo={isLogoArt}
-          />
-        ))
-      }
+      {tiles.map(({ item, shape }, index) => (
+        <MediaTile
+          item={item}
+          shape={shape}
+          title={title}
+          backdropUrl={backdropUrl}
+          hasPreview={index < PREVIEW_TILES}
+          trailerYoutubeId={trailerYoutubeId}
+          hasKindTag={hasKindLabels}
+          isLogo={isLogoArt}
+        />
+      ))}
     </ul>
     <MediaCredits media={media} />
   </DetailSection>

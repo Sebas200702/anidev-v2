@@ -37,16 +37,16 @@ import { createErrorResponse } from '@shared/http/create-api-response-util'
  * | 404 | `STREAM_NOT_CONFIGURED` | `STREAM_SIGNING_SECRET` is not set |
  * | 503 | `STREAM_UPSTREAM_ERROR` | Upstream failed or did not return an image |
  */
-export const GET: APIRoute = withZodValidation(mangaImageRequestSchema)(
-  async ({ validated }) => {
-    try {
-      return await mangaImageService.fetchImage(
-        validated.params.token,
-        validated.query?.size
-      )
-    } catch (error) {
-      const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
-    }
+export const GET: APIRoute = withZodValidation(mangaImageRequestSchema)(async ({
+  validated,
+}) => {
+  try {
+    return await mangaImageService.fetchImage(
+      validated.params.token,
+      validated.query?.size
+    )
+  } catch (error) {
+    const { payload, headers } = createErrorResponse(error)
+    return jsonResponse(payload, headers, payload.status)
   }
-)
+})

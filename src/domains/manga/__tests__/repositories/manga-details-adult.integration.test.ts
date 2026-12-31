@@ -24,8 +24,8 @@ describe.skipIf(!enabled)(
   { timeout: 60_000 },
   () => {
     let pool: PgPool
-    let details: typeof import('@manga/repositories/manga-details')['mangaDetailsRepository']
-    let related: typeof import('@manga/repositories/manga-related')['mangaRelatedRepository']
+    let details: (typeof import('@manga/repositories/manga-details'))['mangaDetailsRepository']
+    let related: (typeof import('@manga/repositories/manga-related'))['mangaRelatedRepository']
 
     beforeAll(async () => {
       await import('dotenv/config')

@@ -12,17 +12,40 @@ const t = translator(Astro.locals.locale)
 
 <div class="flex items-center gap-4 lg:flex-col lg:gap-0">
   <span class="relative grid aspect-square w-24 shrink-0 place-items-center rounded-full bg-[repeating-radial-gradient(closest-side,var(--color-neutral-950)_0_9px,var(--color-neutral-800)_9px_10px)] p-2 sm:w-40 lg:-ml-[var(--page-gutter)] lg:w-[120%] lg:max-w-136 lg:p-[11%]">
-    <span aria-hidden="true" class="border-brand-700 bg-brand-800 text-brand-100 font-heading relative grid size-full place-items-center overflow-hidden rounded-full border-4 text-4xl font-bold lg:border-8 lg:text-6xl">
-      ?
-      <span data-quiz-cover class="absolute inset-0"></span>
+    <span
+      aria-hidden="true"
+      class="border-brand-700 bg-brand-800 text-brand-100 font-heading relative grid size-full place-items-center overflow-hidden rounded-full border-4 text-4xl font-bold lg:border-8 lg:text-6xl"
+    >
+      ?<span data-quiz-cover class="absolute inset-0"></span>
     </span>
   </span>
   <div class="bg-surface relative flex min-w-0 flex-1 items-center gap-3 p-2 lg:-mt-10 lg:w-full lg:max-w-125 lg:flex-none lg:p-4">
-    <button type="button" data-quiz-play hidden aria-label={t('Play clip')} class="button-primary button-icon group">
-      <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4 group-data-playing:hidden" />
-      <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class="hidden size-4 group-data-playing:block" />
+    <button
+      type="button"
+      data-quiz-play
+      hidden
+      aria-label={t('Play clip')}
+      class="button-primary button-icon group"
+    >
+      <Icon
+        icon={IconPlayerPlay}
+        aria-hidden="true"
+        class="size-4 group-data-playing:hidden"
+      />
+      <Icon
+        icon={IconPlayerPauseFilled}
+        aria-hidden="true"
+        class="hidden size-4 group-data-playing:block"
+      />
     </button>
-    <span aria-hidden="true" class="h-1.5 min-w-0 flex-1 bg-neutral-700"><span data-quiz-progress class="bg-brand-400 block h-full w-0"></span></span>
-    <span data-quiz-time class="font-label text-on-surface-muted shrink-0 text-11 tabular-nums">0:00 / 0:30</span>
+    <span aria-hidden="true" class="h-1.5 min-w-0 flex-1 bg-neutral-700">
+      <span data-quiz-progress class="bg-brand-400 block h-full w-0"></span>
+    </span>
+    <span
+      data-quiz-time
+      class="font-label text-on-surface-muted shrink-0 text-11 tabular-nums"
+    >
+      0:00 / 0:30
+    </span>
   </div>
 </div>

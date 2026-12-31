@@ -29,48 +29,137 @@ const { label } = DOSSIER_KINDS[entry.kind]
 const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
 const logo = entry.kind === 'anime' ? undefined : entry.logoUrl
 const poster = entry.imageUrl ?? entry.workUrls[0]
-const fit = entry.kind === 'studio' ? 'object-contain object-center' : 'object-cover object-top'
+const fit =
+  entry.kind === 'studio'
+    ? 'object-contain object-center'
+    : 'object-cover object-top'
 const t = translator(Astro.locals.locale)
 ---
 
 <div class="trend-panel">
   {backdrop && (
     <div aria-hidden="true" class="trend-backdrop">
-      <Picture imageUrl={backdrop} smallImageUrl={toLqipUrl(backdrop)} alt="" imageStyles="size-full" sizes="(min-width: 64rem) 55vw, 1px" />
+      <Picture
+        imageUrl={backdrop}
+        smallImageUrl={toLqipUrl(backdrop)}
+        alt=""
+        imageStyles="size-full"
+        sizes="(min-width: 64rem) 55vw, 1px"
+      />
     </div>
   )}
   <a href={entry.href} tabindex="-1" aria-hidden="true" class="trend-poster">
     {logo ? (
-      <PictureFallback imageUrl={logo} alt="" imageStyles={`size-full ${LOGO_ART_PLATE_CLASS}`} fit="object-contain object-center" sizes="280px" widths={[240, 480]}>
-        {poster && <Picture imageUrl={poster} alt="" imageStyles="size-full" fit={fit} sizes="280px" widths={[240, 480]} />}
+      <PictureFallback
+        imageUrl={logo}
+        alt=""
+        imageStyles={`size-full ${LOGO_ART_PLATE_CLASS}`}
+        fit="object-contain object-center"
+        sizes="280px"
+        widths={[240, 480]}
+      >
+        {poster && (
+          <Picture
+            imageUrl={poster}
+            alt=""
+            imageStyles="size-full"
+            fit={fit}
+            sizes="280px"
+            widths={[240, 480]}
+          />
+        )}
       </PictureFallback>
     ) : (
-      poster && <Picture imageUrl={poster} smallImageUrl={toLqipUrl(poster)} alt="" imageStyles="size-full" fit={fit} sizes="(min-width: 64rem) 280px, 112px" widths={[240, 480]} />
+      poster && (
+        <Picture
+          imageUrl={poster}
+          smallImageUrl={toLqipUrl(poster)}
+          alt=""
+          imageStyles="size-full"
+          fit={fit}
+          sizes="(min-width: 64rem) 280px, 112px"
+          widths={[240, 480]}
+        />
+      )
     )}
   </a>
   <div class="trend-text">
-    <p class="trend-badge font-label text-brand-300 text-11 font-bold tracking-[0.2em] uppercase">#1 {t(label)}</p>
+    <p class="trend-badge font-label text-brand-300 text-11 font-bold tracking-[0.2em] uppercase">
+      #1 {t(label)}
+    </p>
     <div class="relative trend-title">
       <h3 class="font-heading text-on-surface line-clamp-3 text-2xl leading-[1.05] font-bold lg:text-44">
-        <a href={entry.href} data-title-en={entry.titleEnglish || undefined} data-title-ja={entry.titleJapanese || undefined} class="max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2.5 max-md:after:content-[''] hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
+        <a
+          href={entry.href}
+          data-title-en={entry.titleEnglish || undefined}
+          data-title-ja={entry.titleJapanese || undefined}
+          class="max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2.5 max-md:after:content-[''] hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2"
+        >
+          {entry.title}
+        </a>
       </h3>
     </div>
-    {entry.altTitle && <p class="text-on-surface-muted text-sm max-lg:hidden">{entry.altTitle}</p>}
+    {entry.altTitle && (
+      <p class="text-on-surface-muted text-sm max-lg:hidden">
+        {entry.altTitle}
+      </p>
+    )}
     <p class="trend-metric font-label text-on-surface-muted text-11 font-bold tracking-[0.2em] uppercase">
-      <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">{localizeNumber(Astro.locals.locale, entry.metric.value)}</b>{t(entry.metric.label)}
+      <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">
+        {localizeNumber(Astro.locals.locale, entry.metric.value)}
+      </b>
+      {t(entry.metric.label)}
     </p>
-    {entry.synopsis && <p class="trend-wide text-on-surface font-body line-clamp-2 text-13 leading-relaxed lg:line-clamp-3 lg:text-sm">{entry.synopsis}</p>}
+    {entry.synopsis && (
+      <p class="trend-wide text-on-surface font-body line-clamp-2 text-13 leading-relaxed lg:line-clamp-3 lg:text-sm">
+        {entry.synopsis}
+      </p>
+    )}
     <dl class="trend-wide grid w-full grid-cols-2 gap-x-3.5 gap-y-1.5 text-13 lg:gap-x-4.5">
-      {entry.fields.slice(0, DOSSIER_MAX_FIELDS).map((field) => { const { label: key, text } = dossierFact(Astro.locals.locale, field); return (
-        <div class="grid min-w-0 grid-cols-[64px_minmax(0,1fr)] items-baseline gap-2 lg:grid-cols-[72px_minmax(0,1fr)]">
-          <dt class="font-label text-brand-300 truncate text-10 font-bold tracking-[0.14em] uppercase">{key}</dt>
-          <dd class:list={['truncate', field.isScore ? 'text-warning font-bold' : 'text-on-surface']}>{text}</dd>
-        </div>
-      )})}
+      {entry.fields.slice(0, DOSSIER_MAX_FIELDS).map((field) => {
+        const { label: key, text } = dossierFact(Astro.locals.locale, field)
+        return (
+          <div class="grid min-w-0 grid-cols-[64px_minmax(0,1fr)] items-baseline gap-2 lg:grid-cols-[72px_minmax(0,1fr)]">
+            <dt class="font-label text-brand-300 truncate text-10 font-bold tracking-[0.14em] uppercase">
+              {key}
+            </dt>
+            <dd
+              class:list={[
+                'truncate',
+                field.isScore ? 'text-warning font-bold' : 'text-on-surface',
+              ]}
+            >
+              {text}
+            </dd>
+          </div>
+        )
+      })}
     </dl>
-    <ul class="trend-wide mt-1 flex flex-wrap gap-3 max-md:w-full max-md:flex-nowrap" aria-label={t('Actions')}>
-      <li class="max-md:flex-1"><a href={entry.href} class="button-primary max-md:w-full max-md:justify-center"><Icon icon={IconListDetails} aria-hidden="true" class="size-5" />{t('View details')}</a></li>
-      <li><a href={getDossierTopHref(entry.kind)} class="button-secondary max-md:button-icon" title={t('Top {kind}', { kind: t(label).toLowerCase() })}><Icon icon={IconTrophy} aria-hidden="true" class="size-5" /><span class="max-md:sr-only">{t('Top {kind}', { kind: t(label).toLowerCase() })}</span></a></li>
+    <ul
+      class="trend-wide mt-1 flex flex-wrap gap-3 max-md:w-full max-md:flex-nowrap"
+      aria-label={t('Actions')}
+    >
+      <li class="max-md:flex-1">
+        <a
+          href={entry.href}
+          class="button-primary max-md:w-full max-md:justify-center"
+        >
+          <Icon icon={IconListDetails} aria-hidden="true" class="size-5" />
+          {t('View details')}
+        </a>
+      </li>
+      <li>
+        <a
+          href={getDossierTopHref(entry.kind)}
+          class="button-secondary max-md:button-icon"
+          title={t('Top {kind}', { kind: t(label).toLowerCase() })}
+        >
+          <Icon icon={IconTrophy} aria-hidden="true" class="size-5" />
+          <span class="max-md:sr-only">
+            {t('Top {kind}', { kind: t(label).toLowerCase() })}
+          </span>
+        </a>
+      </li>
     </ul>
   </div>
 </div>

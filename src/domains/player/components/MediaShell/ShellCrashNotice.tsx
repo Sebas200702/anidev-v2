@@ -41,7 +41,7 @@ export function ShellCrashNotice({
         <button
           type="button"
           onClick={onReload}
-          className={`${button} border-border text-neutral-300 hover:bg-veil/10`}
+          className={`${button} border-border hover:bg-veil/10 text-neutral-300`}
         >
           {clientText('Reload page')}
         </button>

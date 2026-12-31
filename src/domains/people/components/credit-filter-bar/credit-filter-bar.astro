@@ -37,16 +37,16 @@ const focus =
   'focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
 
-<div
-  class="border-border-strong flex flex-wrap items-center gap-x-4 gap-y-2 border border-dashed p-3"
->
+<div class="border-border-strong flex flex-wrap items-center gap-x-4 gap-y-2 border border-dashed p-3">
   <a
     href={clearHref}
     aria-current="true"
     aria-label={t('Remove filter: {filter}', { filter: label })}
     class={`font-label text-brand-300 border-brand-700 hover:border-brand-400 inline-flex min-h-8 items-center gap-2 border px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-150 ${focus}`}
   >
-    <span aria-hidden="true"><DecadeLabel label={label} /></span>
+    <span aria-hidden="true">
+      <DecadeLabel label={label} />
+    </span>
     <span aria-hidden="true">×</span>
   </a>
   <p

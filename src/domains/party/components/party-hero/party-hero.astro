@@ -38,28 +38,51 @@ const { imageUrl, code, codeError, createModalId } = Astro.props
       id="party-title"
       class="font-heading text-on-surface text-[clamp(2.375rem,5vw,4.25rem)] leading-[0.98] font-bold"
     >
-      {t('Same frame,')}<br /><span class="text-brand-300">{t('same second.')}</span>
+      {t('Same frame,')}
+      <br />
+      <span class="text-brand-300">{t('same second.')}</span>
     </h1>
     <p class="text-on-surface-muted max-w-[46ch] text-lg leading-relaxed text-pretty">
-      {t('Open a room, send the code and watch, listen or read with your friends. One queue, one play button.')}
+      {t(
+        'Open a room, send the code and watch, listen or read with your friends. One queue, one play button.'
+      )}
     </p>
-    <button type="button" data-modal-open={createModalId} class="button-primary min-h-11 self-start max-sm:w-full">
+    <button
+      type="button"
+      data-modal-open={createModalId}
+      class="button-primary min-h-11 self-start max-sm:w-full"
+    >
       <Icon icon={IconPlus} class="size-4" aria-hidden="true" />
       {t('Create a room')}
     </button>
-    <form method="get" action="/party" class="border-border bg-surface-raised rounded-editorial shadow-hard flex flex-col gap-3 border p-4">
-      <label for="party-code" class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">
+    <form
+      method="get"
+      action="/party"
+      class="border-border bg-surface-raised rounded-editorial shadow-hard flex flex-col gap-3 border p-4"
+    >
+      <label
+        for="party-code"
+        class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase"
+      >
         {t('Got a code?')}
       </label>
       <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <CodeInput id="party-code" value={code} describedBy={codeError ? 'party-code-error' : undefined} />
+        <CodeInput
+          id="party-code"
+          value={code}
+          describedBy={codeError ? 'party-code-error' : undefined}
+        />
         <button type="submit" class="button-secondary min-h-11 shrink-0">
           {t('Join')}
           <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
         </button>
       </div>
       {codeError && (
-        <p id="party-code-error" role="alert" class="text-danger text-sm font-bold">
+        <p
+          id="party-code-error"
+          role="alert"
+          class="text-danger text-sm font-bold"
+        >
           {codeError}
         </p>
       )}

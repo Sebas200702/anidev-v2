@@ -19,7 +19,11 @@
  */
 import type { LoadingBarProps } from './types'
 
-const { isAbsolute = false, class: className, ...rest } = Astro.props as LoadingBarProps
+const {
+  isAbsolute = false,
+  class: className,
+  ...rest
+} = Astro.props as LoadingBarProps
 ---
 
 <div
@@ -28,5 +32,4 @@ const { isAbsolute = false, class: className, ...rest } = Astro.props as Loading
   data-active="false"
   class:list={['loading-bar', isAbsolute && 'loading-bar-absolute', className]}
   {...rest}
->
-</div>
+></div>

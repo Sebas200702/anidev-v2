@@ -32,9 +32,13 @@ const label = genre ? t('Popular {genre}', { genre }) : t(kicker.label)
     {kicker.detail && (
       <>
         <span aria-hidden="true">·</span>
-        <span class="text-on-surface">{kicker.detail.replace('Now', t('Now'))}</span>
+        <span class="text-on-surface">
+          {kicker.detail.replace('Now', t('Now'))}
+        </span>
       </>
     )}
   </p>
-  <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>
+  <span lang="ja" aria-hidden="true" class="section-ja">
+    {kanji}
+  </span>
 </div>

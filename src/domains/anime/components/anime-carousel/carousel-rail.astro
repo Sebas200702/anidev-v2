@@ -14,7 +14,12 @@
  */
 import { translator } from '@shared/i18n/translate'
 import type { CarouselItem as CarouselItemData } from '@anime/types'
-import { IconChevronLeft, IconChevronRight, IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+} from '@components/icon/icons'
 import { NEXT_ID, PAUSE_ID, PREV_ID } from './consts'
 import { Icon } from '@components/icon'
 
@@ -24,13 +29,12 @@ interface Props {
 
 const { items } = Astro.props as Props
 const pad = (value: number) => String(value).padStart(2, '0')
-const control = 'button-secondary button-icon size-10! bg-surface/60! max-md:size-11.5! backdrop-blur-sm'
+const control =
+  'button-secondary button-icon size-10! bg-surface/60! max-md:size-11.5! backdrop-blur-sm'
 const t = translator(Astro.locals.locale)
 ---
 
-<div
-  class="relative z-20 flex items-center page-gutter gap-3 pb-5 md:absolute md:inset-x-0 md:bottom-56 md:gap-5 md:pb-0"
->
+<div class="relative z-20 flex items-center page-gutter gap-3 pb-5 md:absolute md:inset-x-0 md:bottom-56 md:gap-5 md:pb-0">
   <div class="contents md:flex md:items-center md:gap-2">
     <button
       id={PAUSE_ID}
@@ -40,13 +44,30 @@ const t = translator(Astro.locals.locale)
       title={t('Pause autoplay')}
       class:list={['group/pause in-data-[autoplay=off]:hidden!', control]}
     >
-      <Icon icon={IconPlayerPauseFilled} class="size-4 group-aria-pressed/pause:hidden" aria-hidden="true" />
-      <Icon icon={IconPlayerPlayFilled} class="hidden size-4 group-aria-pressed/pause:block" aria-hidden="true" />
+      <Icon
+        icon={IconPlayerPauseFilled}
+        class="size-4 group-aria-pressed/pause:hidden"
+        aria-hidden="true"
+      />
+      <Icon
+        icon={IconPlayerPlayFilled}
+        class="hidden size-4 group-aria-pressed/pause:block"
+        aria-hidden="true"
+      />
     </button>
-    <button id={PREV_ID} type="button" aria-label={t('Previous slide')} class:list={[control, 'max-md:hidden!']}>
+    <button
+      id={PREV_ID}
+      type="button"
+      aria-label={t('Previous slide')}
+      class:list={[control, 'max-md:hidden!']}
+    >
       <Icon icon={IconChevronLeft} class="size-4.5" aria-hidden="true" />
     </button>
-    <div class="flex min-w-0 flex-1 gap-1.5 md:flex-none md:px-1.5" role="tablist" aria-label={t('Featured slides')}>
+    <div
+      class="flex min-w-0 flex-1 gap-1.5 md:flex-none md:px-1.5"
+      role="tablist"
+      aria-label={t('Featured slides')}
+    >
       {items.map((item, index) => (
         <button
           type="button"
@@ -63,12 +84,24 @@ const t = translator(Astro.locals.locale)
         </button>
       ))}
     </div>
-    <button id={NEXT_ID} type="button" aria-label={t('Next slide')} class:list={[control, 'max-md:hidden!']}>
+    <button
+      id={NEXT_ID}
+      type="button"
+      aria-label={t('Next slide')}
+      class:list={[control, 'max-md:hidden!']}
+    >
       <Icon icon={IconChevronRight} class="size-4.5" aria-hidden="true" />
     </button>
   </div>
-  <p class="font-heading text-on-surface w-32 min-w-0 shrink-0 text-13 leading-tight font-bold md:w-56" aria-hidden="true">
-    <span class="font-label text-on-surface-muted block text-11 font-normal tracking-[0.2em] uppercase">{t('Next')}</span>
-    <span data-carousel-up-next class="block truncate">{items[1]?.title}</span>
+  <p
+    class="font-heading text-on-surface w-32 min-w-0 shrink-0 text-13 leading-tight font-bold md:w-56"
+    aria-hidden="true"
+  >
+    <span class="font-label text-on-surface-muted block text-11 font-normal tracking-[0.2em] uppercase">
+      {t('Next')}
+    </span>
+    <span data-carousel-up-next class="block truncate">
+      {items[1]?.title}
+    </span>
   </p>
 </div>

@@ -30,7 +30,6 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const { drag, onGripDown } = useQueueDrag(listRef, actions.onMove)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const currentUid = current?.uid
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on item change
   useEffect(() => {
     // Now playing sits above the lists; a new item starts Up next at its top.
     scrollerRef.current?.scrollTo({ top: 0 })
@@ -62,7 +61,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         />
       ) : null}
       {props.playingFrom ? (
-        <span className="font-label truncate text-10 tracking-[0.06em] text-brand-300">
+        <span className="font-label text-10 text-brand-300 truncate tracking-[0.06em]">
           {clientText('Playing from ·')} {props.playingFrom}
         </span>
       ) : null}

@@ -56,14 +56,12 @@ const card = {
     kanji={copy.kanji}
     size={kind === 'anime' ? 'lg' : 'md'}
   />
-  {
-    layout === 'aside' ? (
-      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
-        <EntityAside {...card} placeholder={copy.placeholder} />
-        <slot />
-      </div>
-    ) : (
-      <EntityRow {...card} placeholder={copy.placeholder} />
-    )
-  }
+  {layout === 'aside' ? (
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+      <EntityAside {...card} placeholder={copy.placeholder} />
+      <slot />
+    </div>
+  ) : (
+    <EntityRow {...card} placeholder={copy.placeholder} />
+  )}
 </section>

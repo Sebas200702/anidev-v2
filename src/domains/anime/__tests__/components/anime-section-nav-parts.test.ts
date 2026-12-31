@@ -137,9 +137,8 @@ describe('bindTabTraversal', () => {
 describe('initAnimeTabs', () => {
   it('is a no-op without a tab bar', async () => {
     document.body.innerHTML = ''
-    const { initAnimeTabs } = await import(
-      '@anime/components/anime-section-nav/script'
-    )
+    const { initAnimeTabs } =
+      await import('@anime/components/anime-section-nav/script')
     expect(() => initAnimeTabs()()).not.toThrow()
   })
 })

@@ -15,9 +15,8 @@ vi.mock('@media/mappers/media-url', () => ({
   }) => `/media/${entity}/${entity_id}`,
 }))
 
-const { buildYearBars, mapArtistDetail } = await import(
-  '@music/mappers/artist-detail'
-)
+const { buildYearBars, mapArtistDetail } =
+  await import('@music/mappers/artist-detail')
 
 const ABOUT = [
   'Birth name: Nana Kondou (近藤奈々)',

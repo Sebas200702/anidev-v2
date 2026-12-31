@@ -52,18 +52,41 @@ const t = translator(Astro.locals.locale)
     return (
       <Fragment>
         {index === discordAt && (
-          <div data-home-section="discord" data-home-follows class="home-discord"><DiscordInvite /></div>
+          <div
+            data-home-section="discord"
+            data-home-follows
+            class="home-discord"
+          >
+            <DiscordInvite />
+          </div>
         )}
         {index === moreAt && section && (
-          <p class="home-more" data-home-follows data-home-divider>{t('More shelves')}</p>
+          <p class="home-more" data-home-follows data-home-divider>
+            {t('More shelves')}
+          </p>
         )}
         {section && (
-          <div data-home-section={section.key} data-band={getBand(section.key)} data-home-bleed={isLead(section.group) || undefined}>
+          <div
+            data-home-section={section.key}
+            data-band={getBand(section.key)}
+            data-home-bleed={isLead(section.group) || undefined}
+          >
             <span aria-hidden="true" class="band-tone"></span>
-            {section.group === 'shelf' && <HomeShelf shelf={section.shelf} index={index} />}
-            {section.group === 'dossier' && <HomeDossier entries={section.entries} headingId={headingId} />}
-            {section.group === 'spotlight' && <AnimeSpotlight feature={section.feature} headingId={headingId} />}
-            {section.group === 'banner' && <AnimeFeatureBanner feature={section.feature} headingId={headingId} />}
+            {section.group === 'shelf' && (
+              <HomeShelf shelf={section.shelf} index={index} />
+            )}
+            {section.group === 'dossier' && (
+              <HomeDossier entries={section.entries} headingId={headingId} />
+            )}
+            {section.group === 'spotlight' && (
+              <AnimeSpotlight feature={section.feature} headingId={headingId} />
+            )}
+            {section.group === 'banner' && (
+              <AnimeFeatureBanner
+                feature={section.feature}
+                headingId={headingId}
+              />
+            )}
           </div>
         )}
         {index === 0 && <ContinueShelf />}

@@ -27,7 +27,13 @@ const href = `/party/${code}`
 const { crowd, playing } = describeRoom(memberCount, nowPlaying, t)
 ---
 
-<CardTile title={name} titleHref={href} meta={crowd} shape="wide" class="max-w-none!">
+<CardTile
+  title={name}
+  titleHref={href}
+  meta={crowd}
+  shape="wide"
+  class="max-w-none!"
+>
   <RoomArt nowPlaying={nowPlaying} />
   <Fragment slot="under">
     <p class="card-meta -mt-2">{playing}</p>
@@ -39,5 +45,11 @@ const { crowd, playing } = describeRoom(memberCount, nowPlaying, t)
       </span>
     </div>
   </Fragment>
-  <a slot="after" href={href} tabindex="-1" aria-hidden="true" class="absolute inset-0"></a>
+  <a
+    slot="after"
+    href={href}
+    tabindex="-1"
+    aria-hidden="true"
+    class="absolute inset-0"
+  ></a>
 </CardTile>

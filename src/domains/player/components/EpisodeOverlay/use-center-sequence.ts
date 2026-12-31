@@ -16,7 +16,6 @@ export const useCenterSequence = (isPaused: boolean): CenterPhase => {
     isPaused ? 'visible' : 'hidden'
   )
   const sequence = useRef<CenterSequence | null>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: created once; later flips go through setPaused below
   useEffect(() => {
     sequence.current = createCenterSequence(isPaused, setPhase)
     return () => sequence.current?.dispose()

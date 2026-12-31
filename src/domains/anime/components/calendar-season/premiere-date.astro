@@ -19,15 +19,17 @@ const t = translator(Astro.locals.locale)
 const date = premiereDate(airedFrom, precision)
 ---
 
-{
-  date ? (
-    <span class="text-brand-300 flex items-end gap-2">
-      <b class="font-heading text-44 leading-[0.9] font-bold">{date.big}</b>
-      <span class="font-label text-xs leading-tight font-bold tracking-[0.16em] uppercase">
-        {date.top}<br />{date.bottom}
-      </span>
+{date ? (
+  <span class="text-brand-300 flex items-end gap-2">
+    <b class="font-heading text-44 leading-[0.9] font-bold">{date.big}</b>
+    <span class="font-label text-xs leading-tight font-bold tracking-[0.16em] uppercase">
+      {date.top}
+      <br />
+      {date.bottom}
     </span>
-  ) : (
-    <span class="font-heading text-on-surface-muted text-3xl leading-none font-bold">{t('TBA')}</span>
-  )
-}
+  </span>
+) : (
+  <span class="font-heading text-on-surface-muted text-3xl leading-none font-bold">
+    {t('TBA')}
+  </span>
+)}

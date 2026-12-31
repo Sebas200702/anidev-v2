@@ -20,7 +20,7 @@ export function QueueRowActions({
 }: Readonly<{ uid: string; title: string; editing: QueueRowEditing }>) {
   return (
     <span
-      className={`bg-surface-overlay pointer-coarse:bg-transparent absolute inset-y-px right-px flex items-center rounded-editorial pointer-coarse:static ${REVEAL}`}
+      className={`bg-surface-overlay rounded-editorial absolute inset-y-px right-px flex items-center pointer-coarse:static pointer-coarse:bg-transparent ${REVEAL}`}
     >
       {editing.onPlayNext ? (
         <button

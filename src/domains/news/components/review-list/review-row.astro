@@ -25,20 +25,56 @@ const age = days ? t('{count} days', { count: days }) : t(row.age)
 ---
 
 <li>
-  <a href={`/news/review/${row.id}`} data-review-row aria-current={isCurrent ? 'page' : undefined} class="card-row focus-visible:outline-focus min-h-18 gap-3! p-2 focus-visible:outline-2 focus-visible:-outline-offset-2">
+  <a
+    href={`/news/review/${row.id}`}
+    data-review-row
+    aria-current={isCurrent ? 'page' : undefined}
+    class="card-row focus-visible:outline-focus min-h-18 gap-3! p-2 focus-visible:outline-2 focus-visible:-outline-offset-2"
+  >
     <span aria-hidden="true" class="card-thumb">
-      {row.thumb
-        ? <Picture imageUrl={row.thumb} alt="" loading="eager" imageStyles="size-full" imgStyles="size-full object-cover" sizes="48px" widths={[160]} />
-        : <span class="block w-full p-0.5"><PixelScene name={row.scene} class="w-full" /></span>}
+      {row.thumb ? (
+        <Picture
+          imageUrl={row.thumb}
+          alt=""
+          loading="eager"
+          imageStyles="size-full"
+          imgStyles="size-full object-cover"
+          sizes="48px"
+          widths={[160]}
+        />
+      ) : (
+        <span class="block w-full p-0.5">
+          <PixelScene name={row.scene} class="w-full" />
+        </span>
+      )}
     </span>
     <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
-      {row.sourceName && <span class="card-meta max-w-full">{t('{source} headline', { source: row.sourceName })}</span>}
+      {row.sourceName && (
+        <span class="card-meta max-w-full">
+          {t('{source} headline', { source: row.sourceName })}
+        </span>
+      )}
       <span class="card-title line-clamp-2">{row.title}</span>
       <span class="card-meta max-w-full">
-        <span class:list={['font-bold', !isPublished && (row.reason === 'Ready to publish' ? 'text-success' : 'text-warning')]}>{t(row.reason)}</span>
-        {' · '}{age}
+        <span
+          class:list={[
+            'font-bold',
+            !isPublished &&
+              (row.reason === 'Ready to publish'
+                ? 'text-success'
+                : 'text-warning'),
+          ]}
+        >
+          {t(row.reason)}
+        </span>
+        {' · '}
+        {age}
       </span>
     </span>
-    <Icon icon={IconArrowRight} aria-hidden="true" class="text-on-surface-muted size-4 shrink-0" />
+    <Icon
+      icon={IconArrowRight}
+      aria-hidden="true"
+      class="text-on-surface-muted size-4 shrink-0"
+    />
   </a>
 </li>

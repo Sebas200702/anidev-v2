@@ -42,7 +42,7 @@ const THIRD_PARTY_PLAY_GUARD = `
 describe.skipIf(!enabled)('system playlist tracks (integration)', () => {
   let pool: PgPool
   let lock: PoolClient | undefined
-  let repo: typeof import('@music/repositories/system-playlist-tracks')['systemPlaylistTracksRepository']
+  let repo: (typeof import('@music/repositories/system-playlist-tracks'))['systemPlaylistTracksRepository']
   let artistId: number
 
   beforeAll(async () => {

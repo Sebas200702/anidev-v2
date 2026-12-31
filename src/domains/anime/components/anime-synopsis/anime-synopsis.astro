@@ -35,19 +35,15 @@ const t = translator(Astro.locals.locale)
 ---
 
 <DetailSection id="overview" title={t('Synopsis')}>
-  <div
-    class="group flex max-w-[72ch] flex-col items-start gap-3"
-  >
-    {
-      isLong && (
-        <input
-          id="synopsis-toggle"
-          type="checkbox"
-          class="peer sr-only"
-          aria-controls="synopsis-body"
-        />
-      )
-    }
+  <div class="group flex max-w-[72ch] flex-col items-start gap-3">
+    {isLong && (
+      <input
+        id="synopsis-toggle"
+        type="checkbox"
+        class="peer sr-only"
+        aria-controls="synopsis-body"
+      />
+    )}
     <div
       id="synopsis-body"
       class:list={[
@@ -58,17 +54,15 @@ const t = translator(Astro.locals.locale)
     >
       <RichText text={body} links={links} />
     </div>
-    {
-      isLong && (
-        <label
-          for="synopsis-toggle"
-          class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
-        >
-          <span class="group-has-checked:hidden">{t('Read more')}</span>
-          <span class="hidden group-has-checked:inline">{t('Read less')}</span>
-        </label>
-      )
-    }
+    {isLong && (
+      <label
+        for="synopsis-toggle"
+        class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+      >
+        <span class="group-has-checked:hidden">{t('Read more')}</span>
+        <span class="hidden group-has-checked:inline">{t('Read less')}</span>
+      </label>
+    )}
     {credit && <p class="plate-label">{credit}</p>}
   </div>
 </DetailSection>

@@ -40,9 +40,8 @@ vi.mock('@lib/cache/client', () => {
 
 /** Our catalog entry of the work, with its synopsis. */
 vi.mock('@news/services/composer/material', async () => {
-  const { animeEntry, material } = await import(
-    '@news/__tests__/utils/story-material'
-  )
+  const { animeEntry, material } =
+    await import('@news/__tests__/utils/story-material')
   const context = {
     name: 'Sousou no Frieren',
     format: 'TV',

@@ -15,4 +15,6 @@ interface Props {
 const { items } = Astro.props as Props
 ---
 
-{items.map((anime) => <SeasonCard anime={anime} />)}
+{items.map((anime) => (
+  <SeasonCard anime={anime} />
+))}

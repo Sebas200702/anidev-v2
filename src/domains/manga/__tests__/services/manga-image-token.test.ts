@@ -13,9 +13,8 @@ const envMock = vi.hoisted(() => ({
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
-const { mintMangaImageToken, verifyMangaImageToken } = await import(
-  '@manga/services/manga-image-token'
-)
+const { mintMangaImageToken, verifyMangaImageToken } =
+  await import('@manga/services/manga-image-token')
 
 const NOW = 1_700_000_000_000
 

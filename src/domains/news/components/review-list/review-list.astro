@@ -15,34 +15,60 @@ interface Props {
 
 const t = translator(Astro.locals.locale)
 const { tab, counts, rows, thin, selected, stats } = (Astro.props as Props).page
-const TABS = [['waiting', 'Waiting', '/news/review'], ['published', 'Published::list', '/news/review?tab=published']] as const
+const TABS = [
+  ['waiting', 'Waiting', '/news/review'],
+  ['published', 'Published::list', '/news/review?tab=published'],
+] as const
 ---
 
 <div class="flex h-full min-w-0 flex-col gap-3 p-4 md:pb-0">
   <div>
     <p class="kicker">{t('Newsroom · Private')}</p>
-    <h1 class="font-heading text-on-surface text-2xl font-bold">{t('Review')}</h1>
+    <h1 class="font-heading text-on-surface text-2xl font-bold">
+      {t('Review')}
+    </h1>
     <ReviewStats line={stats} />
   </div>
   <nav aria-label={t('Review queue')} class="border-border flex gap-4 border-b">
     {TABS.map(([name, label, href]) => (
-      <a href={href} aria-current={name === tab ? 'true' : undefined} class="font-label text-on-surface-muted aria-[current]:border-brand-700 aria-[current]:text-on-surface focus-visible:outline-focus flex min-h-11 items-center gap-2 border-b-2 border-transparent text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2">
+      <a
+        href={href}
+        aria-current={name === tab ? 'true' : undefined}
+        class="font-label text-on-surface-muted aria-[current]:border-brand-700 aria-[current]:text-on-surface focus-visible:outline-focus flex min-h-11 items-center gap-2 border-b-2 border-transparent text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2"
+      >
         {t(label)} <span class="text-editorial-ink">{counts[name]}</span>
       </a>
     ))}
   </nav>
-  {rows.length === 0 && thin.length === 0 && <p class="text-on-surface-muted py-4 text-sm">{tab === 'waiting' ? t('Nothing is waiting.') : t('Nothing published yet.')}</p>}
+  {rows.length === 0 && thin.length === 0 && (
+    <p class="text-on-surface-muted py-4 text-sm">
+      {tab === 'waiting'
+        ? t('Nothing is waiting.')
+        : t('Nothing published yet.')}
+    </p>
+  )}
   <ul class="divide-border md:no-scrollbar flex min-h-0 flex-1 flex-col divide-y md:-mx-4 md:overflow-y-auto md:px-4">
     {rows.map((row) => (
-      <ReviewRow row={row} isCurrent={row.id === selected?.article.id} isPublished={tab === 'published'} />
+      <ReviewRow
+        row={row}
+        isCurrent={row.id === selected?.article.id}
+        isPublished={tab === 'published'}
+      />
     ))}
     {thin.length > 0 && (
       <li class="py-1">
         <details open={thin.some((row) => row.id === selected?.article.id)}>
-          <summary class="font-label text-on-surface-muted focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2">{t('Not enough facts')} <span class="text-editorial-ink">{thin.length}</span></summary>
+          <summary class="font-label text-on-surface-muted focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2">
+            {t('Not enough facts')}{' '}
+            <span class="text-editorial-ink">{thin.length}</span>
+          </summary>
           <ul class="divide-border flex flex-col divide-y">
             {thin.map((row) => (
-              <ReviewRow row={row} isCurrent={row.id === selected?.article.id} isPublished={false} />
+              <ReviewRow
+                row={row}
+                isCurrent={row.id === selected?.article.id}
+                isPublished={false}
+              />
             ))}
           </ul>
         </details>
@@ -54,7 +80,9 @@ const TABS = [['waiting', 'Waiting', '/news/review'], ['published', 'Published::
       <kbd class="border-border-strong rounded-editorial border px-1.5">↑</kbd>
       <kbd class="border-border-strong rounded-editorial border px-1.5">↓</kbd>
       <span class="mr-2">{t('move')}</span>
-      <kbd class="border-border-strong rounded-editorial border px-1.5">Tab</kbd>
+      <kbd class="border-border-strong rounded-editorial border px-1.5">
+        Tab
+      </kbd>
       <span>{t('into the text to edit')}</span>
     </p>
   )}

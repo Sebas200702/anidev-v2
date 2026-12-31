@@ -34,9 +34,8 @@ vi.mock('@search/services/image-search/scene-config', async (orig) => ({
   SCENE_STEP_TIMEOUT_MS: 40,
 }))
 
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
 
 const card = (malId: number, title: string): AnimeSearchCard => ({
   malId,

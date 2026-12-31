@@ -19,8 +19,8 @@ const B = 'party-mit-b'
 
 describe.skipIf(!enabled)('party member repository (integration)', () => {
   let pool: PgPool
-  let roomRepository: typeof import('@party/repositories/room')['roomRepository']
-  let memberRepository: typeof import('@party/repositories/member')['memberRepository']
+  let roomRepository: (typeof import('@party/repositories/room'))['roomRepository']
+  let memberRepository: (typeof import('@party/repositories/member'))['memberRepository']
 
   const newRoom = async () => {
     const room = await roomRepository.create({

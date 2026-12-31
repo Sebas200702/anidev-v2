@@ -39,22 +39,33 @@ const icons = [
 <MessagesData id="toaster" messages={toasterMessages(Astro.locals.locale)} />
 <div data-toaster transition:persist="toaster">
   <div data-toaster-host>
-    <p class="sr-only" aria-live="polite" aria-atomic="true" data-toaster-polite></p>
-    <p class="sr-only" aria-live="assertive" aria-atomic="true" data-toaster-assertive></p>
+    <p
+      class="sr-only"
+      aria-live="polite"
+      aria-atomic="true"
+      data-toaster-polite
+    ></p>
+    <p
+      class="sr-only"
+      aria-live="assertive"
+      aria-atomic="true"
+      data-toaster-assertive
+    ></p>
     <div
       data-toaster-list
       popover="manual"
       class="pointer-events-none fixed top-auto right-4 bottom-4 left-auto z-50 m-0 hidden w-110 max-w-[calc(100vw-2rem)] flex-col gap-2.5 overflow-visible border-0 bg-transparent p-0 data-open:flex max-md:right-3 max-md:bottom-[calc(var(--fab-bottom,1rem)-0.5rem)] max-md:left-3 max-md:w-auto max-md:max-w-none"
-    >
-    </div>
+    ></div>
   </div>
-  {
-    icons.map(([name, icon]) => (
-      <template data-toast-icon={name}>
-        <Icon icon={icon} class={name === 'close' ? 'size-4' : 'size-6'} aria-hidden="true" />
-      </template>
-    ))
-  }
+  {icons.map(([name, icon]) => (
+    <template data-toast-icon={name}>
+      <Icon
+        icon={icon}
+        class={name === 'close' ? 'size-4' : 'size-6'}
+        aria-hidden="true"
+      />
+    </template>
+  ))}
 </div>
 
 <script>

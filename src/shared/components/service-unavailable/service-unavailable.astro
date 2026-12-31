@@ -40,22 +40,20 @@ const t = translator(Astro.locals.locale)
     <p class="max-w-[42ch] text-pretty text-base leading-relaxed text-neutral-300">
       {message}
     </p>
-    {
-      safeHref ? (
-        <a
-          href={safeHref}
-          class="rounded-md border border-brand-600 px-6 py-3 font-semibold text-brand-200 transition-colors hover:border-brand-400 hover:text-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
-        >
-          {t('Retry')}
-        </a>
-      ) : (
-        <span
-          class="rounded-md border border-neutral-700 px-6 py-3 font-semibold text-neutral-400"
-          aria-disabled="true"
-        >
-          {t('Retry')}
-        </span>
-      )
-    }
+    {safeHref ? (
+      <a
+        href={safeHref}
+        class="rounded-md border border-brand-600 px-6 py-3 font-semibold text-brand-200 transition-colors hover:border-brand-400 hover:text-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
+      >
+        {t('Retry')}
+      </a>
+    ) : (
+      <span
+        class="rounded-md border border-neutral-700 px-6 py-3 font-semibold text-neutral-400"
+        aria-disabled="true"
+      >
+        {t('Retry')}
+      </span>
+    )}
   </div>
 </section>

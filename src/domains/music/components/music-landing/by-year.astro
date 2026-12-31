@@ -15,13 +15,17 @@ const t = translator(Astro.locals.locale)
 const { years } = Astro.props as Props
 ---
 
-{
-  years.length > 0 && (
-    <section aria-labelledby="music-by-year" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="music-by-year" title={t('By year')} kanji="年代" />
-      <ul class="year-crate md:border-brand-700 flex flex-col gap-2 md:-mx-0.75 md:h-92 md:flex-row md:gap-0 md:border-b-4">
-        {years.map((year) => <YearSleeve {...year} />)}
-      </ul>
-    </section>
-  )
-}
+{years.length > 0 && (
+  <section aria-labelledby="music-by-year" class="flex min-w-0 flex-col gap-4">
+    <SectionHeading
+      headingId="music-by-year"
+      title={t('By year')}
+      kanji="年代"
+    />
+    <ul class="year-crate md:border-brand-700 flex flex-col gap-2 md:-mx-0.75 md:h-92 md:flex-row md:gap-0 md:border-b-4">
+      {years.map((year) => (
+        <YearSleeve {...year} />
+      ))}
+    </ul>
+  </section>
+)}

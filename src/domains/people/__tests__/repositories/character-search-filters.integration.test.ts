@@ -22,7 +22,7 @@ const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('character search filters (integration)', () => {
   let pool: PgPool
-  let repo: typeof import('@people/repositories/character-search')['characterSearchRepository']
+  let repo: (typeof import('@people/repositories/character-search'))['characterSearchRepository']
   const ids = malIdsOf((query: Parameters<typeof repo.search>[0]) =>
     repo.search(query)
   )

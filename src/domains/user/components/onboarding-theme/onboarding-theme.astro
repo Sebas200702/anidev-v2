@@ -46,10 +46,15 @@ const scheme = mode === 'light' ? 'light' : 'dark'
   submitLabel={t('Finish')}
   submitIcon={IconCheck}
 >
-  <div data-appearance={JSON.stringify(appearance)} class="group-data-editing/form:hidden">
+  <div
+    data-appearance={JSON.stringify(appearance)}
+    class="group-data-editing/form:hidden"
+  >
     <ModePicker name="mode" label={t('Mode')} mode={mode} class="mt-5.5" />
     <fieldset class="relative mt-5.5 min-w-0">
-      <legend class="font-label mb-2.5 text-13 font-semibold">{t('Theme')}</legend>
+      <legend class="font-label mb-2.5 text-13 font-semibold">
+        {t('Theme')}
+      </legend>
       <button
         type="button"
         data-theme-edit
@@ -60,16 +65,14 @@ const scheme = mode === 'light' ? 'light' : 'dark'
         {t('Edit theme')}
       </button>
       <div class="grid grid-cols-3 gap-2.5" data-theme-list>
-        {
-          [...THEME_PRESETS, ...customThemes].map((item) => (
-            <ThemeOption
-              theme={item}
-              scheme={scheme}
-              isChecked={item.id === theme.id}
-              isSolid
-            />
-          ))
-        }
+        {[...THEME_PRESETS, ...customThemes].map((item) => (
+          <ThemeOption
+            theme={item}
+            scheme={scheme}
+            isChecked={item.id === theme.id}
+            isSolid
+          />
+        ))}
       </div>
       <button
         type="button"
@@ -82,7 +85,9 @@ const scheme = mode === 'light' ? 'light' : 'dark'
       </button>
     </fieldset>
     <AccentPicker accent={theme.accent} />
-    <template data-theme-template><ThemeOption isSolid /></template>
+    <template data-theme-template>
+      <ThemeOption isSolid />
+    </template>
   </div>
   <ThemeEditor />
   <ThemePreview slot="panel" {...preview} />

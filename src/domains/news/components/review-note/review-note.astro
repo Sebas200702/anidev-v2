@@ -24,14 +24,22 @@ const details = alerts.filter((alert) => !alert.isBlocking)
 ---
 
 <aside class="text-on-surface flex w-full max-w-[40rem] flex-col gap-2 self-start text-sm leading-6">
-  {blocking.map((alert) => <ReviewAlert alert={alert} where={where} />)}
+  {blocking.map((alert) => (
+    <ReviewAlert alert={alert} where={where} />
+  ))}
   {details.length > 0 && (
     <details class="group/details">
       <summary class="text-on-surface-muted focus-visible:outline-focus min-h-11 cursor-pointer content-center underline decoration-dotted underline-offset-4 focus-visible:outline-2">
-        {details.length === 1 ? '1 detail to check' : `${details.length} details to check`}{where && ` in the ${where}`}{scope && ` about ${scope}`}
+        {details.length === 1
+          ? '1 detail to check'
+          : `${details.length} details to check`}
+        {where && ` in the ${where}`}
+        {scope && ` about ${scope}`}
       </summary>
       <div class="flex flex-col gap-3 pt-1">
-        {details.map((alert) => <ReviewAlert alert={alert} />)}
+        {details.map((alert) => (
+          <ReviewAlert alert={alert} />
+        ))}
       </div>
     </details>
   )}

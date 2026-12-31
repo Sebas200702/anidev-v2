@@ -16,16 +16,34 @@ import { quickSearchMessages } from './messages'
 const t = quickSearchMessages(Astro.locals.locale)
 ---
 
-<div
-  class="border-border bg-surface flex items-center gap-4 border-t px-4 py-3 sm:rounded-b-editorial"
->
+<div class="border-border bg-surface flex items-center gap-4 border-t px-4 py-3 sm:rounded-b-editorial">
   <p class="hidden items-center gap-4 sm:flex">
-    <span class={hint}><kbd class={kbd}>↑</kbd><kbd class={kbd}>↓</kbd>{t.navigate}</span>
-    <span class={hint}><kbd class={kbd}>↵</kbd>{t.openKey}</span>
-    <span class={hint}><kbd class={kbd}>⇧</kbd><kbd class={kbd}>↵</kbd>{t.allResultsKey}</span>
+    <span class={hint}>
+      <kbd class={kbd}>↑</kbd>
+      <kbd class={kbd}>↓</kbd>
+      {t.navigate}
+    </span>
+    <span class={hint}>
+      <kbd class={kbd}>↵</kbd>
+      {t.openKey}
+    </span>
+    <span class={hint}>
+      <kbd class={kbd}>⇧</kbd>
+      <kbd class={kbd}>↵</kbd>
+      {t.allResultsKey}
+    </span>
   </p>
-  <a data-qs-all href="/search/anime" class="button-primary ml-auto px-3.5! py-2!">
+  <a
+    data-qs-all
+    href="/search/anime"
+    class="button-primary ml-auto px-3.5! py-2!"
+  >
     <span data-qs-all-label>{t.advanced}</span>
-    <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" strokeWidth={1.75} />
+    <Icon
+      icon={IconArrowRight}
+      aria-hidden="true"
+      class="size-3.5"
+      strokeWidth={1.75}
+    />
   </a>
 </div>

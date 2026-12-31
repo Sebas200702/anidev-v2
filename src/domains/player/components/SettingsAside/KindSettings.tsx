@@ -49,7 +49,6 @@ export function KindSettings({ kind, target }: Readonly<KindSettingsProps>) {
     if (!target && settingsAsideStore.getState().isOpen) closeSettings()
   }, [target])
   // A new kind brings a new tree: an aside left open would show stale rows.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: closes per kind
   useEffect(() => () => closeSettings(), [kind])
   if (!isKnownKind(kind) || (openedKind !== kind && !isOpen)) return null
   const Settings = BY_KIND[kind]

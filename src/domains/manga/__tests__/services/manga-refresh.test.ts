@@ -20,9 +20,8 @@ vi.mock('@manga/services/manga-provider-client', () => ({
   mangaProviderClient: client,
 }))
 
-const { mangaRefresher, resetMangaRefresher } = await import(
-  '@manga/services/manga-refresh'
-)
+const { mangaRefresher, resetMangaRefresher } =
+  await import('@manga/services/manga-refresh')
 
 const target = { malId: 13, title: 'One Piece', synonyms: [] as string[] }
 

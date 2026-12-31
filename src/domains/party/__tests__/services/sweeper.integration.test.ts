@@ -15,11 +15,11 @@ const OWNER = 'party-swp-owner'
 
 describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
   let pool: PgPool
-  let rooms: typeof import('@party/services/room')['partyRoomService']
+  let rooms: (typeof import('@party/services/room'))['partyRoomService']
   let sweeper: typeof import('@party/services/sweeper')
   let events: typeof import('@party/events')
-  let store: typeof import('@party/cache/playback-state')['playbackStateStore']
-  let redis: typeof import('@lib/cache')['redis']
+  let store: (typeof import('@party/cache/playback-state'))['playbackStateStore']
+  let redis: (typeof import('@lib/cache'))['redis']
 
   beforeAll(async () => {
     await import('dotenv/config')
@@ -33,9 +33,8 @@ describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
     ;({ partyRoomService: rooms } = await import('@party/services/room'))
     sweeper = await import('@party/services/sweeper')
     events = await import('@party/events')
-    ;({ playbackStateStore: store } = await import(
-      '@party/cache/playback-state'
-    ))
+    ;({ playbackStateStore: store } =
+      await import('@party/cache/playback-state'))
     ;({ redis } = await import('@lib/cache'))
   })
 

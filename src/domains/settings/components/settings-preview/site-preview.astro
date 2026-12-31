@@ -41,7 +41,9 @@ const EPISODES = [
     />
     <span class="from-surface via-surface/50 absolute inset-0 bg-linear-to-t via-35% to-transparent"></span>
     <div class="absolute bottom-4 left-7 max-sm:left-5">
-      <p class="font-heading text-em-190 leading-tight font-bold">Violet Evergarden</p>
+      <p class="font-heading text-em-190 leading-tight font-bold">
+        Violet Evergarden
+      </p>
       <div class="mt-3 flex gap-3">
         <span class="button-primary">
           <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4.5" />
@@ -55,13 +57,17 @@ const EPISODES = [
     data-preview-dense
     class="grid shrink-0 grid-cols-6 gap-3.5 px-7 pt-2 pb-5 max-sm:grid-cols-3 max-sm:px-5"
   >
-    {
-      EPISODES.map(({ number, art }, index) => (
-        <div class:list={[index > 2 && 'max-sm:hidden']}>
-          <Picture imageUrl={art} alt="" imageStyles="aspect-video w-full rounded-md" />
-          <p class="text-on-surface-muted mt-1.5 text-em-90">{t('Episode {number}', { number })}</p>
-        </div>
-      ))
-    }
+    {EPISODES.map(({ number, art }, index) => (
+      <div class:list={[index > 2 && 'max-sm:hidden']}>
+        <Picture
+          imageUrl={art}
+          alt=""
+          imageStyles="aspect-video w-full rounded-md"
+        />
+        <p class="text-on-surface-muted mt-1.5 text-em-90">
+          {t('Episode {number}', { number })}
+        </p>
+      </div>
+    ))}
   </div>
 </div>

@@ -53,7 +53,8 @@ const loadSeason = async () => {
   return { items, counts }
 }
 
-let data: { episodes: CalendarEpisode[]; chapters: CalendarChapter[] } | undefined
+let data:
+  { episodes: CalendarEpisode[]; chapters: CalendarChapter[] } | undefined
 let seasonData: Awaited<ReturnType<typeof loadSeason>> | undefined
 try {
   if (view === 'season') seasonData = await loadSeason()
@@ -72,7 +73,11 @@ const runningSlots =
 const onAir = getAnimeSeason(new Date(now))
 
 const upcoming = data ? upcomingSlots(data.episodes, now) : []
-const metadata = getLandingMetadata('/calendar', config.baseUrl, Astro.locals.locale)
+const metadata = getLandingMetadata(
+  '/calendar',
+  config.baseUrl,
+  Astro.locals.locale
+)
 // Each season is its own page; filters and pages are not.
 const canonical =
   view === 'season'
@@ -104,11 +109,16 @@ const title =
   url={canonical}
   imageUrl={config.baseImage}
 >
-  {
-    data || seasonData ? (
-      <>
+  {data || seasonData ? (
+    <>
       <div class="page-gutter flex flex-col gap-8 py-8 lg:gap-2">
-        <CalendarHero today={week.today} now={now} view={view} next={upcoming[0]} slots={week.kind === 'manga' ? upcoming : undefined} />
+        <CalendarHero
+          today={week.today}
+          now={now}
+          view={view}
+          next={upcoming[0]}
+          slots={week.kind === 'manga' ? upcoming : undefined}
+        />
         <div class:list={[view === 'season' && 'lg:mt-5']}>
           <CalendarViews view={view} />
         </div>
@@ -117,14 +127,17 @@ const title =
           {seasonData && <CalendarSeason state={season} {...seasonData} />}
         </div>
       </div>
-      <CalendarCta episodes={runningSlots} monday={running} season={`${onAir.name} ${onAir.year}`} />
-      </>
-    ) : (
-      <ServiceUnavailable
-        title={t('We could not load the calendar right now')}
-        message={t('Something went wrong on our side. Please retry in a moment.')}
-        retryHref={Astro.url.pathname}
+      <CalendarCta
+        episodes={runningSlots}
+        monday={running}
+        season={`${onAir.name} ${onAir.year}`}
       />
-    )
-  }
+    </>
+  ) : (
+    <ServiceUnavailable
+      title={t('We could not load the calendar right now')}
+      message={t('Something went wrong on our side. Please retry in a moment.')}
+      retryHref={Astro.url.pathname}
+    />
+  )}
 </Base>

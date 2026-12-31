@@ -75,9 +75,8 @@ const { artistDetailService } = await import('@music/services/artist-detail')
 
 beforeEach(async () => {
   vi.resetAllMocks()
-  const { artistFactsRepository } = await import(
-    '@music/repositories/artist-facts'
-  )
+  const { artistFactsRepository } =
+    await import('@music/repositories/artist-facts')
   vi.mocked(artistFactsRepository.getFacts).mockResolvedValue([])
   vi.mocked(artistFactsRepository.getExternalIds).mockResolvedValue([])
   vi.mocked(artistFactsRepository.getMemberships).mockResolvedValue([])

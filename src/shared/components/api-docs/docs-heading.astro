@@ -14,8 +14,19 @@ const { headingId, title, kanji } = Astro.props as Props
 ---
 
 <div class="border-border flex flex-wrap items-end justify-between gap-3 border-b pt-4 pb-3">
-  <h2 id={headingId} class="font-heading text-on-surface relative isolate flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl">
-    {kanji && <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute top-1/2 -left-1 -z-10 -translate-y-[55%] text-4xl font-black tracking-normal whitespace-nowrap opacity-[0.14] select-none md:text-5xl">{kanji}</span>}
+  <h2
+    id={headingId}
+    class="font-heading text-on-surface relative isolate flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
+  >
+    {kanji && (
+      <span
+        aria-hidden="true"
+        lang="ja"
+        class="text-editorial-accent pointer-events-none absolute top-1/2 -left-1 -z-10 -translate-y-[55%] text-4xl font-black tracking-normal whitespace-nowrap opacity-[0.14] select-none md:text-5xl"
+      >
+        {kanji}
+      </span>
+    )}
     <span aria-hidden="true" class="bg-editorial-accent block h-4 w-1"></span>
     {title}
   </h2>

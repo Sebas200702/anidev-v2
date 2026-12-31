@@ -22,9 +22,8 @@ vi.mock('@manga/services/manga-refresh', () => ({
   },
 }))
 
-const { loadMangaChapters, chaptersCacheControl } = await import(
-  '@manga/utils/resolve-manga-page'
-)
+const { loadMangaChapters, chaptersCacheControl } =
+  await import('@manga/utils/resolve-manga-page')
 
 const full = {
   malId: 2,

@@ -23,9 +23,8 @@ vi.mock('@media/repositories/episode-media', () => ({
 }))
 vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
 
-const { fetchFallback } = await import(
-  '@media/services/optimize-media/fallback'
-)
+const { fetchFallback } =
+  await import('@media/services/optimize-media/fallback')
 
 const PLACEHOLDER = '/placeholder.webp'
 const thumbnail: SemanticMediaPath = {

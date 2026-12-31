@@ -37,21 +37,18 @@ const t = translator(Astro.locals.locale)
 const musicId = parseMusicId(audioUrl)
 ---
 
-{
-  musicId !== undefined && (
-<a
-  href={getMusicRoute(musicId, title)}
-  data-theme-play={audioUrl}
-  data-theme-title={title}
-  data-theme-artist={artist}
-  data-theme-cover={coverUrl}
-  data-theme-anime={animeId}
-  data-theme-anime-title={animeTitle}
-  data-theme-label={themeLabel}
-  aria-pressed="false"
-  aria-label={t('Play {title}', { title })}
-  class="focus-visible:outline-focus absolute inset-0 z-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed"
->
-</a>
-  )
-}
+{musicId !== undefined && (
+  <a
+    href={getMusicRoute(musicId, title)}
+    data-theme-play={audioUrl}
+    data-theme-title={title}
+    data-theme-artist={artist}
+    data-theme-cover={coverUrl}
+    data-theme-anime={animeId}
+    data-theme-anime-title={animeTitle}
+    data-theme-label={themeLabel}
+    aria-pressed="false"
+    aria-label={t('Play {title}', { title })}
+    class="focus-visible:outline-focus absolute inset-0 z-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed"
+  ></a>
+)}

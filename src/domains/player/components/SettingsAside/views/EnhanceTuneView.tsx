@@ -63,7 +63,7 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
       >
         <div
           data-banner={banner}
-          className="flex flex-col gap-1 px-2 py-2 text-13"
+          className="text-13 flex flex-col gap-1 px-2 py-2"
         >
           <p className="font-semibold text-neutral-50">
             {clientText(copy.title)}

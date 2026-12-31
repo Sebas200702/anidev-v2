@@ -27,7 +27,7 @@ export interface ChatLineProps {
 export function ChatLine({ entry, isMine, tone }: Readonly<ChatLineProps>) {
   if (!('userId' in entry))
     return (
-      <li className="font-label text-on-surface-muted text-center text-11 tracking-[0.04em] first:mt-auto">
+      <li className="font-label text-on-surface-muted text-11 text-center tracking-[0.04em] first:mt-auto">
         {entry.text}
       </li>
     )

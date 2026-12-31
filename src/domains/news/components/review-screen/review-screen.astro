@@ -21,33 +21,74 @@ const t = translator(Astro.locals.locale)
 const { page } = Astro.props as Props
 const { tab, rows, selected, isChosen } = page
 const at = rows.findIndex((row) => row.id === selected?.article.id)
-const next = (rows[at + 1] ?? rows.find((row) => row.id !== selected?.article.id))?.id
+const next = (
+  rows[at + 1] ?? rows.find((row) => row.id !== selected?.article.id)
+)?.id
 const back = tab === 'published' ? '/news/review?tab=published' : '/news/review'
 ---
 
-<div data-review-screen class="grid w-full min-w-0 grid-cols-1 md:grid-cols-[minmax(17rem,22.5rem)_minmax(0,1fr)]">
-  <div class:list={['border-border min-w-0 md:border-r', isChosen && 'max-md:hidden']}>
+<div
+  data-review-screen
+  class="grid w-full min-w-0 grid-cols-1 md:grid-cols-[minmax(17rem,22.5rem)_minmax(0,1fr)]"
+>
+  <div
+    class:list={[
+      'border-border min-w-0 md:border-r',
+      isChosen && 'max-md:hidden',
+    ]}
+  >
     <div class="md:sticky md:top-16 md:h-[calc(100dvh-6.35rem)]">
       <ReviewList page={page} />
     </div>
   </div>
-  <div class:list={['min-w-0', !isChosen && 'max-md:hidden', !selected && 'max-md:block!']}>
+  <div
+    class:list={[
+      'min-w-0',
+      !isChosen && 'max-md:hidden',
+      !selected && 'max-md:block!',
+    ]}
+  >
     {isChosen && (
       <div class="border-border flex items-center justify-between gap-3 border-b px-4 md:hidden">
-        <a href={back} class="kicker focus-visible:outline-focus flex min-h-11 items-center gap-2 focus-visible:outline-2"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" />{t('Review queue')}</a>
-        {at >= 0 && <span class="text-on-surface-muted text-xs">{t('{position} of {total}', { position: at + 1, total: rows.length })}</span>}
+        <a
+          href={back}
+          class="kicker focus-visible:outline-focus flex min-h-11 items-center gap-2 focus-visible:outline-2"
+        >
+          <Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" />
+          {t('Review queue')}
+        </a>
+        {at >= 0 && (
+          <span class="text-on-surface-muted text-xs">
+            {t('{position} of {total}', {
+              position: at + 1,
+              total: rows.length,
+            })}
+          </span>
+        )}
       </div>
     )}
-    {selected
-      ? <ReviewArticle selected={selected} history={page.history} next={next} />
-      : (
-        <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <PixelScene name="expect" class="w-40" />
-          <p class="font-heading text-on-surface text-lg font-bold uppercase">{tab === 'waiting' ? t('Nothing to review') : t('Nothing published yet')}</p>
-          <p class="text-on-surface-muted text-sm">{tab === 'waiting' ? t('Only articles in doubt wait here.') : t('Published articles show up here.')}</p>
-          {tab === 'waiting' && <a href="/news/review?tab=published" class="button-rule min-h-11">{t('See what was published')}</a>}
-        </div>
-      )}
+    {selected ? (
+      <ReviewArticle selected={selected} history={page.history} next={next} />
+    ) : (
+      <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <PixelScene name="expect" class="w-40" />
+        <p class="font-heading text-on-surface text-lg font-bold uppercase">
+          {tab === 'waiting'
+            ? t('Nothing to review')
+            : t('Nothing published yet')}
+        </p>
+        <p class="text-on-surface-muted text-sm">
+          {tab === 'waiting'
+            ? t('Only articles in doubt wait here.')
+            : t('Published articles show up here.')}
+        </p>
+        {tab === 'waiting' && (
+          <a href="/news/review?tab=published" class="button-rule min-h-11">
+            {t('See what was published')}
+          </a>
+        )}
+      </div>
+    )}
   </div>
   <p data-review-live aria-live="polite" class="sr-only"></p>
 </div>

@@ -17,7 +17,7 @@ import { LANGUAGE_MARKS_NAMES as names } from './boot-names'
 ---
 
 <script is:inline define:vars={{ names }}>
-  (() => {
+  ;(() => {
     const read = (key) => {
       try {
         return JSON.parse(localStorage.getItem(key)) ?? {}
@@ -26,32 +26,49 @@ import { LANGUAGE_MARKS_NAMES as names } from './boot-names'
       }
     }
     const base = (tag) => String(tag).toLowerCase().split('-')[0]
-    const match = (tag) => names.locales.find((locale) => base(locale.tag) === base(tag))
+    const match = (tag) =>
+      names.locales.find((locale) => base(locale.tag) === base(tag))
     const chosen = () => {
       const own = read(names.siteKey).language?.interface
       const { preferred, fallback } = read(names.playerKey).language ?? {}
-      return names.locales.find(({ tag }) => tag === own) ?? match(preferred) ?? (preferred ? match(fallback) : undefined)
+      return (
+        names.locales.find(({ tag }) => tag === own) ??
+        match(preferred) ??
+        (preferred ? match(fallback) : undefined)
+      )
     }
     const go = () => {
       const { pathname, search, hash } = location
-      const current = names.locales.find(({ prefix }) => prefix && pathname.split('/')[1] === prefix) ?? names.locales[0]
+      const current =
+        names.locales.find(
+          ({ prefix }) => prefix && pathname.split('/')[1] === prefix
+        ) ?? names.locales[0]
       let wanted = chosen()
-      if (!wanted && !current.prefix) wanted = (navigator.languages ?? []).map(match).find(Boolean)
+      if (!wanted && !current.prefix)
+        wanted = (navigator.languages ?? []).map(match).find(Boolean)
       if (!wanted || wanted.tag === current.tag) return
-      const rest = current.prefix ? pathname.slice(current.prefix.length + 1) || '/' : pathname
-      const path = wanted.prefix ? `/${wanted.prefix}${rest === '/' ? '' : rest}` : rest
+      const rest = current.prefix
+        ? pathname.slice(current.prefix.length + 1) || '/'
+        : pathname
+      const path = wanted.prefix
+        ? `/${wanted.prefix}${rest === '/' ? '' : rest}`
+        : rest
       location.replace(path + search + hash)
     }
     document.addEventListener(
       'click',
       (event) => {
-        const tag = event.target.closest?.('a[hreflang]')?.getAttribute('hreflang')
+        const tag = event.target
+          .closest?.('a[hreflang]')
+          ?.getAttribute('hreflang')
         if (!names.locales.some((locale) => locale.tag === tag)) return
         const site = read(names.siteKey)
         const next = { ...site, language: { ...site.language, interface: tag } }
         try {
           localStorage.setItem(names.siteKey, JSON.stringify(next))
-          window.dispatchEvent(new StorageEvent('storage', { key: names.siteKey }))
+          window.dispatchEvent(
+            new StorageEvent('storage', { key: names.siteKey })
+          )
         } catch {
           // Blocked storage: the link still opens its language.
         }

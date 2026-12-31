@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('sitemap repository (integration)', () => {
-  let repo: typeof import('@seo/repositories/sitemap')['sitemapRepository']
+  let repo: (typeof import('@seo/repositories/sitemap'))['sitemapRepository']
 
   /** Own rows: the e2e seed has no `members`, so it lists no anime. */
   const LISTED = 999_100_001

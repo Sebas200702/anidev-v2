@@ -1,4 +1,4 @@
-// biome-ignore-all lint/suspicious/noConsole: the Bun server runs outside the app, so it has no env schema or logger
+/* eslint-disable no-console -- the Bun server runs outside the app, so it has no env schema or logger */
 /**
  * Turns a `Request` into a `Response`: static files first, then Astro.
  *

@@ -18,10 +18,18 @@ const SHOWN = 10
 const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
 ---
 
-<section aria-label={t('Your profile')} class="relative overflow-hidden lg:h-full lg:min-h-160">
+<section
+  aria-label={t('Your profile')}
+  class="relative overflow-hidden lg:h-full lg:min-h-160"
+>
   <div class="fade-out-bottom h-52 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[62%]">
     <div class="lg:fade-in-right size-full">
-      <Picture imageUrl={profile.banner} alt="" imageStyles="size-full" fit="object-cover object-[50%_35%]" />
+      <Picture
+        imageUrl={profile.banner}
+        alt=""
+        imageStyles="size-full"
+        fit="object-cover object-[50%_35%]"
+      />
     </div>
   </div>
   <div class="relative -mt-21 px-5 lg:absolute lg:right-12 lg:bottom-[max(32px,calc(50%-368px))] lg:left-18 lg:mt-0 lg:px-0">
@@ -35,9 +43,7 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
         fit="portrait-crop"
       />
       <div class="min-w-0 pb-2 lg:pb-3.5">
-        <p
-          class="font-heading line-clamp-2 text-3xl lg:text-5xl leading-tight font-bold tracking-tighter wrap-anywhere xl:text-6xl"
-        >
+        <p class="font-heading line-clamp-2 text-3xl lg:text-5xl leading-tight font-bold tracking-tighter wrap-anywhere xl:text-6xl">
           {profile.name}
         </p>
         <p
@@ -47,35 +53,33 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
         />
       </div>
     </div>
-    {
-      profile.favorites.length > 0 && (
-        <div class="mt-5 lg:mt-7">
-          <h2 class={HEADING}>{t('Favorites')}</h2>
-          <ul class="flex h-28 flex-wrap gap-3 overflow-hidden">
-            {profile.favorites.slice(0, SHOWN).map(({ key, title, imageUrl }) => (
-              <li>
-                <Picture
-                  imageUrl={imageUrl}
-                  alt={title}
-                  loading="eager"
-                  fetchPriority="auto"
-                  imageStyles={`rounded-editorial bg-surface-raised h-28 ${key.startsWith('music:') ? 'aspect-square' : 'aspect-2/3'} ${key.startsWith('manga:') ? 'border-l-5 border-neutral-700' : ''}`}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
-    {
-      profile.genres.length > 0 && (
-        <div class="mt-5.5 max-lg:hidden">
-          <h2 class={HEADING}>{t('Genres')}</h2>
-          <p class="line-clamp-2 text-base">{profile.genres
+    {profile.favorites.length > 0 && (
+      <div class="mt-5 lg:mt-7">
+        <h2 class={HEADING}>{t('Favorites')}</h2>
+        <ul class="flex h-28 flex-wrap gap-3 overflow-hidden">
+          {profile.favorites.slice(0, SHOWN).map(({ key, title, imageUrl }) => (
+            <li>
+              <Picture
+                imageUrl={imageUrl}
+                alt={title}
+                loading="eager"
+                fetchPriority="auto"
+                imageStyles={`rounded-editorial bg-surface-raised h-28 ${key.startsWith('music:') ? 'aspect-square' : 'aspect-2/3'} ${key.startsWith('manga:') ? 'border-l-5 border-neutral-700' : ''}`}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {profile.genres.length > 0 && (
+      <div class="mt-5.5 max-lg:hidden">
+        <h2 class={HEADING}>{t('Genres')}</h2>
+        <p class="line-clamp-2 text-base">
+          {profile.genres
             .map((genre) => localizeValue(Astro.locals.locale, genre))
-            .join(', ')}</p>
-        </div>
-      )
-    }
+            .join(', ')}
+        </p>
+      </div>
+    )}
   </div>
 </section>

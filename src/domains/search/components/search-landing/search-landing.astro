@@ -26,14 +26,19 @@ const genres = toGenreLinks(view.genres, Astro.locals.locale)
 ---
 
 <div class="flex flex-col gap-8">
-  {
-    (view.trending.length > 0 || recents.length > 0) && (
-      <div class:list={['grid gap-8', view.trending.length > 0 && recents.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,0.45fr)] lg:gap-x-19']}>
-        {view.trending.length > 0 && <LandingTrending trending={view.trending} />}
-        {recents.length > 0 && <LandingRecents recents={recents} />}
-      </div>
-    )
-  }
+  {(view.trending.length > 0 || recents.length > 0) && (
+    <div
+      class:list={[
+        'grid gap-8',
+        view.trending.length > 0 &&
+          recents.length > 0 &&
+          'lg:grid-cols-[minmax(0,1fr)_minmax(0,0.45fr)] lg:gap-x-19',
+      ]}
+    >
+      {view.trending.length > 0 && <LandingTrending trending={view.trending} />}
+      {recents.length > 0 && <LandingRecents recents={recents} />}
+    </div>
+  )}
   <LandingCatalogs tiles={toCatalogTiles(view.counts, Astro.locals.locale)} />
   {genres.length > 0 && <LandingGenres genres={genres} />}
   {view.topAnime.length > 0 && <LandingTop anime={view.topAnime} />}

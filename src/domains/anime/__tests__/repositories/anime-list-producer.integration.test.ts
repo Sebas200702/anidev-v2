@@ -15,7 +15,7 @@ const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('anime list producer filter (integration)', () => {
   let pool: PgPool
-  let repo: typeof import('@anime/repositories/anime-list')['animeListRepository']
+  let repo: (typeof import('@anime/repositories/anime-list'))['animeListRepository']
 
   beforeAll(async () => {
     await import('dotenv/config')

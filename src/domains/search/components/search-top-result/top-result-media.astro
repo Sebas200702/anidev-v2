@@ -11,12 +11,19 @@
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import Picture from '@components/picture/picture.astro'
 import PictureFallback from '@components/picture/picture-fallback.astro'
-import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import {
+  mediaWidthsUpTo,
+  toLargeMediaUrl,
+  toLqipUrl,
+} from '@utils/media-variant'
 import type { TopResultView } from './types'
 import Wordmark from './wordmark.astro'
 
 interface Props {
-  view: Pick<TopResultView, 'imageUrl' | 'shape' | 'title' | 'isLogoArt' | 'personName'>
+  view: Pick<
+    TopResultView,
+    'imageUrl' | 'shape' | 'title' | 'isLogoArt' | 'personName'
+  >
 }
 
 const { view } = Astro.props as Props
@@ -29,7 +36,8 @@ const frame = {
   logo: 'aspect-square w-24 @3xl:w-40',
 }[shape]
 const wordmark = title.length > 8 ? title.slice(0, 8) : title
-const box = 'border-border-strong rounded-editorial shrink-0 overflow-hidden border'
+const box =
+  'border-border-strong rounded-editorial shrink-0 overflow-hidden border'
 const art = (imageUrl || personName) && {
   imageUrl: toLargeMediaUrl(imageUrl ?? ''),
   initials: personName,
@@ -40,23 +48,25 @@ const art = (imageUrl || personName) && {
 }
 ---
 
-{
-  art && isLogoArt ? (
-    <PictureFallback
-      {...art}
-      imageStyles={`${box} ${frame} ${LOGO_ART_PLATE_CLASS} [&_img]:object-contain`}
-    >
-      <Wordmark text={wordmark} />
-    </PictureFallback>
-  ) : art ? (
-    <span class:list={[box, 'relative block', frame]}>
-      <Picture
-        {...art}
-        fit={shape === 'round' ? 'portrait-crop' : undefined}
-        imageStyles={shape === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full object-cover object-top'}
-      />
-    </span>
-  ) : (
+{art && isLogoArt ? (
+  <PictureFallback
+    {...art}
+    imageStyles={`${box} ${frame} ${LOGO_ART_PLATE_CLASS} [&_img]:object-contain`}
+  >
     <Wordmark text={wordmark} />
-  )
-}
+  </PictureFallback>
+) : art ? (
+  <span class:list={[box, 'relative block', frame]}>
+    <Picture
+      {...art}
+      fit={shape === 'round' ? 'portrait-crop' : undefined}
+      imageStyles={
+        shape === 'logo'
+          ? 'size-full [&_img]:object-contain'
+          : 'size-full object-cover object-top'
+      }
+    />
+  </span>
+) : (
+  <Wordmark text={wordmark} />
+)}

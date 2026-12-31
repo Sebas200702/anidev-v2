@@ -16,14 +16,12 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { anime } = await import('@db/schemas/anime')
-const { buildAnimeListSort } = await import(
-  '@anime/repositories/anime-list/sort'
-)
+const { buildAnimeListSort } =
+  await import('@anime/repositories/anime-list/sort')
 const { buildAnimeListFilters } = await import('@anime/repositories/anime-list')
 const { mapAnimeFilters } = await import('@anime/mappers/anime-filters')
-const { animeListRequestSchema } = await import(
-  '@anime/schemas/anime-list-schema'
-)
+const { animeListRequestSchema } =
+  await import('@anime/schemas/anime-list-schema')
 
 const orderSql = (filters: Parameters<typeof buildAnimeListSort>[0]) =>
   db

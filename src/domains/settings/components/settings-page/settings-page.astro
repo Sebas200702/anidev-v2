@@ -48,20 +48,30 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
   class="grid w-full gap-x-16 page-gutter pt-8 pb-28 md:grid-cols-[19.5rem_minmax(0,1fr)] max-lg:gap-x-9"
   data-settings-page
 >
-  <aside class:list={['md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto md:pr-3 md:[scrollbar-gutter:stable] scrollbar-plain', !isIndex && 'max-md:hidden']}>
-    <p class="font-heading mb-5 text-32 leading-tight font-bold tracking-tight">{t('Preferences')}</p>
-    {
-      !isSignedIn && (
-        <div class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
-          <p class="text-15">{t('Saved only in this browser. If you clear its data, they go too.')}</p>
-          <a href={registerHref} class="button-primary mt-3 min-h-11">
-            <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
-            {t('Create account')}
-          </a>
-        </div>
-      )
-    }
-    <SettingsNav current={isIndex ? undefined : page.slug} isSignedIn={isSignedIn} />
+  <aside
+    class:list={[
+      'md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto md:pr-3 md:[scrollbar-gutter:stable] scrollbar-plain',
+      !isIndex && 'max-md:hidden',
+    ]}
+  >
+    <p class="font-heading mb-5 text-32 leading-tight font-bold tracking-tight">
+      {t('Preferences')}
+    </p>
+    {!isSignedIn && (
+      <div class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
+        <p class="text-15">
+          {t('Saved only in this browser. If you clear its data, they go too.')}
+        </p>
+        <a href={registerHref} class="button-primary mt-3 min-h-11">
+          <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
+          {t('Create account')}
+        </a>
+      </div>
+    )}
+    <SettingsNav
+      current={isIndex ? undefined : page.slug}
+      isSignedIn={isSignedIn}
+    />
   </aside>
   <div class:list={['relative min-w-0', isIndex && 'max-md:hidden']}>
     <a
@@ -76,43 +86,62 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
         <p class="text-on-surface-muted text-15 font-semibold">{t(category)}</p>
         <div class="section-heading mt-1 mb-4 pt-1 pb-2">
           <h1 class="section-title font-heading text-32 leading-tight font-bold tracking-tight">
-            <span class="section-text min-w-0">{t(page.title)}</span>{kanji && <Fragment>&nbsp;<span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span></Fragment>}
+            <span class="section-text min-w-0">{t(page.title)}</span>
+            {kanji && (
+              <Fragment>
+                &nbsp;
+                <span lang="ja" aria-hidden="true" class="section-ja">
+                  {kanji}
+                </span>
+              </Fragment>
+            )}
           </h1>
         </div>
         <p class:list={['text-on-surface-muted mt-1.5', !isBare && 'mb-6']}>
           {t(page.description)}
         </p>
       </div>
-      {heading?.scene && <PixelScene name={heading.scene} class={`mx-auto mb-6 ${heading.sceneClass}`} />}
+      {heading?.scene && (
+        <PixelScene
+          name={heading.scene}
+          class={`mx-auto mb-6 ${heading.sceneClass}`}
+        />
+      )}
     </div>
-    {
-      isLocked ? (
-        <div class="border-border-strong rounded-editorial flex flex-col items-center gap-5 border-2 border-dashed px-6 py-14 text-center">
-          <Icon icon={IconLock} aria-hidden="true" class="text-on-surface-muted size-9" />
-          <p class="max-w-96 text-lg">{t('This page appears with your account.')}</p>
-          <a href={registerHref} class="button-primary min-h-11">
-            <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
-            {t('Create account')}
-          </a>
-        </div>
-      ) : (
-        <>
-          {page.preview && <SettingsPreview kind={page.preview} />}
-          {page.isPanelFirst && <slot name="panel" />}
-          {page.blocks.map(({ title, settings }) => (
-            <section class:list={[!page.isPanelFirst && 'not-first:mt-9']}>
-              {title && (
-                <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">{t(title)}</h2>
-              )}
-              {settings.map((setting) => (
-                <SettingRow setting={setting} isSignedIn={isSignedIn} />
-              ))}
-            </section>
-          ))}
-          {!page.isPanelFirst && <slot name="panel" />}
-        </>
-      )
-    }
+    {isLocked ? (
+      <div class="border-border-strong rounded-editorial flex flex-col items-center gap-5 border-2 border-dashed px-6 py-14 text-center">
+        <Icon
+          icon={IconLock}
+          aria-hidden="true"
+          class="text-on-surface-muted size-9"
+        />
+        <p class="max-w-96 text-lg">
+          {t('This page appears with your account.')}
+        </p>
+        <a href={registerHref} class="button-primary min-h-11">
+          <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
+          {t('Create account')}
+        </a>
+      </div>
+    ) : (
+      <>
+        {page.preview && <SettingsPreview kind={page.preview} />}
+        {page.isPanelFirst && <slot name="panel" />}
+        {page.blocks.map(({ title, settings }) => (
+          <section class:list={[!page.isPanelFirst && 'not-first:mt-9']}>
+            {title && (
+              <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">
+                {t(title)}
+              </h2>
+            )}
+            {settings.map((setting) => (
+              <SettingRow setting={setting} isSignedIn={isSignedIn} />
+            ))}
+          </section>
+        ))}
+        {!page.isPanelFirst && <slot name="panel" />}
+      </>
+    )}
   </div>
 </div>
 

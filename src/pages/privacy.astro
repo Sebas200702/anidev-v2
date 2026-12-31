@@ -18,8 +18,9 @@ const t = translator(Astro.locals.locale)
 
 const metadata = {
   title: t('Privacy policy - AniDev'),
-  description:
-    t('What AniDev stores, why, who else is involved and how to delete your data.'),
+  description: t(
+    'What AniDev stores, why, who else is involved and how to delete your data.'
+  ),
   imageUrl: config.baseImage,
   url: '/privacy',
 }
@@ -38,6 +39,8 @@ const metadata = {
     related="/privacy"
     sections={PRIVACY_SECTIONS}
   >
-    <div slot="art" class="w-60 lg:w-90 max-w-full"><PixelScene name="privacy" /></div>
+    <div slot="art" class="w-60 lg:w-90 max-w-full">
+      <PixelScene name="privacy" />
+    </div>
   </ContentPage>
 </Base>

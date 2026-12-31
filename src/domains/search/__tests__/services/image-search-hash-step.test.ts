@@ -27,9 +27,8 @@ vi.mock('@search/services/image-search/normalize-image', () => ({
   normalizeImageInput: async (i: unknown) => i,
 }))
 
-const { imageSearchService } = await import(
-  '@search/services/image-search/service'
-)
+const { imageSearchService } =
+  await import('@search/services/image-search/service')
 
 const card = (malId: number): AnimeSearchCard => ({
   malId,

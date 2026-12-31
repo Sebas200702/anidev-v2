@@ -18,11 +18,18 @@
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
-import { ENTITY_CARD_GRID_WIDE, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
+import {
+  ENTITY_CARD_GRID_WIDE,
+  ENTITY_ROW_LIST,
+  EntitySection,
+} from '@components/entity-page'
 import type { MangaCard } from '@manga/types'
 import { SearchListRow } from '@search/components/search-list-row'
 import { SearchBookCard } from '@search/components/search-book-card'
-import { mapAnimeListRows, mapMangaListRows } from '@search/mappers/search-result-row'
+import {
+  mapAnimeListRows,
+  mapMangaListRows,
+} from '@search/mappers/search-result-row'
 import ProducerPagination from './producer-pagination.astro'
 import { translator } from '@shared/i18n/translate'
 import { groupNumber } from '@shared/i18n/format/number'
@@ -42,33 +49,56 @@ interface Props {
   path: string
 }
 
-const { title, kind, anime = [], manga = [], page, pageCount, total, path } =
-  Astro.props as Props
+const {
+  title,
+  kind,
+  anime = [],
+  manga = [],
+  page,
+  pageCount,
+  total,
+  path,
+} = Astro.props as Props
 const rows = mapMangaListRows(manga)
 const listRows = kind === 'anime' ? mapAnimeListRows(anime) : rows
 ---
 
-<EntitySection id="works" title={title} kanji={kind === 'anime' ? 'アニメ' : '連載作品'} view="grid">
-  <p slot="meta" class="plate-label">{groupNumber(Astro.locals.locale, total)} {kind === 'anime' ? t('anime') : t('series')}</p>
+<EntitySection
+  id="works"
+  title={title}
+  kanji={kind === 'anime' ? 'アニメ' : '連載作品'}
+  view="grid"
+>
+  <p slot="meta" class="plate-label">
+    {groupNumber(Astro.locals.locale, total)}{' '}
+    {kind === 'anime' ? t('anime') : t('series')}
+  </p>
   <div data-view="grid" class="@container">
     <ul class={ENTITY_CARD_GRID_WIDE}>
-      {
-        kind === 'anime'
-          ? anime.map((card) => (
-              <li class="min-w-0 [&>article]:max-w-none">
-                <AnimeCard anime={card} />
-              </li>
-            ))
-          : rows.map((row) => (
-              <li class="min-w-0 [&>article]:max-w-none">
-                <SearchBookCard row={row} />
-              </li>
-            ))
-      }
+      {kind === 'anime'
+        ? anime.map((card) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <AnimeCard anime={card} />
+            </li>
+          ))
+        : rows.map((row) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <SearchBookCard row={row} />
+            </li>
+          ))}
     </ul>
   </div>
   <ul data-view="list" class={ENTITY_ROW_LIST}>
-    {listRows.map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+    {listRows.map((row) => (
+      <li class="min-w-0">
+        <SearchListRow row={row} />
+      </li>
+    ))}
   </ul>
-  <ProducerPagination page={page} pageCount={pageCount} total={total} path={path} />
+  <ProducerPagination
+    page={page}
+    pageCount={pageCount}
+    total={total}
+    path={path}
+  />
 </EntitySection>

@@ -36,20 +36,18 @@ const show = entries.length >= 2
 const t = translator(Astro.locals.locale)
 ---
 
-{
-  show && (
-    <DetailSection id="watch-order" title={t('Watch order')}>
-      <p slot="meta" class="plate-label">
-        {t('{count} titles', { count: entries.length })}
-      </p>
-      <div class="flex flex-col gap-3">
-        {progress && (
-          <p class="text-on-surface-subtle text-xs">
-            {t('{progress}, in airing order.', { progress })}
-          </p>
-        )}
-        <WatchOrderList entries={entries} />
-      </div>
-    </DetailSection>
-  )
-}
+{show && (
+  <DetailSection id="watch-order" title={t('Watch order')}>
+    <p slot="meta" class="plate-label">
+      {t('{count} titles', { count: entries.length })}
+    </p>
+    <div class="flex flex-col gap-3">
+      {progress && (
+        <p class="text-on-surface-subtle text-xs">
+          {t('{progress}, in airing order.', { progress })}
+        </p>
+      )}
+      <WatchOrderList entries={entries} />
+    </div>
+  </DetailSection>
+)}

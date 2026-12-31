@@ -13,12 +13,21 @@ interface Props {
 }
 
 const { count, isUnread = false } = Astro.props as Props
-const what = count === 1 ? '1 changed sentence is' : `${count} changed sentences are`
+const what =
+  count === 1 ? '1 changed sentence is' : `${count} changed sentences are`
 ---
 
 {(count > 0 || isUnread) && (
   <div class="border-warning text-on-surface flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm">
-    <p>{count > 0 ? `${what} not checked.` : 'Nobody has checked this draft.'}</p>
-    <button type="button" data-action="check" class="button-secondary min-h-11 cursor-pointer disabled:cursor-default disabled:opacity-50">Check changes</button>
+    <p>
+      {count > 0 ? `${what} not checked.` : 'Nobody has checked this draft.'}
+    </p>
+    <button
+      type="button"
+      data-action="check"
+      class="button-secondary min-h-11 cursor-pointer disabled:cursor-default disabled:opacity-50"
+    >
+      Check changes
+    </button>
   </div>
 )}

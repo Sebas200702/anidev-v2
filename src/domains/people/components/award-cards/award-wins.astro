@@ -18,18 +18,36 @@ const { wins } = Astro.props as Props
 const rest = wins.length - WIN_LIMIT
 ---
 
-{
-  wins.length > 0 && (
-    <ul class="text-on-surface flex flex-col text-13">
-      {wins.map(({ year, work, href }, index) => (
-        <li class:list={['border-border-strong flex gap-3.5 border-t py-1.5 wrap-anywhere', index >= WIN_LIMIT && 'hidden group-has-checked/awards:flex']}>
-          {year && <span class="font-label text-on-surface-muted w-8 shrink-0 text-xs tabular-nums">{year}</span>}
-          {href ? (
-            <a href={href} class="focus-visible:outline-focus min-w-0 underline-offset-2 hover:underline focus-visible:outline-2">{work}</a>
-          ) : work && <span class="min-w-0">{work}</span>}
-        </li>
-      ))}
-      {rest > 0 && <li class="text-on-surface-muted text-xs group-has-checked/awards:hidden">{t('+{count} more', { count: rest })}</li>}
-    </ul>
-  )
-}
+{wins.length > 0 && (
+  <ul class="text-on-surface flex flex-col text-13">
+    {wins.map(({ year, work, href }, index) => (
+      <li
+        class:list={[
+          'border-border-strong flex gap-3.5 border-t py-1.5 wrap-anywhere',
+          index >= WIN_LIMIT && 'hidden group-has-checked/awards:flex',
+        ]}
+      >
+        {year && (
+          <span class="font-label text-on-surface-muted w-8 shrink-0 text-xs tabular-nums">
+            {year}
+          </span>
+        )}
+        {href ? (
+          <a
+            href={href}
+            class="focus-visible:outline-focus min-w-0 underline-offset-2 hover:underline focus-visible:outline-2"
+          >
+            {work}
+          </a>
+        ) : (
+          work && <span class="min-w-0">{work}</span>
+        )}
+      </li>
+    ))}
+    {rest > 0 && (
+      <li class="text-on-surface-muted text-xs group-has-checked/awards:hidden">
+        {t('+{count} more', { count: rest })}
+      </li>
+    )}
+  </ul>
+)}

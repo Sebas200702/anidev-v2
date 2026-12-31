@@ -34,27 +34,27 @@ const options = [
 ] as const
 ---
 
-{
-  order.storyAvailable && (
-    <nav
-      aria-label={t('Watch order sorting')}
-      class="font-label flex text-10 tracking-[0.16em] uppercase"
-    >
-      {options.map(({ id, label }) => (
-        <a
-          href={withTimelineOrder(baseHref, id)}
-          aria-current={order.active === id ? 'true' : undefined}
-          class:list={[
-            size === 'lg' ? 'inline-flex min-h-11 items-center px-3' : 'px-2.5 py-1',
-            'focus-visible:outline-focus border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
-            order.active === id
-              ? 'border-editorial-ink bg-editorial-ink text-surface'
-              : 'border-border text-on-surface-subtle hover:bg-surface-raised',
-          ]}
-        >
-          {label}
-        </a>
-      ))}
-    </nav>
-  )
-}
+{order.storyAvailable && (
+  <nav
+    aria-label={t('Watch order sorting')}
+    class="font-label flex text-10 tracking-[0.16em] uppercase"
+  >
+    {options.map(({ id, label }) => (
+      <a
+        href={withTimelineOrder(baseHref, id)}
+        aria-current={order.active === id ? 'true' : undefined}
+        class:list={[
+          size === 'lg'
+            ? 'inline-flex min-h-11 items-center px-3'
+            : 'px-2.5 py-1',
+          'focus-visible:outline-focus border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+          order.active === id
+            ? 'border-editorial-ink bg-editorial-ink text-surface'
+            : 'border-border text-on-surface-subtle hover:bg-surface-raised',
+        ]}
+      >
+        {label}
+      </a>
+    ))}
+  </nav>
+)}

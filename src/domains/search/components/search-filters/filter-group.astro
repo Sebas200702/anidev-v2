@@ -34,47 +34,77 @@ const headingId = `filter-${group.name}`
 const GroupIcon = FILTER_GROUP_ICONS[group.name]
 ---
 
-<div role="group" aria-labelledby={headingId} class="relative border-b border-neutral-900/70 last:border-b-0">
-  {
-    clearHref && (
-      <a href={clearHref} aria-label={t('Clear {filter}', { filter: label.toLowerCase() })} class="font-label hover:text-on-surface focus-visible:outline-focus absolute top-3.5 right-10 z-1 text-10 tracking-[0.16em] text-neutral-300 uppercase focus-visible:outline-2">
-        {t('Clear')}
-      </a>
-    )
-  }
+<div
+  role="group"
+  aria-labelledby={headingId}
+  class="relative border-b border-neutral-900/70 last:border-b-0"
+>
+  {clearHref && (
+    <a
+      href={clearHref}
+      aria-label={t('Clear {filter}', { filter: label.toLowerCase() })}
+      class="font-label hover:text-on-surface focus-visible:outline-focus absolute top-3.5 right-10 z-1 text-10 tracking-[0.16em] text-neutral-300 uppercase focus-visible:outline-2"
+    >
+      {t('Clear')}
+    </a>
+  )}
   <details open data-filter-group={group.name} class="group/fg">
-  <summary class="focus-visible:outline-focus flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 select-none focus-visible:-outline-offset-2 focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
-    <span id={headingId} class="font-label flex items-center gap-2 text-11 tracking-[0.2em] text-neutral-400 uppercase group-hover/fg:text-neutral-200">
-      {GroupIcon && <Icon icon={GroupIcon} aria-hidden="true" class="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
-      {label}
-    </span>
-    <Icon icon={IconChevronDown} aria-hidden="true" class="size-4 text-neutral-500 transition-transform group-open/fg:rotate-180 motion-reduce:transition-none" />
-  </summary>
-  <div class="flex flex-col gap-2.5 px-4 pb-3.5">
-  {isList && <FilterOptions group={group} formId={formId} />}
-  {
-    kind === 'pair' && (
-      <div class="grid grid-cols-2 gap-2">
-        {group.children?.map((child) => <FilterControl group={child} formId={formId} />)}
-      </div>
-    )
-  }
-  {
-    kind === 'links' && (
-      <ul class="flex flex-wrap gap-1.5">
-        {group.links?.map((link) => (
-          <li>
-            <a href={link.href} aria-label={t('Remove {label}', { label: link.label })} class="border-brand-700 bg-brand-950 hover:border-brand-300 focus-visible:outline-focus inline-flex h-7.5 items-center gap-2 rounded-editorial border pr-1.5 pl-2.5 text-xs text-neutral-200 focus-visible:outline-2">
-              <em class="font-label text-editorial-ink text-10 tracking-[0.14em] not-italic uppercase">{label}</em>
-              {link.label}
-              <Icon icon={IconX} aria-hidden="true" class="text-editorial-ink size-3" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  {!isList && kind !== 'pair' && kind !== 'links' && <FilterControl group={group} formId={formId} />}
-  </div>
+    <summary class="focus-visible:outline-focus flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 select-none focus-visible:-outline-offset-2 focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+      <span
+        id={headingId}
+        class="font-label flex items-center gap-2 text-11 tracking-[0.2em] text-neutral-400 uppercase group-hover/fg:text-neutral-200"
+      >
+        {GroupIcon && (
+          <Icon
+            icon={GroupIcon}
+            aria-hidden="true"
+            class="text-editorial-ink size-3.5 shrink-0"
+            strokeWidth={1.75}
+          />
+        )}
+        {label}
+      </span>
+      <Icon
+        icon={IconChevronDown}
+        aria-hidden="true"
+        class="size-4 text-neutral-500 transition-transform group-open/fg:rotate-180 motion-reduce:transition-none"
+      />
+    </summary>
+    <div class="flex flex-col gap-2.5 px-4 pb-3.5">
+      {isList && <FilterOptions group={group} formId={formId} />}
+      {kind === 'pair' && (
+        <div class="grid grid-cols-2 gap-2">
+          {group.children?.map((child) => (
+            <FilterControl group={child} formId={formId} />
+          ))}
+        </div>
+      )}
+      {kind === 'links' && (
+        <ul class="flex flex-wrap gap-1.5">
+          {group.links?.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-label={t('Remove {label}', { label: link.label })}
+                class="border-brand-700 bg-brand-950 hover:border-brand-300 focus-visible:outline-focus inline-flex h-7.5 items-center gap-2 rounded-editorial border pr-1.5 pl-2.5 text-xs text-neutral-200 focus-visible:outline-2"
+              >
+                <em class="font-label text-editorial-ink text-10 tracking-[0.14em] not-italic uppercase">
+                  {label}
+                </em>
+                {link.label}
+                <Icon
+                  icon={IconX}
+                  aria-hidden="true"
+                  class="text-editorial-ink size-3"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!isList && kind !== 'pair' && kind !== 'links' && (
+        <FilterControl group={group} formId={formId} />
+      )}
+    </div>
   </details>
 </div>

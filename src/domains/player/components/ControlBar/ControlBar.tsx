@@ -61,10 +61,10 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
       {...(props.dataName ? { [`data-${props.dataName}`]: '' } : {})}
     >
       <RoomStrip isDocked />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 @2xl:h-14 max-sm:gap-x-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:gap-x-1 @2xl:h-14">
         {props.hero}
         <span
-          className={`${TIME} text-neutral-200 @max-2xl:min-w-0 max-sm:ml-2`}
+          className={`${TIME} text-neutral-200 max-sm:ml-2 @max-2xl:min-w-0`}
         >
           {props.position}
           <span className="text-neutral-500 @2xl:hidden">

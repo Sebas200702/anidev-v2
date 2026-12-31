@@ -7,7 +7,10 @@
 import { PortraitCard } from '@components/portrait-card'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
-import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-page-tab'
+import {
+  buildArtistSlug,
+  buildArtistTabHref,
+} from '@music/utils/artist-page-tab'
 import type { LandingArtistsProps as Props } from './types'
 import { translator } from '@shared/i18n/translate'
 import { groupNumber } from '@shared/i18n/format/number'
@@ -16,24 +19,47 @@ const t = translator(Astro.locals.locale)
 const { artists, allHref } = Astro.props as Props
 ---
 
-{
-  artists.length > 0 && (
-    <section aria-labelledby="music-artists" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="music-artists" title={t('Artists')} kanji="歌手" viewAllHref={allHref} viewAllVariant="text" viewAllLabel={t('All artists')} />
-      <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {artists.map((artist) => (
-          <li class="flex min-w-0">
-            <PortraitCard
-              name={artist.name}
-              href={buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' })}
-              imageUrl={artist.imageUrl}
-              meta={t('Artist')}
-              detail={artist.songs ? (artist.songs === 1 ? t('1 song') : t('{count} songs', { count: groupNumber(Astro.locals.locale, artist.songs) })) : undefined}
-            />
-          </li>
-        ))}
-      </ul>
-      <SectionViewAll title={t('Artists')} href={allHref} label={t('All artists')} placement="below" variant="text" />
-    </section>
-  )
-}
+{artists.length > 0 && (
+  <section aria-labelledby="music-artists" class="flex min-w-0 flex-col gap-4">
+    <SectionHeading
+      headingId="music-artists"
+      title={t('Artists')}
+      kanji="歌手"
+      viewAllHref={allHref}
+      viewAllVariant="text"
+      viewAllLabel={t('All artists')}
+    />
+    <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      {artists.map((artist) => (
+        <li class="flex min-w-0">
+          <PortraitCard
+            name={artist.name}
+            href={buildArtistTabHref({
+              id: artist.id,
+              slug: buildArtistSlug(artist.name),
+              tab: 'overview',
+            })}
+            imageUrl={artist.imageUrl}
+            meta={t('Artist')}
+            detail={
+              artist.songs
+                ? artist.songs === 1
+                  ? t('1 song')
+                  : t('{count} songs', {
+                      count: groupNumber(Astro.locals.locale, artist.songs),
+                    })
+                : undefined
+            }
+          />
+        </li>
+      ))}
+    </ul>
+    <SectionViewAll
+      title={t('Artists')}
+      href={allHref}
+      label={t('All artists')}
+      placement="below"
+      variant="text"
+    />
+  </section>
+)}

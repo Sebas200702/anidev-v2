@@ -53,20 +53,26 @@ const picture = (imageUrl || initials) && {
 }
 ---
 
-{
-  picture ? (
-    <div class="contents" data-tint-art>
-      {fallback ? (
-        <PictureFallback {...picture} loading="eager" fetchPriority="high">
-          <Astro.self {...fallback} alt={alt} isFallback />
-        </PictureFallback>
-      ) : (
-        <Picture {...picture} loading={isFallback ? 'lazy' : 'eager'} fetchPriority={isFallback ? 'low' : 'high'} />
-      )}
-    </div>
-  ) : plate ? (
-    <EntityHeroPlate {...plate} />
-  ) : (
-    <div aria-hidden="true" class={shape.styles} style={`aspect-ratio: ${shape.ratio}`} />
-  )
-}
+{picture ? (
+  <div class="contents" data-tint-art>
+    {fallback ? (
+      <PictureFallback {...picture} loading="eager" fetchPriority="high">
+        <Astro.self {...fallback} alt={alt} isFallback />
+      </PictureFallback>
+    ) : (
+      <Picture
+        {...picture}
+        loading={isFallback ? 'lazy' : 'eager'}
+        fetchPriority={isFallback ? 'low' : 'high'}
+      />
+    )}
+  </div>
+) : plate ? (
+  <EntityHeroPlate {...plate} />
+) : (
+  <div
+    aria-hidden="true"
+    class={shape.styles}
+    style={`aspect-ratio: ${shape.ratio}`}
+  />
+)}

@@ -26,13 +26,27 @@ interface Props {
 const { malId, group, queue, open = false } = Astro.props as Props
 const t = translator(Astro.locals.locale)
 const total = group.chapters.length
-const cover = group.chapters.find(({ thumbnailUrl }) => thumbnailUrl)?.thumbnailUrl
+const cover = group.chapters.find(
+  ({ thumbnailUrl }) => thumbnailUrl
+)?.thumbnailUrl
 ---
 
-<details class="group/vol min-w-0 last:border-b last:border-border-strong" open={open} data-volume>
+<details
+  class="group/vol min-w-0 last:border-b last:border-border-strong"
+  open={open}
+  data-volume
+>
   <summary class="border-border-strong bg-surface-raised/60 hover:bg-surface-raised focus-visible:outline-focus group-open/vol:border-b grid cursor-pointer list-none grid-cols-[3.5rem_minmax(0,1fr)_2.75rem] items-center gap-3 border-t py-2.5 pr-1 focus-visible:outline-2 focus-visible:-outline-offset-2 md:grid-cols-[4.5rem_minmax(0,1fr)_2.75rem] md:gap-4.5 [&::-webkit-details-marker]:hidden">
     <span class="manga-spine bg-surface-raised ml-1.5 block aspect-2/3 w-12.5 md:w-16.5">
-      {cover && <Picture imageUrl={cover} alt="" width={66} height={99} imageStyles="size-full object-cover" />}
+      {cover && (
+        <Picture
+          imageUrl={cover}
+          alt=""
+          width={66}
+          height={99}
+          imageStyles="size-full object-cover"
+        />
+      )}
     </span>
     <span class="min-w-0">
       <h3 class="font-heading text-on-surface text-lg leading-[1.2] font-bold tracking-[0.08em] uppercase md:text-22">
@@ -40,8 +54,13 @@ const cover = group.chapters.find(({ thumbnailUrl }) => thumbnailUrl)?.thumbnail
       </h3>
       <span class="font-label text-11 mt-1 block tracking-[0.14em] text-neutral-400 uppercase">
         <span class="max-md:block">{describeVolumeRange(group)}</span>
-        <span aria-hidden="true" class="max-md:hidden"> · </span>
-        <span class="max-md:block">{total} {total === 1 ? t('chapter') : t('chapters')}</span>
+        <span aria-hidden="true" class="max-md:hidden">
+          {' '}
+          ·{' '}
+        </span>
+        <span class="max-md:block">
+          {total} {total === 1 ? t('chapter') : t('chapters')}
+        </span>
       </span>
     </span>
     <span
@@ -50,9 +69,16 @@ const cover = group.chapters.find(({ thumbnailUrl }) => thumbnailUrl)?.thumbnail
     ></span>
   </summary>
   <div class="border-border-strong ml-3 border-l pl-1 md:ml-[39px] md:pl-4.5">
-    <span aria-hidden="true" class="font-label text-11 block w-13 pt-2.5 pb-1 text-right tracking-[0.14em] text-on-surface-muted uppercase md:w-17">{t('Ch.')}</span>
+    <span
+      aria-hidden="true"
+      class="font-label text-11 block w-13 pt-2.5 pb-1 text-right tracking-[0.14em] text-on-surface-muted uppercase md:w-17"
+    >
+      {t('Ch.')}
+    </span>
     <ol data-manga-chapter-rows>
-      {group.chapters.map((chapter) => <ChapterRow malId={malId} chapter={chapter} queue={queue} />)}
+      {group.chapters.map((chapter) => (
+        <ChapterRow malId={malId} chapter={chapter} queue={queue} />
+      ))}
     </ol>
   </div>
 </details>

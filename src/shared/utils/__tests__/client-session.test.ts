@@ -87,7 +87,6 @@ const createMemoryStorage = (): Storage => {
 }
 
 const setSessionHintCookie = () => {
-  // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
   document.cookie = `${SESSION_HINT_COOKIE}=1; Path=/`
 }
 

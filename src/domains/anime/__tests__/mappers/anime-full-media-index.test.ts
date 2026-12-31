@@ -57,8 +57,7 @@ const resolve = (assets: MediaAsset[], url: string | undefined) => {
     assets,
     mediaSize: size as MediaSize,
     source: (parsed.searchParams.get('source') ?? undefined) as
-      | MediaSource
-      | undefined,
+      MediaSource | undefined,
   })
   return mapIndexedMediaAsset(filtered, Number(index))
 }

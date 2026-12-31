@@ -30,8 +30,6 @@ if (rounds.length === 0) return new Response(null, { status: 404 })
 Astro.response.headers.set('Cache-Control', 'no-store')
 ---
 
-{
-  rounds.map((round, index) => (
-    <QuizRound round={round} isHidden={index > 0} hasNext={rounds.length > 1} />
-  ))
-}
+{rounds.map((round, index) => (
+  <QuizRound round={round} isHidden={index > 0} hasNext={rounds.length > 1} />
+))}

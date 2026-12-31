@@ -18,8 +18,9 @@ const t = translator(Astro.locals.locale)
 
 const metadata = {
   title: t('Contact - AniDev'),
-  description:
-    t('Reach the AniDev team by email, GitHub or community channels.'),
+  description: t(
+    'Reach the AniDev team by email, GitHub or community channels.'
+  ),
   imageUrl: config.baseImage,
   url: '/contact',
 }
@@ -36,6 +37,8 @@ const metadata = {
     related="/contact"
     sections={CONTACT_SECTIONS}
   >
-    <div slot="art" class="w-74 lg:w-111 max-w-full"><PixelScene name="contact" /></div>
+    <div slot="art" class="w-74 lg:w-111 max-w-full">
+      <PixelScene name="contact" />
+    </div>
   </ContentPage>
 </Base>

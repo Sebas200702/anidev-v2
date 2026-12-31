@@ -13,9 +13,8 @@ describe.skipIf(!enabled)('mediaRevisionRepository (integration)', () => {
   const load = async () => {
     await import('dotenv/config')
     const { Pool } = await import('pg')
-    const { mediaRevisionRepository } = await import(
-      '@media/repositories/media-revision'
-    )
+    const { mediaRevisionRepository } =
+      await import('@media/repositories/media-revision')
     const pool = new Pool({ connectionString: process.env.DATABASE_URL })
     return { pool, repo: mediaRevisionRepository }
   }

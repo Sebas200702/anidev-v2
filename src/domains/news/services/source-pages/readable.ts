@@ -11,7 +11,7 @@ const MAX_PAGES = 2
 
 /** The scraper's switch: it leaves every outlet on its feed. */
 export const isOn = () =>
-  // biome-ignore lint/style/noProcessEnv: shared with the scraper, optional
+  // eslint-disable-next-line node/no-process-env -- shared with the scraper, optional
   process.env.NEWS_PAGES?.toLowerCase() !== 'off'
 
 /** One page per outlet, and the first ones only. */

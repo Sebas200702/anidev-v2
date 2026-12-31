@@ -33,7 +33,7 @@ describe.skipIf(!enabled)('for you mixes (integration)', () => {
   let pool: PgPool
   let lock: PoolClient | undefined
   let artists: FixtureArtists | undefined
-  let forYouService: typeof import('@user/services/for-you')['forYouService']
+  let forYouService: (typeof import('@user/services/for-you'))['forYouService']
   const users: string[] = []
 
   const newUser = async (label: string) => {

@@ -11,7 +11,17 @@ interface Props {
   bannerUrl: string
 }
 
-const url = toSizedMediaUrl((Astro.props as Props).bannerUrl, OPENING_BANNER_WIDTH)
+const url = toSizedMediaUrl(
+  (Astro.props as Props).bannerUrl,
+  OPENING_BANNER_WIDTH
+)
 ---
 
-<link rel="preload" as="image" href={url} imagesrcset={toMediaSrcSet(url)} imagesizes={OPENING_BANNER_SIZES} fetchpriority="high" />
+<link
+  rel="preload"
+  as="image"
+  href={url}
+  imagesrcset={toMediaSrcSet(url)}
+  imagesizes={OPENING_BANNER_SIZES}
+  fetchpriority="high"
+/>

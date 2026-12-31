@@ -20,9 +20,8 @@ vi.mock('@search/repositories/search-enrichment', () => ({
   searchEnrichmentRepository: repository,
 }))
 
-const { enrichCatalogPage } = await import(
-  '@search/services/catalog-search/enrich'
-)
+const { enrichCatalogPage } =
+  await import('@search/services/catalog-search/enrich')
 
 describe('enrichCatalogPage', () => {
   beforeEach(() => {

@@ -35,7 +35,9 @@ const LINK =
 ---
 
 <OnboardingClosing habits={habits} profile={profile}>
-  <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight">{t('Check your email')}</h1>
+  <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight">
+    {t('Check your email')}
+  </h1>
   <p class="text-on-surface-muted mt-2 text-base">
     {t('Enter the {count}-digit code we sent to', { count: CODE_LENGTH })}{' '}
     <b class="text-on-surface font-semibold wrap-anywhere">{email}</b>.
@@ -60,10 +62,18 @@ const LINK =
       autocomplete="one-time-code"
       maxlength={CODE_LENGTH}
     />
-    <SubmitButton label={t('Verify email')} busyLabel={t('Checking')} icon={IconMailCheck} />
+    <SubmitButton
+      label={t('Verify email')}
+      busyLabel={t('Checking')}
+      icon={IconMailCheck}
+    />
     <div class="flex items-center justify-between gap-4">
-      <button type="button" data-resend disabled class={LINK}>{t('Send a new code')}</button>
-      <a href={nextHref} class={LINK}>{t('Do it later')}</a>
+      <button type="button" data-resend disabled class={LINK}>
+        {t('Send a new code')}
+      </button>
+      <a href={nextHref} class={LINK}>
+        {t('Do it later')}
+      </a>
     </div>
     <p role="status" class="sr-only" data-send-status></p>
   </form>

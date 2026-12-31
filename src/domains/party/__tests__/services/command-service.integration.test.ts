@@ -18,12 +18,12 @@ const LISTENER = 'party-cmd-listener'
 
 describe.skipIf(!enabled)('party command service (integration)', () => {
   let pool: PgPool
-  let rooms: typeof import('@party/services/room')['partyRoomService']
-  let commands: typeof import('@party/services/command')['partyCommandService']
+  let rooms: (typeof import('@party/services/room'))['partyRoomService']
+  let commands: (typeof import('@party/services/command'))['partyCommandService']
   let events: typeof import('@party/events')
-  let store: typeof import('@party/cache/playback-state')['playbackStateStore']
-  let members: typeof import('@party/services/member')['partyMemberService']
-  let queueStore: typeof import('@party/cache/queue-state')['queueStateStore']
+  let store: (typeof import('@party/cache/playback-state'))['playbackStateStore']
+  let members: (typeof import('@party/services/member'))['partyMemberService']
+  let queueStore: (typeof import('@party/cache/queue-state'))['queueStateStore']
 
   const newRoom = async () => {
     const { code } = await rooms.create(HOST, {
@@ -49,17 +49,14 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
       [HOST, DJ, LISTENER]
     )
     ;({ partyRoomService: rooms } = await import('@party/services/room'))
-    ;({ partyCommandService: commands } = await import(
-      '@party/services/command'
-    ))
+    ;({ partyCommandService: commands } =
+      await import('@party/services/command'))
     ;({ partyMemberService: members } = await import('@party/services/member'))
     events = await import('@party/events')
-    ;({ playbackStateStore: store } = await import(
-      '@party/cache/playback-state'
-    ))
-    ;({ queueStateStore: queueStore } = await import(
-      '@party/cache/queue-state'
-    ))
+    ;({ playbackStateStore: store } =
+      await import('@party/cache/playback-state'))
+    ;({ queueStateStore: queueStore } =
+      await import('@party/cache/queue-state'))
   })
 
   // Rooms are capped per owner: free the slots between tests.

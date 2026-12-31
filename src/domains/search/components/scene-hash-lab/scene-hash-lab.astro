@@ -61,21 +61,21 @@ const buttonClass =
         name="pick"
         class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-sm text-neutral-100"
       >
-        {
-          entries.flatMap((entry) =>
-            entry.episodes.map((ep) => (
-              <option
-                value={`${entry.animeId}-${ep}`}
-                selected={entry.animeId === malId && ep === episode}
-              >
-                {entry.title} · EP {ep} (mal {entry.animeId})
-              </option>
-            ))
-          )
-        }
+        {entries.flatMap((entry) =>
+          entry.episodes.map((ep) => (
+            <option
+              value={`${entry.animeId}-${ep}`}
+              selected={entry.animeId === malId && ep === episode}
+            >
+              {entry.title} · EP {ep} (mal {entry.animeId})
+            </option>
+          ))
+        )}
       </select>
     </label>
-    <button type="submit" class={buttonClass}>Load</button>
+    <button type="submit" class={buttonClass}>
+      Load
+    </button>
   </form>
 
   <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,640px)_1fr]">
@@ -84,26 +84,27 @@ const buttonClass =
         class="rounded-editorial aspect-video w-full bg-neutral-950"
         playsinline
         muted
-        controls></video>
+        controls
+      ></video>
       <LabToolbar />
-      <p data-status role="status" class="text-sm text-neutral-300">Idle.</p>
+      <p data-status role="status" class="text-sm text-neutral-300">
+        Idle.
+      </p>
     </div>
 
     <div class="flex flex-col gap-6">
       <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-        {
-          stats.map(([key, label]) => (
-            <div class="flex flex-col gap-0.5">
-              <dt class={labelClass}>{label}</dt>
-              <dd
-                data-stat={key}
-                class="text-sm break-words text-neutral-50 tabular-nums"
-              >
-                –
-              </dd>
-            </div>
-          ))
-        }
+        {stats.map(([key, label]) => (
+          <div class="flex flex-col gap-0.5">
+            <dt class={labelClass}>{label}</dt>
+            <dd
+              data-stat={key}
+              class="text-sm break-words text-neutral-50 tabular-nums"
+            >
+              –
+            </dd>
+          </div>
+        ))}
       </dl>
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div class="flex flex-col gap-2">

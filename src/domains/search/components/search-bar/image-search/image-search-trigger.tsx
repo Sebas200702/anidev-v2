@@ -41,7 +41,7 @@ export function ImageSearchTrigger({ hostId }: Props) {
         aria-expanded={panel.open}
         aria-controls={panelId}
         onClick={panel.toggle}
-        className="text-on-surface-subtle hover:text-editorial-ink focus-visible:outline-focus rounded-editorial flex size-9 shrink-0 items-center justify-center transition-colors hover:cursor-pointer hover:bg-neutral-800/60 focus-visible:outline-2 focus-visible:outline-offset-2 aria-expanded:text-editorial-ink"
+        className="text-on-surface-subtle hover:text-editorial-ink focus-visible:outline-focus rounded-editorial aria-expanded:text-editorial-ink flex size-9 shrink-0 items-center justify-center transition-colors hover:cursor-pointer hover:bg-neutral-800/60 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <IconCamera aria-hidden="true" className="size-5" />
       </button>

@@ -18,9 +18,8 @@ describe.skipIf(!enabled)('findNearestPerAnime (integration)', () => {
     const { db } = await import('@db/client')
     const { sql } = await import('drizzle-orm')
     const { fromSignedInt64 } = await import('@lib/image-hash')
-    const { imageHashRepository } = await import(
-      '@search/repositories/image-hash'
-    )
+    const { imageHashRepository } =
+      await import('@search/repositories/image-hash')
     const { rows } = await db.execute<{
       phash: string
       dhash: string

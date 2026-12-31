@@ -19,7 +19,7 @@ const SHA = 'd'.repeat(64)
 const USERS = ['pick-test-u1', 'pick-test-u2']
 
 describe.skipIf(!enabled)('learned pick quorum (integration)', () => {
-  let repo: typeof import('@search/repositories/learned-image-hash')['learnedImageHashRepository']
+  let repo: (typeof import('@search/repositories/learned-image-hash'))['learnedImageHashRepository']
   let pool: PoolType
   const input = (animeId: number, userId: string, sha = SHA) => ({
     sha256: sha,

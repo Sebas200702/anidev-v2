@@ -22,12 +22,7 @@ import {
   type SearchResultRow,
 } from '@search/mappers/search-result-row'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
-import {
-  COVER_SIZES,
-  PORTRAIT_GRID,
-  POSTER_GRID,
-  ROW_GRIDS,
-} from './constants'
+import { COVER_SIZES, PORTRAIT_GRID, POSTER_GRID, ROW_GRIDS } from './constants'
 import { getCoverPriority } from './priority'
 import ResultsList from './results-list.astro'
 import type { SearchRowLayout } from './types'
@@ -70,43 +65,47 @@ const isLifted = layout === 'list'
 const gridView = hasList ? 'grid' : undefined
 ---
 
-<div class="contents" data-view-root={hasList ? (isSongs ? 'list' : 'grid') : undefined}>
-  {
-    anime.length > 0 && (
-      <ul data-view={gridView} aria-label={heading} class={POSTER_GRID}>
-        {anime.map((card) => (
-          <li class="flex min-w-0">
-            <AnimeCard anime={card} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  {
-    characters.length > 0 && (
-      <ul data-view={gridView} aria-label={heading} class={PORTRAIT_GRID}>
-        {characters.map((card) => (
-          <li class="flex min-w-0 flex-col">
-            <SearchCharacterCard character={card} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  {
-    rows.length > 0 && (
-      <ul data-view={gridView} aria-label={heading} class={ROW_GRIDS[layout]}>
-        {rows.map((row, index) => (
-          <li class="flex min-w-0 flex-col">
-            <RowCard row={row} sizes={coverSizes} priority={isLifted ? getCoverPriority(index) : undefined} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  {
-    hasList && (
-      <ResultsList heading={heading} rows={listRows} characters={characterRows} layout={layout} />
-    )
-  }
+<div
+  class="contents"
+  data-view-root={hasList ? (isSongs ? 'list' : 'grid') : undefined}
+>
+  {anime.length > 0 && (
+    <ul data-view={gridView} aria-label={heading} class={POSTER_GRID}>
+      {anime.map((card) => (
+        <li class="flex min-w-0">
+          <AnimeCard anime={card} />
+        </li>
+      ))}
+    </ul>
+  )}
+  {characters.length > 0 && (
+    <ul data-view={gridView} aria-label={heading} class={PORTRAIT_GRID}>
+      {characters.map((card) => (
+        <li class="flex min-w-0 flex-col">
+          <SearchCharacterCard character={card} />
+        </li>
+      ))}
+    </ul>
+  )}
+  {rows.length > 0 && (
+    <ul data-view={gridView} aria-label={heading} class={ROW_GRIDS[layout]}>
+      {rows.map((row, index) => (
+        <li class="flex min-w-0 flex-col">
+          <RowCard
+            row={row}
+            sizes={coverSizes}
+            priority={isLifted ? getCoverPriority(index) : undefined}
+          />
+        </li>
+      ))}
+    </ul>
+  )}
+  {hasList && (
+    <ResultsList
+      heading={heading}
+      rows={listRows}
+      characters={characterRows}
+      layout={layout}
+    />
+  )}
 </div>

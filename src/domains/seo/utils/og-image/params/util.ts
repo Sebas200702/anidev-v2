@@ -35,14 +35,12 @@ const targetSchema = z
       tab === 'overview' ||
       Object.hasOwn(OG_TAB_LABELS[section], tab)
   )
-  .transform(
-    ({ section, id, tab }): OgImageTarget => ({
-      kind: 'entity',
-      section,
-      id,
-      tab: tab === 'overview' ? undefined : tab,
-    })
-  )
+  .transform(({ section, id, tab }): OgImageTarget => ({
+    kind: 'entity',
+    section,
+    id,
+    tab: tab === 'overview' ? undefined : tab,
+  }))
 
 /**
  * Parses the catch-all path of `GET /og/*`.

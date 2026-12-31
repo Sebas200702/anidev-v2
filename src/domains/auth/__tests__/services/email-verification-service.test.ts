@@ -75,9 +75,8 @@ vi.mock('@lib/cache/client', () => ({
   },
 }))
 
-const { emailVerificationService: service } = await import(
-  '@auth/services/email-verification'
-)
+const { emailVerificationService: service } =
+  await import('@auth/services/email-verification')
 
 const user = { id: 'u1', email: 'hana@example.com', emailVerified: false }
 const verifiedUser = {

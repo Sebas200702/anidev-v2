@@ -29,47 +29,82 @@ const hasRelevance = options.some(({ value }) => value === 'relevance')
 const [toggle] = options
 ---
 
-{
-  kind === 'select' && (
-    <div class="relative">
-      <select name={name} form={formId} aria-label={label} class={`${fieldClass} cursor-pointer appearance-none pr-8`}>
-        {!hasRelevance && <option value="">{name === 'sort'
-              ? t('Default')
-              : t('Any {filter}', { filter: label.toLowerCase() })}</option>}
-        {options.map((option) => (
-          <option value={option.value} selected={option.isChecked}>{option.label}</option>
-        ))}
-      </select>
-      <Icon icon={IconChevronDown} aria-hidden="true" class="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-neutral-300" />
-    </div>
-  )
-}
-{
-  kind === 'number' && (
-    <input type="number" name={name} min={group.min} max={group.max} step={group.step} value={group.value} form={formId} aria-label={label} placeholder={t('Any')} class={fieldClass} />
-  )
-}
-{kind === 'range' && <FilterRange group={group} formId={formId} />}
-{
-  kind === 'segment' && (
-    <div class="border-border-strong grid auto-cols-fr grid-flow-col overflow-hidden rounded-editorial border">
+{kind === 'select' && (
+  <div class="relative">
+    <select
+      name={name}
+      form={formId}
+      aria-label={label}
+      class={`${fieldClass} cursor-pointer appearance-none pr-8`}
+    >
+      {!hasRelevance && (
+        <option value="">
+          {name === 'sort'
+            ? t('Default')
+            : t('Any {filter}', { filter: label.toLowerCase() })}
+        </option>
+      )}
       {options.map((option) => (
-        <label class="relative border-r border-neutral-900 last:border-r-0">
-          <input type="radio" name={name} value={option.value} checked={option.isChecked} form={formId} class="peer sr-only" />
-          <span class="font-label peer-checked:bg-brand-700 peer-focus-visible:outline-focus flex h-7.5 cursor-pointer items-center justify-center px-1 text-11 tracking-[0.06em] whitespace-nowrap text-neutral-300 hover:text-neutral-50 peer-checked:text-on-brand peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2">
-            {option.label}
-          </span>
-        </label>
+        <option value={option.value} selected={option.isChecked}>
+          {option.label}
+        </option>
       ))}
-    </div>
-  )
-}
-{
-  kind === 'toggle' && toggle && (
-    <label class="flex cursor-pointer items-center justify-between text-13 text-neutral-200">
-      <span>{toggle.label}</span>
-      <input type="checkbox" name={name} value={toggle.value} checked={toggle.isChecked} form={formId} class="peer sr-only" />
-      <span aria-hidden="true" class="peer-checked:bg-brand-700 peer-focus-visible:outline-focus relative h-4.5 w-8.5 shrink-0 rounded-full bg-neutral-900 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-3.5 after:rounded-full after:bg-neutral-400 after:transition-transform peer-checked:after:translate-x-4 peer-checked:after:bg-on-brand motion-reduce:after:transition-none" />
-    </label>
-  )
-}
+    </select>
+    <Icon
+      icon={IconChevronDown}
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-neutral-300"
+    />
+  </div>
+)}
+{kind === 'number' && (
+  <input
+    type="number"
+    name={name}
+    min={group.min}
+    max={group.max}
+    step={group.step}
+    value={group.value}
+    form={formId}
+    aria-label={label}
+    placeholder={t('Any')}
+    class={fieldClass}
+  />
+)}
+{kind === 'range' && <FilterRange group={group} formId={formId} />}
+{kind === 'segment' && (
+  <div class="border-border-strong grid auto-cols-fr grid-flow-col overflow-hidden rounded-editorial border">
+    {options.map((option) => (
+      <label class="relative border-r border-neutral-900 last:border-r-0">
+        <input
+          type="radio"
+          name={name}
+          value={option.value}
+          checked={option.isChecked}
+          form={formId}
+          class="peer sr-only"
+        />
+        <span class="font-label peer-checked:bg-brand-700 peer-focus-visible:outline-focus flex h-7.5 cursor-pointer items-center justify-center px-1 text-11 tracking-[0.06em] whitespace-nowrap text-neutral-300 hover:text-neutral-50 peer-checked:text-on-brand peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2">
+          {option.label}
+        </span>
+      </label>
+    ))}
+  </div>
+)}
+{kind === 'toggle' && toggle && (
+  <label class="flex cursor-pointer items-center justify-between text-13 text-neutral-200">
+    <span>{toggle.label}</span>
+    <input
+      type="checkbox"
+      name={name}
+      value={toggle.value}
+      checked={toggle.isChecked}
+      form={formId}
+      class="peer sr-only"
+    />
+    <span
+      aria-hidden="true"
+      class="peer-checked:bg-brand-700 peer-focus-visible:outline-focus relative h-4.5 w-8.5 shrink-0 rounded-full bg-neutral-900 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-3.5 after:rounded-full after:bg-neutral-400 after:transition-transform peer-checked:after:translate-x-4 peer-checked:after:bg-on-brand motion-reduce:after:transition-none"
+    />
+  </label>
+)}

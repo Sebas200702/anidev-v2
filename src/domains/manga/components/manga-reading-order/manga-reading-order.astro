@@ -28,16 +28,24 @@ interface Props {
 const { entries } = Astro.props as Props
 ---
 
-{
-  entries.length >= 2 && (
-    <section id="reading-order" aria-labelledby="reading-order-heading" class="flex scroll-mt-36 flex-col gap-5">
-      <SectionHeading headingId="reading-order-heading" title={t('Reading order')} kanji="読む順">
-        <p slot="meta" class="plate-label">{t('{count} titles, in publication order', { count: entries.length })}</p>
-      </SectionHeading>
-      <OrderList
-        entries={entries.map(toOrderListEntry)}
-        nowLabel={t('Now viewing')}
-      />
-    </section>
-  )
-}
+{entries.length >= 2 && (
+  <section
+    id="reading-order"
+    aria-labelledby="reading-order-heading"
+    class="flex scroll-mt-36 flex-col gap-5"
+  >
+    <SectionHeading
+      headingId="reading-order-heading"
+      title={t('Reading order')}
+      kanji="読む順"
+    >
+      <p slot="meta" class="plate-label">
+        {t('{count} titles, in publication order', { count: entries.length })}
+      </p>
+    </SectionHeading>
+    <OrderList
+      entries={entries.map(toOrderListEntry)}
+      nowLabel={t('Now viewing')}
+    />
+  </section>
+)}

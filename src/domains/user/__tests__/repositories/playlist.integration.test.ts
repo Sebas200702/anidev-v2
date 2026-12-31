@@ -12,9 +12,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('playlist repository (integration)', () => {
-  let repo: typeof import('@user/repositories/playlist')['playlistRepository']
-  let db: typeof import('@db/client')['db']
-  let userTable: typeof import('@db/schemas/auth-schema')['user']
+  let repo: (typeof import('@user/repositories/playlist'))['playlistRepository']
+  let db: (typeof import('@db/client'))['db']
+  let userTable: (typeof import('@db/schemas/auth-schema'))['user']
   const musicIds = [999_029_001, 999_029_002, 999_029_003]
   const userId = `playlist-it-${Date.now()}`
 

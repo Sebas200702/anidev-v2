@@ -9,7 +9,12 @@
  */
 import { buildAuthHref } from '@auth/utils/auth-href'
 import { Icon } from '@components/icon'
-import { IconArrowRight, IconLock, IconTicket, IconWorld } from '@components/icon/icons'
+import {
+  IconArrowRight,
+  IconLock,
+  IconTicket,
+  IconWorld,
+} from '@components/icon/icons'
 import { AvatarStack } from '@party/components/PartyAvatar'
 import { CodeCells } from '@party/components/code-cells'
 import { TicketStub } from '@party/components/party-ticket'
@@ -35,12 +40,19 @@ const isOpen = state === 'open'
 const hasPassword = accessType === 'password'
 const [host] = people
 const Tag = !isOpen || isGuest ? 'div' : 'form'
-const attributes = Tag === 'form' ? { 'data-room-door': '', 'data-code': code } : {}
+const attributes =
+  Tag === 'form' ? { 'data-room-door': '', 'data-code': code } : {}
 /** Both ways to get an account lead back to this room. */
 const here = `/party/${code}`
-const AccessIcon = { public: IconWorld, password: IconLock, invite: IconTicket }[accessType]
+const AccessIcon = {
+  public: IconWorld,
+  password: IconLock,
+  invite: IconTicket,
+}[accessType]
 const KICKERS = {
-  open: nowPlaying ? t('AniParty · {kind} room', { kind: t(KIND_LABELS[nowPlaying.kind]) }) : t('AniParty room'),
+  open: nowPlaying
+    ? t('AniParty · {kind} room', { kind: t(KIND_LABELS[nowPlaying.kind]) })
+    : t('AniParty room'),
   closed: t('Closed'),
   removed: t('No way in'),
 }
@@ -48,81 +60,124 @@ const NOTES = {
   closed: t('This room is closed. Open another one, or find an open room.'),
   removed: t('The host took you out of this room, so you cannot go back in.'),
 }
-const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(' · ') : t('Nothing playing yet')
+const playing = nowPlaying
+  ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(' · ')
+  : t('Nothing playing yet')
 ---
 
 <div class="party-ticket-shadow w-full max-w-160">
-  <Tag {...attributes} class="party-ticket rounded-editorial text-on-surface flex @max-[34rem]:flex-col">
-    <div class:list={['flex min-w-0 flex-1 flex-col', isOpen ? 'bg-brand-950' : 'bg-surface-raised min-h-50 justify-center']}>
+  <Tag
+    {...attributes}
+    class="party-ticket rounded-editorial text-on-surface flex @max-[34rem]:flex-col"
+  >
+    <div
+      class:list={[
+        'flex min-w-0 flex-1 flex-col',
+        isOpen ? 'bg-brand-950' : 'bg-surface-raised min-h-50 justify-center',
+      ]}
+    >
       {isOpen && <DoorArt nowPlaying={nowPlaying} />}
       <div class="flex flex-col items-start gap-2 px-4 pt-3.5 pb-4.5 sm:px-5.5 sm:pb-5">
-        <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">{KICKERS[state]}</p>
-        <h1 class="font-heading text-2xl leading-tight font-bold text-balance break-words uppercase sm:text-26">{name}</h1>
-        {
-          isOpen ? (
-            <>
-              <p class="text-sm font-bold">{playing}</p>
-              <div class="mt-1.5 mb-2 flex items-center gap-2.5 text-sm">
-                <AvatarStack people={people} total={memberCount} max={3} />
-                <span>{describePeople(people, memberCount, t)}</span>
-              </div>
-              <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">{t('Room code')}</p>
-              <CodeCells code={code} />
-              <p class="text-neutral-200 flex items-center gap-2 text-xs">
-                <Icon icon={AccessIcon} class="size-4 shrink-0" aria-hidden="true" />
-                {describeAccess(accessType, t)}
-              </p>
-            </>
-          ) : (
-            <p class="text-neutral-200 max-w-[44ch] text-sm">{NOTES[state]}</p>
-          )
-        }
-        {
-          isOpen && hasPassword && !isGuest && (
-            <div class="w-full">
-              <label for="door-password" class="mt-1 mb-2 block text-sm font-bold">
-                {t('Password')}
-              </label>
-              <input
-                id="door-password"
-                name="password"
-                type="password"
-                required
-                placeholder={host ? t('Ask {name} for it', { name: host.name }) : undefined}
-                maxlength={ROOM_PASSWORD_MAX_LENGTH}
-                autocomplete="off"
-                aria-describedby="door-error"
-                class="font-label bg-surface border-neutral-600 focus-visible:outline-focus rounded-editorial h-11.5 w-full border px-3 text-base placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2"
-              />
-            </div>
-          )
-        }
-        {isOpen && <p id="door-error" data-door-error role="alert" class="text-on-surface border-on-surface border-l-2 pl-2 text-sm font-bold" hidden />}
-      </div>
-    </div>
-    <TicketStub kicker={isOpen ? t('Your stub') : t('Old ticket')} admit={isOpen ? t('Admit one') : t('VOID')} tone={isOpen ? 'door' : 'void'}>
-      {
-        !isOpen ? (
-          <a href="/party#rooms" class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
-            {t('Open rooms')}
-            <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
-          </a>
-        ) : isGuest ? (
+        <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">
+          {KICKERS[state]}
+        </p>
+        <h1 class="font-heading text-2xl leading-tight font-bold text-balance break-words uppercase sm:text-26">
+          {name}
+        </h1>
+        {isOpen ? (
           <>
-            <a href={buildAuthHref('/register', here)} class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]! text-center">
-              {t('Create account')}
-            </a>
-            <a href={buildAuthHref('/login', here)} class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
-              {t('Sign in')}
-            </a>
+            <p class="text-sm font-bold">{playing}</p>
+            <div class="mt-1.5 mb-2 flex items-center gap-2.5 text-sm">
+              <AvatarStack people={people} total={memberCount} max={3} />
+              <span>{describePeople(people, memberCount, t)}</span>
+            </div>
+            <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">
+              {t('Room code')}
+            </p>
+            <CodeCells code={code} />
+            <p class="text-neutral-200 flex items-center gap-2 text-xs">
+              <Icon
+                icon={AccessIcon}
+                class="size-4 shrink-0"
+                aria-hidden="true"
+              />
+              {describeAccess(accessType, t)}
+            </p>
           </>
         ) : (
-          <button type="submit" class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
-            {t('Go in')}
-            <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
-          </button>
-        )
-      }
+          <p class="text-neutral-200 max-w-[44ch] text-sm">{NOTES[state]}</p>
+        )}
+        {isOpen && hasPassword && !isGuest && (
+          <div class="w-full">
+            <label
+              for="door-password"
+              class="mt-1 mb-2 block text-sm font-bold"
+            >
+              {t('Password')}
+            </label>
+            <input
+              id="door-password"
+              name="password"
+              type="password"
+              required
+              placeholder={
+                host ? t('Ask {name} for it', { name: host.name }) : undefined
+              }
+              maxlength={ROOM_PASSWORD_MAX_LENGTH}
+              autocomplete="off"
+              aria-describedby="door-error"
+              class="font-label bg-surface border-neutral-600 focus-visible:outline-focus rounded-editorial h-11.5 w-full border px-3 text-base placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2"
+            />
+          </div>
+        )}
+        {isOpen && (
+          <p
+            id="door-error"
+            data-door-error
+            role="alert"
+            class="text-on-surface border-on-surface border-l-2 pl-2 text-sm font-bold"
+            hidden
+          />
+        )}
+      </div>
+    </div>
+    <TicketStub
+      kicker={isOpen ? t('Your stub') : t('Old ticket')}
+      admit={isOpen ? t('Admit one') : t('VOID')}
+      tone={isOpen ? 'door' : 'void'}
+    >
+      {!isOpen ? (
+        <a
+          href="/party#rooms"
+          class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!"
+        >
+          {t('Open rooms')}
+          <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+        </a>
+      ) : isGuest ? (
+        <>
+          <a
+            href={buildAuthHref('/register', here)}
+            class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]! text-center"
+          >
+            {t('Create account')}
+          </a>
+          <a
+            href={buildAuthHref('/login', here)}
+            class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!"
+          >
+            {t('Sign in')}
+          </a>
+        </>
+      ) : (
+        <button
+          type="submit"
+          class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]!"
+        >
+          {t('Go in')}
+          <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+        </button>
+      )}
     </TicketStub>
   </Tag>
 </div>

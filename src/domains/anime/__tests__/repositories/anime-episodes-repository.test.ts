@@ -23,9 +23,8 @@ const { select } = await vi.hoisted(async () =>
 )
 vi.mock('@db/client', () => ({ db: { select } }))
 
-const { animeEpisodesRepository } = await import(
-  '@anime/repositories/anime-episodes'
-)
+const { animeEpisodesRepository } =
+  await import('@anime/repositories/anime-episodes')
 
 beforeEach(() => {
   vi.clearAllMocks()

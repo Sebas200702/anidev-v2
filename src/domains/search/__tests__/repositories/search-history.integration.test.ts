@@ -16,7 +16,7 @@ const enabled = !!process.env.RUN_DB_TESTS
 const TEST_USER = 'test-search-history-user'
 
 describe.skipIf(!enabled)('searchHistoryRepository (integration)', () => {
-  let repo: typeof import('@search/repositories/search-history')['searchHistoryRepository']
+  let repo: (typeof import('@search/repositories/search-history'))['searchHistoryRepository']
   let pool: PoolType
 
   beforeAll(async () => {

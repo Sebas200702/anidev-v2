@@ -24,7 +24,6 @@ export const useDissolve = <T>(
     last.current = value
   })
   const hasLeaving = state.leaving !== undefined
-  // biome-ignore lint/correctness/useExhaustiveDependencies: restarts per key
   useEffect(() => {
     if (!hasLeaving) return
     const done = setTimeout(

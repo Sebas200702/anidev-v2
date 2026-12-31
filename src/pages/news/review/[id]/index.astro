@@ -20,6 +20,12 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 Astro.response.headers.set('X-Robots-Tag', 'noindex')
 ---
 
-<Base title={`${t('Review an article')} | AniDev`} description={t('Edit a news article.')} url={`${config.baseUrl}/news/review`} imageUrl={config.baseImage} noIndex>
+<Base
+  title={`${t('Review an article')} | AniDev`}
+  description={t('Edit a news article.')}
+  url={`${config.baseUrl}/news/review`}
+  imageUrl={config.baseImage}
+  noIndex
+>
   <ReviewScreen page={page} />
 </Base>

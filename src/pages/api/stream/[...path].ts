@@ -94,20 +94,21 @@ const markManifestFailure = (error: unknown, path: string): void => {
  *   "http://localhost:4321/api/stream/42/1700086400/<hmac>/seg/<blob>"
  * ```
  */
-const handleGet: APIRoute = withZodValidation(streamRequestSchema)(
-  async ({ request, validated }) => {
-    try {
-      return await streamingService.handleStreamRequest(
-        request,
-        validated.params.path
-      )
-    } catch (error) {
-      markManifestFailure(error, validated.params.path)
-      const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
-    }
+const handleGet: APIRoute = withZodValidation(streamRequestSchema)(async ({
+  request,
+  validated,
+}) => {
+  try {
+    return await streamingService.handleStreamRequest(
+      request,
+      validated.params.path
+    )
+  } catch (error) {
+    markManifestFailure(error, validated.params.path)
+    const { payload, headers } = createErrorResponse(error)
+    return jsonResponse(payload, headers, payload.status)
   }
-)
+})
 
 /**
  * `GET` with CORS and edge-cache policy: the Cast receiver reads manifests, segments and keys from

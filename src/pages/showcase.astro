@@ -18,7 +18,23 @@
  * @see {@link resolveShowcaseProps}
  */
 import { translator } from '@shared/i18n/translate'
-import { catalogGroups, groupEntries, neighbours, parseControlValues, parseWidth, resolveShowcaseProps, ShowcaseBrowse, ShowcaseChips, ShowcaseHeader, ShowcaseHero, ShowcaseIndex, ShowcasePanel, ShowcasePropsPanel, ShowcaseStage, type ShowcaseProps } from '@components/showcase'
+import {
+  catalogGroups,
+  groupEntries,
+  neighbours,
+  parseControlValues,
+  parseWidth,
+  resolveShowcaseProps,
+  ShowcaseBrowse,
+  ShowcaseChips,
+  ShowcaseHeader,
+  ShowcaseHero,
+  ShowcaseIndex,
+  ShowcasePanel,
+  ShowcasePropsPanel,
+  ShowcaseStage,
+  type ShowcaseProps,
+} from '@components/showcase'
 import Base from '@layouts/base-layout.astro'
 import { showcaseEntries as entries } from '@/pages/_showcase-entries'
 import '@styles/showcase.css'
@@ -58,35 +74,46 @@ const width = parseWidth(params)
 const owner = params.get('owner') ?? undefined
 const around = entry ? neighbours(entries, entry.slug) : undefined
 
-const title = entry ? `${entry.title} · ${t('Showcase')}` : t('Component showcase')
+const title = entry
+  ? `${entry.title} · ${t('Showcase')}`
+  : t('Component showcase')
 ---
 
 <Base
   title={`${title} - AniDev`}
-  description={t('Living documentation: every AniDev component, driven prop by prop.')}
+  description={t(
+    'Living documentation: every AniDev component, driven prop by prop.'
+  )}
   imageUrl=""
   url={Astro.url.pathname}
   noIndex
 >
   <div class="page-gutter py-8 md:py-12">
-    {
-      entry && resolved && around ? (
-        <div class="flex min-w-0 flex-col gap-8">
-          <ShowcaseHeader entry={entry} source={resolved.source} />
-          <div class="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <ShowcaseStage entry={entry} props={resolved.props} params={params} width={width.id} />
-            <ShowcasePanel entry={entry} props={resolved.props} params={params} />
-          </div>
-          <ShowcasePropsPanel props={resolved.props} />
-          <ShowcaseBrowse previous={around.previous} next={around.next} />
+    {entry && resolved && around ? (
+      <div class="flex min-w-0 flex-col gap-8">
+        <ShowcaseHeader entry={entry} source={resolved.source} />
+        <div class="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <ShowcaseStage
+            entry={entry}
+            props={resolved.props}
+            params={params}
+            width={width.id}
+          />
+          <ShowcasePanel entry={entry} props={resolved.props} params={params} />
         </div>
-      ) : (
-        <div class="flex min-w-0 flex-col gap-8">
-          <ShowcaseHero total={entries.length} />
-          <ShowcaseChips groups={groupEntries(entries)} total={entries.length} active={owner} />
-          <ShowcaseIndex groups={catalogGroups(entries, owner)} />
-        </div>
-      )
-    }
+        <ShowcasePropsPanel props={resolved.props} />
+        <ShowcaseBrowse previous={around.previous} next={around.next} />
+      </div>
+    ) : (
+      <div class="flex min-w-0 flex-col gap-8">
+        <ShowcaseHero total={entries.length} />
+        <ShowcaseChips
+          groups={groupEntries(entries)}
+          total={entries.length}
+          active={owner}
+        />
+        <ShowcaseIndex groups={catalogGroups(entries, owner)} />
+      </div>
+    )}
   </div>
 </Base>

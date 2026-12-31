@@ -9,10 +9,7 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { getPaginationItems } from '@search/utils/search-links'
-import {
-  buildSearchPath,
-  type SearchUrlState,
-} from '@search/utils/search-url'
+import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 import { groupNumber } from '@shared/i18n/format/number'
 
 interface Props {
@@ -35,20 +32,22 @@ const linkClass =
 ---
 
 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-900 pt-4">
-  {
-    total > 0 && (
-      <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">
-        {t('Showing {range} of {total}', {
-          range: `${first}–${last}`,
-          total: groupNumber(Astro.locals.locale, total),
-        })}
-        {isLastPage && <span class="text-on-surface-subtle"> · {t('End of results')}</span>}
-      </p>
-    )
-  }
-{
-  pageCount > 1 && (
-    <nav aria-label={t('Search pages')} class="flex flex-wrap items-center gap-2">
+  {total > 0 && (
+    <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">
+      {t('Showing {range} of {total}', {
+        range: `${first}–${last}`,
+        total: groupNumber(Astro.locals.locale, total),
+      })}
+      {isLastPage && (
+        <span class="text-on-surface-subtle"> · {t('End of results')}</span>
+      )}
+    </p>
+  )}
+  {pageCount > 1 && (
+    <nav
+      aria-label={t('Search pages')}
+      class="flex flex-wrap items-center gap-2"
+    >
       {state.page > 1 && (
         <a href={buildPageHref(state.page - 1)} rel="prev" class={linkClass}>
           {t('← Previous')}
@@ -56,13 +55,19 @@ const linkClass =
       )}
       {items.map((item) =>
         item === 'gap' ? (
-          <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
+          <span aria-hidden="true" class="text-on-surface-subtle px-1">
+            …
+          </span>
         ) : (
           <a
             href={buildPageHref(item)}
             aria-current={item === state.page ? 'page' : undefined}
             aria-label={t('Page {page}', { page: item })}
-            class:list={[linkClass, item === state.page && 'border-brand-700 bg-brand-700 text-on-brand']}
+            class:list={[
+              linkClass,
+              item === state.page &&
+                'border-brand-700 bg-brand-700 text-on-brand',
+            ]}
           >
             {item}
           </a>
@@ -74,6 +79,5 @@ const linkClass =
         </a>
       )}
     </nav>
-  )
-}
+  )}
 </div>

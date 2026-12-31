@@ -15,7 +15,10 @@ import { MangaAdaptation } from '@manga/components/manga-adaptation'
 import { getReadingOrderLink } from '@manga/components/manga-reading-order/helpers'
 import { mapMangaAdaptation } from '@manga/mappers/manga-adaptation'
 import type { MangaPage } from '@manga/services/manga-page'
-import { hasMangaSynopsis, isBareOverview } from '@manga/utils/manga-page/overview'
+import {
+  hasMangaSynopsis,
+  isBareOverview,
+} from '@manga/utils/manga-page/overview'
 
 interface Props {
   page: MangaPage
@@ -25,7 +28,11 @@ interface Props {
 
 const { page, readingOrderHref } = Astro.props as Props
 const t = translator(Astro.locals.locale)
-const { full: { synopsis }, publication, readingOrder } = page
+const {
+  full: { synopsis },
+  publication,
+  readingOrder,
+} = page
 const hasSynopsis = hasMangaSynopsis(synopsis)
 const adaptation = mapMangaAdaptation(
   publication?.animeStart,
@@ -39,7 +46,9 @@ const link = getReadingOrderLink(
 ---
 
 {isBareOverview(page) && (
-  <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">{t('There is nothing more about this manga yet.')}</p>
+  <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">
+    {t('There is nothing more about this manga yet.')}
+  </p>
 )}
 {hasSynopsis && <AnimeSynopsis synopsis={synopsis} />}
 {adaptation && <MangaAdaptation view={adaptation} />}

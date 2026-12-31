@@ -18,11 +18,9 @@ const { fact } = Astro.props as Props
 
 <p class="font-label flex flex-wrap items-center gap-2.5 text-xs tracking-[0.1em] text-neutral-300 uppercase">
   <span>{fact.lead}</span>
-  {
-    fact.moment && (
-      <span class="border-editorial-accent text-editorial-ink rounded-editorial border px-2 py-0.5 text-11">
-        {fact.moment}
-      </span>
-    )
-  }
+  {fact.moment && (
+    <span class="border-editorial-accent text-editorial-ink rounded-editorial border px-2 py-0.5 text-11">
+      {fact.moment}
+    </span>
+  )}
 </p>

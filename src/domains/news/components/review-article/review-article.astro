@@ -16,7 +16,11 @@ import { ArticleSources } from '@news/components/article-sources'
 import { ReviewBar } from '@news/components/review-bar'
 import { ReviewNote } from '@news/components/review-note'
 import { ReviewNotice } from '@news/components/review-notice'
-import { ART_BUTTON, ArtPicker, EntryPicker } from '@news/components/review-pickers'
+import {
+  ART_BUTTON,
+  ArtPicker,
+  EntryPicker,
+} from '@news/components/review-pickers'
 import { ReviewHistory } from '@news/components/review-history'
 import { ReviewUnchecked } from '@news/components/review-unchecked'
 import type { HistoryEntry, SelectedArticle } from '@news/services/review-pages'
@@ -36,51 +40,135 @@ const { article, status, subject, opening, inline } = selected
 const { byField } = selected.alerts
 /** Only a sentence that blocks is underlined, once. */
 const marks = new Map(
-  ['title', 'standfirst', ...editableBlocks(article.body).map((b) => String(b.from))].map((key) => {
-    const own = (byField.get(key) ?? []).flatMap((alert) => (alert.isBlocking ? [alert.sentence!] : []))
+  [
+    'title',
+    'standfirst',
+    ...editableBlocks(article.body).map((b) => String(b.from)),
+  ].map((key) => {
+    const own = (byField.get(key) ?? []).flatMap((alert) =>
+      alert.isBlocking ? [alert.sentence!] : []
+    )
     const all = new Set([...own, ...(selected.alerts.marks.get(key) ?? [])])
-    return [key, [...all].map((quote) => ({ code: 'flag' as const, quote }))] as const
+    return [
+      key,
+      [...all].map((quote) => ({ code: 'flag' as const, quote })),
+    ] as const
   })
 )
 /** The first sentence that blocks, for a phone's first line. */
 const marked = [...byField.values()].flat().find((alert) => alert.isBlocking)
-const unchecked = selected.doubts.filter(({ kind }) => kind === 'unchecked').length
-const isUnread = status !== 'discarded' && selected.doubts.some(({ code }) => code === 'no-reading')
+const unchecked = selected.doubts.filter(
+  ({ kind }) => kind === 'unchecked'
+).length
+const isUnread =
+  status !== 'discarded' &&
+  selected.doubts.some(({ code }) => code === 'no-reading')
 const subjectName = subject ? displayName(subject) : undefined
 const art = opening?.url ?? null
-const portrait = subject?.type === 'staff' ? { url: subject.coverUrl, name: subject.name } : undefined
+const portrait =
+  subject?.type === 'staff'
+    ? { url: subject.coverUrl, name: subject.name }
+    : undefined
 ---
 
-<form data-review-article data-article={article.id} data-version={selected.version} data-shown={selected.shown} data-warnings={selected.warnings} data-doubts={selected.doubts.length} data-blocking={selected.alerts.blocking} data-next={next ?? ''} class="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col max-md:pb-28">
+<form
+  data-review-article
+  data-article={article.id}
+  data-version={selected.version}
+  data-shown={selected.shown}
+  data-warnings={selected.warnings}
+  data-doubts={selected.doubts.length}
+  data-blocking={selected.alerts.blocking}
+  data-next={next ?? ''}
+  class="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col max-md:pb-28"
+>
   <ReviewNotice selected={selected} />
   <ReviewUnchecked count={unchecked} isUnread={isUnread} />
-  <article data-review-focus tabindex="-1" aria-label={article.title} class="@container flex-1 focus:outline-none">
+  <article
+    data-review-focus
+    tabindex="-1"
+    aria-label={article.title}
+    class="@container flex-1 focus:outline-none"
+  >
     {marked && (
-      <button type="button" data-jump class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden">
-        <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-warning size-4 flex-none" />
-        <span class="truncate"><strong class="text-warning">{t(marked.lines[0].label)}:</strong> {marked.sentence}</span>
+      <button
+        type="button"
+        data-jump
+        class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden"
+      >
+        <Icon
+          icon={IconAlertTriangle}
+          aria-hidden="true"
+          class="text-warning size-4 flex-none"
+        />
+        <span class="truncate">
+          <strong class="text-warning">{t(marked.lines[0].label)}:</strong>{' '}
+          {marked.sentence}
+        </span>
       </button>
     )}
-    <ArticleHero article={article} art={art} portrait={portrait} subjectName={subjectName} review={{ doubts: marks, isDraft: status !== 'published' }}>
+    <ArticleHero
+      article={article}
+      art={art}
+      portrait={portrait}
+      subjectName={subjectName}
+      review={{ doubts: marks, isDraft: status !== 'published' }}
+    >
       <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-        <button type="button" popovertarget="review-art" class={ART_BUTTON}>{art ? t('Change image') : t('Choose image')}</button>
-        <p data-opening-note hidden class="bg-surface-raised rounded-editorial px-2 py-1 text-xs">{t('Save to see the image.')}</p>
-        {art && selected.isSuggested && <div class="bg-surface-raised rounded-editorial px-2 py-1"><SuggestedNote /></div>}
+        <button type="button" popovertarget="review-art" class={ART_BUTTON}>
+          {art ? t('Change image') : t('Choose image')}
+        </button>
+        <p
+          data-opening-note
+          hidden
+          class="bg-surface-raised rounded-editorial px-2 py-1 text-xs"
+        >
+          {t('Save to see the image.')}
+        </p>
+        {art && selected.isSuggested && (
+          <div class="bg-surface-raised rounded-editorial px-2 py-1">
+            <SuggestedNote />
+          </div>
+        )}
       </div>
     </ArticleHero>
     <div class="page-gutter py-6">
       <div class="mx-auto flex w-full max-w-[66rem] flex-col gap-10">
-        {(['title', 'standfirst'] as const).map((key) => byField.has(key) && (
-          <ReviewNote alerts={byField.get(key)!} where={key === 'title' ? 'headline' : 'summary'} />
-        ))}
-        <ArticleBody body={article.body} images={inline.map((image) => image.url)} sections={selected.sections} isSuggested={selected.isSuggested} subjectName={subjectName ?? article.title} artworkUrl={art ?? subject?.coverUrl} review={{ doubts: marks, alerts: byField }} />
+        {(['title', 'standfirst'] as const).map(
+          (key) =>
+            byField.has(key) && (
+              <ReviewNote
+                alerts={byField.get(key)!}
+                where={key === 'title' ? 'headline' : 'summary'}
+              />
+            )
+        )}
+        <ArticleBody
+          body={article.body}
+          images={inline.map((image) => image.url)}
+          sections={selected.sections}
+          isSuggested={selected.isSuggested}
+          subjectName={subjectName ?? article.title}
+          artworkUrl={art ?? subject?.coverUrl}
+          review={{ doubts: marks, alerts: byField }}
+        />
         <div class="flex max-w-[40rem] flex-col gap-3">
           <div data-entry-slot>
-            {subject
-              ? <ArticleCard subject={subject} />
-              : <p class="border-border-strong rounded-editorial text-on-surface-muted border border-dashed p-4 text-sm">{t('No catalog card. Readers get one once an entry is linked.')}</p>}
+            {subject ? (
+              <ArticleCard subject={subject} />
+            ) : (
+              <p class="border-border-strong rounded-editorial text-on-surface-muted border border-dashed p-4 text-sm">
+                {t('No catalog card. Readers get one once an entry is linked.')}
+              </p>
+            )}
           </div>
-          <button type="button" popovertarget="review-entry" class="button-secondary min-h-11 self-start">{subject ? t('Change entry') : t('Choose entry')}</button>
+          <button
+            type="button"
+            popovertarget="review-entry"
+            class="button-secondary min-h-11 self-start"
+          >
+            {subject ? t('Change entry') : t('Choose entry')}
+          </button>
         </div>
         <div class="flex max-w-[40rem] flex-col gap-10">
           {bodyNotes(article.body).map((note) => (

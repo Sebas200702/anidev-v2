@@ -22,10 +22,24 @@ import type { ScoreCornerProps } from './types'
 import { localizeNumber } from '@shared/i18n/format/number'
 
 const t = translator(Astro.locals.locale)
-const { score, size = 'lg', shape = 'corner', class: className, ...rest } = Astro.props as ScoreCornerProps
+const {
+  score,
+  size = 'lg',
+  shape = 'corner',
+  class: className,
+  ...rest
+} = Astro.props as ScoreCornerProps
 ---
 
-<span {...rest} data-card-part="score" data-size={size} class:list={[shape === 'chip' ? 'card-chip card-chip-end' : 'score-corner', className ?? 'inline-flex']}>
+<span
+  {...rest}
+  data-card-part="score"
+  data-size={size}
+  class:list={[
+    shape === 'chip' ? 'card-chip card-chip-end' : 'score-corner',
+    className ?? 'inline-flex',
+  ]}
+>
   <Icon icon={IconStarFilled} aria-hidden="true" />
   <span class="sr-only">{t('Score')} </span>
   <span data-card-score>{localizeNumber(Astro.locals.locale, score)}</span>

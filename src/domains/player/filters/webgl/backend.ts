@@ -52,7 +52,7 @@ export function createWebGl2Backend(
   const drawer = createPassDrawer(gl)
   const floatTargets = Boolean(
     gl.getExtension('EXT_color_buffer_float') ||
-      gl.getExtension('EXT_color_buffer_half_float')
+    gl.getExtension('EXT_color_buffer_half_float')
   )
   const vao = gl.createVertexArray()
   const inputTexture = makeTexture(gl, 1, 1)

@@ -15,10 +15,10 @@ const NOA = 'party-chat-noa'
 
 describe.skipIf(!enabled)('party chat (integration)', () => {
   let pool: PgPool
-  let rooms: typeof import('@party/services/room')['partyRoomService']
-  let people: typeof import('@party/services/member')['partyMemberService']
-  let chat: typeof import('@party/services/chat')['partyChatService']
-  let log: typeof import('@party/cache/chat-log')['chatLogStore']
+  let rooms: (typeof import('@party/services/room'))['partyRoomService']
+  let people: (typeof import('@party/services/member'))['partyMemberService']
+  let chat: (typeof import('@party/services/chat'))['partyChatService']
+  let log: (typeof import('@party/cache/chat-log'))['chatLogStore']
 
   beforeAll(async () => {
     await import('dotenv/config')

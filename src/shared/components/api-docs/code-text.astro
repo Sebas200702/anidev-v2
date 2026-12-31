@@ -14,4 +14,10 @@ interface Props {
 const { text } = Astro.props as Props
 ---
 
-{parseInline(text).map((token) => token.kind === 'code' ? <code class="font-label">{token.value}</code> : token.value)}
+{parseInline(text).map((token) =>
+  token.kind === 'code' ? (
+    <code class="font-label">{token.value}</code>
+  ) : (
+    token.value
+  )
+)}

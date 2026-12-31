@@ -16,8 +16,8 @@ const OWNER = 'party-rev-owner'
 
 describe.skipIf(!enabled)('party room revision (integration)', () => {
   let pool: PgPool
-  let roomRepository: typeof import('@party/repositories/room')['roomRepository']
-  let revision: typeof import('@party/repositories/room')['roomRevisionRepository']
+  let roomRepository: (typeof import('@party/repositories/room'))['roomRepository']
+  let revision: (typeof import('@party/repositories/room'))['roomRevisionRepository']
 
   const newRoom = async () => {
     const room = await roomRepository.create({
@@ -38,9 +38,8 @@ describe.skipIf(!enabled)('party room revision (integration)', () => {
        VALUES ($1,'Rev','party-rev-owner@example.test') ON CONFLICT (id) DO NOTHING`,
       [OWNER]
     )
-    ;({ roomRepository, roomRevisionRepository: revision } = await import(
-      '@party/repositories/room'
-    ))
+    ;({ roomRepository, roomRevisionRepository: revision } =
+      await import('@party/repositories/room'))
   })
 
   // Rooms are capped per owner: free the slots between tests.

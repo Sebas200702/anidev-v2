@@ -9,6 +9,11 @@
       "groupName": "non-major dependencies"
     },
     {
+      "description": "Bun moves in one PR: .bun-version, packageManager and Docker images",
+      "matchPackageNames": ["bun", "oven/bun", "mirror.gcr.io/oven/bun", "Bun"],
+      "groupName": "bun"
+    },
+    {
       "description": "Sensitive upgrades need manual review (runtime switches, auth, ORM)",
       "matchPackageNames": [
         "better-auth",
