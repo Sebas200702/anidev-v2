@@ -17,8 +17,8 @@ const PLAIN = new Set(
 const NUMBER = new RegExp(
   [
     String.raw`\d|^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|`,
-    String.raw`twelve|first|second|third|fourth|fifth|sixth|seventh|eighth|`,
-    String.raw`ninth|tenth)$`,
+    'twelve|first|second|third|fourth|fifth|sixth|seventh|eighth|',
+    'ninth|tenth)$',
   ].join(''),
   'i'
 )

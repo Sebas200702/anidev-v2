@@ -36,9 +36,9 @@ export const cutsBetween = (
 export const cutNote = (ledger?: Pick<Ledger, 'cuts'>): Doubt[] => {
   const cuts = ledger?.cuts() ?? []
   if (!cuts.length) return []
-  const told = cuts.map(
-    ({ reason, text }) =>
-      `${text ? `“${text}”` : 'A sentence'} ${WHY[reason] ?? reason}`
-  )
+  const told = cuts.map(({ reason, text }) => {
+    const what = text ? `“${text}”` : 'A sentence'
+    return `${what} ${WHY[reason] ?? reason}`
+  })
   return [{ code: 'cut', detail: `Removed: ${told.join('; ')}` }]
 }

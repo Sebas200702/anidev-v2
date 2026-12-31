@@ -12,7 +12,7 @@ const ADVERB =
 const PERIOD = new RegExp(
   [
     String.raw`,? ?\b(?:(?:earlier|later|in|during) )?(?:this|next|`,
-    String.raw`last) (?:week(?:end)?|month|year|season|spring|summer|fall|`,
+    'last) (?:week(?:end)?|month|year|season|spring|summer|fall|',
     String.raw`autumn|winter)\b(?=[.,;!?]|$)`,
   ].join(''),
   'gi'
@@ -22,7 +22,7 @@ const NOW = /\bnow (?=(?:airing|streaming|continu\w*|available|playing)\b)/gi
 const BROKEN = new RegExp(
   [
     String.raw`\b(?:coming|as|of|since|until|by|for|in|on|from|to|than|the|an?|`,
-    String.raw`is|are|was|were|and|or|will|opens?|airs?|starts?|begins?|`,
+    'is|are|was|were|and|or|will|opens?|airs?|starts?|begins?|',
     String.raw`returns?|arrives?)\s*[.,;!?]`,
   ].join(''),
   'i'

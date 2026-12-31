@@ -11,7 +11,7 @@ const NEVER = new RegExp(
   [
     String.raw`\b(?:recently|soon|currently|today|tonight|yesterday|tomorrow|`,
     String.raw`right now|now (?:airing|streaming|continu\w*|available|playing)|`,
-    String.raw`(?:this|next|last) (?:week(?:end)?|season|spring|summer|fall|`,
+    '(?:this|next|last) (?:week(?:end)?|season|spring|summer|fall|',
     String.raw`autumn|winter)|last (?:month|year))\b`,
   ].join(''),
   'i'

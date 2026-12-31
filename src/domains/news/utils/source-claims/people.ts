@@ -18,7 +18,7 @@ import { wordsOf } from './words'
 const NEGATION = new RegExp(
   [
     String.raw`\b(?:not(?! only)|never|cannot|nor|neither|none|nobody|nothing|`,
-    String.raw`without|no|former(?:ly)?|ex|unable|refus(?:es?|ed|ing|al)|`,
+    'without|no|former(?:ly)?|ex|unable|refus(?:es?|ed|ing|al)|',
     String.raw`declin(?:es?|ed|ing))\b|n['’]t\b`,
   ].join(''),
   'giu'
@@ -64,7 +64,7 @@ export const readPeople = (
   const isDenied = (text: string, own: string[]) => {
     const said = without(text, titles).replace(NO_NEGATION, ' ')
     const words = new Set(own.flatMap(wordsOf))
-    return (said.match(NEGATION) ?? []).some(
+    return Array.from(said.matchAll(NEGATION), ([no]) => no).some(
       (word) => !wordsOf(word).every((part) => words.has(part))
     )
   }

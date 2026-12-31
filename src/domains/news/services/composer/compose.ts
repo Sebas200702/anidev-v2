@@ -43,6 +43,10 @@ const draftOf = async (
     ? writeDraft(built, sources, isAnswered)
     : { draft: templateDraft(built), quotaExhausted: false }
 
+/** Why an article could not be saved. */
+const lostTo = (previous: ExistingArticle | null) =>
+  previous ? 'changed' : 'exists'
+
 export const compose = async (
   linked: LinkedStory,
   previous: ExistingArticle | null,
@@ -85,8 +89,7 @@ export const compose = async (
   sources?.ledger?.log(story.id)
   ready.options = { ...ready.options, notes }
   const saved = await save(story.id, previous, ready, mode)
-  const lost = previous ? 'changed' : 'exists'
-  if (!saved) return skip(story.id, lost, quotaExhausted)
+  if (!saved) return skip(story.id, lostTo(previous), quotaExhausted)
   if (saved.isPublished) await newsPublicChange(saved)
   return {
     status: 'stored',

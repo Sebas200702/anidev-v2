@@ -34,10 +34,10 @@ export const isFalse = (reason: UnfitReason): reason is FalseReason =>
 /** It says nothing by itself once the sentence before it is gone. */
 const LEANS = new RegExp(
   [
-    String.raw`^(?:He|She|It|They|His|Her|Its|Their|This|That|These|Those|Both|`,
-    String.raw`Another|The (?:film|series|work|show|project|director|author|`,
-    String.raw`creator|artist|actor|actress|singer|composer|writer|studio|`,
-    String.raw`company|publisher|band|group|duo|trio|pair|former|latter|other|`,
+    '^(?:He|She|It|They|His|Her|Its|Their|This|That|These|Those|Both|',
+    'Another|The (?:film|series|work|show|project|director|author|',
+    'creator|artist|actor|actress|singer|composer|writer|studio|',
+    'company|publisher|band|group|duo|trio|pair|former|latter|other|',
     String.raw`same|two|character)s?)\b`,
   ].join(''),
   ''

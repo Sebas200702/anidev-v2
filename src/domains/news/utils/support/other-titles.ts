@@ -30,7 +30,7 @@ export const otherTitles = ({ input }: Told) => {
     .filter((text) => !PREMISE_LINE.test(text))
   return (sentence: string): string[] => [
     ...[...sentence.matchAll(QUOTED)].map(([, name]) => name).filter(isTitled),
-    ...(sentence.match(RUN) ?? []).filter((name) =>
+    ...Array.from(sentence.matchAll(RUN), ([name]) => name).filter((name) =>
       lines.some((line) => holds(line, name))
     ),
   ]

@@ -11,8 +11,8 @@ const STOCK = new RegExp(
   [
     String.raw`\b(?:fans (?:can|will|are|may)|look(?:ing)? forward|stay tuned|`,
     String.raw`highly[- ]anticipated|long[- ]awaited|eagerly await\w*|`,
-    String.raw`promises to|(?:more|further) (?:details|information|news)|`,
-    String.raw`no (?:further|other|additional) details|`,
+    'promises to|(?:more|further) (?:details|information|news)|',
+    'no (?:further|other|additional) details|',
     String.raw`accompanying information)\b`,
   ].join(''),
   'i'

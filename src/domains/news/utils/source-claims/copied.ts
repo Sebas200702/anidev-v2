@@ -40,7 +40,7 @@ const fixedIn = (text: string) => {
   const words = text.split(/\s+/)
   const isTitleCase =
     words.filter((word) => CAPITAL.test(word)).length > words.length * 0.6
-  return isTitleCase ? [] : (text.match(FIXED) ?? [])
+  return isTitleCase ? [] : Array.from(text.matchAll(FIXED), ([name]) => name)
 }
 
 /** Each name becomes one word, so a long title is no copied sentence. */

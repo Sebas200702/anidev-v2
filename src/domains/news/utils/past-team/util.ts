@@ -10,8 +10,8 @@ import type { NewsEvent } from '@news/utils/story-input'
 const PAST = new RegExp(
   [
     String.raw`\b(?:took over|retained their roles?|returned to animate|`,
-    String.raw`(?:animated|directed) the (?:first|second|third|fourth|`,
-    String.raw`previous) season|(?:first|second|third|fourth|`,
+    '(?:animated|directed) the (?:first|second|third|fourth|',
+    'previous) season|(?:first|second|third|fourth|',
     String.raw`previous)[- ]season director|season \d director|anime by studio|`,
     String.raw`director of episodes)\b`,
   ].join(''),

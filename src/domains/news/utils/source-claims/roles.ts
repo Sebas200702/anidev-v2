@@ -15,7 +15,7 @@ export const ROLES: [RegExp, RegExp][] = [
     new RegExp(
       [
         String.raw`\b(writ(e|es|er|ers|ing|ten)|(script|screen)writers?|wrote|`,
-        String.raw`composition|screenplay|scripts?|authors?|creators?|(manga|`,
+        'composition|screenplay|scripts?|authors?|creators?|(manga|',
         String.raw`novels?) by)\b`,
       ].join(''),
       'i'

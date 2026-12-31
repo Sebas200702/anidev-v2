@@ -15,7 +15,7 @@ const YEAR = /\b(?:19|20)\d\d\b/
 const PERSONAL = new RegExp(
   [
     String.raw`\b(?:he|she|his|her|him|they|their|director|writer|author|`,
-    String.raw`creator|composer|singer|artist|actor|actress|cast|staff|member|`,
+    'creator|composer|singer|artist|actor|actress|cast|staff|member|',
     String.raw`producer|designer|editor|mangaka|health)\b`,
   ].join(''),
   'i'

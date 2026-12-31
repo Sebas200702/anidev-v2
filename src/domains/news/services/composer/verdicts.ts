@@ -67,6 +67,12 @@ const isBorne = (quote: string, answer: Answer, isHeldBy: Open['isHeldBy']) =>
   !!answer.alsoIn &&
   isHeldBy(quote, answer.alsoIn)
 
+const claimOf = (quote: string, missing: string) => ({
+  kind: 'claim' as const,
+  quote,
+  reason: missing ? `Not found: “${missing}”` : 'Not found in the sources',
+})
+
 /** What code knows by itself needs no reader to be told. */
 const unread = (
   sentences: Open['sentences'],
@@ -78,6 +84,18 @@ const unread = (
     .map(([quote, fault]) => ({ quote, ...(fault && { kind: fault }) }))
   return { reading: { status }, unsupported, checkFlags, found: new Set() }
 }
+
+/** @returns The flags, without those on a word the reader found */
+const stillOpen = (
+  draft: NewsDraft,
+  sentences: Open['sentences'],
+  found: ReadonlySet<string>
+) =>
+  draft.checkFlags.filter((flag) => {
+    const pieces = SETTLED.has(flag.kind) ? under(draft, flag) : []
+    const isOpen = (piece: string) => sentences.has(piece) && !found.has(piece)
+    return !pieces.length || pieces.some(isOpen)
+  })
 
 export const verdictsOf = (
   draft: NewsDraft,
@@ -106,14 +124,7 @@ export const verdictsOf = (
     const isMisread =
       !!answer && !fault && !!hasNumber?.(answer.missing, answer.places)
     if (answer?.verdict === 'not supported' && !isMisread) {
-      const { missing } = answer
-      findings.push({
-        kind: 'claim',
-        quote,
-        reason: missing
-          ? `Not found: “${missing}”`
-          : 'Not found in the sources',
-      })
+      findings.push(claimOf(quote, answer.missing))
       continue
     }
     if (!answer || !isBorne(quote, answer, isHeldBy)) {
@@ -131,12 +142,7 @@ export const verdictsOf = (
   return {
     reading: { status: 'read', findings },
     unsupported,
-    checkFlags: checkFlags.filter((flag) => {
-      const pieces = SETTLED.has(flag.kind) ? under(draft, flag) : []
-      const isOpen = (piece: string) =>
-        sentences.has(piece) && !found.has(piece)
-      return !pieces.length || pieces.some(isOpen)
-    }),
+    checkFlags: stillOpen(draft, sentences, found),
     found,
   }
 }

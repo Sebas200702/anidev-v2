@@ -9,9 +9,9 @@ export const OWN_MATERIAL =
 const MATERIAL = new RegExp(
   [
     String.raw`\b(?:(?:background|our) catalog(?:ue)?\b|`,
-    String.raw`catalog(?:ue)? (?:information|lines?|data)|`,
-    String.raw`background (?:information|lines?)|source (?:pages?|`,
-    String.raw`material provided)|as (?:noted|listed|`,
+    'catalog(?:ue)? (?:information|lines?|data)|',
+    'background (?:information|lines?)|source (?:pages?|',
+    'material provided)|as (?:noted|listed|',
     String.raw`stated) in (?:the )?(?:background|pages?|sources?)\b)`,
   ].join(''),
   'i'

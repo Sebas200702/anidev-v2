@@ -7,7 +7,7 @@
 export const POINTED = new RegExp(
   [
     String.raw`\b(?:the|this|its) (?:[\w-]+ )?(?:director|author|creator|`,
-    String.raw`writer|mangaka|composer|singer|artist|actor|actress|producer|`,
+    'writer|mangaka|composer|singer|artist|actor|actress|producer|',
     String.raw`designer|veteran|duo|pair)\b|^(?:both|they)\b`,
   ].join(''),
   'i'
@@ -18,7 +18,7 @@ export const FRAME = new RegExp(
   [
     String.raw`^\W*(?:(?:set in|in) [^,]+, )?(?:the |this |its |`,
     String.raw`new )*(?:[\w-]+ )?(?:story|plot|series|anime|manga|show|film|`,
-    String.raw`movie|tale|premise) (?:follows|tells|centers|centres|revolves|`,
+    'movie|tale|premise) (?:follows|tells|centers|centres|revolves|',
     String.raw`depicts|is about|is set|begins|opens|unfolds|focuses)\b`,
   ].join(''),
   'i'

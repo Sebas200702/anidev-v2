@@ -41,6 +41,16 @@ const numberIn =
     return lost.length > 0 && isNumber && lost.every((w) => given.has(w))
   }
 
+/** What is grave or denied has to be seen, wherever it stands. */
+const addFlagged = (
+  sentences: Open['sentences'],
+  flagged: readonly string[]
+) => {
+  for (const sentence of flagged) {
+    if (!sentences.has(sentence)) sentences.set(sentence, 'grave')
+  }
+}
+
 /** @param flagged - Sentences the rules about people and events doubt */
 export const openIn = (
   draft: NewsDraft,
@@ -77,10 +87,7 @@ export const openIn = (
       isDated ? 'time' : faultOf(sentence, isTitle || isHeading)
     )
   }
-  // What is grave or denied has to be seen, wherever it stands.
-  for (const sentence of flagged) {
-    if (!sentences.has(sentence)) sentences.set(sentence, 'grave')
-  }
+  addFlagged(sentences, flagged)
   return {
     sentences,
     isHeldBy: (sentence, ids) =>

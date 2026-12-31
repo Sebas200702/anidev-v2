@@ -17,8 +17,8 @@ const ZONE = /^(?:JST|EDT|PDT|EST|PST|GMT)\b/
 const INITIAL = /(?:^|\s)\p{Lu}\.$/u
 const OPENS = new RegExp(
   [
-    String.raw`^(?:The|A|An|It|Its|This|These|That|Their|They|He|She|His|Her|`,
-    String.raw`In|On|At|As|For|From|With|After|Before|Both|Two|Three|And|But) `,
+    '^(?:The|A|An|It|Its|This|These|That|Their|They|He|She|His|Her|',
+    'In|On|At|As|For|From|With|After|Before|Both|Two|Three|And|But) ',
   ].join(''),
   ''
 )

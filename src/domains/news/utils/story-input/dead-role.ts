@@ -9,8 +9,8 @@ import type { ReportedFacts, StoryMaterial } from './types'
 const JOB = new RegExp(
   [
     String.raw`\b((?:(?:horror|manga|anime|voice|film|music|character|sound|`,
-    String.raw`art|game) )*(?:creator|artist|director|author|actor|actress|`,
-    String.raw`composer|producer|animator|writer|designer|illustrator|`,
+    'art|game) )*(?:creator|artist|director|author|actor|actress|',
+    'composer|producer|animator|writer|designer|illustrator|',
     String.raw`singer)) (.+?) (?:dies|has died|passes away|passed away)\b`,
   ].join(''),
   'i'

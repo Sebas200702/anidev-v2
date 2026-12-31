@@ -11,7 +11,7 @@ const NAMES = /\p{Lu}[\p{L}\p{M}'’-]+(?: \p{Lu}[\p{L}\p{M}'’-]+){1,3}/gu
 const ROLE = new RegExp(
   [
     String.raw`\b(?:voices|voicing|voice of|is the|new|plays?|playing|`,
-    String.raw`reprises?|returns?|returning|joins?|will|directs|directing|`,
+    'reprises?|returns?|returning|joins?|will|directs|directing|',
     String.raw`performs|sings|provides?|takes over|stars?)\b`,
   ].join(''),
   'i'

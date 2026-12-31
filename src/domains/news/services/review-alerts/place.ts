@@ -17,10 +17,9 @@ export interface Place {
 const asWords = (quote: string) => {
   const text = quote.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
   const [start, end] = [/^[\p{L}\p{N}]/u, /[\p{L}\p{N}]$/u]
-  return new RegExp(
-    `${start.test(quote) ? String.raw`(?<![\p{L}\p{N}])` : ''}${text}${end.test(quote) ? String.raw`(?![\p{L}\p{N}])` : ''}`,
-    'iu'
-  )
+  const before = start.test(quote) ? String.raw`(?<![\p{L}\p{N}])` : ''
+  const after = end.test(quote) ? String.raw`(?![\p{L}\p{N}])` : ''
+  return new RegExp(before + text + after, 'iu')
 }
 
 const find = ({ key, text }: Field, pattern: RegExp): Place | null => {
