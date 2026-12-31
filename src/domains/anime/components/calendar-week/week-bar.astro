@@ -34,7 +34,10 @@ const weekHref = (days: number) =>
   calendarHref({ week: addDays(monday, days), kind })
 ---
 
-<div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+<div
+  data-scroll-keep
+  class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4"
+>
   <nav
     aria-label={t('Kind')}
     class="w-full border-b border-neutral-800 md:w-110"

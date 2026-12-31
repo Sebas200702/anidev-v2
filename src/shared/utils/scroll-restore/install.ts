@@ -8,14 +8,15 @@
  * its position is saved on `astro:before-swap` under the entry being left, and
  * restored on `astro:after-swap` (before paint, so no flicker): for a
  * `traverse` (Back/Forward) the entry's position, for a tab link the position
- * its page was left at (see `./tabs`). Other navigations, hash links and a tap
- * on the tab already shown start at the top.
+ * its page was left at, for a filter of the page on screen the position it
+ * already had (see `./tabs`). Other navigations, hash links and a tap on the
+ * tab already shown start at the top.
  *
  * @see https://docs.astro.build/en/reference/modules/astro-transitions/
  */
 import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'
 import { entryKey, readScroll, saveScroll, type ScrollStorage } from './store'
-import { isTabLink, jumpTo, tabKey } from './tabs'
+import { isFilterLink, isTabLink, jumpTo, tabKey } from './tabs'
 
 const currentKey = () => entryKey({ state: history.state, url: location })
 
@@ -45,6 +46,7 @@ export const installScrollRestore = (
   storage: ScrollStorage = sessionStorage
 ): void => {
   let pending: 'traverse' | 'tab' | null = null
+  let held: number | null = null
   let wanted: number | null = null
   enterScrollEntry()
 
@@ -55,12 +57,17 @@ export const installScrollRestore = (
     const isReturn = isTabLink(sourceElement) && !to.hash && tabKey(to) !== tab
     if (navigationType === 'traverse') pending = 'traverse'
     else pending = isReturn ? 'tab' : null
+    held =
+      navigationType !== 'traverse' && isFilterLink(to, sourceElement)
+        ? (getScroller()?.scrollTop ?? null)
+        : null
   })
 
   document.addEventListener('astro:after-swap', () => {
     // The history entry is already the destination's here.
     enterScrollEntry()
-    wanted = pending && readScroll(storage, pending === 'tab' ? tab : key)
+    wanted =
+      held ?? (pending && readScroll(storage, pending === 'tab' ? tab : key))
     if (wanted !== null) jumpTo(wanted)
   })
 

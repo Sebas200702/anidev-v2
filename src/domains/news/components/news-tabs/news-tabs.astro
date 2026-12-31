@@ -38,7 +38,11 @@ const ICONS = {
 }
 ---
 
-<nav aria-label={t('News sections')} class="border-border border-b">
+<nav
+  data-scroll-keep
+  aria-label={t('News sections')}
+  class="border-border border-b"
+>
   <ul class="no-scrollbar -mb-px flex gap-1 overflow-x-auto">
     {NEWS_TABS.map((tab) => (
       <li class="flex-none">

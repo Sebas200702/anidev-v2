@@ -77,7 +77,11 @@ const catalog = catalogDictionary(Astro.locals.locale)
 >
   <div data-cast class="@container flex flex-col gap-5">
     {cast && languages.length > 1 && (
-      <nav aria-label={t('Voice language')} class="flex flex-wrap gap-2">
+      <nav
+        data-scroll-keep
+        aria-label={t('Voice language')}
+        class="flex flex-wrap gap-2"
+      >
         {languages.map(({ id, label, count }) => (
           <a
             href={buildCastHref(cast.page, id)}
