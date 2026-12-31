@@ -53,7 +53,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  workers: isCI ? 2 : undefined,
+  // Measured on the 4-vCPU runner: 6 is the fastest, 8 starts failing tests.
+  workers: isCI ? 6 : undefined,
   reporter: isCI
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],

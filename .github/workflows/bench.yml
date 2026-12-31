@@ -17,16 +17,56 @@ permissions:
   contents: read
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Lint + format (bun lint, bun fmt) + conventions
+        run: bun run check
+
+      - name: Typecheck (Astro)
+        run: bun run check:types
+
+      # `test:coverage` runs the whole `bun test` suite, so a separate `test` step
+      # would execute every spec twice.
+      - name: Test + coverage (bun test)
+        run: bun run test:coverage
+
+      - name: Build
+        run: bun run build
+
+      - name: Client budget
+        run: bun scripts/client-budget.mjs
+
+      - name: Audit (high+, allowlisted)
+        run: bun run audit
+
   e2e:
     name: e2e w=${{ matrix.workers }} s=${{ matrix.shard }} r=${{ matrix.rep }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { workers: 4, shard: '1/1', rep: 1 }
-          - { workers: 4, shard: '1/1', rep: 2 }
-          - { workers: 4, shard: '1/1', rep: 3 }
-          - { workers: 4, shard: '1/1', rep: 4 }
+          - { workers: 6, shard: '1/1', rep: 1 }
+          - { workers: 6, shard: '1/1', rep: 2 }
+          - { workers: 6, shard: '1/1', rep: 3 }
+          - { workers: 6, shard: '1/1', rep: 4 }
+          - { workers: 6, shard: '1/1', rep: 5 }
+          - { workers: 6, shard: '1/1', rep: 6 }
+          - { workers: 6, shard: '1/1', rep: 7 }
+          - { workers: 6, shard: '1/1', rep: 8 }
     # Blocking end-to-end gate: boots the real Bun self-host artifact against a
     # real Postgres + Dragonfly stack and asserts over HTTP + a browser. Runs in
     # parallel with `gate`; both must pass to merge.
@@ -99,7 +139,7 @@ jobs:
         run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Install Playwright browser (chromium)
-        run: bunx playwright install --with-deps --only-shell chromium
+        run: bun run test:e2e:install
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
@@ -188,4 +228,4 @@ jobs:
         run: bun run test:integration
 
       - name: Run E2E (Playwright)
-        run: bun run test:e2e --workers=${{ matrix.workers }} --shard=${{ matrix.shard }} --reporter=list
+        run: bun run test:e2e --reporter=list,github

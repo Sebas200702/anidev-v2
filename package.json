@@ -33,7 +33,7 @@
     "scene:eval": "bun scripts/scene-index/eval.ts",
     "test": "bun test --parallel --timeout 30000 ./src ./server ./scripts",
     "perf:bench": "bun scripts/perf/lighthouse-bench.ts",
-    "test:coverage": "bun test --parallel --timeout 30000 ./src ./server ./scripts --coverage && bun scripts/test/coverage-gate.ts",
+    "test:coverage": "bun test --parallel=6 --timeout 30000 ./src ./server ./scripts --coverage && bun scripts/test/coverage-gate.ts",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:e2e:ui": "playwright test --ui",
