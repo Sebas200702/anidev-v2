@@ -3,6 +3,14 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.95.2](https://github.com/Sebas200702/anidev-v2/compare/v0.95.1...v0.95.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **types:** declare the vitest module so a clean install type checks ([df8f11c](https://github.com/Sebas200702/anidev-v2/commit/df8f11c8dbf5d64b84fa61fb8ef6550246a243d9))
+
+
 ## [0.95.1](https://github.com/Sebas200702/anidev-v2/compare/v0.95.0...v0.95.1) (2026-12-30)
 
 ### Bug Fixes

@@ -38,5 +38,6 @@ export const readContent = (form: HTMLElement) => ({
   entry: entryOf(checked(form, 'entry')[0]),
   opening: Number(checked(form, 'opening')[0]) || null,
   inline: checked(form, 'inline').map(Number),
+  removed: checked(form, 'remove-section').map(Number),
   version: form.dataset.version ?? '',
 })

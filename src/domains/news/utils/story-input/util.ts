@@ -9,9 +9,11 @@ import { isAnimeNews } from './about-text'
 import { withinBudget } from './budget'
 import { contextDates, contextLines } from './context'
 import { contextConflicts } from './context-conflicts'
+import { deadRoleOf } from './dead-role'
 import { againstCatalog } from './held'
 import { mainClaim, newsValues } from './main-claim'
 import { mergeFacts } from './merge'
+import { unsaid } from './repeated'
 import { reportedFacts } from './sentences'
 import type {
   Claim,
@@ -65,6 +67,10 @@ const pastOf = (facts: ReportedFacts): DatedFact[] => {
   ]
 }
 
+/** The catalog lines of an article written from its pages. */
+export const readCatalog = (material: StoryMaterial): StoryInput['input'] =>
+  buildStoryInput(material, mergeFacts(material.signals)).input
+
 /**
  * @param read - The verified claims of the source pages, instead of the facts
  *   the scraper labelled. Quoted from a page, the main claim is confirmed.
@@ -87,11 +93,11 @@ export const buildStoryInput = (
   const trailer = facts.claims.find(
     (claim) => claim.kind === 'trailer' && claim.novelty === 'new'
   )
+  // No source sentence goes to a model, the headline included.
+  const news = main.isFound ? reportedFacts(facts, newsValues(facts)) : []
   const written = withinBudget(
-    // No source sentence goes to a model, the headline included.
-    main.isFound ? reportedFacts(facts, newsValues(facts)) : [],
-    // Read on its pages, an article tells only what stands there.
-    context && !read ? contextLines(context, facts) : []
+    news,
+    context ? unsaid(contextLines(context, facts, !!read), news) : []
   )
   return {
     ...facts,
@@ -112,6 +118,7 @@ export const buildStoryInput = (
     ].slice(0, 10),
     subject: (entry && nameOf(entry)) ?? facts.work ?? facts.titles[0] ?? null,
     hasMainAnime: entry?.isMain === true && entry.type === 'anime',
+    deadRole: deadRoleOf(material.signals, facts),
     input: {
       storyType: material.type,
       language: NEWS_LANGUAGE,

@@ -25,6 +25,11 @@ export const zai: ProviderDefinition = {
       structuredOutput: 'prompt',
       // Live trial: 1,496 on a short article.
       reasoningTokens: 2048,
+      // https://docs.z.ai/api-reference/llm/chat-completion
+      direct: {
+        thinking: { type: 'disabled' },
+        response_format: { type: 'json_object' },
+      },
     },
   ],
 }

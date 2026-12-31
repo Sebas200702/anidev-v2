@@ -5,5 +5,7 @@
  */
 export * from './material'
 export * from './pending'
+export * from './recheck-due'
 export * from './service'
 export type * from './types'
+export { checkStoredText } from './check-stored'

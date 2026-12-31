@@ -11,6 +11,12 @@ import { gives, isOfHeadline, verifyClaim } from './verify'
 const isNews = ({ novelty, kind }: QuotedClaim) =>
   novelty === 'new' && EVENT_OF[kind] !== undefined
 
+const MORE = /\b(?:more|new|additional)\b/i
+const isMorePeople = (text: string, claim: QuotedClaim) =>
+  ['cast', 'staff'].includes(claim.kind) &&
+  MORE.test(text) &&
+  isOfHeadline(text, claim)
+
 /** The main claim, or else a new one that some headline gives itself. */
 export const leadOf = (
   { main, claims }: Reading,
@@ -26,8 +32,9 @@ export const leadOf = (
     .filter(({ novelty }) => novelty === 'new')
     .flatMap((claim) => verifyClaim(claim, pages) ?? [])
     .filter(isNews)
-  const told = others.find((claim) =>
-    headlines.some((text) => gives(text, claim))
-  )
+  const told =
+    others.find((claim) => headlines.some((text) => gives(text, claim))) ??
+    // `Unveils More Staff` names nobody of the list it announces.
+    others.find((claim) => headlines.some((text) => isMorePeople(text, claim)))
   return { lead: told ?? others[0], isMainRead: told !== undefined }
 }

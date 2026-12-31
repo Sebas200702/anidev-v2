@@ -4,7 +4,7 @@
  * @module domains/news/utils/news-doubts/util
  */
 import type { NewsStoryType } from '@news/types'
-import { deceasedNote } from '@news/utils/deceased'
+import { deceasedNote, isDeceased } from '@news/utils/deceased'
 import { publishBlocker } from '@news/utils/publish-rules'
 import { holdsContact } from './contact'
 import type { Doubt, DoubtCode, GateInput } from './types'
@@ -13,7 +13,7 @@ import { unconfirmed } from './unconfirmed'
 export const DAILY_AUTO_LIMIT = 10
 
 /** News about real people, or without a clear form. */
-export const isForPeople = (type: NewsStoryType): boolean =>
+const isForPeople = (type: NewsStoryType): boolean =>
   ['obituary', 'interview', 'industry', 'other'].includes(type)
 
 const flagDoubts = ({ draft }: GateInput): Doubt[] =>
@@ -23,7 +23,8 @@ const flagDoubts = ({ draft }: GateInput): Doubt[] =>
     ...(text && { quote: text }),
   }))
 
-const readingDoubts = ({ draft, type, reading }: GateInput): Doubt[] => {
+/** Read or not, whoever reviews it is told. */
+const readingDoubts = ({ draft, reading }: GateInput): Doubt[] => {
   if (reading.status === 'read') {
     return reading.findings.map(({ kind, quote, reason }) => ({
       code: 'reading',
@@ -32,8 +33,8 @@ const readingDoubts = ({ draft, type, reading }: GateInput): Doubt[] => {
       detail: reason,
     }))
   }
-  const isDue = draft.composedBy === 'model' && !isForPeople(type)
-  return isDue && reading.status === 'failed' ? [{ code: 'no-reading' }] : []
+  const isDue = draft.composedBy === 'model'
+  return isDue ? [{ code: 'no-reading' }] : []
 }
 
 const textsOf = ({ draft }: GateInput): string[] => [
@@ -51,13 +52,47 @@ const bodyFirst = (input: GateInput) => {
   return [...rest, title]
 }
 
-export const deceasedDoubts = (names: string[] = []): Doubt[] =>
-  names.length > 0 ? [{ code: 'deceased', detail: deceasedNote(names) }] : []
+/**
+ * @param texts - Of the article: where it calls every one of them dead itself,
+ *   the note is information and no alarm
+ */
+export const deceasedDoubts = (
+  names: string[] = [],
+  texts: string[] = []
+): Doubt[] => {
+  if (names.length === 0) return []
+  const isTold = names.every((name) => isDeceased(name, texts))
+  return [
+    {
+      code: 'deceased',
+      ...(isTold && { kind: 'told' }),
+      detail: deceasedNote(names),
+    },
+  ]
+}
+
+const namedDead = ({ deceased = [], isUnattended, ...input }: GateInput) => {
+  const text = textsOf(input as GateInput).join(' ')
+  return deceased.filter(
+    (name) =>
+      !isUnattended || name.split(' ').some((part) => text.includes(part))
+  )
+}
 
 const noEntry = ({ unclearEntry }: GateInput): Doubt => ({
   code: 'no-entry',
   ...(unclearEntry && { detail: unclearEntry }),
 })
+
+/** Why the system never publishes a story of this kind, told once. */
+const typeDoubts = ({ type, events = [], grave }: GateInput): Doubt[] => {
+  if (type === 'obituary' || events.includes('death')) {
+    return [{ code: 'type', kind: 'death' }]
+  }
+  if (grave) return [{ code: 'type', ...grave }]
+  const isHeld = isForPeople(type) || events.includes('business')
+  return isHeld ? [{ code: 'type' }] : []
+}
 
 export const newsDoubts = (input: GateInput): Doubt[] => {
   const { draft, language, isAdult } = input
@@ -65,13 +100,9 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const hasOpening = draft.body.some(
     (block) => block.type === 'artwork' && block.place === 'opening'
   )
-  const isPersonal = input.events?.some((event) =>
-    ['business', 'death'].includes(event)
-  )
   const rules: [boolean, DoubtCode][] = [
     [draft.composedBy === 'template', 'template'],
-    [isForPeople(input.type) || isPersonal === true, 'type'],
-    [!hasOpening, 'no-artwork'],
+    [!hasOpening && !input.isUnattended, 'no-artwork'],
     [holdsContact(textsOf(input)), 'contact'],
     [input.isSuspicious === true, 'orders'],
     [!input.isStillShown, 'sources-changed'],
@@ -82,20 +113,20 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const doubts: Doubt[] = [
     ...flagDoubts(input),
     ...readingDoubts(input),
-    ...(input.unsupported ?? []).map((quote) => ({
+    ...(input.unsupported ?? []).map((sentence) => ({
       code: 'unsupported' as const,
-      quote,
+      ...sentence,
     })),
-    ...deceasedDoubts(input.deceased),
-    ...unconfirmed(input.main, bodyFirst(input)),
+    ...deceasedDoubts(namedDead(input), textsOf(input)).filter(
+      ({ kind }) => !input.isUnattended || kind !== 'told'
+    ),
+    ...unconfirmed(input.main, bodyFirst(input), input.isTitleFound),
     ...(blocker ? [{ code: blocker }] : []),
-    ...(input.hasSureMain ? [] : [noEntry(input)]),
+    ...(input.hasSureMain || (input.isUnattended && input.hasNoEntry)
+      ? []
+      : [noEntry(input)]),
+    ...typeDoubts(input),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
   ]
-  // The reading is skipped for drafts held anyway; none publishes unread.
-  const isUnread =
-    input.reading.status === 'skipped' &&
-    draft.composedBy === 'model' &&
-    !isForPeople(input.type)
-  return doubts.length === 0 && isUnread ? [{ code: 'no-reading' }] : doubts
+  return doubts
 }

@@ -68,7 +68,7 @@ const back = tab === 'published' ? '/news/review?tab=published' : '/news/review'
       </div>
     )}
     {selected ? (
-      <ReviewArticle selected={selected} next={next} />
+      <ReviewArticle selected={selected} history={page.history} next={next} />
     ) : (
       <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <PixelScene name="expect" class="w-40" />

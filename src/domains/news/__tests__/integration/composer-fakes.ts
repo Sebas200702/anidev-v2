@@ -4,6 +4,7 @@ export const answer = (headline: string) => ({
   provider: 'fake',
   model: 'writer',
   attempts: 1,
+  requests: 1,
   usage: {} as never,
   latencyMs: 1,
   output: {

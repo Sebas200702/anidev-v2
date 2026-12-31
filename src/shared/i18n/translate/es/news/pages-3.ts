@@ -7,6 +7,7 @@ export const PAGES_3_ES: Record<string, string> = {
   'Opening image': 'Imagen de portada',
   'Between paragraphs, up to two': 'Entre párrafos, hasta dos',
   'No image': 'Sin imagen',
+  'Anime, manga or person': 'Anime, manga o persona',
   'Link a catalog entry': 'Vincular una entrada del catálogo',
   'This story links no catalog entry.':
     'Esta nota no vincula ninguna entrada del catálogo.',

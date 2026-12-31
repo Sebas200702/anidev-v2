@@ -1,0 +1,97 @@
+---
+/**
+ * ArticleSection — what our catalog holds about the entry, set apart from the
+ * words of the news. In review it can be removed; Save takes it out.
+ *
+ * @module domains/news/components/article-body/article-section
+ */
+import { CardRow } from '@components/card-row'
+import Picture from '@components/picture/picture.astro'
+import type { SectionPiece } from './section'
+import SuggestedNote from './suggested-note.astro'
+
+interface Props {
+  section: SectionPiece
+  isRemovable?: boolean
+  isSuggested?: boolean
+}
+
+const {
+  section,
+  isRemovable = false,
+  isSuggested = false,
+} = Astro.props as Props
+---
+
+<section
+  data-catalog-section
+  class="group/section border-border mt-4 flex flex-col gap-3 border-t pt-5"
+>
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+    <div>
+      <p class="kicker">From our catalog</p>
+      <h2 class="font-heading text-22 leading-tight font-bold">
+        {section.title}
+      </h2>
+    </div>
+    {isRemovable && section.from >= 0 && (
+      <label class="text-on-surface-muted flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="remove-section"
+          value={section.from}
+          class="accent-brand-300 focus-visible:outline-focus size-4 focus-visible:outline-2"
+        />
+        Remove from the article
+      </label>
+    )}
+  </div>
+  {isSuggested && <SuggestedNote />}
+  <div class="flex flex-col gap-3 group-has-[:checked]/section:opacity-40">
+    {section.text && (
+      <p class="text-on-surface-muted whitespace-pre-line">{section.text}</p>
+    )}
+    {section.rows && (
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {section.rows.map((row) => (
+          <li class="flex min-w-0 flex-col">
+            <CardRow
+              title={row.name}
+              titleEnglish={row.titleEnglish}
+              titleJapanese={row.titleJapanese}
+              titleHref={row.href}
+              meta={row.meta}
+              thumb={row.thumb}
+            >
+              {row.image && (
+                <span slot="thumb" class="absolute inset-0">
+                  <Picture
+                    imageUrl={row.image}
+                    alt=""
+                    imageStyles="size-full"
+                    imgStyles="size-full object-cover"
+                    sizes="56px"
+                    widths={[160, 320]}
+                    width={48}
+                    height={64}
+                  />
+                </span>
+              )}
+              {row.person && (
+                <span slot="under" class="card-meta max-w-full">
+                  <span class="sr-only">Voiced by </span>
+                  <a
+                    href={row.person.href}
+                    class="hover:text-on-surface focus-visible:outline-focus relative z-1 focus-visible:outline-2"
+                  >
+                    {row.person.name}
+                  </a>
+                </span>
+              )}
+            </CardRow>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>

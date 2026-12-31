@@ -8,6 +8,7 @@ export const STATUS_BY_REASON: Record<ReviewRefusal, number> = {
   stale: 409,
   status: 409,
   'confirm-warnings': 409,
+  'confirm-alerts': 409,
   'confirm-overwrite': 409,
   entry: 422,
   artwork: 422,

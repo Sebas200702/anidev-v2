@@ -8,8 +8,12 @@
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 
-/** Above a story's budget: its readings, their waits and the writer. */
-const TTL_MS = 360_000
+/**
+ * Above the worst case of one story, every model hung to its limit: the pages
+ * 70 s, then the ten requests of an article, a minute each, and as many again
+ * where a step does not count them.
+ */
+const TTL_MS = 1_800_000
 
 /** Longer than a story stays pending for the same facts. */
 const ASKED_TTL_S = 30 * 86_400

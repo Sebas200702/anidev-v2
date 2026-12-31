@@ -4,6 +4,7 @@
  *
  * @module domains/news/components/review-list
  */
+import { ReviewStats } from '@news/components/review-stats'
 import { translator } from '@shared/i18n/translate'
 import ReviewRow from './review-row.astro'
 import type { ReviewPage } from '@news/services/review-pages'
@@ -13,7 +14,7 @@ interface Props {
 }
 
 const t = translator(Astro.locals.locale)
-const { tab, counts, rows, thin, selected } = (Astro.props as Props).page
+const { tab, counts, rows, thin, selected, stats } = (Astro.props as Props).page
 const TABS = [
   ['waiting', 'Waiting', '/news/review'],
   ['published', 'Published::list', '/news/review?tab=published'],
@@ -26,6 +27,7 @@ const TABS = [
     <h1 class="font-heading text-on-surface text-2xl font-bold">
       {t('Review')}
     </h1>
+    <ReviewStats line={stats} />
   </div>
   <nav aria-label={t('Review queue')} class="border-border flex gap-4 border-b">
     {TABS.map(([name, label, href]) => (

@@ -106,7 +106,7 @@ describe('runner', () => {
     expect(result).toMatchObject({
       ok: true,
       provider: 'openrouter',
-      attempts: 3,
+      attempts: 5,
     })
     expect(
       store.get('ai:quota:groq/openai/gpt-oss-120b:tokens:day:2026-12-26')

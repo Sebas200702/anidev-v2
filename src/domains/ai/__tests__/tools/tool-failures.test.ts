@@ -74,8 +74,15 @@ describe('a 400 on a request with tools', () => {
     behaviours.set('groq', httpError(400))
     behaviours.set('cloudflare', httpError(400))
     behaviours.set('openrouter', reply('{"title":"c"}'))
-    expect(await run()).toMatchObject({ provider: 'openrouter', attempts: 3 })
-    expect(calls).toEqual(['groq', 'cloudflare', 'openrouter'])
+    expect(await run()).toMatchObject({ provider: 'openrouter', attempts: 5 })
+    // Cloudflare has three text models.
+    expect(calls).toEqual([
+      'groq',
+      'cloudflare',
+      'cloudflare',
+      'cloudflare',
+      'openrouter',
+    ])
   })
 
   it('stays a refused request without tools', async () => {

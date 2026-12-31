@@ -1,62 +1,71 @@
 ---
 /**
- * ReviewNotice — one quiet line above the article: who published it, and every
- * doubt that has no sentence to sit beside.
+ * ReviewNotice — above the article: who published it, how many things block and
+ * how many are details, and the alerts that have no sentence to sit beside.
  *
  * @module domains/news/components/review-notice
  */
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertTriangle } from '@components/icon/icons'
+import { ReviewNote } from '@news/components/review-note'
 import type { SelectedArticle } from '@news/services/review-pages'
-import type { Doubt } from '@news/utils/news-doubts'
-import { doubtLabel } from '@news/utils/news-doubts/labels'
 
 interface Props {
   selected: SelectedArticle
-  doubts: Doubt[]
 }
 
 const t = translator(Astro.locals.locale)
-const { selected, doubts } = Astro.props as Props
-const { status, warnings } = selected
-const lines = doubts.map((doubt) =>
-  [t(doubtLabel(doubt)), doubt.quote && `“${doubt.quote}”`, doubt.detail]
-    .filter(Boolean)
-    .join(': ')
-)
-if (warnings > 0 && !selected.doubts.some((doubt) => doubt.code === 'flag')) {
-  lines.push(t('{count} checks of the text failed', { count: warnings }))
-}
+const { selected } = Astro.props as Props
+const { status, alerts, hasEntries } = selected
+const { blocking, details, whole, notes } = alerts
 const state = {
   published: t('Published.'),
   discarded: t('Discarded.'),
   draft: '',
 }[status]
-const needsEntry = doubts.some((doubt) => doubt.code === 'no-entry')
+const count = blocking + details
+const summary = [
+  blocking > 0 ? `${blocking} blocking` : 'Nothing serious found',
+  details > 0 && `${details} ${details === 1 ? 'detail' : 'details'} to check`,
+]
+  .filter(Boolean)
+  .join(' · ')
+const needsEntry =
+  hasEntries && selected.doubts.some((doubt) => doubt.code === 'no-entry')
 ---
 
-{(state || lines.length > 0) && (
-  <div class="border-border text-on-surface-muted flex min-h-11 items-start gap-2 border-b px-5 py-2.5 text-sm">
-    {lines.length > 0 && (
-      <Icon
-        icon={IconAlertTriangle}
-        aria-hidden="true"
-        class="text-warning mt-0.5 size-4 flex-none"
-      />
-    )}
-    <p class="min-w-0 wrap-anywhere">
-      {state && <strong class="text-on-surface">{state} </strong>}
-      {lines.join(' · ')}
-    </p>
-    {needsEntry && (
-      <button
-        type="button"
-        popovertarget="review-entry"
-        class="text-editorial-ink focus-visible:outline-focus min-h-6 flex-none cursor-pointer underline focus-visible:outline-2"
-      >
-        {t('Choose entry')}
-      </button>
+{(state || count > 0 || notes.length > 0) && (
+  <div class="border-border text-on-surface-muted flex flex-col gap-2 border-b px-5 py-2.5 text-sm">
+    <div class="flex min-h-6 items-start gap-2">
+      {blocking > 0 && (
+        <Icon
+          icon={IconAlertTriangle}
+          aria-hidden="true"
+          class="text-warning mt-0.5 size-4 flex-none"
+        />
+      )}
+      <p class="min-w-0 flex-1 wrap-anywhere">
+        {state && <strong class="text-on-surface">{state} </strong>}
+        {count > 0 && (
+          <strong class="text-on-surface" data-alert-summary>
+            {summary}.{' '}
+          </strong>
+        )}
+        {notes.join('. ')}
+      </p>
+      {needsEntry && (
+        <button
+          type="button"
+          popovertarget="review-entry"
+          class="text-editorial-ink focus-visible:outline-focus min-h-6 flex-none cursor-pointer underline focus-visible:outline-2"
+        >
+          {t('Choose entry')}
+        </button>
+      )}
+    </div>
+    {whole.length > 0 && (
+      <ReviewNote alerts={whole} scope="the whole article" />
     )}
   </div>
 )}

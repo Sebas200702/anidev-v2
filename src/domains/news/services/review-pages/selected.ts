@@ -5,12 +5,13 @@
  * @module domains/news/services/review-pages/selected
  */
 import { newsReviewRepository } from '@news/repositories/news-review'
-import { newsBodySchema, newsDoubtsSchema } from '@news/schemas'
+import { newsBodySchema } from '@news/schemas'
 import { newsArtworkService } from '@news/services/news-artwork'
-import { selectedLink } from '@news/utils/news-links'
-import { factRows, webUrl } from '@news/utils/review-view'
+import { newsSectionService } from '@news/services/news-sections'
+import { selectedLink, suggestedLink } from '@news/utils/news-links'
+import { webUrl } from '@news/utils/review-view'
 import type { NewsArticle } from '@news/types'
-import { loadCandidates } from './candidates'
+import { loadCandidates, storedAlerts } from '@news/services/review-alerts'
 
 const WIDE = ['banner', 'background', 'screenshot']
 const rank = (type: string) => {
@@ -29,9 +30,16 @@ export const loadSelected = async (id: number) => {
     newsReviewRepository.readSignals(row.storyId),
   ])
   const chosen = selectedLink(links)
-  const [candidates, options] = await Promise.all([
+  // A suggested entry shows too, so the editor sees what confirming it adds.
+  const suggested = suggestedLink(links)
+  const listed = chosen ?? suggested
+  const [candidates, options, sections] = await Promise.all([
     loadCandidates(links),
-    newsArtworkService.options(chosen),
+    newsArtworkService.options(listed),
+    newsSectionService.get(listed, body, {
+      signals: signals.map((signal) => signal.facts),
+      isObituary: row.type === 'obituary',
+    }),
   ])
   // The wide ones first: they are what opens an article well.
   const images = [...options].sort((a, b) => rank(a.type) - rank(b.type))
@@ -43,6 +51,12 @@ export const loadSelected = async (id: number) => {
   const sources = signals.flatMap(({ sourceName, title, url }) => {
     const web = webUrl(url)
     return web ? [{ name: sourceName, title, url: web }] : []
+  })
+  const { doubts, facts, alerts } = storedAlerts({
+    article: row,
+    signals,
+    isChosen: !!chosen,
+    hasEntries: candidates.length > 0,
   })
   const published = row.publishedAt ?? row.createdAt
   const article: NewsArticle = {
@@ -60,9 +74,14 @@ export const loadSelected = async (id: number) => {
     version: row.updatedAt,
     shown,
     warnings: row.checkFlags.length,
-    doubts: newsDoubtsSchema.parse(row.doubts),
-    facts: factRows(signals),
+    doubts,
+    alerts,
+    facts,
+    hasEntries: candidates.length > 0,
     images,
+    sections,
+    isSuggested: !!suggested,
+    artEntry: listed ? `${listed.type}:${listed.id}` : '',
     opening: art.find((image) => image.place === 'opening') ?? null,
     inline: art.filter((image) => image.place === 'inline'),
     candidates,

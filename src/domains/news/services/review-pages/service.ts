@@ -7,11 +7,13 @@
 import { editorIdOf } from '@news/policies/editor'
 import { newsReviewRepository } from '@news/repositories/news-review'
 import { int32IdSchema } from '@shared/schemas/query-schema'
+import { decisionLine, loadHistory } from './history'
 import { loadRow } from './rows'
 import { loadSelected } from './selected'
 import type { ReviewPage, ReviewTab } from './types'
 
-const LISTED = 30
+/** Nothing leaves the queue by itself. */
+const LISTED = 100
 
 type Locals = Pick<App.Locals, 'user'>
 
@@ -26,7 +28,8 @@ export const reviewPageService = {
     locals: Locals,
     { id: raw, tab: asked }: { id?: string; tab?: string | null } = {}
   ): Promise<ReviewPage | null> {
-    if (!editorIdOf(locals)) return null
+    const editorId = editorIdOf(locals)
+    if (!editorId) return null
     const named = raw === undefined ? null : idOf(raw)
     if (raw !== undefined && named === null) return null
     const chosen = named ? await loadSelected(named) : null
@@ -46,15 +49,26 @@ export const reviewPageService = {
       : drafts.map((id) => loadRow(id))
     const loaded = async (items: ReturnType<typeof loadRow>[]) =>
       (await Promise.all(items)).flatMap((row) => row ?? [])
-    const rows = await loaded(listed)
+    // Ready ones first, each group newest first.
+    const rows = (await loaded(listed)).toSorted(
+      (a, b) => a.urgency - b.urgency
+    )
     const thin = isPublic ? [] : await loaded(thinIds.map((id) => loadRow(id)))
     const first = rows[0]?.id
+    const selected = chosen ?? (first ? await loadSelected(first) : null)
+    const shownId = named ?? first
+    const [history, stats] = await Promise.all([
+      selected && shownId ? loadHistory(shownId, editorId) : [],
+      decisionLine(),
+    ])
     return {
       tab,
       counts: { waiting: drafts.length, published: published.length },
       rows,
       thin,
-      selected: chosen ?? (first ? await loadSelected(first) : null),
+      selected,
+      history,
+      stats,
       isChosen: chosen !== null,
     }
   },

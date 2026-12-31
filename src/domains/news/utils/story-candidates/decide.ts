@@ -19,10 +19,18 @@ const bare = (text: string) =>
 
 const titlesOf = ({ title, titles = [] }: Candidate) => [title, ...titles]
 
-const namesOf = ({ work, aliases = [], nativeTitle }: News) =>
-  [work, nativeTitle, ...aliases].flatMap((name) =>
-    name && bare(name) ? [bare(name)] : []
+/** "Kyoto Animation's RuriDragon" names the work behind its owner. */
+const OWNER = /^.{1,60}?(?:['’]s|s['’])\s+(?=\S)/
+
+/** As written, then without a leading possessive. */
+const namesOf = ({ work, aliases = [], nativeTitle }: News) => {
+  const names = [work, nativeTitle, ...aliases].flatMap((name) =>
+    name ? [name] : []
   )
+  return [names, names.map((name) => name.replace(OWNER, ''))].map((tier) =>
+    tier.map(bare).filter(Boolean)
+  )
+}
 
 /** The number or "final" some title of it gives. */
 const seasonIn = (entry: Candidate) =>
@@ -35,7 +43,7 @@ const seasonIn = (entry: Candidate) =>
 export const ofSeason = (pool: Candidate[], news: News): Candidate | null => {
   const { season } = news
   if (!season) return null
-  const names = namesOf(news)
+  const names = namesOf(news).flat()
   const family = pool.filter(
     (entry) =>
       entry.type === 'anime' &&
@@ -59,11 +67,19 @@ export const ofSeason = (pool: Candidate[], news: News): Candidate | null => {
   return isWhole && last ? last : null
 }
 
-/** The only one that has the very name of the work. */
+const squashed = (name: string) => name.replaceAll(' ', '')
+
+/**
+ * The only one that has the very name of the work, whatever its spaces. The
+ * owner is left out of the name only when the whole of it names nobody.
+ */
 export const ofName = (pool: Candidate[], news: News): Candidate | null => {
-  const names = namesOf(news)
-  const same = pool.filter((entry) =>
-    titlesOf(entry).some((title) => names.includes(bare(title)))
-  )
-  return same.length === 1 ? same[0] : null
+  for (const tier of namesOf(news)) {
+    const names = new Set(tier.map(squashed))
+    const same = pool.filter((entry) =>
+      titlesOf(entry).some((title) => names.has(squashed(bare(title))))
+    )
+    if (same.length) return same.length === 1 ? same[0] : null
+  }
+  return null
 }

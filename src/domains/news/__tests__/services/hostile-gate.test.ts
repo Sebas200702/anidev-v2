@@ -1,19 +1,19 @@
 import './gate-mocks'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { HOSTILE, pageOf } from '@news/__tests__/fixtures/hostile-pages'
 import { toSourcePage } from '@news/mappers/source-page'
 import { composeStory } from '@news/services/composer'
 import {
+  authored,
   claim,
   director,
   page,
-  readNewsSources,
+  authorNewsArticle,
   readSourcePages,
   repo,
   reset,
   state,
   supported,
-  write,
 } from './gate-fakes'
 
 beforeEach(reset)
@@ -43,13 +43,14 @@ describe('hostile pages at the gate', () => {
       pages: [read],
       isSuspicious: read.isSuspicious,
     })
-    readNewsSources.mockResolvedValue({
-      main,
-      claims: [main, { ...director, paragraph }, ...obeyed],
-    })
+    const claims = [main, { ...director, paragraph }, ...obeyed]
+    authorNewsArticle.mockResolvedValue(
+      authored(claims, supported.output, [`S1P${paragraph}`])
+    )
     await composeStory(7)
 
-    expect(JSON.stringify(write.mock.calls[0][0])).not.toMatch(/Zed|season 9/)
+    const stored = JSON.stringify(repo.insertDraft.mock.calls[0][1])
+    expect(stored).not.toMatch(/Zed|season 9/)
     expect(repo.insertDraft.mock.calls[0][1].title).toBe(
       supported.output.headline
     )

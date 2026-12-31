@@ -8,6 +8,7 @@ export const PAGES_3_ID: Record<string, string> = {
   'Opening image': 'Gambar pembuka',
   'Between paragraphs, up to two': 'Di antara paragraf, maksimal dua',
   'No image': 'Tanpa gambar',
+  'Anime, manga or person': 'Anime, manga, atau orang',
   'Link a catalog entry': 'Tautkan entri katalog',
   'This story links no catalog entry.':
     'Kabar ini tidak tertaut ke entri katalog mana pun.',

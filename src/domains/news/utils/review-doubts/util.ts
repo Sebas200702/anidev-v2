@@ -1,13 +1,17 @@
 /**
- * Where each stored doubt is shown, and which one names the article in the
- * list. Every doubt lands in exactly one place. Pure.
+ * Which doubt names the article in the list, in a few words. Pure.
  *
  * @module domains/news/utils/review-doubts/util
  */
 import type { NewsStoryType } from '@news/types'
+import {
+  asHeld,
+  isBlocking,
+  isReportedDate,
+  rankOf,
+  type Story,
+} from './severity'
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
-import { doubtLabel } from '@news/utils/news-doubts/labels'
-import type { FactRow } from '@news/utils/review-view'
 
 /** A text of the article that can be marked. */
 export interface Field {
@@ -15,58 +19,25 @@ export interface Field {
   text: string
 }
 
-export const placeDoubts = (doubts: Doubt[], fields: Field[]) => {
-  const byField = new Map<string, Doubt[]>()
-  const whole: Doubt[] = []
-  for (const doubt of doubts) {
-    const quote = doubt.quote?.toLowerCase()
-    const field = quote
-      ? fields.find(({ text }) => text.toLowerCase().includes(quote))
-      : undefined
-    if (!field) whole.push(doubt)
-    else byField.set(field.key, [...(byField.get(field.key) ?? []), doubt])
-  }
-  return { byField, whole }
-}
-
-/** Most important first. */
-const ORDER: DoubtCode[] = [
-  'deceased',
-  'no-facts',
-  'facts-changed',
-  'reading',
-  'unconfirmed',
-  'headline',
-  'flag',
-  'contact',
-  'adult',
-  'type',
-  'sources-changed',
-  'no-entry',
-  'template',
-  'no-artwork',
-  'language',
-  'empty',
-  'error',
-  'no-reading',
-]
-
 const SHORT: Partial<Record<DoubtCode, string>> = {
   deceased: 'Names somebody who died',
   'no-facts': 'Not enough facts',
   'facts-changed': 'Facts changed',
-  unconfirmed: 'Only one source',
+  unconfirmed: 'Main fact not verified',
   flag: 'Check the text',
   contact: 'Remove a contact',
   adult: 'Adult entry',
   'sources-changed': 'Sources changed',
   'no-entry': 'Pick a catalog entry',
-  template: 'Plain template',
+  template: 'Write the article',
   'no-artwork': 'No artwork',
   language: 'Not in English',
   empty: 'Text missing',
   error: 'Check failed',
-  'no-reading': 'Not read twice',
+  'no-reading': 'Nobody has checked it yet',
+  unsupported: 'Check against sources',
+  orders: 'Check the text',
+  cut: 'Sentences were cut',
 }
 
 const BY_KIND: Record<string, string> = {
@@ -77,6 +48,23 @@ const BY_KIND: Record<string, string> = {
   quote: 'Check a quote',
   'source-conflict': 'Sources disagree',
   known: 'Old fact told as news',
+  copied: 'Reword a copied sentence',
+  grave: 'Check a delicate sentence',
+  denied: 'The source may deny it',
+  time: 'Check the time',
+  speech: 'Check who speaks',
+  leans: 'Check a loose sentence',
+  filler: 'Cut an empty sentence',
+  unchecked: 'Changed text not checked',
+}
+
+/** The grave matter a story is about. */
+const BY_TOPIC: Record<string, string> = {
+  death: 'About a death: confirm it',
+  health: 'About a health matter: confirm it',
+  crime: 'About a crime: confirm it',
+  person: 'About a person: confirm it',
+  sentence: 'Check a delicate sentence',
 }
 
 /** The kinds only a person publishes. */
@@ -87,39 +75,49 @@ const BY_TYPE: Partial<Record<NewsStoryType, string>> = {
   other: 'Other news: confirm it',
 }
 
-/** `auto-off` and `daily-limit` say nothing about the article. */
-export const shortReason = (doubts: Doubt[], type?: NewsStoryType): string => {
-  for (const code of ORDER) {
-    const found = doubts.find((doubt) => doubt.code === code)
-    if (!found) continue
-    if (code === 'type') return BY_TYPE[type as NewsStoryType] ?? 'Confirm it'
-    return BY_KIND[found.kind ?? ''] ?? SHORT[code] ?? 'Check the text'
+/** What the list knows of the story beyond its doubts. */
+export interface Told extends Story {
+  /** Distinct outlets that reported it. */
+  sources?: number
+}
+
+const reasonOf = (
+  doubt: Doubt,
+  type: NewsStoryType | undefined,
+  { sources, facts }: Told
+) => {
+  const { code, kind } = doubt
+  if (code === 'type') {
+    const own = BY_TYPE[type as NewsStoryType]
+    return own ?? BY_TOPIC[kind ?? ''] ?? 'Confirm it'
   }
-  return 'Ready to publish'
+  if (code === 'unconfirmed' && sources === 1) return 'Only one source'
+  if (isReportedDate(doubt, facts)) return 'Check the date'
+  return BY_KIND[kind ?? ''] ?? SHORT[code] ?? 'Check the text'
 }
 
-const RELATED: Record<string, RegExp> = {
-  date: /date/i,
-  number: /date|episode|season/i,
-  name: /cast|staff|title|studio|announced|work/i,
+/** Say nothing about the article. */
+const SILENT = new Set(['auto-off', 'daily-limit', 'read-from', 'checked'])
+
+/** @returns 0 when nothing is left to do, 1 with details only, 2 when it waits */
+export const urgencyOf = (
+  doubts: Doubt[],
+  type?: NewsStoryType,
+  story: Story = {}
+): 0 | 1 | 2 => {
+  const open = asHeld(doubts, type).filter(({ code }) => !SILENT.has(code))
+  if (!open.length) return 0
+  return open.some((doubt) => isBlocking(doubt, story)) ? 2 : 1
 }
 
-/** What the sources reported about the subject of a doubt. */
-export const evidenceFor = (doubt: Doubt, facts: FactRow[]): FactRow[] => {
-  const wanted = RELATED[doubt.kind ?? '']
-  const found = wanted ? facts.filter(({ name }) => wanted.test(name)) : []
-  return (found.length ? found : facts).slice(0, 4)
+/** The most serious doubt: what blocks before what is a detail. */
+export const shortReason = (
+  doubts: Doubt[],
+  type?: NewsStoryType,
+  told: Told = {}
+): string => {
+  const [first] = asHeld(doubts, type)
+    .filter((doubt) => !SILENT.has(doubt.code))
+    .sort((a, b) => rankOf(a, told) - rankOf(b, told))
+  return first ? reasonOf(first, type, told) : 'Ready to publish'
 }
-
-/** One note per text: its reasons once, and each related fact once. */
-export const noteOf = (doubts: Doubt[], facts: FactRow[]) => ({
-  reasons: [
-    ...new Map(
-      doubts.map((doubt) => [
-        `${doubtLabel(doubt)}|${doubt.detail ?? ''}`,
-        { label: doubtLabel(doubt), detail: doubt.detail },
-      ])
-    ).values(),
-  ],
-  facts: [...new Set(doubts.flatMap((doubt) => evidenceFor(doubt, facts)))],
-})

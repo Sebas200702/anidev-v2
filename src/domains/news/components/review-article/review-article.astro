@@ -14,38 +14,41 @@ import { ArticleSources } from '@news/components/article-sources'
 import { ReviewBar } from '@news/components/review-bar'
 import { ReviewNote } from '@news/components/review-note'
 import { ReviewNotice } from '@news/components/review-notice'
-import {
-  ART_BUTTON,
-  ArtPicker,
-  EntryPicker,
-} from '@news/components/review-pickers'
-import type { SelectedArticle } from '@news/services/review-pages'
-import { placeDoubts } from '@news/utils/review-doubts'
-import { editableBlocks } from '@news/utils/review-view'
+import { ArtPicker, EntryPicker } from '@news/components/review-pickers'
+import { ReviewHistory } from '@news/components/review-history'
+import { ReviewUnchecked } from '@news/components/review-unchecked'
+import type { HistoryEntry, SelectedArticle } from '@news/services/review-pages'
 import { displayName } from '@news/utils/news-subject-name'
+import ReviewArtTools from './review-art-tools.astro'
 import ReviewJump from './review-jump.astro'
+import { reviewMarks } from './marks'
 
 interface Props {
   selected: SelectedArticle
   /** The article the list opens after this one is gone. */
   next?: number
+  history?: HistoryEntry[]
 }
 
 const t = translator(Astro.locals.locale)
-const { selected, next } = Astro.props as Props
-const { article, status, subject, facts, opening, inline } = selected
-const { byField, whole } = placeDoubts(selected.doubts, [
-  { key: 'title', text: article.title },
-  { key: 'standfirst', text: article.standfirst },
-  ...editableBlocks(article.body).map((block) => ({
-    key: String(block.from),
-    text: block.text,
-  })),
-])
-/** The most important sentence in doubt, for a phone's first line. */
-const marked = [...byField.values()].flat()[0]
+const { selected, next, history = [] } = Astro.props as Props
+const { article, status, subject, opening, inline } = selected
+const { byField } = selected.alerts
+const marks = reviewMarks(selected)
+/** The first sentence that blocks, for a phone's first line. */
+const marked = [...byField.values()].flat().find((alert) => alert.isBlocking)
+const unchecked = selected.doubts.filter(
+  ({ kind }) => kind === 'unchecked'
+).length
+const isUnread =
+  status !== 'discarded' &&
+  selected.doubts.some(({ code }) => code === 'no-reading')
 const subjectName = subject ? displayName(subject) : undefined
 const art = opening?.url ?? null
+const portrait =
+  subject?.type === 'staff'
+    ? { url: subject.coverUrl, name: subject.name }
+    : undefined
 ---
 
 <form
@@ -55,35 +58,30 @@ const art = opening?.url ?? null
   data-shown={selected.shown}
   data-warnings={selected.warnings}
   data-doubts={selected.doubts.length}
+  data-blocking={selected.alerts.blocking}
   data-next={next ?? ''}
   class="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col max-md:pb-28"
 >
-  <ReviewNotice selected={selected} doubts={whole} />
+  <ReviewNotice selected={selected} />
+  <ReviewUnchecked count={unchecked} isUnread={isUnread} />
   <article
     data-review-focus
     tabindex="-1"
     aria-label={article.title}
     class="@container flex-1 focus:outline-none"
   >
-    {marked && <ReviewJump doubt={marked} type={article.type} />}
+    {marked && <ReviewJump alert={marked} />}
     <ArticleHero
       article={article}
       art={art}
+      portrait={portrait}
       subjectName={subjectName}
-      review={{ doubts: byField, isDraft: status !== 'published' }}
+      review={{ doubts: marks, isDraft: status !== 'published' }}
     >
-      <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-        <button type="button" popovertarget="review-art" class={ART_BUTTON}>
-          {art ? t('Change image') : t('Choose image')}
-        </button>
-        <p
-          data-opening-note
-          hidden
-          class="bg-surface-raised rounded-editorial px-2 py-1 text-xs"
-        >
-          {t('Save to see the image.')}
-        </p>
-      </div>
+      <ReviewArtTools
+        hasArt={Boolean(art)}
+        isSuggested={selected.isSuggested}
+      />
     </ArticleHero>
     <div class="page-gutter py-6">
       <div class="mx-auto flex w-full max-w-[66rem] flex-col gap-10">
@@ -91,8 +89,7 @@ const art = opening?.url ?? null
           (key) =>
             byField.has(key) && (
               <ReviewNote
-                doubts={byField.get(key)!}
-                facts={facts}
+                alerts={byField.get(key)!}
                 where={key === 'title' ? 'headline' : 'summary'}
               />
             )
@@ -100,9 +97,11 @@ const art = opening?.url ?? null
         <ArticleBody
           body={article.body}
           images={inline.map((image) => image.url)}
+          sections={selected.sections}
+          isSuggested={selected.isSuggested}
           subjectName={subjectName ?? article.title}
           artworkUrl={art ?? subject?.coverUrl}
-          review={{ doubts: byField, facts }}
+          review={{ doubts: marks, alerts: byField }}
         />
         <div class="flex max-w-[40rem] flex-col gap-3">
           <div data-entry-slot>
@@ -130,6 +129,7 @@ const art = opening?.url ?? null
             </aside>
           ))}
           <ArticleSources sources={article.sources} />
+          <ReviewHistory entries={history} />
         </div>
       </div>
     </div>

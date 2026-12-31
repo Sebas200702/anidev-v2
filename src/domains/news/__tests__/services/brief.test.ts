@@ -37,7 +37,7 @@ vi.mock('@news/services/source-pages', () => ({
   readSourcePages: async () => ({ pages: [], isSuspicious: false }),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
-  newsArtworkService: { options: async () => [] },
+  newsArtworkService: { options: async () => [], context: async () => null },
 }))
 vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),
@@ -75,48 +75,26 @@ describe('a story of one sentence', () => {
     expect(decide({})).toEqual([{ code: 'no-facts', kind: 'brief' }])
   })
 
-  it('becomes an article when more facts arrive', async () => {
+  it.each([
+    ['a brief, now that facts arrived', { composedBy: 'template' }],
+    ['a draft of other facts', { mark: { detail: 'old', kind: 'old' } }],
+    ['what a person touched', { composedBy: 'person' }],
+  ])('writes nothing over %s', async (_, over) => {
     held.facts = { ...season, cast: ['Vera: Emi Oka'] }
-    repo.readStory.mockResolvedValue(
-      story(draftRow({ composedBy: 'template', isPlaceholder: true }))
-    )
-    expect(await composeStory(7)).toMatchObject({ composedBy: 'model' })
-    expect(repo.replaceDraft).toHaveBeenCalledTimes(1)
+    repo.readStory.mockResolvedValue(story(draftRow(over)))
+    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
+    expect(write).not.toHaveBeenCalled()
+    expect(repo.replaceDraft).not.toHaveBeenCalled()
   })
 
-  it('replaces an untouched draft whose facts changed', async () => {
-    const mark = { detail: 'old', kind: 'old' }
-    repo.readStory.mockResolvedValue(story(draftRow({ mark })))
-    expect(await composeStory(7)).toMatchObject({ needsFacts: true })
-    expect(repo.replaceDraft).toHaveBeenCalledTimes(1)
-  })
-
-  it('replaces a draft still marked as told from other facts', async () => {
-    const kind = factsMark([signal({ facts: held.facts })]).split(':')[1]
-    const mark = { detail: 'old', kind }
-    repo.readStory.mockResolvedValue(
-      story(draftRow({ mark, isStale: true }), {
-        signals: [signal({ facts: held.facts })],
-      })
-    )
-    expect(await composeStory(7)).toMatchObject({ needsFacts: true })
-  })
-
-  it('keeps a good draft whose page is not read, warning nobody', async () => {
+  it('warns nobody when only the way of writing changed', async () => {
     const kind = factsMark([signal({ facts: held.facts })]).split(':')[1]
     const mark = { detail: 'old', kind }
     repo.readStory.mockResolvedValue(
       story(draftRow({ mark }), { signals: [signal({ facts: held.facts })] })
     )
-    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
-    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
-  })
-
-  it('never replaces what a person touched', async () => {
-    const mark = { detail: 'old', kind: 'old' }
-    repo.readStory.mockResolvedValue(story(draftRow({ mark, isTouched: true })))
     expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
-    expect(repo.replaceDraft).not.toHaveBeenCalled()
+    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
   })
 })
 
@@ -143,7 +121,11 @@ describe('a story the scraper could not link', () => {
     repo.linkMain.mockResolvedValue(true)
 
     await composeStory(7)
-    expect(repo.linkMain).toHaveBeenCalledWith(7, { type: 'anime', id: 1 })
+    expect(repo.linkMain).toHaveBeenCalledWith(
+      7,
+      { type: 'anime', id: 1 },
+      false
+    )
     expect(repo.insertDraft.mock.calls[0][3].shown).toBe('linked')
   })
 

@@ -17,6 +17,8 @@ export interface VisionSupport {
   mediaTypes?: readonly string[]
 }
 
+export type DirectBody = Readonly<Record<string, string | { type: string }>>
+
 export interface ModelDefinition {
   id: string
   modality: AiModality
@@ -40,6 +42,11 @@ export interface ModelDefinition {
   reasoningTokens?: number
   /** Sent where the provider supports `reasoning_effort`. */
   reasoningEffort?: 'low' | 'medium' | 'high'
+  /**
+   * Request body of a job that asks for a direct answer: reasoning off and
+   * JSON mode, in the words of the provider.
+   */
+  direct?: DirectBody
 }
 
 export interface ProviderDefinition {
@@ -95,6 +102,7 @@ export interface ActiveModel {
   noToolChoice?: boolean
   reasoningTokens?: number
   reasoningEffort?: ModelDefinition['reasoningEffort']
+  direct?: DirectBody
   invalidOutputCodes?: readonly string[]
   toolCall400IsInvalidOutput?: boolean
   apiKey?: string

@@ -9,7 +9,6 @@
  * on the title's side and the artwork shows on the other.
  */
 import { translator } from '@shared/i18n/translate'
-import { PixelScene } from '@components/pixel-scene'
 import { NewsMeta } from '@news/components/news-meta'
 import { editable, EDITABLE, ReviewText } from '@news/components/review-text'
 import type { Doubt } from '@news/utils/news-doubts'
@@ -17,6 +16,7 @@ import type { NewsArticle } from '@news/types'
 import { ownDrawing } from '@news/utils/news-drawing'
 import { newsListHref } from '@news/utils/news-href'
 import HeroArt from './hero-art.astro'
+import HeroSide from './hero-side.astro'
 
 interface Props {
   article: NewsArticle
@@ -25,10 +25,12 @@ interface Props {
   subjectName?: string
   /** Edited in place, with the doubts marked: the review page. */
   review?: { doubts: Map<string, Doubt[]>; isDraft: boolean }
+  /** Of the person the article is about, when it has no artwork. */
+  portrait?: { url: string; name: string }
 }
 
 const t = translator(Astro.locals.locale)
-const { article, art, subjectName, review } = Astro.props as Props
+const { article, art, subjectName, review, portrait } = Astro.props as Props
 const Title = review ? 'h2' : 'h1'
 const edit = (field: string, label: string) =>
   review ? { ...editable(label), 'data-field': field } : {}
@@ -132,9 +134,10 @@ const scene = ownDrawing(article.type)?.scene ?? 'expect'
         </p>
       </div>
       {!art && (
-        <PixelScene
-          name={scene}
-          class:list={['max-xl:hidden', review ? 'w-44 flex-none' : 'w-52']}
+        <HeroSide
+          portrait={portrait}
+          scene={scene}
+          isReview={Boolean(review)}
         />
       )}
     </div>

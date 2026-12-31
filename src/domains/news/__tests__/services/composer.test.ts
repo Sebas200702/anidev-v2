@@ -30,7 +30,7 @@ vi.mock('@ai/agents/news-checker', () => ({
   checkNewsArticle: async () => ({ ok: false }),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
-  newsArtworkService: { options: async () => [] },
+  newsArtworkService: { options: async () => [], context: async () => null },
 }))
 vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),

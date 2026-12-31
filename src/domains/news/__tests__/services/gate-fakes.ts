@@ -1,4 +1,5 @@
 /** Fakes around the gate: everything is in order until a spec changes it. */
+import { answers } from './reader-fake'
 import { vi } from 'vitest'
 import type { QuotedClaim } from '@ai/agents'
 import { answer, story } from '@news/__tests__/services/composer-support'
@@ -19,13 +20,15 @@ export const repo = {
   publishedToday: vi.fn(),
 }
 export const images = vi.fn()
+/** The catalog lists of its entry. */
+export const context = vi.fn()
 export const reading = vi.fn()
 export const changed = vi.fn()
 export const write = vi.fn()
 /** The pages of the story, and what the first reader says of them. */
 export const readSourcePages = vi.fn()
-export const readNewsSources = vi.fn()
-export const readMainClaim = vi.fn()
+export const edit = vi.fn()
+export const authorNewsArticle = vi.fn()
 export const hasArticlePage = () => true
 export const OUTLET_HOSTS: string[] = []
 export const page = {
@@ -38,6 +41,7 @@ export const page = {
     'Sousou no Frieren will premiere on January 15, 2027. Its director is Keiichiro Saito.',
   ],
 }
+export { answers }
 const told = 'Sousou no Frieren premieres on January 15, 2027'
 /** Every sentence names what the page gives. */
 export const supported = {
@@ -48,6 +52,30 @@ export const supported = {
     body: [{ subheading: null, text: `${told}.`, factIds: ['f1'] }],
   },
 }
+/** The answer of the one request: claims, and the article with its places. */
+export const authored = (
+  claims: QuotedClaim[],
+  { headline, standfirst, body } = supported.output,
+  places = ['S1P2']
+) => ({
+  ok: true as const,
+  provider: 'groq',
+  model: 'openai/gpt-oss-120b',
+  requests: 1,
+  usage: {},
+  output: {
+    main: claims[0],
+    claims,
+    article: {
+      headline,
+      standfirst,
+      body: body.map(({ factIds: _, ...part }) => ({
+        ...part,
+        places,
+      })),
+    },
+  },
+})
 export const claim: QuotedClaim = {
   novelty: 'new',
   kind: 'premiere',
@@ -115,17 +143,10 @@ export const reset = () => {
   repo.replaceDraft.mockImplementation((...args) => store(args[4]))
   write.mockResolvedValue(supported)
   readSourcePages.mockResolvedValue({ pages: [page], isSuspicious: false })
-  readMainClaim.mockResolvedValue(null)
-  readNewsSources.mockResolvedValue({
-    main: claim,
-    claims: [claim, director],
-    provider: 'groq',
-  })
+  authorNewsArticle.mockResolvedValue(authored([claim, director]))
   repo.publishedToday.mockResolvedValue(0)
+  context.mockResolvedValue(null)
   images.mockResolvedValue([{ id: 8, type: 'banner', url: '/b' }])
-  reading.mockResolvedValue({
-    ok: true,
-    provider: 'cloudflare',
-    output: { agrees: true, wrong: [] },
-  })
+  edit.mockResolvedValue({ ok: false })
+  reading.mockImplementation(answers())
 }

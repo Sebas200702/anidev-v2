@@ -1,7 +1,7 @@
 /**
- * Sentences of a draft that say more than the claims quoted from a page. Each
- * has to name a verified value, and hold nothing beside such values but the
- * ordinary words of the news they tell.
+ * The strict check, for a headline: it has to name a verified value, and hold
+ * nothing beside such values but the ordinary words of the news they tell and
+ * the words of the writer's input lines and of the pages it read.
  *
  * @module domains/news/utils/source-claims/supported
  */
@@ -10,7 +10,7 @@ import { writtenDate } from '@news/utils/story-input/dates'
 import { ordinaryWords } from './ordinary'
 import { holds, wordsOf } from './words'
 
-type Told = Pick<
+export type Told = Pick<
   StoryInput,
   | 'claims'
   | 'events'
@@ -21,9 +21,21 @@ type Told = Pick<
   | 'eventName'
   | 'licensor'
   | 'announcedBy'
->
+> &
+  Partial<Pick<StoryInput, 'aliases' | 'nativeTitle' | 'catalogDates'>> & {
+    input?: Lines
+  }
 
-const termsOf = (claim: Claim): string[] => {
+/** What the writer was given. */
+export interface Lines {
+  facts: { text: string }[]
+  catalog: { text: string }[]
+}
+
+/** A headline may not negate with a word it only found in a line. */
+const NEGATIONS = new Set(['not', 'no', 'never', 'without'])
+
+export const termsOf = (claim: Claim): string[] => {
   if (claim.kind === 'date') return [writtenDate(claim.date.value)]
   if (claim.kind === 'song') return [claim.song.song, claim.song.artist]
   if (claim.kind === 'stream') return [claim.service]
@@ -35,7 +47,7 @@ const termsOf = (claim: Claim): string[] => {
 const OF_VALUES = ['cast', 'staff', 'music', 'premiere', 'stream', 'license']
 
 const ORDINALS = ['', '', 'second', 'third', 'fourth', 'fifth', 'sixth']
-const seasonNames = (season: string | null) => {
+export const seasonNames = (season: string | null) => {
   if (!season) return []
   if (season === 'final') return ['final season']
   const ordinal = ORDINALS[Number(season)]
@@ -43,7 +55,7 @@ const seasonNames = (season: string | null) => {
 }
 
 /** What else code found on the pages: allowed, but no news by itself. */
-const besides = (claim: Claim): string[] => {
+export const besides = (claim: Claim): string[] => {
   const { outlets } = claim
   if (claim.kind === 'stream') return [...outlets, claim.region]
   if (claim.kind === 'date') {
@@ -58,7 +70,12 @@ const besides = (claim: Claim): string[] => {
 
 const isTerm = (term: string | null): term is string => !!term
 
-export const unsupported = (sentences: string[], story: Told): string[] => {
+export const unsupported = (
+  sentences: string[],
+  story: Told,
+  /** Paragraphs of the pages the draft was written from. */
+  pages: readonly string[] = []
+): string[] => {
   const names = [story.work, story.subject].filter(isTerm)
   const isOfWork = !OF_VALUES.includes(story.events[0])
   const terms = [
@@ -83,6 +100,12 @@ export const unsupported = (sentences: string[], story: Told): string[] => {
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
   const ordinary = ordinaryWords(story)
+  const { facts = [], catalog = [] } = story.input ?? {}
+  for (const text of [...[...facts, ...catalog].map((l) => l.text), ...pages]) {
+    for (const word of wordsOf(text)) {
+      if (!NEGATIONS.has(word)) ordinary.add(word)
+    }
+  }
   const saysMore = (text: string) => {
     let left = ` ${wordsOf(text).join(' ')} `
     for (const term of covered) left = left.split(` ${term} `).join(' | ')

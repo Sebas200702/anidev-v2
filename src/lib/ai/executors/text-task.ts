@@ -17,6 +17,8 @@ export interface TextTask<T> {
   tools?: readonly AiTool[]
   /** Model requests one answer may take when it has tools. */
   maxSteps?: number
+  /** No reasoning and JSON mode, where the model's entry says how. */
+  direct?: boolean
 }
 
 export const jsonSchemaText = (schema: z.ZodType): string =>

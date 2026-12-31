@@ -7,6 +7,12 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 vi.mock('@news/services/news', () => ({ newsService: m }))
+vi.mock('@news/services/news-sections', () => ({
+  newsSectionService: { get: async () => ({}) },
+}))
+vi.mock('@news/repositories/news-article', () => ({
+  newsArticleRepository: { findSignalFacts: async () => [] },
+}))
 vi.mock('@news/services/news-subjects', () => ({
   newsSubjectService: {
     get: async () => null,
@@ -64,6 +70,7 @@ describe('newsPageService', () => {
   it('relates news of the same entry, then the latest, never itself', async () => {
     m.getArticle.mockResolvedValue({
       id: 1,
+      body: [],
       entities: [{ type: 'anime', id: 9, isMain: true }],
     })
     m.listForEntity.mockResolvedValue([card(1, 'x'), card(2, 'x')])

@@ -1,6 +1,6 @@
 ---
 /**
- * ReviewJump — a phone's first line: the most important sentence in doubt, as
+ * ReviewJump — a phone's first line: the first sentence that blocks, as
  * a button that jumps to it.
  *
  * @module domains/news/components/review-article/review-jump
@@ -8,17 +8,19 @@
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertTriangle } from '@components/icon/icons'
-import type { NewsArticle } from '@news/types'
-import type { Doubt } from '@news/utils/news-doubts'
-import { shortReason } from '@news/utils/review-doubts'
+import type { SelectedArticle } from '@news/services/review-pages'
+
+type Alert =
+  SelectedArticle['alerts']['byField'] extends Map<string, (infer A)[]>
+    ? A
+    : never
 
 interface Props {
-  doubt: Doubt
-  type: NewsArticle['type']
+  alert: Alert
 }
 
 const t = translator(Astro.locals.locale)
-const { doubt, type } = Astro.props as Props
+const { alert } = Astro.props as Props
 ---
 
 <button
@@ -32,7 +34,7 @@ const { doubt, type } = Astro.props as Props
     class="text-warning size-4 flex-none"
   />
   <span class="truncate">
-    <strong class="text-warning">{t(shortReason([doubt], type))}:</strong>{' '}
-    {doubt.quote}
+    <strong class="text-warning">{t(alert.lines[0].label)}:</strong>{' '}
+    {alert.sentence}
   </span>
 </button>

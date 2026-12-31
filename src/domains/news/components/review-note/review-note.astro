@@ -1,64 +1,46 @@
 ---
 /**
- * ReviewNote — what is wrong with a marked sentence, and what the sources
- * reported about it. A source's own text is never stored.
+ * ReviewNote — the alerts of one text: the blocking ones open, the details
+ * behind a count.
  *
  * @module domains/news/components/review-note
  */
 import { translator } from '@shared/i18n/translate'
-import { Icon } from '@components/icon'
-import { IconExternalLink } from '@components/icon/icons'
-import type { Doubt } from '@news/utils/news-doubts'
-import { noteOf } from '@news/utils/review-doubts'
-import type { FactRow } from '@news/utils/review-view'
+import type { Alert } from '@news/services/review-pages'
+import ReviewAlert from './review-alert.astro'
 
 interface Props {
-  doubts: Doubt[]
-  facts: FactRow[]
-  /** For a doubt whose sentence is not beside it. */
-  where?: 'headline' | 'summary'
+  alerts: Alert[]
+  /** For an alert whose sentence is not beside it. */
+  where?: string
+  /** What the details are of, when no text is beside them. */
+  scope?: string
 }
 
-const WHERE = { headline: 'In the headline:', summary: 'In the summary:' }
-
 const t = translator(Astro.locals.locale)
-const { doubts, facts, where } = Astro.props as Props
-const note = noteOf(doubts, facts)
+const { alerts, where, scope } = Astro.props as Props
+const blocking = alerts.filter((alert) => alert.isBlocking)
+const details = alerts.filter((alert) => !alert.isBlocking)
 ---
 
-<aside class="border-warning text-on-surface flex max-w-[40rem] flex-col items-start gap-1 self-start border-l-2 border-dashed pl-3 text-sm leading-6">
-  {note.reasons.map((reason) => (
-    <p class="font-label text-warning text-11 font-bold tracking-[0.08em] uppercase">
-      {where && `${t(WHERE[where])} `}
-      {t(reason.label)}
-    </p>
+<aside class="text-on-surface flex w-full max-w-[40rem] flex-col gap-2 self-start text-sm leading-6">
+  {blocking.map((alert) => (
+    <ReviewAlert alert={alert} where={where} />
   ))}
-  {note.reasons.map((reason) => reason.detail && <p>{reason.detail}</p>)}
-  <ul class="text-on-surface-muted flex flex-col gap-1">
-    {note.facts.map((fact) => (
-      <li class="wrap-anywhere">
-        {t(fact.name === 'Cast' ? 'Voice cast' : fact.name)}:{' '}
-        <span class="text-on-surface">{fact.value}</span>
-        {fact.sources.map(
-          (source) =>
-            source.url && (
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-editorial-ink focus-visible:outline-focus ml-1.5 inline-flex min-h-6 items-center gap-1 underline focus-visible:outline-2"
-              >
-                {source.name}
-                <Icon
-                  icon={IconExternalLink}
-                  aria-hidden="true"
-                  class="size-3.5"
-                />
-                <span class="sr-only">{t('(opens in a new tab)')}</span>
-              </a>
-            )
-        )}
-      </li>
-    ))}
-  </ul>
+  {details.length > 0 && (
+    <details class="group/details">
+      <summary class="text-on-surface-muted focus-visible:outline-focus min-h-11 cursor-pointer content-center underline decoration-dotted underline-offset-4 focus-visible:outline-2">
+        {details.length === 1
+          ? '1 detail to check'
+          : `${details.length} details to check`}
+        {where && ` in the ${where}`}
+        {scope && ` about ${scope}`}
+      </summary>
+      <div class="flex flex-col gap-3 pt-1">
+        {details.map((alert) => (
+          <ReviewAlert alert={alert} />
+        ))}
+      </div>
+    </details>
+  )}
 </aside>

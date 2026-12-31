@@ -31,6 +31,8 @@ export interface ReviewArticle {
   createdAt: string
   /** As PostgreSQL prints it: the version an edit is based on. */
   updatedAt: string
+  /** Fingerprint of the doubts and flags, which change without a version. */
+  marked?: string
 }
 
 export interface ReviewLink {
@@ -61,8 +63,17 @@ export interface ReviewWrite {
   }
   /** Set when the editor chose another entry, or none. */
   link?: { entry: { type: NewsEntityType; id: number } | null }
+  /** Who saves. */
+  editorId?: string
   /** `shown`: the sources and links the editor saw. */
-  publish?: { approvedBy: string; shown: string }
+  publish?: {
+    approvedBy: string
+    shown: string
+    /** The doubts its alerts were computed from. */
+    marked?: string
+    /** What the history keeps of it. */
+    details?: Record<string, unknown>
+  }
 }
 
 export interface PublishedArticle {

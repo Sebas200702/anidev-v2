@@ -7,8 +7,10 @@ import type { NewsArticle as WriterArticle } from '@ai/agents'
 import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 import { newsBodySchema } from '@news/schemas'
 import type { NewsBlock, NewsCheckFlag, NewsDraft } from '@news/types'
+import { plainHeadline } from '@news/utils/headline-copied'
 import { repeatsHeadline, withoutRepeat } from '@news/utils/headline-repeats'
 import { meaningFlags } from '@news/utils/news-meaning'
+import { titlesOf } from '@news/utils/source-claims/titles'
 import type { StoryInput } from '@news/utils/story-input'
 
 const toBlocks = (story: StoryInput, { body }: WriterArticle) => {
@@ -22,10 +24,6 @@ const toBlocks = (story: StoryInput, { body }: WriterArticle) => {
     }
     return block
   })
-  // Only when the songs are the news; the page shows the rest of the entry.
-  if (story.input.storyType === 'music' && story.hasMainAnime) {
-    blocks.push({ type: 'catalog', section: 'songs' })
-  }
   return { blocks, at }
 }
 
@@ -34,10 +32,15 @@ const plainDashes = (article: WriterArticle): WriterArticle =>
   JSON.parse(JSON.stringify(article).replace(/[‐‑]/g, '-'))
 
 /** The headline is told once. */
-const withoutRepeats = (article: WriterArticle): WriterArticle => {
-  const { headline, standfirst, body } = article
+const withoutRepeats = (
+  article: WriterArticle,
+  names: string[]
+): WriterArticle => {
+  const { standfirst, body } = article
+  const headline = plainHeadline(article.headline, names)
   return {
     ...article,
+    headline,
     standfirst: repeatsHeadline(standfirst, headline) ? '' : standfirst,
     body: body.map((part, index) =>
       index === 0 ? { ...part, text: withoutRepeat(part.text, headline) } : part
@@ -45,14 +48,18 @@ const withoutRepeats = (article: WriterArticle): WriterArticle => {
   }
 }
 
-/** @throws When the answer does not fit the body contract */
+/**
+ * @param check - What the article says that its sources do not
+ * @throws When the answer does not fit the body contract
+ */
 export const toModelDraft = (
   story: StoryInput,
-  written: WriterArticle
+  written: WriterArticle,
+  check = (article: WriterArticle) => checkNewsDraft(story.input, article)
 ): Omit<NewsDraft, 'modelName'> => {
-  const article = withoutRepeats(plainDashes(written))
+  const article = withoutRepeats(plainDashes(written), titlesOf(story))
   const { blocks, at } = toBlocks(story, article)
-  const warnings = checkNewsDraft(story.input, article).map(
+  const warnings = check(article).map(
     ({ kind, text, paragraph }): NewsCheckFlag => ({
       kind,
       text,

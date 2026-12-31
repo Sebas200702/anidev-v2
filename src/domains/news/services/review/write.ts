@@ -38,7 +38,8 @@ export const writeActions = {
   rewrite: (
     id: number,
     version: string,
-    overwrite: boolean
+    overwrite: boolean,
+    editorId?: string
   ): Promise<ReviewResult> =>
     onVersion(id, version, async (article) => {
       if (article.status !== 'draft') return refuse('status')
@@ -49,6 +50,7 @@ export const writeActions = {
         await recomposeStory(article.storyId, {
           overwrite: isOwned,
           version,
+          editorId,
         })
       )
     }),

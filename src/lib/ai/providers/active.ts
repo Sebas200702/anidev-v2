@@ -37,6 +37,7 @@ const modelsOf = (provider: ProviderDefinition): ActiveModel[] => {
     noToolChoice: provider.noToolChoice,
     reasoningTokens: model.reasoningTokens,
     reasoningEffort: model.reasoningEffort,
+    direct: model.direct,
     invalidOutputCodes: provider.invalidOutputCodes,
     toolCall400IsInvalidOutput: provider.toolCall400IsInvalidOutput,
     apiKey,

@@ -72,7 +72,7 @@ describe('newsDoubts', () => {
 
   it('still names a doubt stored before', () => {
     expect(doubtLabel({ code: 'headline', kind: 'date' })).toBe(
-      'A date only the source headline gives'
+      'A date only a source headline gives. Check it'
     )
   })
 

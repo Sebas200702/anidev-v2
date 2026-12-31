@@ -67,6 +67,11 @@ const partsOf = (story: StoryInput, title: string) => {
     ...isNew.filter((text) => text !== summary),
     ...(announcedBy ? [`${announcedBy} made the announcement`] : []),
     ...lengthLines(story),
+    ...(story.deadRole
+      ? [
+          `${work} was ${/^[aeiou]/.test(story.deadRole) ? 'an' : 'a'} ${story.deadRole}`,
+        ]
+      : []),
     ...aboutLines(story).slice(0, isPrint ? undefined : MAX_ABOUT),
     ...(known.length
       ? [includes(known).replace(/^the/, 'the already known')]

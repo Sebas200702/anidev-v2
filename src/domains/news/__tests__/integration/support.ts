@@ -8,6 +8,7 @@ import {
   manga,
   music,
   newsArticle,
+  newsArticleEvent,
   newsSignal,
   newsStory,
   newsStoryEntity,
@@ -92,6 +93,13 @@ export const addArticle = async (
 
 export const removeRows = async () => {
   if (stories.length > 0) {
+    const articles = db
+      .select({ id: newsArticle.id })
+      .from(newsArticle)
+      .where(inArray(newsArticle.storyId, stories))
+    await db
+      .delete(newsArticleEvent)
+      .where(inArray(newsArticleEvent.articleId, articles))
     await db.delete(newsArticle).where(inArray(newsArticle.storyId, stories))
     await db.delete(newsSignal).where(inArray(newsSignal.storyId, stories))
     await db.delete(newsStory).where(inArray(newsStory.id, stories))

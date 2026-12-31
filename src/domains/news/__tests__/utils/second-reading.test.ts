@@ -28,6 +28,7 @@ describe('the second reading', () => {
   it('holds an unread draft that nothing else holds', () => {
     expect(newsDoubts(input)).toEqual([{ code: 'no-reading' }])
     expect(newsDoubts({ ...input, hasSureMain: false })).toEqual([
+      { code: 'no-reading' },
       { code: 'no-entry' },
     ])
   })

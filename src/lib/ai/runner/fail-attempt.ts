@@ -11,7 +11,7 @@ import { coolDown } from '@lib/ai/cooldown'
 import type { ActiveModel } from '@lib/ai/providers'
 import { release, type Reservation } from '@lib/ai/quota'
 import { logger } from '@utils/logger-util'
-import type { AttemptOutcome } from './attempt'
+import type { CallOutcome } from './attempt'
 import { ABORTED, classify, type Failure } from './classify'
 import type { AttemptMeter } from './meter'
 import { quietly, recorderFor, settleSteps } from './settle-step'
@@ -50,7 +50,7 @@ export const failAttempt = async <I>(
   job: AiJob<I>,
   meter: AttemptMeter,
   { error, timeoutMs, isClipped }: Thrown
-): Promise<AttemptOutcome<never>> => {
+): Promise<CallOutcome<never>> => {
   const { steps } = meter
   // Nothing was sent for the request that found no quota.
   if (meter.refusal || meter.isSpent) {

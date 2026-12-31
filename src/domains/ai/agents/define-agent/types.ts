@@ -51,6 +51,8 @@ export interface AgentDefinition<
     timeoutMs?: number
     /** No attempt starts with less budget left; 3 s by default. */
     minAttemptMs?: number
+    /** Models tried for one answer; no bound by default. */
+    maxAttempts?: number
     /**
      * Part of every day and month quota the agent may fill, the rest stays for
      * the other agents; 1 by default.

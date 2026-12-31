@@ -3,13 +3,13 @@
  *
  * @module domains/news/services/composer/write
  */
-import { type NewsArticle, writeNewsArticle } from '@ai/agents/news-writer'
-import type { SourcePage } from '@ai/tools'
+import { writeNewsArticle } from '@ai/agents/news-writer'
 import { toModelDraft } from '@news/mappers/news-draft'
 import type { NewsDraft } from '@news/types'
 import { tellsEventAsStart } from '@news/utils/news-meaning'
 import { templateDraft } from '@news/utils/news-template'
-import { copiesSource } from '@news/utils/source-claims'
+import { authorAgain, inOwnWords } from './own-words'
+import { pageDraft } from './page-draft'
 import type { StorySources } from './sources'
 import type { StoryInput } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
@@ -21,35 +21,9 @@ export interface Written {
   isMisdated?: boolean
 }
 
-const namesOf = ({ work, subject, eventName, claims }: StoryInput) =>
-  [
-    work,
-    subject,
-    eventName,
-    ...claims.flatMap((claim) => {
-      if (claim.kind === 'song') return [claim.song.song, claim.song.artist]
-      return 'text' in claim ? claim.text.split(': ') : []
-    }),
-  ].filter((name): name is string => !!name)
-
-const isCopied = (story: StoryInput, draft: NewsArticle, pages: SourcePage[]) =>
-  copiesSource(
-    [draft.headline, draft.standfirst, ...draft.body.map(({ text }) => text)],
-    pages.flatMap(({ paragraphs }) => paragraphs),
-    namesOf(story)
-  )
-
-const writeOnce = async (
-  story: StoryInput,
-  sources: StorySources | null
-): Promise<Written> => {
-  const result = await writeNewsArticle(story.input, {
-    // The other private provider is kept for reading the draft again.
-    fallback: sources?.readerProvider,
-  })
-  if (result.ok && isCopied(story, result.output, sources?.pages ?? [])) {
-    logger.warn('News model draft repeats its source')
-  } else if (result.ok) {
+const writeOnce = async (story: StoryInput): Promise<Written> => {
+  const result = await writeNewsArticle(story.input)
+  if (result.ok) {
     try {
       const modelName = `${result.provider}/${result.model}`
       const draft = { ...toModelDraft(story, result.output), modelName }
@@ -64,22 +38,46 @@ const writeOnce = async (
   }
 }
 
+const isMisdated = (story: StoryInput, draft: NewsDraft | null) =>
+  draft?.composedBy === 'model' && tellsEventAsStart(story, draft.checkFlags)
+
+const misdated = (story: StoryInput, quotaExhausted = false): Written => {
+  logger.warn('News model draft tells an event as a premiere')
+  return { draft: templateDraft(story), quotaExhausted, isMisdated: true }
+}
+
+const plain = (story: StoryInput): Written => ({
+  draft: templateDraft(story),
+  quotaExhausted: false,
+})
+
 /**
- * Asks once more when the date of an event was given to a season or a release.
+ * The article the pages were read with, else one written from the facts alone,
+ * which is asked once more when the date of an event was given to a season or a
+ * release.
  *
- * @param sources - What the draft may not repeat; the writer never sees it
+ * @param sources - The pages, and the article of their reading
+ * @param isAnswered - Its pages had their request: nobody is asked again
  */
 export const writeDraft = async (
   story: StoryInput,
-  sources: StorySources | null = null
+  sources: StorySources | null = null,
+  isAnswered = false
 ): Promise<Written> => {
-  const isMisdated = ({ draft }: Written) =>
-    draft?.composedBy === 'model' && tellsEventAsStart(story, draft.checkFlags)
-  const first = await writeOnce(story, sources)
-  if (!isMisdated(first)) return first
-  const second = await writeOnce(story, sources)
-  if (second.draft?.composedBy === 'model' && !isMisdated(second)) return second
-  logger.warn('News model draft tells an event as a premiere')
-  const { quotaExhausted } = second
-  return { draft: templateDraft(story), quotaExhausted, isMisdated: true }
+  if (sources?.article) {
+    const { article, tried } = await inOwnWords(story, sources, sources.article)
+    const draft = await pageDraft(story, sources, article)
+    if (draft) return { draft, quotaExhausted: false }
+    // Too little of it is true: the next model is asked, once.
+    const next = await authorAgain(story, sources, article, tried)
+    const other = await pageDraft(story, sources, next ?? article, true)
+    return other ? { draft: other, quotaExhausted: false } : plain(story)
+  }
+  if (sources || isAnswered) return plain(story)
+  const first = await writeOnce(story)
+  if (!isMisdated(story, first.draft)) return first
+  const second = await writeOnce(story)
+  const { draft, quotaExhausted } = second
+  if (draft?.composedBy === 'model' && !isMisdated(story, draft)) return second
+  return misdated(story, quotaExhausted)
 }

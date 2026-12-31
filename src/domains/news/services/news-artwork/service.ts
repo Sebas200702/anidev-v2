@@ -38,6 +38,16 @@ const read = async ({ type, id }: NonNullable<Ref>) => {
 }
 
 export const newsArtworkService = {
+  /**
+   * What the entry holds for the `catalog` blocks of a draft. Loaded on use:
+   * the public pages read artwork here and need none of it.
+   */
+  async context(entry: Ref, signals?: { facts: unknown }[]) {
+    if (!entry) return null
+    const { storyContext } = await import('@news/services/story-context')
+    return storyContext(entry, signals)
+  },
+
   /** Anime and manga only; the other entries have no artwork to offer. */
   async options(entry: Ref): Promise<NewsImage[]> {
     if (!entry) return []

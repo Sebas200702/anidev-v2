@@ -14,10 +14,16 @@ import type { ReviewResult } from './types'
 
 const move =
   (from: ArticleStatus, to: ArticleStatus) =>
-  (id: number, version: string): Promise<ReviewResult> =>
+  (id: number, version: string, editorId?: string): Promise<ReviewResult> =>
     onVersion(id, version, async (article) => {
       if (article.status !== from) return refuse('status')
-      const saved = await newsReviewRepository.transition(id, version, from, to)
+      const saved = await newsReviewRepository.transition(
+        id,
+        version,
+        from,
+        to,
+        editorId
+      )
       if (!saved) return refuse('stale')
       // The next action on it, an Undo, is based on this.
       const { version: next } = saved

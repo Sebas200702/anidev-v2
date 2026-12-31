@@ -36,6 +36,19 @@ export const onKey = (event: KeyboardEvent) => {
     event.preventDefault()
     return
   }
+  // The checked entry holds the group's tab stop, above the search box.
+  const isOn =
+    event.key === 'ArrowDown' || (event.key === 'Tab' && !event.shiftKey)
+  const found = isOn
+    ? target
+        .closest('[data-entry-search]')
+        ?.querySelector<HTMLInputElement>('[data-entry-results] input')
+    : null
+  if (found && target.matches('input[type="search"]')) {
+    event.preventDefault()
+    found.focus()
+    return
+  }
   const row = target.closest<HTMLAnchorElement>('[data-review-row]')
   if (row && STEP[event.key]) {
     event.preventDefault()

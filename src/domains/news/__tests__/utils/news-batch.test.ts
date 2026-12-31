@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { animeEntry, signal } from '@news/__tests__/utils/story-material'
 import { meaningFlags } from '@news/utils/news-meaning'
 import { templateDraft } from '@news/utils/news-template'
-import { noteOf } from '@news/utils/review-doubts'
 import { factRows } from '@news/utils/review-view'
 import { buildStoryInput } from '@news/utils/story-input'
 
@@ -94,7 +93,7 @@ describe('the work of the headline', () => {
 })
 
 describe('the review page', () => {
-  it('merges the reasons of one text and names each fact once', () => {
+  it('writes the facts in the words an editor reads', () => {
     const rows = factRows([
       {
         sourceName: 'A',
@@ -102,15 +101,6 @@ describe('the review page', () => {
         facts: { events: ['new-anime'], eventWork: 'Foo' },
       },
     ])
-    const note = noteOf(
-      [
-        { code: 'headline', kind: 'name', quote: 'Foo' },
-        { code: 'headline', kind: 'name', quote: 'Bar' },
-      ],
-      rows
-    )
-    expect(note.reasons).toHaveLength(1)
-    expect(new Set(note.facts).size).toBe(note.facts.length)
     expect(rows.map((row) => row.value)).toContain('New anime')
     expect(JSON.stringify(rows)).not.toContain('new-anime')
   })

@@ -10,8 +10,11 @@ import type { ReportedFacts } from '@news/utils/story-input'
 import { oneVoiceEach } from '@news/utils/story-input/roles'
 import { SEASON } from './about'
 import { clashesOf } from './clashes'
+import { creditClaims } from './credits'
 import { leadOf } from './lead'
 import { livingOnly } from './living'
+import { figureClashes } from './figures'
+import { isOfWork, type KnownWork } from './page-work'
 import { seasonOf, toClaims } from './merged'
 import { EVENT_OF } from './to-claim'
 import { verifyClaim } from './verify'
@@ -42,9 +45,18 @@ export interface ReadFacts {
 export const factsOfReading = (
   reading: Reading,
   pages: readonly SourcePage[],
-  labelled: ReportedFacts
+  labelled: ReportedFacts & Pick<KnownWork, 'subject'>
 ): ReadFacts | null => {
-  const { alive, deceased } = livingOnly(reading, pages, labelled)
+  // The model returns some credits and not others: code reads the listed ones.
+  const claimed = new Set(reading.claims.map(({ value }) => value))
+  const listed = creditClaims(pages).filter(
+    ({ value }) => !claimed.has(value) && value !== reading.main?.value
+  )
+  const { alive, deceased } = livingOnly(
+    { ...reading, claims: [...reading.claims, ...listed] },
+    pages,
+    labelled
+  )
   const { lead, isMainRead } = leadOf(alive, pages)
   const event = lead && EVENT_OF[lead.kind]
   if (!lead || !event) return null
@@ -102,7 +114,12 @@ export const factsOfReading = (
       ...labelled.conflicts,
       ...cast.conflicts,
       ...clashesOf(facts, labelled),
+      ...figureClashes(pages),
     ]),
   ]
-  return { facts: { ...facts, conflicts }, isMainRead }
+  return {
+    facts: { ...facts, conflicts },
+    // A page of another work confirms nothing of ours.
+    isMainRead: isMainRead && isOfWork(lead, pages, labelled),
+  }
 }

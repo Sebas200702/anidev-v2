@@ -29,3 +29,18 @@ describe('bodyPieces', () => {
     expect(bodyNotes(body)).toEqual(['Mine.'])
   })
 })
+
+describe('catalog blocks', () => {
+  const body: NewsBlock[] = [
+    { type: 'catalog', section: 'cast' },
+    { type: 'catalog', section: 'staff' },
+    { type: 'catalog', section: 'cast' },
+  ]
+
+  it('show once, and only with data', () => {
+    const rows = [{ name: 'A', thumb: 'portrait' as const }]
+    expect(bodyPieces(body, [], { cast: { rows } })).toEqual([
+      { type: 'section', title: 'Main cast', from: 0, rows },
+    ])
+  })
+})

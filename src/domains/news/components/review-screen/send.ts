@@ -11,6 +11,11 @@ export interface Answer {
   reason?: string
   message?: string
   warnings?: number
+  /** Open alerts, and what a yes to them carries. */
+  alerts?: string[]
+  digest?: string
+  /** Nobody could check the changed text. */
+  unanswered?: boolean
   /** After a change of status. */
   version?: string
   /** A rewrite no model answered. */

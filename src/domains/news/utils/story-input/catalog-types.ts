@@ -39,6 +39,8 @@ export interface CatalogContext {
   cast: { character: string; actor: string }[]
   staff: { role: string; name: string }[]
   print?: CatalogPrint
+  /** Our stored synopsis, not yet cleaned. */
+  synopsis?: string | null
   /** What it could confirm, or show to be old. */
   holds: CatalogHoldings
 }

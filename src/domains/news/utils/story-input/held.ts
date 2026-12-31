@@ -20,6 +20,30 @@ export const isEntryOfNews = (
   holds.status !== 'finished' &&
   (!season || holds.titles.some((title) => seasonIn(title) === season))
 
+/**
+ * May the lists of the entry stand beside the news? A finished season may, when
+ * the news is about it; the one before an announced season never.
+ */
+export const isSeasonOfNews = (
+  { holds }: CatalogContext,
+  {
+    season,
+    events,
+    relation,
+  }: {
+    season?: string | null
+    events: readonly string[]
+    relation: string | null
+  }
+): boolean => {
+  if (season) {
+    const own = holds.titles.flatMap((title) => seasonIn(title) ?? [])
+    return own.length ? own.includes(season) : season === '1'
+  }
+  const isNext = events.includes('new-season') || relation !== null
+  return !isNext || holds.status === 'upcoming'
+}
+
 const upcomingOf = (context: CatalogContext, season: string | null) =>
   context.announced && (!season || seasonIn(context.announced.title) === season)
     ? context.announced

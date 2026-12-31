@@ -7,17 +7,21 @@
 import type { ClaimKind, QuotedClaim } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import { givesOrders } from '@news/utils/model-orders'
-import { aboutOn } from './about'
 import { datedValue } from './dated'
 import { sentencesAround } from './doubt'
+import { keptExtras } from './extras'
 import { isDate, TELLS } from './kinds'
-import { introOf, isJoining } from './joining'
+import { castIntroOf, introOf, isJoining } from './joining'
 import { holds } from './words'
 
 /** Words that say a fact is not of today: in its sentence, or its quote. */
 const KNOWN =
   /\b(?:previously|already|earlier (?:announced|revealed|confirmed)|returning|reprising|reprises?)\b/i
 const OLDER = /\b(?:first|previous|earlier) season\b/i
+
+/** "The previously announced Foo anime" tells which work, not old news. */
+const OF_WORK =
+  /\bpreviously[- ]announced (?:[^\s.,;]+ ){0,6}?(?:anime|series|film|movie|project|adaptation)\b/gi
 
 const OCCASION = /\b(?:stage|event|concert|panel|trailer|video|talk)\b/i
 /** Words that say a paragraph announces something. */
@@ -45,51 +49,58 @@ export const isOfHeadline = (text: string, claim: QuotedClaim): boolean =>
  */
 const isAnnounced = (
   { paragraphs }: SourcePage,
-  { paragraph }: QuotedClaim,
+  { paragraph, kind }: QuotedClaim,
   value: string,
   lead: string
 ) => {
   const tells = (text: string) => text === lead || TOLD.test(text)
   const intro = introOf(paragraphs, paragraph - 1, tells)
   return (
-    tells(intro) || paragraphs.some((text) => tells(text) && holds(text, value))
+    tells(intro) ||
+    (kind === 'cast' && castIntroOf(paragraphs, paragraph - 1) !== null) ||
+    paragraphs.some((text) => tells(text) && holds(text, value))
   )
 }
 
+/** A page's "voices the the hero" is quoted without the slip. */
+const once = (text: string) => text.replace(/\b(the|a|an|of|to) \1\b/gi, '$1')
+
+const MAX_LIST_LINE = 120
+
 /**
- * The free fields the page holds: the work anywhere on it, the rest beside
- * the quote. `null` when the claim cannot stand without its work: a date
- * needs one, and a side claim may be about another.
+ * The paragraph that holds the quote: the named one, else a line of the list it
+ * opens, which models count as part of it.
  */
-const keptExtras = (
-  { kind, extras: { about: named, ...others } }: QuotedClaim,
-  { paragraphs }: SourcePage,
-  sentence: string,
-  isSide: boolean
-): QuotedClaim['extras'] | null => {
-  const about =
-    named && !givesOrders(named) ? aboutOn(paragraphs.join('\n'), named) : null
-  if (named && !about && (isDate(kind) || isSide)) return null
-  const kept = Object.entries(others).filter(
-    ([, text]) => !givesOrders(text) && holds(sentence, text)
-  )
-  return { ...Object.fromEntries(kept), ...(about && { about }) }
+const paragraphOf = ({ paragraphs }: SourcePage, claim: QuotedClaim) => {
+  const has = (at: number) => holds(once(paragraphs[at] ?? ''), claim.quote)
+  const named = claim.paragraph - 1
+  if (has(named)) return claim.paragraph
+  if (!paragraphs[named]?.endsWith(':')) return null
+  for (let at = named + 1; at < paragraphs.length; at++) {
+    if (paragraphs[at].length > MAX_LIST_LINE) return null
+    if (has(at)) return at + 1
+  }
+  return null
 }
 
 /** Where the claim stands, and its value as the quote gives it. */
 const placeOf = (claim: QuotedClaim, pages: readonly SourcePage[]) => {
   const { kind, quote } = claim
   const page = pages.find(({ number }) => number === claim.source)
-  const paragraph = page?.paragraphs[claim.paragraph - 1]
-  if (!page || !paragraph || !holds(paragraph, quote)) return null
+  const at = page && paragraphOf(page, claim)
+  if (!page || !at) return null
+  const paragraph = once(page.paragraphs[at - 1])
   const { sentence, isDoubted } = sentencesAround(paragraph, quote)
   if (isDoubted || TELLS[kind]?.test(sentence) === false) return null
   // A stage or a concert on YouTube is no service that has the series.
   if (kind === 'streaming' && OCCASION.test(sentence)) return null
+  // A trailer's value is its work, which the sentence rarely names again.
+  const given = kind === 'trailer' ? page.paragraphs.join('\n') : quote
   const value = isDate(kind)
     ? datedValue(claim.value, quote)
-    : holds(quote, claim.value) && claim.value
-  return value && !givesOrders(value) ? { page, sentence, value } : null
+    : holds(given, claim.value) && claim.value
+  if (!value || givesOrders(value)) return null
+  return { page, sentence, value, at }
 }
 
 /**
@@ -101,22 +112,27 @@ export const verifyClaim = (
   pages: readonly SourcePage[],
   lead = ''
 ): QuotedClaim | null => {
+  const { kind, value: named, extras: said } = claim
+  const isPerson = kind === 'cast' || kind === 'staff'
+  // "cast|Foo|about=Foo" names no person.
+  if (isPerson && said.about?.toLowerCase() === named.toLowerCase()) return null
   const place = placeOf(claim, pages)
   if (!place) return null
-  const { page, sentence, value } = place
-  const extras = keptExtras(claim, page, sentence, lead !== '')
+  const { page, sentence, value, at } = place
+  const found = { ...claim, paragraph: at }
+  const extras = keptExtras(found, page, sentence, lead !== '')
   if (!extras) return null
   // The main claim is new unless its own words say otherwise.
-  const isKnown =
-    KNOWN.test(lead ? sentence : claim.quote) || OLDER.test(claim.quote)
+  const told = (lead ? sentence : claim.quote).replace(OF_WORK, '')
+  const isKnown = KNOWN.test(told) || OLDER.test(claim.quote)
   const isUnsaid =
-    claim.novelty === 'background' || !isAnnounced(page, claim, value, lead)
+    claim.novelty === 'background' || !isAnnounced(page, found, value, lead)
   const isListed =
     !isKnown &&
     ((lead !== '' && isUnsaid) ||
-      (claim.kind === 'cast' && !isJoining(page, claim, sentence)))
+      (claim.kind === 'cast' && !isJoining(page, found, sentence)))
   return {
-    ...claim,
+    ...found,
     value,
     extras,
     novelty: isKnown || isListed ? 'background' : 'new',

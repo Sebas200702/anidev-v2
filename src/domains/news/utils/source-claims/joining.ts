@@ -6,9 +6,16 @@
  */
 import type { QuotedClaim } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
+import { JOB_LINE } from './credits'
 
 /** `Emi Oka as Vera, a cleric`: a line of a list, told by what opens it. */
-const LISTED = /^(?:\p{Lu}[\p{L}'.-]*\s){1,4}as \p{Lu}/u
+const LISTED = /^(?:\p{Lu}[\p{L}'.-]*\s){1,4}(?:as|plays) \p{Lu}/u
+/** A headline that tells of cast beyond the known one. */
+const MORE_CAST = /\b(?:more|new|additional) cast\b/i
+/** A line that opens a cast list of its own news. */
+const OPENS_CAST =
+  /\b(?:cast (?:includes|members (?:include|are))|joins? the cast)\b.*:$/i
+const OLD_CAST = /\b(?:returning|previously|already|stars)\b/i
 
 /** The line that opens the list a paragraph is in, or the paragraph itself. */
 export const introOf = (
@@ -19,11 +26,33 @@ export const introOf = (
   let first = at
   while (
     first > 0 &&
-    LISTED.test(paragraphs[first]) &&
+    (LISTED.test(paragraphs[first]) || JOB_LINE.test(paragraphs[first])) &&
     !isIntro(paragraphs[first])
   )
     first--
   return paragraphs[first]
+}
+
+/**
+ * The line that announces the cast list at `at`, when the headline does: its
+ * opening line, or the one before an embed that stands between.
+ */
+export const castIntroOf = (
+  paragraphs: string[],
+  at: number
+): string | null => {
+  let first = at
+  while (first > 0 && LISTED.test(paragraphs[first])) first--
+  const intro = paragraphs[first]
+  const headline = paragraphs[0]
+  if (first === at || !CAST_NEWS.test(headline) || OLD_CAST.test(intro)) {
+    return null
+  }
+  if (OPENS_CAST.test(intro)) return intro
+  // The headline is no line before it.
+  const before = first > 1 ? paragraphs[first - 1] : ''
+  const isAfterEmbed = intro.endsWith(':') && MORE_CAST.test(headline)
+  return isAfterEmbed && MORE_CAST.test(before) ? before : null
 }
 
 const JOINS =
