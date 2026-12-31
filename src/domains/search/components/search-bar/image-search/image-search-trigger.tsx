@@ -7,6 +7,7 @@
  * search bar leaves under the camera (`hostId`). Only the bar takes a drop:
  * no overlay, no page-wide drop target.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconCamera } from '@tabler/icons-react'
 import { useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -35,8 +36,8 @@ export function ImageSearchTrigger({ hostId }: Props) {
       <button
         ref={panel.triggerRef}
         type="button"
-        aria-label="Search by image"
-        title="Search by image"
+        aria-label={clientText('Search by image')}
+        title={clientText('Search by image')}
         aria-expanded={panel.open}
         aria-controls={panelId}
         onClick={panel.toggle}

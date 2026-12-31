@@ -8,6 +8,7 @@
  * links. Entries are
  * matched on their `data-filter-text` (title, owner and summary).
  */
+import { clientText } from '@shared/i18n/translate/client'
 
 /** True when every whitespace-separated term of `query` is in `text`. */
 export const matchesQuery = (text: string, query: string) => {
@@ -23,6 +24,11 @@ export const matchesQuery = (text: string, query: string) => {
  */
 export const isCardShown = (text: string, query: string, extra: boolean) =>
   query.trim() ? matchesQuery(text, query) : !extra
+
+const describeFound = (found: number) =>
+  found === 1
+    ? clientText('1 component found')
+    : clientText('{count} components found', { count: found })
 
 interface ShowcaseFilterHandle {
   destroy: () => void
@@ -62,8 +68,7 @@ export const initShowcaseFilter = (): ShowcaseFilterHandle | undefined => {
       group.hidden = !group.querySelector('[data-filter-text]:not([hidden])')
     }
     if (status) {
-      const noun = found === 1 ? 'component' : 'components'
-      status.textContent = input.value ? `${found} ${noun} found` : ''
+      status.textContent = input.value ? describeFound(found) : ''
     }
   }
 

@@ -8,6 +8,8 @@
  * per-catalog extras and the panel repaints with them. If the request fails
  * the row-based panel stays, without the skeleton.
  */
+import { localizeFact } from '@search/utils/localize-row'
+import { qsWords } from '@search/components/quick-search/text'
 import { applyCardTitles } from '@anime/components/anime-card/titles'
 import {
   make,
@@ -54,7 +56,8 @@ const makeFacts = (row: QuickSearchRow, extra: PreviewExtra) => {
     'dl',
     'border-border m-0 grid shrink-0 grid-cols-2 gap-x-4 gap-y-2.25 border-t pt-2.5'
   )
-  for (const [label, value] of facts) {
+  for (const fact of facts) {
+    const [label, value] = localizeFact(qsWords(), fact)
     const cell = make('div', 'flex min-w-0 flex-col gap-0.5')
     cell.append(
       make(

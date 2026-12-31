@@ -11,6 +11,8 @@
  * seed; the title lives in the dock meta line. An episode that has not aired
  * gets the unavailable frame, and unaired ones are left out of next and queue.
  */
+import { catalogDictionary } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
@@ -28,6 +30,7 @@ import { SpoilerCover } from '@settings/components/spoiler-cover'
 import Base from '@layouts/base-layout.astro'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
 
+const t = translator(Astro.locals.locale)
 const malIdRaw = Astro.params.malId
 const numberRaw = Astro.params.number
 const malId = Number(malIdRaw)
@@ -84,12 +87,15 @@ const { context, entity } = mapEpisodePageBlocks({
   full,
   neighbours: { previous: previousEpisode, next: nextEpisode },
   hrefFor: episodeHref,
+  locale: Astro.locals.locale,
+  catalog: catalogDictionary(Astro.locals.locale),
 })
 const meta = buildEpisodePageMeta({
   anime: { malId, title: anime.title },
   episode,
   entity,
   isLocked,
+  locale: Astro.locals.locale,
 })
 ---
 
@@ -97,7 +103,7 @@ const meta = buildEpisodePageMeta({
   title={meta.title}
   description={meta.description}
   imageUrl={buildOgImageUrl('anime', malId)}
-  imageAlt={`${anime.title} - Anime on AniDev`}
+  imageAlt={t('{title} - Anime on AniDev', { title: anime.title })}
   ogType="video.episode"
   url={episodeHref(episodeNumber)}
 >
@@ -107,13 +113,14 @@ const meta = buildEpisodePageMeta({
     previousHref={previousEpisodeHref}
     upcoming={upcoming}
     isUnavailable={isLocked}
-    unavailableMessage={isLocked ? { title: 'Coming soon', icon: IconClock } : undefined}
+    unavailableMessage={isLocked ? { title: t('Coming soon'), icon: IconClock } : undefined}
     next={
       nextEpisodeHref
         ? {
             href: nextEpisodeHref,
             number: episodeNumber + 1,
-            title: nextEpisode?.title || `Episode ${episodeNumber + 1}`,
+            title: nextEpisode?.title ||
+              t('Episode {number}', { number: episodeNumber + 1 }),
             imageUrl: nextEpisode?.imageUrl,
           }
         : undefined

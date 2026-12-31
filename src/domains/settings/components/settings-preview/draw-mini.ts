@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/settings-preview/draw-mini
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { readPrefs } from '@player/services/persistence'
 import { type Find, setText } from './helpers'
 
@@ -37,5 +38,5 @@ export const drawMini = (find: Find) => {
   const note = find('mini-note')
   if (!note) return
   note.hidden = isEnabled
-  setText(note, NOTE[onLeave === 'sound' ? 'sound' : 'stop'])
+  setText(note, clientText(NOTE[onLeave === 'sound' ? 'sound' : 'stop']))
 }

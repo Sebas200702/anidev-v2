@@ -56,7 +56,7 @@ const CONTENT: Setting[] = [
     control: list(
       option('original', 'Original', IconLanguageHiragana),
       option('romaji', 'Romaji', IconLetterCase),
-      option('es', 'Spanish', IconLanguage),
+      option('es', 'Español', IconLanguage),
       option('en', 'English', IconLanguage)
     ),
     fallback: [...DEFAULT_LAYERS],
@@ -98,7 +98,7 @@ const LOOK: Setting[] = [
     control: segments(
       option(400, 'Normal'),
       option(600, 'Bold'),
-      option(800, 'Heavy')
+      option(800, 'Heavy::weight')
     ),
     fallback: STYLE.weight,
   },

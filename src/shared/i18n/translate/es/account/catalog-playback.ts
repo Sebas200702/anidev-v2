@@ -1,0 +1,88 @@
+/** Settings catalog: queue, player and sound. */
+export const CATALOG_PLAYBACK_ES: Record<string, string> = {
+  'What plays next, whatever it is.':
+    'Qué se reproduce después, sea lo que sea.',
+  'One queue for everything': 'Una sola cola para todo',
+  'Episodes, songs and chapters together. Off: each kind keeps its own.':
+    'Episodios, canciones y capítulos juntos. Apagado: cada tipo tiene la suya.',
+  'Until I close AniDev': 'Hasta que cierre AniDev',
+  'On this device': 'En este dispositivo',
+  'On all my devices': 'En todos mis dispositivos',
+  Adding: 'Al añadir',
+  'What I add goes': 'Lo que agrego va',
+  Last: 'Al final',
+  'Playing something else': 'Al reproducir otra cosa',
+  'Keeps the queue': 'Conserva la cola',
+  'Replaces the queue': 'Reemplaza la cola',
+  'Asks me': 'Me pregunta',
+  'Allow repeats': 'Permitir repetidos',
+  'Continuing by itself': 'Continuación automática',
+  'Go on to the next': 'Pasar al siguiente',
+  'Wait before an episode': 'Esperar antes de un episodio',
+  'Ask if I am still there': 'Preguntar si sigo ahí',
+  'After 3 episodes': 'Tras 3 episodios',
+  'After 5 episodes': 'Tras 5 episodios',
+  'When nothing is left': 'Cuando no quede nada',
+  Stop: 'Detener',
+  'Start again': 'Volver a empezar',
+  'Play something similar': 'Reproducir algo parecido',
+  Exit: 'Salir',
+  'It follows you around AniDev.': 'Te acompaña por AniDev.',
+  'Use the mini player': 'Usar el minirreproductor',
+  'When I leave the player': 'Cuando salgo del reproductor',
+  'Only sound': 'Solo sonido',
+  For: 'Para',
+  'Also when I scroll past the video':
+    'También al bajar y dejar atrás el video',
+  'The same for episodes, songs and trailers.':
+    'Lo mismo para episodios, canciones y tráilers.',
+  'Volume when I arrive': 'Volumen al entrar',
+  'The last one': 'El último',
+  Jump: 'Salto',
+  'Hold to play at 2×': 'Mantener pulsado para 2×',
+  'Hide controls after': 'Ocultar controles tras',
+  '2 seconds': '2 segundos',
+  '3 seconds': '3 segundos',
+  '5 seconds': '5 segundos',
+  'Start in full screen': 'Empezar en pantalla completa',
+  'When I change tabs': 'Cuando cambio de pestaña',
+  'Keep playing': 'Seguir',
+  Float: 'Ventana flotante',
+  'Remember my changes in each title': 'Recordar mis cambios en cada título',
+  'Language, server, speed and manga layout.':
+    'Idioma, servidor, velocidad y disposición del manga.',
+  'Volume and equalizer for everything AniDev plays.':
+    'Volumen y ecualizador para todo lo que reproduce AniDev.',
+  General: 'General',
+  'Multiplies the three below. Above 100 % boosts the sound.':
+    'Multiplica los tres de abajo. Por encima de 100 % se amplifica el sonido.',
+  Trailers: 'Tráilers',
+  'Trailers play inside YouTube, which cannot go over 100 %.':
+    'Los tráilers se reproducen en YouTube, que no pasa de 100 %.',
+  'Volume normalizer': 'Normalizador de volumen',
+  'Songs, episodes and films come out at the same level.':
+    'Canciones, episodios y películas suenan al mismo nivel.',
+  Equalizer: 'Ecualizador',
+  'Moving a band makes it Custom, and Custom is kept.':
+    'Al mover una banda, el ajuste pasa a Personalizado y se guarda.',
+  Flat: 'Plano',
+  'Bass boost': 'Más graves',
+  'Treble boost': 'Más agudos',
+  Vocals: 'Voces',
+  Night: 'Noche',
+  Cinema: 'Cine',
+  Loudness: 'Sonoridad',
+  Preamp: 'Preamplificador',
+  'Night mode': 'Modo noche',
+  'Loud parts come down and quiet ones stay audible.':
+    'Baja las partes fuertes y las suaves se siguen oyendo.',
+  'Dialogue boost': 'Realce de diálogos',
+  'Raises the range where voices are.': 'Sube el rango donde están las voces.',
+  Balance: 'Balance',
+  'Left is negative, right is positive.':
+    'Izquierda es negativo, derecha es positivo.',
+  'Both ears hear the same.': 'Ambos oídos escuchan lo mismo.',
+  'At 0, one song starts right after the other.':
+    'En 0, una canción empieza justo tras la otra.',
+  'Openings and endings play the': 'En openings y endings se reproduce',
+}

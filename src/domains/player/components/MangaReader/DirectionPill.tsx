@@ -7,6 +7,7 @@
  * border, mono 10px. It is one of the three always-together cues (pill,
  * slider fill side, arrow flip).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection } from '@player/engines/manga'
 import {
   IconArrowLeft,
@@ -32,7 +33,7 @@ export function DirectionPill(
       {direction === 'vertical' ? (
         <IconArrowsVertical aria-hidden="true" className={ICON} />
       ) : null}
-      {direction === 'vertical' ? 'Vert' : direction}
+      {direction === 'vertical' ? clientText('Vert') : direction}
       {direction === 'ltr' ? (
         <IconArrowRight aria-hidden="true" className={ICON} />
       ) : null}

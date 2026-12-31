@@ -9,6 +9,7 @@
  * (which asks a host first): one's own queue comes back, paused and out of
  * sight.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { toast } from '@components/toaster'
 import { getCurrentUid } from '@player/services/queue'
@@ -42,11 +43,13 @@ const describeLoss = (queue: QueueState): string | undefined => {
   })
   if (waiting.length > 0) {
     const verb = waiting.length === 1 ? 'is' : 'are'
-    return `${countNoun(waiting.length, nounFor(waiting))} ${verb} waiting in it.`
+    return clientText(`{items} ${verb} waiting in it.`, {
+      items: countNoun(waiting.length, nounFor(waiting)),
+    })
   }
   const current = getCurrentUid(queue)
   return queue.history.some((uid) => uid !== current)
-    ? 'Your history will be cleared.'
+    ? clientText('Your history will be cleared.')
     : undefined
 }
 
@@ -94,9 +97,9 @@ export const closePlayer = async (anchor?: HTMLElement): Promise<void> => {
   if (body) {
     const answer = await confirmAction({
       anchor,
-      title: 'Close the player?',
+      title: clientText('Close the player?'),
       body,
-      confirmLabel: 'Close',
+      confirmLabel: clientText('Close'),
     })
     if (!answer || roomSessionStore.getState().room) return
   }
@@ -105,9 +108,9 @@ export const closePlayer = async (anchor?: HTMLElement): Promise<void> => {
   dispatch({ type: 'clear' })
   toast({
     kind: 'removed',
-    title: 'Player closed',
+    title: clientText('Player closed'),
     action: {
-      label: 'Undo',
+      label: clientText('Undo'),
       run: () => reopen(snapshot, position, playback.rate),
     },
   })

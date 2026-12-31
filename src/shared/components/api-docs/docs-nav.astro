@@ -7,6 +7,7 @@
  * Presentational and static. From `lg` it is a sticky rail; below that the same
  * links sit in a native `<details>` so a phone keeps the page, not the menu.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconBook } from '@components/icon/icons'
 import { groupIcon } from './doc-icons'
@@ -19,39 +20,41 @@ interface Props {
 const { groups } = Astro.props as Props
 const link =
   'text-on-surface-muted hover:text-on-surface aria-[current=location]:text-on-surface aria-[current=location]:border-editorial-accent focus-visible:outline-focus font-label block truncate border-l-2 border-transparent py-1.5 pl-3 text-13 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
-const related = [
-  { href: '/showcase', label: 'Component showcase' },
-  { href: '/design-system', label: 'Design system' },
-]
 const heading = 'plate-label mt-5 mb-1 flex items-center gap-2 first:mt-0'
+
+const t = translator(Astro.locals.locale)
+const related = [
+  { href: '/showcase', label: t('Component showcase') },
+  { href: '/design-system', label: t('Design system') },
+]
 ---
 
 <div class="docs-nav">
   <details class="border-border rounded-editorial mb-8 border lg:hidden">
-    <summary class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2">Endpoints</summary>
-    <nav aria-label="API reference (menu)" class="px-4 pb-4">
-      <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />Overview</p>
-      <a href="#overview" class={link}>Conventions</a>
+    <summary class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2">{t('Endpoints')}</summary>
+    <nav aria-label={t('API reference (menu)')} class="px-4 pb-4">
+      <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />{t('Overview')}</p>
+      <a href="#overview" class={link}>{t('Conventions')}</a>
       {groups.map((group) => (
         <>
-          <p class={heading}><Icon icon={groupIcon(group.name)} aria-hidden="true" class="size-3.5" />{group.name}</p>
+          <p class={heading}><Icon icon={groupIcon(group.name)} aria-hidden="true" class="size-3.5" />{t(group.name)}</p>
           {group.endpoints.map((item) => <a href={`#${item.id}`} class={link}>{item.path}</a>)}
         </>
       ))}
-      <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />Related</p>
+      <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />{t('Related')}</p>
       {related.map((item) => <a href={item.href} class={link}>{item.label}</a>)}
     </nav>
   </details>
-  <nav aria-label="API reference" class="hidden lg:block">
-    <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />Overview</p>
-    <a href="#overview" class={link}>Conventions</a>
+  <nav aria-label={t('API reference')} class="hidden lg:block">
+    <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />{t('Overview')}</p>
+    <a href="#overview" class={link}>{t('Conventions')}</a>
     {groups.map((group) => (
       <>
-        <p class={heading}><Icon icon={groupIcon(group.name)} aria-hidden="true" class="size-3.5" />{group.name}</p>
+        <p class={heading}><Icon icon={groupIcon(group.name)} aria-hidden="true" class="size-3.5" />{t(group.name)}</p>
         {group.endpoints.map((item) => <a href={`#${item.id}`} class={link}>{item.path}</a>)}
       </>
     ))}
-    <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />Related</p>
+    <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />{t('Related')}</p>
     {related.map((item) => <a href={item.href} class={link}>{item.label}</a>)}
   </nav>
 </div>

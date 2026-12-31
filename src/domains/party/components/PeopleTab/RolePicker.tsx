@@ -4,6 +4,7 @@
  * @module domains/party/components/PeopleTab/RolePicker
  */
 import { Segmented } from '@party/components/Segmented'
+import { clientText } from '@shared/i18n/translate/client'
 
 const ROLES = [
   { value: 'dj', label: 'DJ' },
@@ -28,8 +29,11 @@ export function RolePicker({
   return (
     <Segmented
       name={name}
-      label={`Role of ${person}`}
-      options={ROLES}
+      label={clientText('Role of {name}', { name: person })}
+      options={ROLES.map(({ value, label }) => ({
+        value,
+        label: clientText(label),
+      }))}
       value={role}
       onChange={onChange}
       isCompact={isCompact}

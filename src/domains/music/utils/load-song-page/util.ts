@@ -12,6 +12,7 @@ import {
 import type { MusicDetails } from '@music/types'
 import { NAV_COVER_WIDTH } from './constants'
 import { loadSongRelations, type SongAnime } from './relations'
+import type { Locale } from '@shared/i18n/locales'
 
 /** The song page data: blocks plus the anime the dock item needs. */
 export interface SongPageData {
@@ -33,7 +34,8 @@ export const buildSongCoverUrl = (musicId: number, width: number): string =>
  */
 export const loadSongPage = async (
   musicId: number,
-  details: MusicDetails
+  details: MusicDetails,
+  locale?: Locale
 ): Promise<SongPageData> => {
   const { anime, themes, artist, artistHref, songs } = await loadSongRelations(
     musicId,
@@ -64,6 +66,7 @@ export const loadSongPage = async (
     artist,
     artistHref,
     artistSongs: songs,
+    locale,
   })
   return { blocks, anime, coverUrl }
 }

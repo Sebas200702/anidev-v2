@@ -12,6 +12,7 @@ import {
   buildGenreTags,
   buildStudioInfoRows,
 } from '@producer/utils/studio-page'
+import type { Locale } from '@shared/i18n/locales'
 
 const ELSEWHERE = new Set([
   'Role',
@@ -22,14 +23,17 @@ const ELSEWHERE = new Set([
 ])
 
 /** Company facts, top genres and links. */
-export const buildStudioInfoGroups = (page: StudioPage): InfoGroup[] =>
+export const buildStudioInfoGroups = (
+  page: StudioPage,
+  locale?: Locale
+): InfoGroup[] =>
   pruneGroups([
     {
       title: 'Details',
       blocks: [
         {
           kind: 'facts',
-          facts: buildStudioInfoRows(page)
+          facts: buildStudioInfoRows(page, locale)
             .filter(({ label }) => !ELSEWHERE.has(label))
             .map((row) =>
               row.label === 'Also' ? { ...row, label: 'Also known as' } : row
@@ -40,8 +44,11 @@ export const buildStudioInfoGroups = (page: StudioPage): InfoGroup[] =>
     {
       title: 'Genres',
       blocks: [
-        { kind: 'words', words: buildGenreTags(page.topGenres, 'anime') },
+        {
+          kind: 'words',
+          words: buildGenreTags(page.topGenres, 'anime', locale),
+        },
       ],
     },
-    buildLinksGroup(page.links),
+    buildLinksGroup(page.links, locale),
   ])

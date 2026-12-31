@@ -13,6 +13,7 @@ import { describeAsk } from './describe-ask'
 import { dropLater } from './notices'
 import { can, nameOf } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** As long as the server keeps an ask. */
 const ASK_MS = 60_000
@@ -31,7 +32,7 @@ const fail = (title: string, retry?: () => unknown) =>
     id: 'party-ask',
     kind: 'error',
     title,
-    action: retry && { label: 'Retry', run: retry },
+    action: retry && { label: clientText('Retry'), run: retry },
   })
 
 /** Sends `body` to whoever may do it. */
@@ -50,13 +51,17 @@ export const askRoom = async (
   })
   if (answer.isOk) return 'asked'
   if (isQuiet) return 'failed'
-  if (answer.status === 429) fail('Too many asks at once. Wait a moment.')
+  if (answer.status === 429)
+    fail(clientText('Too many asks at once. Wait a moment.'))
   else {
     const retry = () => {
       if (partySessionStore.getState().code === code) return askRoom(body)
     }
     // A position asked for a while ago is no longer the one meant.
-    fail('That could not be asked', body.type === 'seek' ? undefined : retry)
+    fail(
+      clientText('That could not be asked'),
+      body.type === 'seek' ? undefined : retry
+    )
   }
   return 'failed'
 }
@@ -69,7 +74,7 @@ export const answerAsk = async (
   const { code } = partySessionStore.getState()
   forget(id)
   const answer = await callParty('POST', `/${code}/asks/${id}`, { isAccepted })
-  if (!answer.isOk && isAccepted) fail('Too late for that one.')
+  if (!answer.isOk && isAccepted) fail(clientText('Too late for that one.'))
 }
 
 const forget = (id: string) =>
@@ -115,8 +120,8 @@ export const feedAsk = (data: AskData): void => {
     kind: 'info',
     title:
       data.outcome === 'late'
-        ? 'Too late: the room moved on.'
-        : `${nameOf(state, data.answeredBy)} ${ANSWERS[data.outcome]}`,
+        ? clientText('Too late: the room moved on.')
+        : `${nameOf(state, data.answeredBy)} ${clientText(ANSWERS[data.outcome])}`,
     image: by?.avatar ?? undefined,
   })
 }

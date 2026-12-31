@@ -104,3 +104,9 @@ export interface PartySessionState {
   moments: readonly PartyMoment[]
   ending: PartyEnding | null
 }
+
+/** What a room answers about itself and the person asking. */
+export interface RoomGlance {
+  isActive: boolean
+  viewer: { role: string | null; isRemoved: boolean }
+}

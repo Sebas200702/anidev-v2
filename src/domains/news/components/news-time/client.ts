@@ -4,6 +4,8 @@
  *
  * @module domains/news/components/news-time/client
  */
+import { LOCALES, type Locale } from '@shared/i18n/locales'
+import { clientText } from '@shared/i18n/translate/client'
 import { viewerZone } from '@anime/components/calendar-zone/zone'
 import {
   agoParts,
@@ -19,37 +21,48 @@ const write = (selector: string, text: string, root: ParentNode) => {
   if (node) node.textContent = text
 }
 
-const paintTime = (time: HTMLTimeElement, zone: string, now: number) => {
+const paintTime = (
+  time: HTMLTimeElement,
+  zone: string,
+  now: number,
+  locale?: Locale
+) => {
   const day = zonedDay(time.dateTime, zone)
-  const parts = agoParts(time.dateTime, now)
+  const parts = agoParts(time.dateTime, now, locale)
   if (time.dataset.newsAgo === 'short') {
     const [count, unit] = time.querySelectorAll('span')
     if (!count || !unit) return
     count.textContent = parts?.[0] ?? String(Number(day.slice(8)))
-    unit.textContent = parts ? 'ago' : monthShort(day)
-  } else time.textContent = parts?.[1] ?? longDate(day)
-  if (parts) time.title = longDate(day)
+    unit.textContent = parts ? clientText('ago') : monthShort(day, locale)
+  } else time.textContent = parts?.[1] ?? longDate(day, locale)
+  if (parts) time.title = longDate(day, locale)
 }
 
-export const paintNewsTimes = (root: ParentNode, now: number, zone: string) => {
+export const paintNewsTimes = (
+  root: ParentNode,
+  now: number,
+  zone: string,
+  locale?: Locale
+) => {
   const days = root.querySelector('[data-news-days]')
-  if (days) regroupDays(days, zone, now)
+  if (days) regroupDays(days, zone, now, locale)
   for (const time of root.querySelectorAll<HTMLTimeElement>(
     'time[data-news-ago]'
   )) {
-    paintTime(time, zone, now)
+    paintTime(time, zone, now, locale)
   }
   const published = root.querySelector<HTMLTimeElement>(
     'time[data-news-published]'
   )
   if (published) {
     const day = zonedDay(published.dateTime, zone)
-    published.textContent = `Published ${longDate(day)}`
+    const date = longDate(day, locale)
+    published.textContent = clientText('Published {date}', { date })
   }
   const today = zonedDay(now, zone)
-  write('[data-news-weekday]', weekdayName(today), root)
+  write('[data-news-weekday]', weekdayName(today, locale), root)
   write('[data-news-date]', String(Number(today.slice(8))), root)
-  write('[data-news-month]', monthShort(today), root)
+  write('[data-news-month]', monthShort(today, locale), root)
   for (const pending of root.querySelectorAll<HTMLElement>(
     '[data-news-zoned]'
   )) {
@@ -57,7 +70,11 @@ export const paintNewsTimes = (root: ParentNode, now: number, zone: string) => {
   }
 }
 
-const paint = () => paintNewsTimes(document, Date.now(), viewerZone())
+const paint = () => {
+  const { lang } = document.documentElement
+  const locale = LOCALES.find(({ tag }) => tag === lang)?.tag
+  paintNewsTimes(document, Date.now(), viewerZone(), locale)
+}
 
 // Now for the first load, after a swap before the new page shows, and on
 // page load for what streamed in later.

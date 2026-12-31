@@ -3,6 +3,8 @@
  *
  * @module domains/manga/components/manga-page/made-by-group
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { InfoBlock, InfoGroup } from '@components/info-card/types'
 import { SERIALIZATION_ROLE } from '@manga/utils/manga-page'
 import type { MangaPage } from '@manga/services/manga-page'
@@ -34,11 +36,16 @@ const magazineArt = (name: string) => {
   return logo ? { imageUrl: logo.src, isLogo: true } : {}
 }
 
-const magazineBlock = ({ full, publication }: MangaPage): InfoBlock => {
+const magazineBlock = (
+  { full, publication }: MangaPage,
+  locale?: Locale
+): InfoBlock => {
   const publisher = publication?.publishers.find(
     ({ type }) => type === 'Original'
   )?.name
-  const meta = ['Magazine', publisher].filter(Boolean).join(' · ')
+  const meta = [translator(locale)('Magazine'), publisher]
+    .filter(Boolean)
+    .join(' · ')
   const linked = full.publishers
     .filter(({ role, name }) => role === SERIALIZATION_ROLE && name)
     .map(({ producerId, name }) => ({
@@ -53,7 +60,10 @@ const magazineBlock = ({ full, publication }: MangaPage): InfoBlock => {
   return { kind: 'cards', cards: linked.length ? linked : named }
 }
 
-export const buildMadeByGroup = (page: MangaPage): InfoGroup => ({
+export const buildMadeByGroup = (
+  page: MangaPage,
+  locale?: Locale
+): InfoGroup => ({
   title: 'Made by',
-  blocks: [...authorBlocks(page), magazineBlock(page)],
+  blocks: [...authorBlocks(page), magazineBlock(page, locale)],
 })

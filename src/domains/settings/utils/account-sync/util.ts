@@ -7,6 +7,7 @@
  * account last had. It is sent a moment after a change of the settings page
  * and when the page is hidden, which covers the player's own menus.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   ACCOUNT_ELEMENT_ID,
   APPEARANCE_KEY,
@@ -63,8 +64,8 @@ const patch = (userId: string, body: string) =>
 /** What was said to be saved only reached this device. */
 const warnUnsynced = () => {
   dismissChangeToasts()
-  toastFailure(FAILURE_ID, 'Saved on this device only', {
-    detail: 'Your account did not get the change',
+  toastFailure(FAILURE_ID, clientText('Saved on this device only'), {
+    detail: clientText('Your account did not get the change'),
     retry: () => syncAccountNow(),
   })
 }

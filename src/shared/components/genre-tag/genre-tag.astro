@@ -12,12 +12,15 @@
  * <GenreTag name="Action" />
  * ```
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { Icon } from '@components/icon'
 import { IconTag } from '@components/icon/icons'
 import { getGenreHref } from './helpers'
 import type { GenreTagProps } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const { name, href, count } = Astro.props as GenreTagProps
+const label = catalogLabel(catalogDictionary(Astro.locals.locale), name)
 ---
 
 <a
@@ -26,7 +29,7 @@ const { name, href, count } = Astro.props as GenreTagProps
 >
   <Icon icon={IconTag} aria-hidden="true" class="text-editorial-ink size-3.5 shrink-0" />
   <span class="font-label text-on-surface line-clamp-2 min-w-0 text-xs leading-tight tracking-[0.08em] uppercase">
-    {name}
+    {label}
   </span>
-  {count ? <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">{count.toLocaleString('en-US')}</span> : null}
+  {count ? <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">{groupNumber(Astro.locals.locale, count)}</span> : null}
 </a>

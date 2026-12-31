@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBar
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { CastButton } from '@player/components/CastButton'
 import {
@@ -39,7 +40,7 @@ import { useMusicBar } from './use-music-bar'
 
 /** Frame line when playback failed. */
 const getDetail = (status: string) =>
-  status === 'error' ? "Couldn't play" : undefined
+  status === 'error' ? clientText("Couldn't play") : undefined
 
 /** Docked control block of the current music item. */
 export function AudioDockBar() {

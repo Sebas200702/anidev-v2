@@ -6,6 +6,7 @@
  * Play is the primary button of the frame (as the docked center play), at
  * 72px; ±10 s sit next to it and previous / next on the outside.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { BusyGlyph } from '@player/components/music-mode-toggle/BusyGlyph'
 import {
   IconPlayerPauseFilled,
@@ -45,7 +46,7 @@ export function TouchTransport(props: Readonly<Props>) {
       {props.onPrevious ? (
         <button
           type="button"
-          aria-label="Previous"
+          aria-label={clientText('Previous')}
           disabled={props.canPrevious === false}
           className={TOUCH_BUTTON}
           onClick={props.onPrevious}
@@ -55,7 +56,9 @@ export function TouchTransport(props: Readonly<Props>) {
       ) : null}
       <button
         type="button"
-        aria-label={`Back ${SEEK_STEP_SECONDS} seconds`}
+        aria-label={clientText('Back {seconds} seconds', {
+          seconds: SEEK_STEP_SECONDS,
+        })}
         className={`${TOUCH_BUTTON} size-14!`}
         onClick={() => props.onSeekBy(-SEEK_STEP_SECONDS)}
       >
@@ -63,7 +66,7 @@ export function TouchTransport(props: Readonly<Props>) {
       </button>
       <button
         type="button"
-        aria-label={isPlaying ? 'Pause' : 'Play'}
+        aria-label={isPlaying ? clientText('Pause') : clientText('Play')}
         aria-busy={props.isBusy || undefined}
         className="button-primary size-18 shrink-0 touch-manipulation p-0! active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         onClick={props.onToggle}
@@ -76,7 +79,9 @@ export function TouchTransport(props: Readonly<Props>) {
       </button>
       <button
         type="button"
-        aria-label={`Forward ${SEEK_STEP_SECONDS} seconds`}
+        aria-label={clientText('Forward {seconds} seconds', {
+          seconds: SEEK_STEP_SECONDS,
+        })}
         className={`${TOUCH_BUTTON} size-14!`}
         onClick={() => props.onSeekBy(SEEK_STEP_SECONDS)}
       >
@@ -85,7 +90,7 @@ export function TouchTransport(props: Readonly<Props>) {
       {props.onNext ? (
         <button
           type="button"
-          aria-label="Next"
+          aria-label={clientText('Next')}
           disabled={props.canNext === false}
           className={TOUCH_BUTTON}
           onClick={props.onNext}

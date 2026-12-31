@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/item-context/queue-nav-model
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MediaItem, QueueState } from '@player/types'
 import { getCurrentUid } from '@player/services/queue'
 import { getItemRoute } from '@player/utils/item-route'
@@ -29,8 +30,11 @@ const ASPECTS: Record<MediaItem['kind'], ArtworkAspect> = {
 const toLabel = (item: MediaItem): string => {
   if (item.kind === 'episode')
     return `E${String(item.payload.number).padStart(2, '0')}`
-  if (item.kind === 'music') return item.payload.themeLabel ?? 'Song'
-  return item.kind === 'manga' ? (item.subtitle ?? 'Chapter') : 'Trailer'
+  if (item.kind === 'music')
+    return item.payload.themeLabel ?? clientText('Song')
+  return item.kind === 'manga'
+    ? (item.subtitle ?? clientText('Chapter'))
+    : clientText('Trailer')
 }
 
 const toTitle = (item: MediaItem, current: MediaItem): string => {
@@ -49,7 +53,10 @@ export const toQueueNavCard = (
   current: MediaItem,
   side: NavSide
 ): QueueNavCard => ({
-  label: side === 'next' ? `${toLabel(item)} · Next` : toLabel(item),
+  label:
+    side === 'next'
+      ? clientText('{label} · Next', { label: toLabel(item) })
+      : toLabel(item),
   title: toTitle(item, current),
   // A trailer has no page: the card plays it where it is.
   href: getItemRoute(item) ?? '#',

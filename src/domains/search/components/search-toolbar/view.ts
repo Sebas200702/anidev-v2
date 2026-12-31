@@ -3,6 +3,8 @@
  *
  * @module domains/search/components/search-toolbar/view
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import { SEARCH_SORTS_BY_TYPE } from '@search/constants'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 import { humanize, SORT_LABELS } from '@search/utils/search-labels'
@@ -15,8 +17,10 @@ import type { ToolbarSort, ToolbarView } from './types'
 export const buildToolbarView = (
   state: SearchUrlState,
   total: number,
-  pageSize: number
+  pageSize: number,
+  locale?: Locale
 ): ToolbarView => {
+  const t = translator(locale)
   const first = (state.page - 1) * pageSize + 1
   const last = Math.min(state.page * pageSize, total)
   const buildSortHref = (sort: string | undefined) =>
@@ -27,13 +31,13 @@ export const buildToolbarView = (
   const sorts: ToolbarSort[] = [
     {
       key: 'default',
-      label: state.q ? SORT_LABELS.relevance : 'Default',
+      label: t(state.q ? SORT_LABELS.relevance : 'Default'),
       href: buildSortHref(undefined),
       isCurrent: !state.sort || state.sort === 'relevance',
     },
     ...fields.map((sort) => ({
       key: sort,
-      label: SORT_LABELS[sort] ?? humanize(sort),
+      label: t(SORT_LABELS[sort] ?? humanize(sort)),
       href: buildSortHref(sort),
       isCurrent: state.sort === sort,
     })),

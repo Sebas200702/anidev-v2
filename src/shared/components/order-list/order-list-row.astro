@@ -5,6 +5,7 @@
  *
  * @module shared/components/order-list/order-list-row
  */
+import { localizeValue } from '@shared/i18n/format'
 import OrderListSideRows from './order-list-side.astro'
 import OrderThumb from './order-thumb.astro'
 import type { OrderListRow } from './types'
@@ -19,6 +20,7 @@ const { isCurrent } = row
 const meta = [row.label, row.type, isCurrent && nowLabel]
   .filter(Boolean)
   .join(' · ')
+const shownMeta = localizeValue(Astro.locals.locale, meta)
 const yearTone = isCurrent ? 'text-editorial-ink' : 'text-on-surface-muted'
 ---
 
@@ -41,7 +43,7 @@ const yearTone = isCurrent ? 'text-editorial-ink' : 'text-on-surface-muted'
     {
       row.season && (
         <span class="font-label text-on-surface-muted text-11 block font-bold tracking-[0.2em] uppercase">
-          {row.season}
+          {localizeValue(Astro.locals.locale, row.season)}
         </span>
       )
     }
@@ -72,7 +74,7 @@ const yearTone = isCurrent ? 'text-editorial-ink' : 'text-on-surface-muted'
           {row.title}
         </span>
         <span class="font-label text-on-surface-muted text-11 font-bold tracking-[0.14em] uppercase">
-          {meta}
+          {shownMeta}
         </span>
       </span>
       {

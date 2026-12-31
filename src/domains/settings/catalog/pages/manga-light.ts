@@ -58,7 +58,7 @@ const LIGHT: Setting[] = [
 
 export const lightPage: SettingsPage = {
   slug: 'light',
-  title: 'Light',
+  title: 'Light::lamp',
   description: 'Comfort for your eyes.',
   preview: 'reader',
   blocks: [{ settings: LIGHT }],

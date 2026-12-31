@@ -3,6 +3,7 @@
  *
  * @module domains/player/utils/media-noun/util
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MediaItem } from '@player/types'
 
 const NOUNS: Record<MediaItem['kind'], string> = {
@@ -14,7 +15,7 @@ const NOUNS: Record<MediaItem['kind'], string> = {
 
 /** `1 episode`, `3 chapters`. */
 export const countNoun = (count: number, noun: string): string =>
-  `${count} ${noun}${count === 1 ? '' : 's'}`
+  clientText(`{count} ${noun}${count === 1 ? '' : 's'}`, { count })
 
 /** The noun the items share; `item` for a mix. */
 export const nounFor = (items: readonly Pick<MediaItem, 'kind'>[]): string => {

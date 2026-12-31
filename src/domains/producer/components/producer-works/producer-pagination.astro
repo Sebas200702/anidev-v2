@@ -10,6 +10,9 @@
 import { buildPageHref } from '@producer/utils/producer-pagination'
 import { PRODUCER_WORKS_PAGE_SIZE } from '@producer/constants'
 import { getPaginationItems } from '@search/utils/search-links'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   page: number
@@ -29,12 +32,12 @@ const linkClass =
   pageCount > 1 && (
     <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
       <p class="plate-label">
-        Showing {first}–{last} of {total.toLocaleString('en-US')}
+        {t('Showing {first}–{last} of {total}', { first, last, total: groupNumber(Astro.locals.locale, total) })}
       </p>
-      <nav aria-label="Pages" class="flex flex-wrap items-center gap-2">
+      <nav aria-label={t('Pages')} class="flex flex-wrap items-center gap-2">
         {page > 1 && (
           <a href={buildPageHref(path, page - 1)} rel="prev" class={linkClass}>
-            ← Previous
+            {t('← Previous')}
           </a>
         )}
         {getPaginationItems(page, pageCount).map((item) =>
@@ -44,7 +47,7 @@ const linkClass =
             <a
               href={buildPageHref(path, item)}
               aria-current={item === page ? 'page' : undefined}
-              aria-label={`Page ${item}`}
+              aria-label={t('Page {page}', { page: item })}
               class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-on-brand']}
             >
               {item}
@@ -53,7 +56,7 @@ const linkClass =
         )}
         {page < pageCount && (
           <a href={buildPageHref(path, page + 1)} rel="next" class={linkClass}>
-            Next →
+            {t('Next →')}
           </a>
         )}
       </nav>

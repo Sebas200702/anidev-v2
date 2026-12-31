@@ -16,4 +16,4 @@ interface Props {
 const { page } = Astro.props as Props
 ---
 
-<InfoCard label="Manga information" groups={buildMangaInfoGroups(page)} />
+<InfoCard label="Manga information" groups={buildMangaInfoGroups(page, Astro.locals.locale)} />

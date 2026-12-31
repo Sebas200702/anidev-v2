@@ -9,6 +9,7 @@ import { type PartyMember, usePartySession } from '@party/session'
 import { formatHour } from '@party/utils/format-hour'
 import { IconCrown, IconHeadphones } from '@tabler/icons-react'
 import { PersonControls } from './PersonControls'
+import { clientText } from '@shared/i18n/translate/client'
 
 const ROLES = {
   host: { label: 'Host', Glyph: IconCrown },
@@ -21,14 +22,16 @@ function RoleLabel({ role }: Readonly<{ role: PartyMember['role'] }>) {
   return (
     <span className="font-label text-on-surface-muted inline-flex items-center gap-1.5 text-xs tracking-[0.06em] uppercase">
       {Glyph ? <Glyph aria-hidden="true" className="size-3.5" /> : null}
-      {label}
+      {clientText(label)}
     </span>
   )
 }
 
 const describeArrival = ({ role, joinedAt }: PartyMember, isMe: boolean) => {
-  if (isMe && role === 'host') return 'You, opened the room'
-  return `${isMe ? 'You, joined' : 'Joined'} ${formatHour(joinedAt)}`
+  if (isMe && role === 'host') return clientText('You, opened the room')
+  return clientText(isMe ? 'You, joined {time}' : 'Joined {time}', {
+    time: formatHour(joinedAt),
+  })
 }
 
 export function PersonRow({
@@ -55,7 +58,9 @@ export function PersonRow({
         <span className="card-title block truncate">{name}</span>
         {isManaged && changes > 0 ? (
           <span className="text-editorial-ink block text-xs">
-            {changes} {changes === 1 ? 'change' : 'changes'}
+            {clientText(changes === 1 ? '{count} change' : '{count} changes', {
+              count: changes,
+            })}
           </span>
         ) : (
           <span className="card-meta block">

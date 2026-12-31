@@ -9,6 +9,7 @@
  * the poster behind a dark scrim and offers the way out. Presentational; in
  * the mini-player the text collapses and only the play button remains.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { IconPlayerPlayFilled } from '@tabler/icons-react'
 import { CENTER_BUTTON_CLASS } from '@player/components/EpisodeOverlay/CenterPlay'
@@ -73,7 +74,7 @@ export function TrailerStageView(props: Readonly<TrailerStageViewProps>) {
         {state === 'play' ? (
           <button
             type="button"
-            aria-label="Play trailer"
+            aria-label={clientText('Play trailer')}
             onClick={props.onPlay}
             className={`${CENTER_BUTTON_CLASS} group-data-[mode=mini]/layer:size-10!`}
           >
@@ -87,7 +88,7 @@ export function TrailerStageView(props: Readonly<TrailerStageViewProps>) {
           <output className="flex flex-col items-center gap-3">
             <LoadingSpinner />
             <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase group-data-[mode=mini]/layer:hidden">
-              Loading…
+              {clientText('Loading…')}
             </span>
           </output>
         ) : null}

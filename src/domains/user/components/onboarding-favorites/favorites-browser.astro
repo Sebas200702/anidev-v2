@@ -7,11 +7,14 @@
  * Every tab is in the page and only one shows. Search results take the place
  * of the shelves until the field is cleared.
  */
+import { translator } from '@shared/i18n/translate'
 import { FAVORITE_TABS } from './constants'
 import FavoriteCard from './favorite-card.astro'
 import FavoritesSearch from './favorites-search.astro'
 import { groupKeys } from './helpers'
 import type { OnboardingFavoritesProps as Props } from './types'
+
+const t = translator(Astro.locals.locale)
 
 const { picked, groups, initialType } = Astro.props as Props
 const pickedKeys = new Set(picked.map(({ key }) => key))
@@ -36,7 +39,7 @@ const HEADING = 'font-heading mb-4 text-lg leading-tight font-bold tracking-tigh
       >
         {groups[type].map(({ title, items }) => (
           <section>
-            <h2 class={HEADING}>{title}</h2>
+            <h2 class={HEADING}>{t(title)}</h2>
             <div class={GRID}>
               {items.map((item) => (
                 <FavoriteCard
@@ -49,7 +52,7 @@ const HEADING = 'font-heading mb-4 text-lg leading-tight font-bold tracking-tigh
           </section>
         ))}
         {groups[type].length === 0 && (
-          <p class="text-on-surface-muted text-base">Search to find your favorites.</p>
+          <p class="text-on-surface-muted text-base">{t('Search to find your favorites.')}</p>
         )}
       </div>
     ))

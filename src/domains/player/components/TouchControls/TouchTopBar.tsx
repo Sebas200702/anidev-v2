@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/TouchControls/TouchTopBar
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { SettingsGear } from '@player/components/ControlBar'
 import { FullscreenQueueButton } from '@player/components/EpisodeFullscreenBar/FullscreenQueueButton'
 import { IconArrowsMinimize, IconVolumeOff } from '@tabler/icons-react'
@@ -25,7 +26,7 @@ export function TouchTopBar(props: Readonly<Props>) {
     <>
       <button
         type="button"
-        aria-label="Exit fullscreen"
+        aria-label={clientText('Exit fullscreen')}
         className={TOUCH_BUTTON}
         onClick={props.onExit}
       >
@@ -37,7 +38,7 @@ export function TouchTopBar(props: Readonly<Props>) {
       {props.isMuted && props.onToggleMute ? (
         <button
           type="button"
-          aria-label="Unmute"
+          aria-label={clientText('Unmute')}
           className={TOUCH_BUTTON}
           onClick={props.onToggleMute}
         >

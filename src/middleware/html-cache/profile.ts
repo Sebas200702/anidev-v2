@@ -15,9 +15,12 @@ import {
   MANGA_DETAIL_PATH,
   NEWS_HTML_CACHE_PROFILE,
   NEWS_PATH,
+  PARTY_LOBBY_CACHE_PROFILE,
+  PARTY_LOBBY_PATH,
   STATIC_PAGE_PATHS,
   WELCOME_PATH,
 } from './constants'
+import { ENTITY_HTML_CACHE_PROFILE, isEntityPath } from './entity'
 
 const isCatalogPath = (pathname: string) =>
   CATALOG_HTML_ROOTS.some(
@@ -44,6 +47,8 @@ export const resolveHtmlCacheProfile = (
     return CATALOG_HTML_CACHE_PROFILE
   }
   if (NEWS_PATH.test(pathname)) return NEWS_HTML_CACHE_PROFILE
+  if (pathname === PARTY_LOBBY_PATH) return PARTY_LOBBY_CACHE_PROFILE
+  if (isEntityPath(pathname)) return ENTITY_HTML_CACHE_PROFILE
   if (isCatalogPath(pathname)) return CATALOG_HTML_CACHE_PROFILE
   if (MANGA_DETAIL_PATH.test(pathname)) {
     return CATALOG_HTML_CACHE_PROFILE

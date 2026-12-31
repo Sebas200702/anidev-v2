@@ -11,6 +11,7 @@ import { Icon } from '@components/icon'
 import { IconArrowRight, IconPlus } from '@components/icon/icons'
 import { CodeInput } from '@party/components/code-input'
 import PartyStage from './party-stage.astro'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   /** Frame on the screen of the stage. */
@@ -21,6 +22,8 @@ interface Props {
   /** `id` of the dialog that opens a room. */
   createModalId: string
 }
+
+const t = translator(Astro.locals.locale)
 
 const { imageUrl, code, codeError, createModalId } = Astro.props
 ---
@@ -35,23 +38,23 @@ const { imageUrl, code, codeError, createModalId } = Astro.props
       id="party-title"
       class="font-heading text-on-surface text-[clamp(2.375rem,5vw,4.25rem)] leading-[0.98] font-bold"
     >
-      Same frame,<br /><span class="text-brand-300">same second.</span>
+      {t('Same frame,')}<br /><span class="text-brand-300">{t('same second.')}</span>
     </h1>
     <p class="text-on-surface-muted max-w-[46ch] text-lg leading-relaxed text-pretty">
-      Open a room, send the code and watch, listen or read with your friends. One queue, one play button.
+      {t('Open a room, send the code and watch, listen or read with your friends. One queue, one play button.')}
     </p>
     <button type="button" data-modal-open={createModalId} class="button-primary min-h-11 self-start max-sm:w-full">
       <Icon icon={IconPlus} class="size-4" aria-hidden="true" />
-      Create a room
+      {t('Create a room')}
     </button>
     <form method="get" action="/party" class="border-border bg-surface-raised rounded-editorial shadow-hard flex flex-col gap-3 border p-4">
       <label for="party-code" class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">
-        Got a code?
+        {t('Got a code?')}
       </label>
       <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <CodeInput id="party-code" value={code} describedBy={codeError ? 'party-code-error' : undefined} />
         <button type="submit" class="button-secondary min-h-11 shrink-0">
-          Join
+          {t('Join')}
           <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
         </button>
       </div>

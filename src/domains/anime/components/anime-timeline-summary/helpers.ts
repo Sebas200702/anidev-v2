@@ -6,6 +6,7 @@
 import { toWatchPathEntries } from '@anime/components/anime-watch-order/helpers'
 import { getBranchKindLabel } from '@anime/components/anime-timeline/helpers'
 import type { AnimeTimeline, AnimeWatchOrderEntry } from '@anime/types'
+import type { Locale } from '@shared/i18n/locales'
 import type { OrderPathEntry } from '@components/order-path'
 
 const yearOf = (premiered: string | null): string | undefined =>
@@ -34,10 +35,10 @@ export const getCompactTimelineMeta = ({
  * toWatchOrderSteps(timeline) // [{ position: 1, meta: 'TV · 2023 · 28 EP' }]
  * ```
  */
-export const toWatchOrderSteps = ({
-  main,
-  branches,
-}: AnimeTimeline): OrderPathEntry[] => {
+export const toWatchOrderSteps = (
+  { main, branches }: AnimeTimeline,
+  locale?: Locale
+): OrderPathEntry[] => {
   const extra = main.length < 2 ? branches : []
   const entries = [
     ...main,
@@ -53,7 +54,9 @@ export const toWatchOrderSteps = ({
     return {
       ...step,
       label: undefined,
-      meta: branch ? `${getBranchKindLabel(branch.kind)} · ${meta}` : meta,
+      meta: branch
+        ? `${getBranchKindLabel(branch.kind, locale)} · ${meta}`
+        : meta,
     }
   })
 }

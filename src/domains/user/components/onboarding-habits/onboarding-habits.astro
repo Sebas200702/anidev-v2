@@ -5,12 +5,15 @@
  *
  * @module domains/user/components/onboarding-habits
  */
+import { translator } from '@shared/i18n/translate'
 import { ChoiceOption } from '@components/choice-option'
 import { OnboardingStep } from '@user/components/onboarding-step'
 import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
 import { HABIT_QUESTIONS } from './constants'
 import ProfileCard from './profile-card.astro'
 import type { OnboardingHabitsProps } from './types'
+
+const t = translator(Astro.locals.locale)
 
 interface Props extends OnboardingHabitsProps {
   userId: string
@@ -21,8 +24,8 @@ const { userId, links, habits, profile } = Astro.props
 ---
 
 <OnboardingStep
-  title="Your watching habits"
-  description="You can change any of this later."
+  title={t('Your watching habits')}
+  description={t('You can change any of this later.')}
   userId={userId}
   links={links}
   isEmpty={!Object.values(habits).some(Boolean)}
@@ -32,10 +35,10 @@ const { userId, links, habits, profile } = Astro.props
     {
       HABIT_QUESTIONS.map(({ name, label, options }) => (
         <fieldset class="mt-5.5 min-w-0">
-          <legend class="font-label mb-2.5 text-13 font-semibold">{label}</legend>
+          <legend class="font-label mb-2.5 text-13 font-semibold">{t(label)}</legend>
           <div class="grid grid-cols-3 gap-2.5">
             {options.map((option) => (
-              <ChoiceOption name={name} {...option} isChecked={habits[name] === option.value} />
+              <ChoiceOption name={name} {...option} label={t(option.label)} isChecked={habits[name] === option.value} />
             ))}
           </div>
         </fieldset>

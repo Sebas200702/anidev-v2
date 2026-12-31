@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-favorites/browser
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { applyCardTitles } from '@anime/components/anime-card/titles'
 import type { FavoriteType } from '@user/mappers/favorite-item'
 import { createCards } from './cards'
@@ -57,13 +58,16 @@ export const bindBrowser = (
       list.replaceChildren(...createCards(root, items, type === 'music'))
       applyCardTitles(list)
       status.textContent = items.length
-        ? `Results for “${query}”`
-        : `Nothing found for “${query}”. Check the spelling or try another title.`
+        ? clientText('Results for “{query}”', { query })
+        : clientText(
+            'Nothing found for “{query}”. Check the spelling or try another title.',
+            { query }
+          )
       onCards()
     } catch {
       if (stale.aborted) return
       list.replaceChildren()
-      status.textContent = SEARCH_FAILED
+      status.textContent = clientText(SEARCH_FAILED)
     }
     show(true)
   }
@@ -86,7 +90,7 @@ export const bindBrowser = (
     input.setAttribute('aria-label', label)
     // The old results belong to the other catalog.
     list.replaceChildren()
-    status.textContent = 'Searching'
+    status.textContent = clientText('Searching')
     update()
   }
 

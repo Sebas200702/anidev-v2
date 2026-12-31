@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/review-note
  */
+import { translator } from '@shared/i18n/translate'
 import type { Alert } from '@news/services/review-pages'
 import ReviewAlert from './review-alert.astro'
 
@@ -16,6 +17,7 @@ interface Props {
   scope?: string
 }
 
+const t = translator(Astro.locals.locale)
 const { alerts, where, scope } = Astro.props as Props
 const blocking = alerts.filter((alert) => alert.isBlocking)
 const details = alerts.filter((alert) => !alert.isBlocking)

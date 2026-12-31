@@ -133,6 +133,7 @@ describe('Language', () => {
     'Français',
     'Deutsch',
     'Italiano',
+    'Bahasa Indonesia',
   ]
   it('says what it is and has the episode preview', () => {
     expect(page?.description).toBe('Choose once for everything.')

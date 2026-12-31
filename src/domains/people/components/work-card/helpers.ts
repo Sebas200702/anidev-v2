@@ -5,6 +5,8 @@
  */
 import type { CastRole, PeopleMedium } from '@people/types'
 import { buildCatalogHref } from '@utils/entity-route'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
 
 type Work = { medium: PeopleMedium; malId: number; title: string }
 
@@ -25,7 +27,14 @@ export const getWorkMeta = ({ medium }: Pick<Work, 'medium'>): string =>
 export const getWorkCardMeta = ({
   medium,
   role,
+  locale,
 }: {
   medium: PeopleMedium
   role?: CastRole
-}): string => [getWorkMeta({ medium }), role].filter(Boolean).join(' · ')
+  locale?: Locale
+}): string =>
+  [getWorkMeta({ medium }), role]
+    .flatMap((part) =>
+      part ? [catalogLabel(catalogDictionary(locale), part)] : []
+    )
+    .join(' · ')

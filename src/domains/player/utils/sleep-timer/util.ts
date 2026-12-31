@@ -7,6 +7,7 @@
  * with "Cancelar") and fades the volume out over the last 20 s. The end-of-
  * track and end-of-queue modes never fade: they stop the advance instead.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { SLEEP_FADE_MS, SLEEP_WARNING_MS } from './constants'
 import type { SleepMode, SleepStatus } from './types'
 
@@ -54,8 +55,8 @@ export const getSleepLabel = (
   mode: SleepMode | undefined,
   now: number
 ): string => {
-  if (!mode) return 'Off'
-  if (mode.kind === 'track') return 'End of track'
-  if (mode.kind === 'queue') return 'End of queue'
+  if (!mode) return clientText('Off')
+  if (mode.kind === 'track') return clientText('End of track')
+  if (mode.kind === 'queue') return clientText('End of queue')
   return formatSleepRemaining(mode.endsAt - now)
 }

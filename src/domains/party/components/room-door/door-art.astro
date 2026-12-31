@@ -8,10 +8,13 @@ import { PixelEmblem } from '@components/pixel-emblem'
 import { TicketArt } from '@party/components/party-ticket'
 import { RoomArt } from '@party/components/room-card'
 import type { PartyRoomPreview } from '@party/services/preview'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   nowPlaying: PartyRoomPreview['nowPlaying']
 }
+
+const t = translator(Astro.locals.locale)
 
 const { nowPlaying } = Astro.props
 ---
@@ -24,7 +27,7 @@ const { nowPlaying } = Astro.props
       ) : (
         <div class="text-brand-300 flex size-full flex-col items-center justify-center gap-2.5 pb-6">
           <PixelEmblem name="star" class="size-12" />
-          <p class="font-label text-11 tracking-[0.2em] uppercase">Picking what to play</p>
+          <p class="font-label text-11 tracking-[0.2em] uppercase">{t('Picking what to play')}</p>
         </div>
       )
     }

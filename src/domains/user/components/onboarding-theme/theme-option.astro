@@ -6,6 +6,7 @@
  * @remarks
  * Without a `theme` it is the blank copy the script fills for a new one.
  */
+import { translator } from '@shared/i18n/translate'
 import type { ColorScheme, Theme } from '@utils/theme'
 import { getThemeSwatch } from './helpers'
 
@@ -39,5 +40,5 @@ const {
       background: isSolid ? theme.accent : getThemeSwatch(theme, scheme),
     }}
   ></span>
-  <span class="truncate" data-theme-name set:text={theme?.name ?? ''} />
+  <span class="truncate" data-theme-name set:text={theme ? translator(Astro.locals.locale)(theme.name) : ''} />
 </label>

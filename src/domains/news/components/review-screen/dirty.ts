@@ -3,6 +3,7 @@
  *
  * @module domains/news/components/review-screen/dirty
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 
 export const state = { isDirty: false }
@@ -29,9 +30,9 @@ export const mayLeave = async (anchor: HTMLElement) => {
   if (!state.isDirty) return true
   const answer = await confirmAction({
     anchor,
-    title: 'Leave without saving?',
-    body: 'Your unsaved changes will be lost.',
-    confirmLabel: 'Leave',
+    title: clientText('Leave without saving?'),
+    body: clientText('Your unsaved changes will be lost.'),
+    confirmLabel: clientText('Leave'),
   })
   if (answer !== 'confirm') return false
   state.isDirty = false

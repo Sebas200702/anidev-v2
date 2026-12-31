@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MiniPlayer/MiniTransport
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
 import { LOCKED_CLASS, lockedLabel } from '@player/components/ControlBar'
 import type { RoomAction } from '@player/services/room-session'
@@ -52,7 +53,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
     <div className="flex items-center gap-0.5 pr-[18px] pb-1 pl-1">
       <button
         type="button"
-        aria-label={lockedLabel('Previous', isSkipLocked)}
+        aria-label={lockedLabel(clientText('Previous'), isSkipLocked)}
         className={look(isSkipLocked)}
         onClick={props.onPrevious}
       >
@@ -64,7 +65,10 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       </button>
       <button
         type="button"
-        aria-label={lockedLabel(isPlaying ? 'Pause' : 'Play', isPlayLocked)}
+        aria-label={lockedLabel(
+          isPlaying ? clientText('Pause') : clientText('Play'),
+          isPlayLocked
+        )}
         aria-busy={props.isBusy || undefined}
         className={look(isPlayLocked)}
         onClick={props.onToggle}
@@ -77,7 +81,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       </button>
       <button
         type="button"
-        aria-label={lockedLabel('Next', isSkipLocked)}
+        aria-label={lockedLabel(clientText('Next'), isSkipLocked)}
         disabled={props.canNext === false && !isSkipLocked}
         className={look(isSkipLocked)}
         onClick={props.onNext}
@@ -95,7 +99,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       {props.modeToggle}
       <button
         type="button"
-        aria-label="View queue"
+        aria-label={clientText('View queue')}
         className={BUTTON}
         onClick={props.onQueue}
       >

@@ -13,6 +13,8 @@
  *
  * @see {@link animeFeatureService}
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import '@styles/home.css'
 import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
 import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
@@ -23,13 +25,17 @@ import { mediaWidthsUpTo } from '@utils/media-variant'
 import { SPOTLIGHT_HEADING } from './constants'
 import type { AnimeSpotlightProps as Props } from './types'
 import './spotlight.css'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { feature, headingId } = Astro.props as Props
-const view = buildAnimeFeatureView(feature)
+const t = translator(Astro.locals.locale)
+const view = buildAnimeFeatureView(feature, Astro.locals.locale)
 const kicker = [view.seasonLabel, view.formatLabel].filter(Boolean).join(' · ')
 const facts = [
-  feature.score ? `★ ${feature.score}` : '',
-  view.membersLabel ? `${view.membersLabel} members` : '',
+  feature.score ? `★ ${localizeNumber(Astro.locals.locale, feature.score)}` : '',
+  view.membersLabel
+    ? t('{count} members', { count: view.membersLabel })
+    : '',
 ].filter(Boolean)
 const poster = buildMediaUrl({
   entity: 'anime',
@@ -42,7 +48,7 @@ const poster = buildMediaUrl({
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
   <div class="home-lead-heading">
-    <SectionHeading headingId={headingId} {...SPOTLIGHT_HEADING} size="lg" />
+    <SectionHeading headingId={headingId} {...SPOTLIGHT_HEADING} title={t(SPOTLIGHT_HEADING.title)} size="lg" />
   </div>
   <div class="spotlight on-media">
     <span aria-hidden="true" class="spotlight-back"></span>
@@ -57,9 +63,9 @@ const poster = buildMediaUrl({
       {facts.length > 0 && <p class="home-lead-facts">{facts.join(' · ')}</p>}
       <p class="text-on-surface font-body line-clamp-3 max-w-[370px] text-sm leading-relaxed">{view.synopsis}</p>
       {feature.genres.length > 0 && (
-        <ul aria-label="Genres" class="flex flex-wrap gap-2">
+        <ul aria-label={t('Genres')} class="flex flex-wrap gap-2">
           {feature.genres.map((genre) => (
-            <li><a href={genre.url} class="font-label text-on-surface border-on-surface/55 hover:border-brand-300 focus-visible:outline-focus rounded-editorial flex min-h-11 items-center border px-2.5 text-11 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-6">#{genre.name}</a></li>
+            <li><a href={genre.url} class="font-label text-on-surface border-on-surface/55 hover:border-brand-300 focus-visible:outline-focus rounded-editorial flex min-h-11 items-center border px-2.5 text-11 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-6">#{catalogLabel(catalogDictionary(Astro.locals.locale), genre.name ?? '')}</a></li>
           ))}
         </ul>
       )}

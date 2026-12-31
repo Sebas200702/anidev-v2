@@ -8,6 +8,8 @@ import { Icon } from '@components/icon'
 import { IconCheck } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import type { QuizChoice as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { animeId, title, posterUrl, href } = Astro.props as Props
 const badge = 'font-label absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 py-1.5 text-11 font-bold tracking-[0.08em] uppercase'
@@ -18,9 +20,9 @@ const badge = 'font-label absolute inset-x-0 bottom-0 flex items-center justify-
     <Picture imageUrl={posterUrl} alt="" width={240} height={360} sizes="(min-width: 1024px) 170px, 24vw" widths={[120, 240, 360]} imageStyles="size-full object-cover group-data-[state=other]:opacity-30" />
     <span data-badge="correct" hidden class:list={[badge, 'bg-brand-700 text-on-brand']}>
       <Icon icon={IconCheck} aria-hidden="true" class="size-3.5" />
-      Correct
+      {t('Correct')}
     </span>
-    <span data-badge="wrong" hidden class:list={[badge, 'bg-neutral-50 text-neutral-950']}>Your pick</span>
+    <span data-badge="wrong" hidden class:list={[badge, 'bg-neutral-50 text-neutral-950']}>{t('Your pick')}</span>
   </span>
   <span class="font-heading line-clamp-2 text-xs font-bold wrap-anywhere lg:text-sm">{title}</span>
 </a>

@@ -22,11 +22,19 @@ import {
   HOME_SECTION_KEYS,
   PREVIOUS_HOME_SECTION_KEYS,
 } from '@utils/home-sections'
+import { LOCALES } from '@shared/i18n/locales'
 
 /** `names` of `display-marks.astro`. */
 export const DISPLAY_MARKS_NAMES = {
   languages: LANGUAGE_TAGS,
   fallbacks: ['en', 'es', 'ja', 'ask'],
+  playerKey: SETTINGS_KEYS.player,
+}
+
+/** `names` of `language-marks.astro`. */
+export const LANGUAGE_MARKS_NAMES = {
+  locales: LOCALES.map(({ tag, prefix }) => ({ tag, prefix })),
+  siteKey: SETTINGS_KEYS.site,
   playerKey: SETTINGS_KEYS.player,
 }
 

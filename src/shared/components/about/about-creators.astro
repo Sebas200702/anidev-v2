@@ -7,6 +7,7 @@
  * Presentational. Each card shows an initials avatar (GitHub avatars are not
  * in the CSP `img-src`), the role and a link to the GitHub profile.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconBrandGithub } from '@components/icon/icons'
 import AboutSectionTitle from './about-section-title.astro'
@@ -17,17 +18,19 @@ interface Props {
 }
 
 const { creators } = Astro.props as Props
+
+const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby="about-creators-heading" class="flex flex-col gap-6 py-8">
-  <AboutSectionTitle headingId="about-creators-heading" title="Who makes it" kanji="制作" />
+  <AboutSectionTitle headingId="about-creators-heading" title={t('Who makes it')} kanji="制作" />
   <ul class="grid gap-4 sm:grid-cols-2">
     {creators.map(({ name, handle, role, initials }) => (
       <li class="border-border bg-surface-raised rounded-editorial shadow-hard-sm flex items-center gap-4 border-2 p-5">
         <span aria-hidden="true" class="bg-editorial-accent font-heading grid size-16 shrink-0 place-items-center rounded-full text-xl font-bold text-on-brand">{initials}</span>
         <div class="flex min-w-0 flex-col gap-1">
           <h3 class="font-heading text-on-surface text-xl font-bold">{name}</h3>
-          <p class="text-on-surface-muted text-sm">{role}</p>
+          <p class="text-on-surface-muted text-sm">{t(role)}</p>
           <a href={`https://github.com/${handle}`} target="_blank" rel="noopener noreferrer" class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
             <Icon icon={IconBrandGithub} aria-hidden="true" class="size-4" />@{handle}
           </a>
@@ -36,9 +39,9 @@ const { creators } = Astro.props as Props
     ))}
   </ul>
   <p class="text-on-surface-subtle max-w-[70ch] text-sm">
-    Pixel art: some pieces come from{' '}
+    {t('Pixel art: some pieces come from')}{' '}
     <a href="https://github.com/webalys-hq/streamline-vectors" target="_blank" rel="noopener noreferrer" class="focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">Streamline Pixel</a>
-    {' '}by Streamline, under{' '}
-    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer license" class="focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">CC BY 4.0</a>, modified. The rest was drawn for AniDev.
+    {' '}{t('by Streamline, under')}{' '}
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer license" class="focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">CC BY 4.0</a>{t(', modified. The rest was drawn for AniDev.')}
   </p>
 </section>

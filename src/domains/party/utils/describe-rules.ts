@@ -5,6 +5,7 @@
  */
 import type { PartyPermissionLevel } from '@party/types'
 import { joinNames } from './join-names'
+import { clientText } from '@shared/i18n/translate/client'
 
 const ADDING: Record<PartyPermissionLevel, string> = {
   allow: 'Everyone can add.',
@@ -16,7 +17,13 @@ const ADDING: Record<PartyPermissionLevel, string> = {
 export const describeRules = (
   adding: PartyPermissionLevel,
   djs: readonly string[]
-): string =>
-  djs.length === 0 && adding === 'block'
-    ? 'Only you run the queue.'
-    : `${ADDING[adding]} ${joinNames(['You', ...djs])} run the queue.`
+): string => {
+  if (djs.length === 0 && adding === 'block')
+    return clientText('Only you run the queue.')
+  const names = joinNames([clientText('You'), ...djs])
+  const who =
+    djs.length === 0
+      ? clientText('You run the queue.')
+      : clientText('{names} run the queue.', { names })
+  return `${clientText(ADDING[adding])} ${who}`
+}

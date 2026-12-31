@@ -14,7 +14,8 @@
  * already current) only docks the player: playback keeps going. Audio,
  * lyrics and karaoke belong to the persistent shell (see `domains/player`).
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
- * (`/music/:id` stays canonical for a title with no slug).
+ * (`/music/:id` stays canonical for a title with no slug). A v1
+ * `/music/<Title>_<id>` path 301s to the canonical URL.
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
@@ -27,7 +28,11 @@ import { buildSongPageJsonLd, buildSongPageMeta } from '@music/utils/page-meta'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 import { createSongItem } from '@music/utils/song-item'
+import { withRequestSearch } from '@utils/entity-route'
 import { isSongPlayable } from '@music/utils/song-playable'
+import { localizeUnknown } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const resolved = await resolveSongPage({
   id: Astro.params.id,
@@ -38,7 +43,7 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
+  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
 }
 if (resolved.kind === 'degraded') {
   Astro.response.status = 503
@@ -48,7 +53,7 @@ const details = resolved.kind === 'ok' ? resolved.data : undefined
 const canonicalHref = resolved.kind === 'ok' ? resolved.href : ''
 const musicId = Number(Astro.params.id)
 const [loaded, artist] = details
-  ? [await loadSongPage(musicId, details), details.artist.map(({ name }) => name).join(', ')]
+  ? [await loadSongPage(musicId, details, Astro.locals.locale), details.artist.map(({ name }) => name).join(', ')]
   : [undefined, '']
 const blocks = loaded?.blocks
 const anime = loaded?.anime
@@ -61,11 +66,11 @@ if (details && !item) {
 }
 const crumbs = details
   ? [
-      { label: 'Music', href: '/search/music' },
+      { label: t('Music'), href: '/search/music' },
       anime
         ? { label: anime.title, href: anime.href }
         : { label: artist, href: blocks?.entity?.href },
-      { label: details.title },
+      { label: localizeUnknown(Astro.locals.locale, details.title) },
     ]
   : []
 ---
@@ -81,7 +86,8 @@ const crumbs = details
           animeTitle: anime?.title,
           typeCode: details.typeCode,
         },
-        canonicalHref
+        canonicalHref,
+        Astro.locals.locale
       )}
       jsonLd={buildSongPageJsonLd({
         baseUrl: config.baseUrl,
@@ -95,7 +101,10 @@ const crumbs = details
     >
       <PlayerPageLayout
         crumbs={crumbs}
-        item={item}
+        item={{
+          ...item,
+          title: localizeUnknown(Astro.locals.locale, item.title),
+        }}
         isUnavailable={!isSongPlayable(details)}
       >
         <Fragment slot="below">
@@ -109,15 +118,15 @@ const crumbs = details
     </Base>
   ) : (
     <Base
-      title="Service unavailable - AniDev"
-      description="AniDev is temporarily unavailable. Please retry shortly."
+      title={t('Service unavailable - AniDev')}
+      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
       imageUrl=""
       url={Astro.url.pathname}
       noIndex
     >
       <ServiceUnavailable
-        title="We could not load this song right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load this song right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     </Base>

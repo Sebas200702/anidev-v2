@@ -1,15 +1,13 @@
 /**
  * MiniMangaView — the reader's floating card, presentational.
- *
  * @module domains/player/components/MiniPlayer/MiniMangaView
- * @remarks
- * Compact one-row card of mockup FIG. 28: 20 px grip strip, 52×74 current
+ * @remarks Compact one-row card of mockup FIG. 28: 20 px grip strip, 52×74 current
  * page, title above the page controls (previous page, next page, open the
  * reader, close) and a 3 px page line flush on the bottom edge. A chapter is
  * read, not played, so there is no play/pause, time or video frame.
- * `data-mini-drag` starts a drag; `data-mini-media` is the rect the shell's
- * media layer fills.
+ * `data-mini-drag` starts a drag; `data-mini-media` is the rect the shell's media layer fills.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import {
   IconArrowsDiagonal,
@@ -52,7 +50,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
   return (
     <section
       ref={props.cardRef}
-      aria-label="Mini player"
+      aria-label={clientText('Mini player')}
       data-mini-player
       data-mini-variant="reader"
       className="border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 flex w-80 touch-none items-stretch overflow-hidden max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
@@ -93,7 +91,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
         <div className="flex gap-0.5">
           <button
             type="button"
-            aria-label="Previous page"
+            aria-label={clientText('Previous page')}
             className={MINI_BUTTON}
             onClick={props.onPreviousPage}
           >
@@ -105,7 +103,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
           </button>
           <button
             type="button"
-            aria-label="Next page"
+            aria-label={clientText('Next page')}
             className={MINI_BUTTON}
             onClick={props.onNextPage}
           >
@@ -117,8 +115,12 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
           </button>
           <button
             type="button"
-            aria-label="Open reader"
-            title={props.onExpand ? 'Open reader' : NO_PAGE_HINT}
+            aria-label={clientText('Open reader')}
+            title={
+              props.onExpand
+                ? clientText('Open reader')
+                : clientText(NO_PAGE_HINT)
+            }
             disabled={!props.onExpand}
             className={MINI_BUTTON}
             onClick={props.onExpand}
@@ -135,7 +137,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
         </div>
       </div>
       <progress
-        aria-label="Chapter progress"
+        aria-label={clientText('Chapter progress')}
         max={100}
         value={Math.round(props.progress * 100)}
         className="absolute inset-x-0 bottom-0 h-[3px] w-full appearance-none overflow-hidden border-0 bg-neutral-700 [&::-moz-progress-bar]:bg-brand-700 [&::-webkit-progress-bar]:bg-neutral-700 [&::-webkit-progress-value]:bg-brand-700"

@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/settings-page/row-actions
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { moveOrder } from '@settings/components/setting-row/order'
 import { resetRow, storeRow } from '@settings/components/setting-row/script'
 import { captureRow, toastRow } from './row-toast'
@@ -44,7 +45,7 @@ const backToDefault = (row: HTMLElement, draw: () => void) => {
   const before = captureRow(row)
   resetRow(row)
   draw()
-  toastRow(row, before, 'Back to default')
+  toastRow(row, before, clientText('Back to default'))
   // The button just went away.
   row.querySelector<HTMLElement>('input, select')?.focus()
 }

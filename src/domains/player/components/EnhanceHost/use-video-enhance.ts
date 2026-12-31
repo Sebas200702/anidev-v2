@@ -56,7 +56,10 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
       })
       flow.current = created
       // Filters stay off while the picture is remote (Remote Playback) or cast.
-      const suspendGate = createSuspendGate((value) => created.suspend(value))
+      const suspendGate = createSuspendGate(
+        (value) => created.suspend(value),
+        patchEnhance
+      )
       const stopCast = bindEnhancerSuspend(castController.store, {
         suspend: suspendGate.setCasting,
       })
@@ -92,9 +95,7 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
       video.addEventListener('loadedmetadata', resync)
       const remote = video.remote
       const onRemote = () => {
-        const isRemote = remote?.state !== 'disconnected'
-        patchEnhance({ isRemote })
-        suspendGate.setRemote(isRemote)
+        suspendGate.setRemote(remote?.state !== 'disconnected')
       }
       for (const name of REMOTE_EVENTS) remote?.addEventListener(name, onRemote)
       resync()
@@ -111,6 +112,7 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
         stopSaving()
         created.dispose()
         flow.current = null
+        patchEnhance({ isRemote: false, isBatteryPaused: false })
       }
     }
     const find = () => surface.querySelector<HTMLVideoElement>('video')

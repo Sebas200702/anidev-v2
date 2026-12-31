@@ -3,6 +3,9 @@
  *
  * @module domains/search/components/quick-search/preview/subtitle
  */
+import { translateLabel } from '@search/utils/localize-row'
+import { qsWords, qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import {
   getOwnPreview,
   QUICK_SEARCH_PREVIEW_SONG_TYPES,
@@ -25,18 +28,32 @@ export const getPreviewSubtitle = (
     case 'music':
       return join(
         row.subtitle,
-        row.meta && `${songType?.toLowerCase() ?? 'theme'} of ${row.meta}`
+        row.meta &&
+          format(qsText().themeOf, {
+            type: qsWords()
+              .text(songType ?? 'Theme')
+              .toLowerCase(),
+            anime: row.meta,
+          })
       )
     case 'characters':
       return (
-        row.meta && join(`${toSentenceCase(row.tag) ?? 'In'} in ${row.meta}`)
+        row.meta &&
+        join(
+          format(qsText().inAnime, {
+            role: row.tag
+              ? translateLabel(qsWords(), toSentenceCase(row.tag) ?? row.tag)
+              : qsText().roleFallback,
+            anime: row.meta,
+          })
+        )
       )
     case 'artists':
-      return row.subtitle && `Top song: ${row.subtitle}`
+      return row.subtitle && format(qsText().topSong, { title: row.subtitle })
     case 'staff':
       return join(getOwnPreview('staff', preview)?.kanji, row.subtitle)
     case 'magazines':
-      return row.subtitle && `Top manga: ${row.subtitle}`
+      return row.subtitle && format(qsText().topManga, { title: row.subtitle })
     default:
       return row.subtitle
   }

@@ -6,6 +6,7 @@
  * carries `data-queue-peek-open`: one delegated listener in the base layout
  * opens the drawer, so the server card works before hydration too.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { getPeekKicker, getPeekThumbClass, type QueuePeekData } from './peek'
 
@@ -14,7 +15,7 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
     <button
       type="button"
       data-queue-peek-open
-      aria-label="Open the queue"
+      aria-label={clientText('Open the queue')}
       className="focus-visible:outline-focus flex w-full cursor-pointer items-center gap-3 rounded-editorial border-2 border-border-strong p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {next ? (
@@ -37,7 +38,9 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
           {getPeekKicker(count)}
         </span>
         <span className="truncate text-sm font-semibold text-neutral-100">
-          {next ? `${next.label} · ${next.title}` : 'Nothing up next'}
+          {next
+            ? `${next.label} · ${next.title}`
+            : clientText('Nothing up next')}
         </span>
       </span>
       <span

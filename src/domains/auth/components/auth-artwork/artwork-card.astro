@@ -8,7 +8,9 @@
  * Moves to the top corner while the mini-player is open: both live in the
  * bottom-right corner.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
+import { localizeValue } from '@shared/i18n/format'
 import { ScoreCorner } from '@components/score-corner'
 import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay } from '@components/icon/icons'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
@@ -22,10 +24,12 @@ const isRotating = slides.length > 1
 const CONTROL =
   'text-on-surface hover:bg-neutral-300/15 focus-visible:outline-focus rounded-editorial grid size-11 cursor-pointer place-items-center focus-visible:outline-2 lg:size-8'
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <section
-  aria-label="Artwork on this page"
+  aria-label={t('Artwork on this page')}
   class="border-border-strong bg-surface/85 rounded-editorial absolute top-3 left-3 z-3 flex max-w-[calc(100%-1.5rem)] items-center overflow-hidden border backdrop-blur-md lg:top-auto lg:right-8 lg:bottom-8 lg:left-auto lg:h-27 lg:w-80 lg:in-[body:has([data-mini-player])]:top-8 lg:in-[body:has([data-mini-player])]:bottom-auto"
 >
   {
@@ -34,7 +38,7 @@ import Picture from '@components/picture/picture.astro'
         href={href}
         hidden={index > 0}
         data-artwork-card
-        aria-label={`Artwork from ${title}. Open its page`}
+        aria-label={t('Artwork from {title}. Open its page', { title })}
         class="group/card focus-visible:outline-focus flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 lg:h-full lg:flex-1 lg:items-start lg:gap-3.5 [[hidden]]:hidden"
       >
         <span class="relative shrink-0 lg:h-full">
@@ -58,7 +62,7 @@ import Picture from '@components/picture/picture.astro'
             {title}
           </span>
           <span class="font-label text-on-surface-muted mt-1 flex items-center gap-2.5 text-xs whitespace-nowrap">
-            {season}
+            {season && localizeValue(Astro.locals.locale, season)}
           </span>
         </span>
       </a>
@@ -76,14 +80,14 @@ import Picture from '@components/picture/picture.astro'
             />
           ))}
         </span>
-        <button type="button" data-artwork-prev aria-label="Previous artwork" class={`${CONTROL} max-lg:hidden`}>
+        <button type="button" data-artwork-prev aria-label={t('Previous artwork')} class={`${CONTROL} max-lg:hidden`}>
           <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
         </button>
-        <button type="button" data-artwork-pause aria-label="Pause artwork rotation" class={CONTROL}>
+        <button type="button" data-artwork-pause aria-label={t('Pause artwork rotation')} class={CONTROL}>
           <Icon icon={IconPlayerPause} aria-hidden="true" class="size-4.5 group-data-[paused=true]/art:hidden" />
           <Icon icon={IconPlayerPlay} aria-hidden="true" class="hidden size-4.5 group-data-[paused=true]/art:block" />
         </button>
-        <button type="button" data-artwork-next aria-label="Next artwork" class={`${CONTROL} max-lg:hidden`}>
+        <button type="button" data-artwork-next aria-label={t('Next artwork')} class={`${CONTROL} max-lg:hidden`}>
           <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
         </button>
       </div>

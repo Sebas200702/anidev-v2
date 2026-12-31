@@ -4,6 +4,7 @@
  *
  * @module shared/components/order-list/order-list-side
  */
+import { localizeValue } from '@shared/i18n/format'
 import OrderThumb from './order-thumb.astro'
 import type { OrderListSide } from './types'
 
@@ -31,7 +32,7 @@ const { side } = Astro.props as Props
           />
           <span class="flex min-w-0 flex-col">
             <span class="font-label text-on-surface-muted text-10 font-bold tracking-[0.14em] uppercase">
-              {work.meta}
+              {localizeValue(Astro.locals.locale, work.meta)}
             </span>
             <span
               data-title-en={work.titleEnglish || undefined}

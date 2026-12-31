@@ -4,17 +4,20 @@
  *
  * @module domains/manga/components/manga-landing/by-type
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import { toLqipUrl } from '@utils/media-variant'
 import { MANGA_FORMATS } from './constants'
 import type { MangaGroupsProps as Props } from './types'
 
+const t = translator(Astro.locals.locale)
+
 const { groups } = Astro.props as Props
 ---
 
 <section aria-labelledby="manga-types" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="manga-types" title="By type" kanji="形式" />
+  <SectionHeading headingId="manga-types" title={t('By type')} kanji="形式" />
   <ul class="grid gap-x-4 xl:grid-cols-5">
     {
       groups.map((group) => (
@@ -24,10 +27,10 @@ const { groups } = Astro.props as Props
               {group.coverUrls[0] && <Picture imageUrl={group.coverUrls[0]} smallImageUrl={toLqipUrl(group.coverUrls[0])} alt="" imageStyles="size-full object-cover" sizes="(min-width: 2240px) 23.2rem, (min-width: 1920px) calc(20vw - 4.8rem), (min-width: 1536px) calc(20vw - 4rem), (min-width: 1280px) calc(20vw - 2.8rem), 3.5rem" widths={[160, 320, 480, 640]} />}
             </span>
             <span class="min-w-0 flex-1">
-              <b class="font-heading group-hover:text-focus block text-base uppercase">{MANGA_FORMATS[group.name].label}</b>
-              <span class="font-label text-on-surface-muted block text-11 tracking-[0.12em] uppercase">{MANGA_FORMATS[group.name].line}</span>
+              <b class="font-heading group-hover:text-focus block text-base uppercase">{t(MANGA_FORMATS[group.name].label)}</b>
+              <span class="font-label text-on-surface-muted block text-11 tracking-[0.12em] uppercase">{t(MANGA_FORMATS[group.name].line)}</span>
             </span>
-            <em class="font-heading text-brand-300 text-22 not-italic">{group.count.toLocaleString('en-US')}</em>
+            <em class="font-heading text-brand-300 text-22 not-italic">{group.count.toLocaleString(Astro.locals.locale ?? 'en')}</em>
           </a>
         </li>
       ))

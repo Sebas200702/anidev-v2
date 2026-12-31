@@ -153,7 +153,16 @@ export default defineConfig({
       client: {
         build: {
           rolldownOptions: {
-            output: { codeSplitting: { groups: CLIENT_CHUNK_GROUPS } },
+            output: {
+              codeSplitting: { groups: CLIENT_CHUNK_GROUPS },
+              // Fewer distinct characters: the hashes compress better.
+              hashCharacters: 'base36',
+              entryFileNames: '_astro/[hash:7].js',
+              chunkFileNames: (chunk) =>
+                /react/i.test(chunk.name)
+                  ? '_astro/[name].[hash:7].js'
+                  : '_astro/[hash:7].js',
+            },
           },
         },
       },

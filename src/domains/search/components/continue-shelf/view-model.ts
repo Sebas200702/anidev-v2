@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/continue-shelf/view-model
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { clampPercent } from '@components/progress-bar/percent'
 import { getItemShare } from './merge'
 import type { ContinueCardView, ContinueItem } from './types'
@@ -14,7 +15,7 @@ const minutesLeft = (
   const length = item.durationSeconds ?? 0
   if (length <= 0) return ''
   const left = Math.max(1, Math.ceil((length - item.progressSeconds) / 60))
-  return `${left} min left`
+  return clientText('{count} min left', { count: left })
 }
 
 const lengthOf = (seconds: number): string =>
@@ -37,7 +38,7 @@ export const toCardView = (item: ContinueItem): ContinueCardView => {
       titleJapanese: item.titleJapanese ?? null,
       imageUrl: item.thumbnailUrl ?? item.posterUrl ?? '',
       fallbackUrl: item.posterUrl ?? '',
-      label: `Episode ${item.episodeNumber}`,
+      label: clientText('Episode {number}', { number: item.episodeNumber }),
       detail: minutesLeft(item),
       duration: lengthOf(item.durationSeconds ?? 0),
       percent,
@@ -54,9 +55,16 @@ export const toCardView = (item: ContinueItem): ContinueCardView => {
     imageUrl: cover,
     fallbackUrl: cover,
     label:
-      item.chapterNumber === null ? 'Chapter' : `Chapter ${item.chapterNumber}`,
+      item.chapterNumber === null
+        ? clientText('Chapter')
+        : clientText('Chapter {number}', { number: item.chapterNumber }),
     detail:
-      item.pageCount > 0 ? `Page ${item.page + 1} of ${item.pageCount}` : '',
+      item.pageCount > 0
+        ? clientText('Page {page} of {total}', {
+            page: item.page + 1,
+            total: item.pageCount,
+          })
+        : '',
     duration: '',
     percent,
   }

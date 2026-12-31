@@ -8,6 +8,7 @@
  * "Pages" bottom sheet with a four-column grid (mockup FIG. 37). Inline, it
  * sits inside the fullscreen bottom scrim instead of floating by itself.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection } from '@player/engines/manga'
 import type { MangaPage } from '@player/manga-sources'
 import { Thumbnail } from './Thumbnail'
@@ -41,7 +42,7 @@ export function ThumbnailTray({
       <div className="mx-auto mb-2.5 h-[3px] w-8 bg-neutral-600 sm:hidden" />
       <div className="border-border mb-2.5 flex items-center justify-between border-b pb-2.5 sm:hidden">
         <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
-          Pages
+          {clientText('Pages')}
         </h3>
         <span className="font-label text-10 tracking-[0.2em] text-neutral-400 uppercase">
           {position + 1} / {pages.length}

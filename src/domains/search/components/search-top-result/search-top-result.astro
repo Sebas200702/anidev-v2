@@ -12,6 +12,13 @@
  * its container is at least `3xl` wide (art · facts · number and actions),
  * stacked below — a container query, so a filter sidebar narrows it too.
  */
+import {
+  localizeFact,
+  localizeNote,
+  localizeTag,
+  translateLabel,
+} from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { getFactIcon } from './fact-icons'
 import { StatusChip } from '@components/status-chip'
 import { IconArrowRight, IconStarFilled } from '@components/icon/icons'
@@ -26,6 +33,7 @@ interface Props {
 }
 
 const { view } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const [primary, ...secondary] = view.actions
 const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
 ---
@@ -49,7 +57,7 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
     <div class="flex min-w-0 flex-col gap-1">
       <h2 class="font-label text-on-surface flex flex-wrap items-center gap-2 text-lg leading-tight uppercase @3xl:text-22">
         {view.badge && <span class="bg-editorial-accent font-label rounded-editorial text-on-brand px-1.5 py-0.5 text-11">{view.badge}</span>}
-        {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 tracking-[0.14em] uppercase">{view.tag}</span>}
+        {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 tracking-[0.14em] uppercase">{localizeTag(words, view.tag)}</span>}
         <a
           href={view.href}
           data-title-en={view.titleEnglish || undefined}
@@ -64,8 +72,9 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
     {
       view.facts.length > 0 && (
         <dl class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-neutral-50/15 pt-3 @3xl:grid-cols-4">
-          {view.facts.map(([label, value]) => {
-            const FactIcon = getFactIcon(label)
+          {view.facts.map((fact) => {
+            const FactIcon = getFactIcon(fact[0])
+            const [label, value] = localizeFact(words, fact)
             return (
             <div class="min-w-0">
               <dt class:list={[eyebrow, 'text-on-surface-subtle flex items-center gap-1.5']}>
@@ -85,7 +94,7 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
       view.tags.length > 0 && (
         <ul class="hidden flex-wrap gap-1.5 @3xl:flex">
           {view.tags.slice(0, 5).map((tag) => (
-            <li class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 tracking-[0.14em] uppercase">{tag}</li>
+            <li class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 tracking-[0.14em] uppercase">{words.value(tag)}</li>
           ))}
         </ul>
       )
@@ -100,10 +109,10 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
           <>
             <span class="font-heading text-on-surface flex items-center gap-1.5 text-3xl leading-none font-bold drop-shadow-md @3xl:text-4xl">
               {view.metric.isScore && <Icon icon={IconStarFilled} class="text-editorial-ink size-6" aria-hidden="true" />}
-              {view.metric.value}
+              {words.number(view.metric.value)}
             </span>
-            {view.metric.label && <span class:list={[eyebrow, 'text-editorial-ink']}>{view.metric.label}</span>}
-            {view.metric.note && <span class:list={[eyebrow, 'text-on-surface-muted']}>{view.metric.note}</span>}
+            {view.metric.label && <span class:list={[eyebrow, 'text-editorial-ink']}>{translateLabel(words, view.metric.label)}</span>}
+            {view.metric.note && <span class:list={[eyebrow, 'text-on-surface-muted']}>{localizeNote(words, view.metric.note)}</span>}
           </>
         )
       }

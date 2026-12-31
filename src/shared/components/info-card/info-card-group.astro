@@ -7,6 +7,7 @@
 import { getInfoRowIcon } from '@components/entity-page/helpers'
 import InfoCardItem from './info-card-item.astro'
 import InfoCardWords from './info-card-words.astro'
+import { infoText } from './text'
 import type { InfoGroup } from './types'
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 const { group } = Astro.props as Props
 const GroupIcon = group.title ? getInfoRowIcon(group.title) : undefined
 const iconOf = (label: string) => getInfoRowIcon(label)
+const text = infoText(Astro.locals.locale)
 ---
 
 <section class="info-group">
@@ -23,7 +25,7 @@ const iconOf = (label: string) => getInfoRowIcon(label)
     group.title && GroupIcon && (
       <h3 class="info-title">
         <GroupIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-        {group.title}
+        {text.label(group.title)}
       </h3>
     )
   }
@@ -33,7 +35,7 @@ const iconOf = (label: string) => getInfoRowIcon(label)
         {block.kind === 'figure' && (
           <p class="info-figure">
             <b>{block.value}</b>
-            <span>{block.caption}</span>
+            <span>{text.label(block.caption)}</span>
           </p>
         )}
         {block.kind === 'stats' && (
@@ -44,7 +46,7 @@ const iconOf = (label: string) => getInfoRowIcon(label)
                 <div>
                   <dt>
                     <RowIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-                    {label}
+                    {text.label(label)}
                   </dt>
                   <dd>{value}</dd>
                 </div>
@@ -65,9 +67,11 @@ const iconOf = (label: string) => getInfoRowIcon(label)
                 <div>
                   <dt>
                     <RowIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-                    {label}
+                    {text.label(label)}
                   </dt>
-                  <dd lang={lang}>{href ? <a href={href}>{value}</a> : value}</dd>
+                  <dd lang={lang}>
+                    {href ? <a href={href}>{text.value(label, value)}</a> : text.value(label, value)}
+                  </dd>
                 </div>
               )
             })}

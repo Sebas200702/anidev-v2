@@ -17,11 +17,13 @@
  * @see {@link parseControlValues}
  * @see {@link resolveShowcaseProps}
  */
+import { translator } from '@shared/i18n/translate'
 import { catalogGroups, groupEntries, neighbours, parseControlValues, parseWidth, resolveShowcaseProps, ShowcaseBrowse, ShowcaseChips, ShowcaseHeader, ShowcaseHero, ShowcaseIndex, ShowcasePanel, ShowcasePropsPanel, ShowcaseStage, type ShowcaseProps } from '@components/showcase'
 import Base from '@layouts/base-layout.astro'
 import { showcaseEntries as entries } from '@/pages/_showcase-entries'
 import '@styles/showcase.css'
 
+const t = translator(Astro.locals.locale)
 const params = Astro.url.searchParams
 const slug = params.get('component')
 const entry = slug ? entries.find((item) => item.slug === slug) : undefined
@@ -56,12 +58,12 @@ const width = parseWidth(params)
 const owner = params.get('owner') ?? undefined
 const around = entry ? neighbours(entries, entry.slug) : undefined
 
-const title = entry ? `${entry.title} · Showcase` : 'Component showcase'
+const title = entry ? `${entry.title} · ${t('Showcase')}` : t('Component showcase')
 ---
 
 <Base
   title={`${title} - AniDev`}
-  description="Living documentation: every AniDev component, driven prop by prop."
+  description={t('Living documentation: every AniDev component, driven prop by prop.')}
   imageUrl=""
   url={Astro.url.pathname}
   noIndex

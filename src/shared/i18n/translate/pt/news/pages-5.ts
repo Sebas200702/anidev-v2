@@ -1,0 +1,40 @@
+/** News pages and review queue. */
+export const PAGES_5_PT: Record<string, string> = {
+  'A name only the source headline gives':
+    'Um nome que só a manchete da fonte informa',
+  'A number is not in the facts': 'Um número não está nos fatos',
+  'A date is not in the facts': 'Uma data não está nos fatos',
+  'A quote is not in the facts': 'Uma citação não está nos fatos',
+  'A name is not in the facts': 'Um nome não está nos fatos',
+  'A phrase says more than the facts': 'Uma frase diz mais que os fatos',
+  'A spelling looks wrong': 'Uma palavra parece ter erro de grafia',
+  'The text cites a fact that does not exist':
+    'O texto cita um fato que não existe',
+  'A paragraph has no fact behind it':
+    'Um parágrafo não tem nenhum fato que o sustente',
+  'This was known before and is told as news':
+    'Isto já era sabido e é contado como notícia',
+  'The sources disagree': 'As fontes divergem',
+  Event: 'Acontecimento',
+  Work: 'Obra',
+  'New title': 'Novo título',
+  'Announced by': 'Anunciado por',
+  'Voice cast': 'Elenco de vozes',
+  'Name quoted': 'Nome citado',
+  'Official site': 'Site oficial',
+  'Theme song': 'Música-tema',
+  Relation: 'Relação',
+  Part: 'Parte',
+  'Native title': 'Título original',
+  'Licensed by': 'Licenciado por',
+  Streaming: 'Streaming',
+  'Has died': 'Faleceu',
+  'Already known': 'Já era sabido',
+  'Not clear if new': 'Não está claro se é novo',
+  'Also by the author': 'Também do autor',
+  'Television channel': 'Canal de televisão',
+  Started: 'Começou',
+  'Last volume': 'Último volume',
+  'Last chapter': 'Último capítulo',
+  'What ends': 'O que termina',
+}

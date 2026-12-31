@@ -4,6 +4,9 @@
  *
  * @module domains/search/components/quick-search/preview/hero-overlays
  */
+import { localizeNote, localizeRowMeta } from '@search/utils/localize-row'
+import { qsWords, qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import {
   formatCompact,
@@ -54,14 +57,22 @@ export const getHeroNotes = (
   const others = /\+(\d+)$/.exec(row.meta)?.[1]
   const roles = getMetaParts(row).find((part) => / (ROLES|CREDITS)$/.test(part))
   return [
-    row.note && makeHeroAccentNote(row.note),
+    row.note && makeHeroAccentNote(localizeNote(qsWords(), row.note)),
     manga?.popularityRank &&
-      makeHeroNote(`Popularity #${manga.popularityRank}`),
-    votes && makeHeroNote(`${votes} votes`),
-    members && makeHeroNote(`${members} members`),
+      makeHeroNote(format(qsText().popularity, { rank: manga.popularityRank })),
+    votes &&
+      makeHeroNote(format(qsText().votes, { count: qsWords().number(votes) })),
+    members &&
+      makeHeroNote(
+        format(qsText().members, { count: qsWords().number(members) })
+      ),
     row.type === 'characters' &&
-      makeHeroNote(`${Number(others ?? 0) + 1} anime`),
-    row.type === 'staff' && roles && makeHeroNote(roles.toLowerCase()),
+      makeHeroNote(
+        format(qsText().animeCount, { count: Number(others ?? 0) + 1 })
+      ),
+    row.type === 'staff' &&
+      roles &&
+      makeHeroNote(localizeRowMeta(qsWords(), roles).toLowerCase()),
   ].filter((node): node is HTMLElement => node instanceof HTMLElement)
 }
 
@@ -81,6 +92,6 @@ export const makeMusicPlay = (row: QuickSearchRow) => {
     'span',
     'absolute right-2.75 bottom-2.75 flex flex-row-reverse items-center gap-2.5'
   )
-  box.append(button, makeHeroNote('Preview'))
+  box.append(button, makeHeroNote(qsText().preview))
   return [box]
 }

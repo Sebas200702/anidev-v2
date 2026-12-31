@@ -5,26 +5,43 @@
  */
 import type { AnimeFeature } from '@anime/types'
 import { formatCompact } from '@search/utils/preview-facts'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { localizeValue } from '@shared/i18n/format'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import { SYNOPSIS_CREDIT_PATTERN } from './constants'
 import type { AnimeFeatureView } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
 
-const formatSeasonLabel = ({ season, year }: AnimeFeature) => {
+const formatSeasonLabel = ({ season, year }: AnimeFeature, locale?: Locale) => {
   const name = season && season !== 'Unknown' ? capitalize(season) : ''
-  return [name, year || ''].filter(Boolean).join(' ') || undefined
+  const label = [name, year || ''].filter(Boolean).join(' ')
+  return label ? localizeValue(locale, label) : undefined
 }
 
-const formatLabel = ({ type, episodes }: AnimeFeature) =>
+const formatLabel = ({ type, episodes }: AnimeFeature, locale?: Locale) =>
   type
-    ? [type, episodes && `${episodes} eps`].filter(Boolean).join(' · ')
+    ? [
+        localizeValue(locale, type),
+        episodes && translator(locale)('{count} eps', { count: episodes }),
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : undefined
+
+const localizeMembers = (members: number | null, locale?: Locale) => {
+  const compact = formatCompact(members)
+  return compact && localizeNumber(locale, compact)
+}
 
 /**
  * Derives the printed facts of a featured anime.
  *
  * @param feature - Anime drawn for a home block
+ * @param locale - Language of the page; English when absent
  *
  * @example
  * ```typescript
@@ -32,11 +49,14 @@ const formatLabel = ({ type, episodes }: AnimeFeature) =>
  * ```
  */
 export const buildAnimeFeatureView = (
-  feature: AnimeFeature
+  feature: AnimeFeature,
+  locale?: Locale
 ): AnimeFeatureView => ({
-  seasonLabel: formatSeasonLabel(feature),
-  formatLabel: formatLabel(feature),
-  membersLabel: formatCompact(feature.members),
+  seasonLabel: formatSeasonLabel(feature, locale),
+  formatLabel: formatLabel(feature, locale),
+  membersLabel: localizeMembers(feature.members, locale),
   synopsis: feature.description.replace(SYNOPSIS_CREDIT_PATTERN, '').trim(),
-  genreLabel: feature.genres.map(({ name }) => name).join(' / '),
+  genreLabel: feature.genres
+    .map(({ name }) => catalogLabel(catalogDictionary(locale), name ?? ''))
+    .join(' / '),
 })

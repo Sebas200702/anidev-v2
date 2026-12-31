@@ -10,6 +10,7 @@ import { PERMISSION_COPY } from '@party/utils/permission-copy'
 import { IconBan, IconCrown, IconHandStop } from '@tabler/icons-react'
 import { type ReactNode, useMemo } from 'react'
 import { NOTE_CARD } from './note'
+import { clientText } from '@shared/i18n/translate/client'
 
 function Card({
   icon,
@@ -34,13 +35,14 @@ function Card({
   )
 }
 
-const CLOSE = (
+/** Drawn when used: the words depend on the page's language. */
+const closeButton = () => (
   <button
     type="button"
     onClick={closeStageCards}
     className="button-secondary min-h-11"
   >
-    Got it
+    {clientText('Got it')}
   </button>
 )
 
@@ -63,30 +65,37 @@ export function StageCards() {
     return (
       <Card
         icon={<IconCrown className="text-editorial-ink size-5 shrink-0" />}
-        title="You're the host now"
-        text="Playback, the queue and the roles are in your hands."
+        title={clientText("You're the host now")}
+        text={clientText(
+          'Playback, the queue and the roles are in your hands.'
+        )}
       >
-        {CLOSE}
+        {closeButton()}
       </Card>
     )
   if (denied)
     return (
       <Card
         icon={<IconBan className="size-5 shrink-0" />}
-        title={PERMISSION_COPY[denied].title}
-        text={`${joinNames(able)} can do this here. Volume, subtitles and quality are always yours.`}
+        title={clientText(PERMISSION_COPY[denied].title)}
+        text={clientText(
+          '{names} can do this here. Volume, subtitles and quality are always yours.',
+          { names: joinNames(able) }
+        )}
       >
-        {CLOSE}
+        {closeButton()}
       </Card>
     )
   if (last)
     return (
       <Card
         icon={<IconHandStop className="size-5 shrink-0" />}
-        title={`You asked to ${last.what}`}
-        text="Whoever runs the room can say yes to this once."
+        title={clientText('You asked to {what}', { what: last.what })}
+        text={clientText('Whoever runs the room can say yes to this once.')}
       >
-        <p className="text-editorial-ink text-13">Waiting for an answer</p>
+        <p className="text-editorial-ink text-13">
+          {clientText('Waiting for an answer')}
+        </p>
       </Card>
     )
   return null

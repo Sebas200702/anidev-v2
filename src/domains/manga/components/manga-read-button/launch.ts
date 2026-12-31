@@ -3,12 +3,12 @@
  *
  * @module domains/manga/components/manga-read-button/launch
  * @remarks
- * `ready`: launches the chapter through `playMangaChapter` (what a chapter
- * row does) and lets the link navigate softly. `unknown`: shows a loading
- * state, waits for the chapter list, then launches and navigates; a failure,
- * or a list still pending at the deadline, shows an inline error with Retry
- * (a partial list is never opened). Modified clicks keep the plain href.
+ * `ready` launches through `playMangaChapter` (what a chapter row does) and
+ * lets the link navigate. `unknown` shows loading, waits for the list, then
+ * launches; a failure or a still pending list shows an error with Retry (a
+ * partial list is never opened). Modified clicks keep the plain href.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { playMangaChapter } from '@player/commands'
 import { navigateTo } from '@player/components/MediaShell/browser'
 import { awaitChapters } from '@manga/utils/manga-read-state'
@@ -27,18 +27,15 @@ const setBusy = (root: HTMLElement, busy: boolean): void => {
   if (label) {
     if (busy) link.dataset.idleLabel = label.textContent ?? ''
     label.textContent = busy
-      ? 'Loading…'
-      : (link.dataset.idleLabel ?? 'Start reading')
+      ? clientText('Loading…')
+      : (link.dataset.idleLabel ?? clientText('Start reading'))
   }
 }
-
-const ERROR_COPY = 'Could not load the chapters.'
-const PENDING_COPY = 'Chapters are still loading. Try again in a moment.'
 
 const showError = (
   root: HTMLElement,
   visible: boolean,
-  message: string = ERROR_COPY
+  message = clientText('Could not load the chapters.')
 ): void => {
   const error = root.querySelector<HTMLElement>('[data-manga-read-error]')
   if (!error) return
@@ -105,10 +102,16 @@ export const loadAndRead = async (root: HTMLElement): Promise<void> => {
   if (result.status === 'empty') {
     link.setAttribute('aria-disabled', 'true')
     const label = link.querySelector('[data-manga-read-label]')
-    if (label) label.textContent = 'No chapters yet'
+    if (label) label.textContent = clientText('No chapters yet')
     return
   }
-  showError(root, true, result.status === 'pending' ? PENDING_COPY : ERROR_COPY)
+  showError(
+    root,
+    true,
+    result.status === 'pending'
+      ? clientText('Chapters are still loading. Try again in a moment.')
+      : undefined
+  )
 }
 
 /** Delegated click handler (bound once on `document`). */

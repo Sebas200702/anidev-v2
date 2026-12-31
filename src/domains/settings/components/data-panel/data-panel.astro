@@ -4,10 +4,13 @@
  *
  * @module domains/settings/components/data-panel
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { PanelRow } from '@settings/components/panel-row'
 import SwitchControl from '@settings/components/setting-row/switch-control.astro'
 import { IconAdjustments, IconDevices, IconDownload, IconFile, IconHistory, IconRestore, IconUpload } from '@components/icon/icons'
+
+const t = translator(Astro.locals.locale)
 interface Props {
   isSignedIn: boolean
 }
@@ -20,35 +23,35 @@ const ICON = 'size-4.5'
 <div data-data-panel>
   {
     isSignedIn && (
-      <PanelRow icon={IconDevices} title="The same on all my devices" text="Choices and where you stopped watching or reading. Off: this device keeps its own.">
-        <span id="sync-label" class="sr-only">The same on all my devices</span>
+      <PanelRow icon={IconDevices} title={t('The same on all my devices')} text={t('Choices and where you stopped watching or reading. Off: this device keeps its own.')}>
+        <span id="sync-label" class="sr-only">{t('The same on all my devices')}</span>
         <SwitchControl name="sync" />
       </PanelRow>
     )
   }
-  <PanelRow icon={IconFile} title="Copy" text="A file to keep or to use in another browser.">
+  <PanelRow icon={IconFile} title={t('Copy')} text={t('A file to keep or to use in another browser.')}>
     <div class="flex flex-wrap gap-2.5">
       <label class={`${BUTTON} has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
         <Icon icon={IconUpload} aria-hidden="true" class={ICON} />
-        Import
+        {t('Import')}
         <input type="file" accept="application/json,.json" data-data-import class="sr-only" />
       </label>
       <button type="button" data-data-export class={BUTTON}>
         <Icon icon={IconDownload} aria-hidden="true" class={ICON} />
-        Export
+        {t('Export')}
       </button>
     </div>
   </PanelRow>
-  <PanelRow icon={IconHistory} title="Choices in each title" text="The language you chose in one anime or manga.">
+  <PanelRow icon={IconHistory} title={t('Choices in each title')} text={t('The language you chose in one anime or manga.')}>
     <button type="button" data-data-reset="titles" class={BUTTON}>
       <Icon icon={IconRestore} aria-hidden="true" class={ICON} />
-      <span data-label>Reset</span>
+      <span data-label>{t('Reset')}</span>
     </button>
   </PanelRow>
-  <PanelRow icon={IconAdjustments} title="All preferences" text="They go back to how they came. Your theme stays.">
+  <PanelRow icon={IconAdjustments} title={t('All preferences')} text={t('They go back to how they came. Your theme stays.')}>
     <button type="button" data-data-reset="all" class="button-destructive min-h-11">
       <Icon icon={IconRestore} aria-hidden="true" class={ICON} />
-      <span data-label>Reset all</span>
+      <span data-label>{t('Reset all')}</span>
     </button>
   </PanelRow>
 </div>

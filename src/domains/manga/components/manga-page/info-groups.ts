@@ -4,6 +4,7 @@
  * @module domains/manga/components/manga-page/info-groups
  * @remarks Type and status are left to the hero's kicker.
  */
+import type { Locale } from '@shared/i18n/locales'
 import { formatFigure, pruneGroups } from '@components/info-card/helpers'
 import type { InfoFact, InfoGroup } from '@components/info-card/types'
 import type { MangaPage } from '@manga/services/manga-page'
@@ -14,24 +15,29 @@ import { buildMadeByGroup } from './made-by-group'
 
 const PUBLISHED_ROWS = ['Published', 'Chapters', 'Volumes']
 
-const buildAudience = ({ full }: MangaPage): InfoGroup => ({
+const buildAudience = ({ full }: MangaPage, locale?: Locale): InfoGroup => ({
   title: 'Audience',
   blocks: [
     {
       kind: 'figure',
-      value: formatFigure(full.members),
+      value: formatFigure(full.members, locale),
       caption: 'members have it on a list',
     },
     {
       kind: 'stats',
-      stats: [{ label: 'Favorites', value: formatFigure(full.favorites) }],
+      stats: [
+        { label: 'Favorites', value: formatFigure(full.favorites, locale) },
+      ],
     },
   ],
 })
 
-const buildDetails = ({ full, publication }: MangaPage): InfoGroup => {
-  const rows = buildMangaInfoRows(full)
-  const released = buildPublicationRows(publication)
+const buildDetails = (
+  { full, publication }: MangaPage,
+  locale?: Locale
+): InfoGroup => {
+  const rows = buildMangaInfoRows(full, locale)
+  const released = buildPublicationRows(publication, locale)
   const pick = (labels: string[]) =>
     rows.filter(({ label }) => labels.includes(label))
   const titlesOf = (kind: string) =>
@@ -74,11 +80,14 @@ const buildTags = ({ full }: MangaPage): InfoGroup => ({
 })
 
 /** Audience, makers, adaptations, publication facts and tags. */
-export const buildMangaInfoGroups = (page: MangaPage): InfoGroup[] =>
+export const buildMangaInfoGroups = (
+  page: MangaPage,
+  locale?: Locale
+): InfoGroup[] =>
   pruneGroups([
-    buildAudience(page),
-    buildMadeByGroup(page),
+    buildAudience(page, locale),
+    buildMadeByGroup(page, locale),
     buildAdaptedGroup(page),
-    buildDetails(page),
+    buildDetails(page, locale),
     buildTags(page),
   ])

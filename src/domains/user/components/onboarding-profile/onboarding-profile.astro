@@ -9,12 +9,15 @@
  * characters or backgrounds grouped by anime. Nothing is saved until
  * Continue; a plain script sends the answers and the chosen images.
  */
+import { translator } from '@shared/i18n/translate'
 import { Isotipo } from '@components/logos'
 import { OnboardingProgress } from '@user/components/onboarding-step'
 import ImagePicker from './image-picker.astro'
 import ProfileForm from './profile-form.astro'
 import ProfilePreview from './profile-preview.astro'
 import type { OnboardingProfileProps as Props } from './types'
+
+const t = translator(Astro.locals.locale)
 
 const {
   userId,
@@ -48,10 +51,10 @@ const {
       AniDev
     </a>
     <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance">
-      Create your profile
+      {t('Create your profile')}
     </h1>
     <p class="text-on-surface-muted mt-2 text-base">
-      Edit your picture and banner, then tell us about you.
+      {t('Edit your picture and banner, then tell us about you.')}
     </p>
     <ProfileForm identity={identity} />
     <div class="mt-6">

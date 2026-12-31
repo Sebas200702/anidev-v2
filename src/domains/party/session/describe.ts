@@ -8,15 +8,20 @@ import { formatClock } from '@player/utils/format-time'
 import type { CommandData, MembersData, RoomEvent } from './event-types'
 import { nameOf } from './selectors'
 import type { PartySessionState } from './types'
+import { clientText } from '@shared/i18n/translate/client'
+import { localizeNumber } from '@shared/i18n/format/number'
+import { pageLocale } from '@shared/i18n/client'
 
 const describeAdded = ({ payload }: CommandData): string | undefined => {
   const items = payload?.items ?? []
   // A player lined these up; nobody chose them.
   if (items.every(({ origin }) => origin === 'auto')) return
   if (payload?.position === 'now' && items[0])
-    return `put on ${nameItem(items[0])}`
-  const what = nameItems(items)
-  return what && `added ${what}`
+    return clientText('put on {item}', {
+      item: nameItem(items[0], clientText),
+    })
+  const what = nameItems(items, clientText)
+  return what && clientText('added {title}', { title: what })
 }
 
 /** Where it is now, counted from what is on. */
@@ -28,7 +33,9 @@ const describeMove = (
   const place =
     order.indexOf(payload?.uid ?? '') - order.indexOf(playback?.uid ?? '')
   if (!playback || place < 1) return ''
-  return place === 1 ? ' to play next' : ` to number ${place} in line`
+  return place === 1
+    ? ` ${clientText('to play next')}`
+    : ` ${clientText('to number {place} in line', { place })}`
 }
 
 /** `before` is the room as it was, so a removed item still has a title. */
@@ -38,7 +45,7 @@ const describeCommand = (
 ): string | undefined => {
   const nameOn = (uid?: string | null) => {
     const item = before.items[uid ?? '']
-    return item && nameItem(item)
+    return item && nameItem(item, clientText)
   }
   const title = nameOn(data.payload?.uid)
   const landed = nameOn(data.playback?.uid)
@@ -46,39 +53,55 @@ const describeCommand = (
     case 'enqueue':
       return describeAdded(data)
     case 'remove':
-      return title && `took out ${title}`
+      return title && clientText('took out {title}', { title })
     case 'setCurrent':
-      return title && `put on ${title}`
+      return title && clientText('put on {item}', { item: title })
     case 'move':
-      return title && `moved ${title}${describeMove(before, data)}`
+      return (
+        title &&
+        `${clientText('moved {title}', { title })}${describeMove(before, data)}`
+      )
     case 'clear':
-      return 'cleared the queue'
+      return clientText('cleared the queue')
     case 'previous':
-      return landed ? `went back to ${landed}` : 'went back'
+      return landed
+        ? clientText('went back to {title}', { title: landed })
+        : clientText('went back')
     case 'next':
-      return landed ? `skipped to ${landed}` : 'skipped ahead'
+      return landed
+        ? clientText('skipped to {title}', { title: landed })
+        : clientText('skipped ahead')
     case 'play':
-      return 'pressed play'
+      return clientText('pressed play')
     case 'pause':
-      return 'paused'
+      return clientText('paused')
     case 'seek':
       return data.playback
-        ? `skipped to ${formatClock(data.playback.positionAt.position)}`
+        ? clientText('skipped to {title}', {
+            title: formatClock(data.playback.positionAt.position),
+          })
         : undefined
     case 'rate':
-      return `set the speed to ${data.playback?.rate ?? 1}×`
+      return clientText('set the speed to {speed}', {
+        speed: localizeNumber(pageLocale(), `${data.playback?.rate ?? 1}×`),
+      })
   }
 }
 
 const describeMembers = (data: MembersData): [string, string] | undefined => {
-  if (data.action === 'joined') return [data.member.userId, 'came in']
+  if (data.action === 'joined')
+    return [data.member.userId, clientText('came in')]
   if (data.action === 'left') {
-    if (data.isRemoved) return [data.userId, 'was removed']
-    return [data.userId, data.isLost ? 'lost the connection' : 'left']
+    if (data.isRemoved) return [data.userId, clientText('was removed')]
+    const how = data.isLost
+      ? clientText('lost the connection')
+      : clientText('left')
+    return [data.userId, how]
   }
   if (data.action === 'role' && data.role === 'dj')
-    return [data.userId, 'is a DJ now']
-  if (data.action === 'host') return [data.userId, 'is the host now']
+    return [data.userId, clientText('is a DJ now')]
+  if (data.action === 'host')
+    return [data.userId, clientText('is the host now')]
 }
 
 /** An item ended by itself: what comes on, and nobody did it. */
@@ -88,7 +111,8 @@ const describeEnd = (
 ) => {
   const next = before.items[data.playback?.uid ?? '']
   if (revision <= before.revision || !next) return
-  return { actorId: undefined, text: `Now on: ${nameItem(next)}` }
+  const title = nameItem(next, clientText)
+  return { actorId: undefined, text: clientText('Now on: {title}', { title }) }
 }
 
 /** Who did what, or `undefined` when it is not worth a line. */

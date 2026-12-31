@@ -20,6 +20,8 @@
  * </MangaPage>
  * ```
  */
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
 import { AnimeCast } from '@anime/components/anime-cast'
 import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
@@ -37,7 +39,7 @@ import {
 import { buildEntityHref } from '@utils/entity-route'
 import MangaAside from './manga-aside.astro'
 import MangaOverviewLead from './manga-overview-lead.astro'
-import { MANGA_TAB_ICONS } from './tab-icons'
+import { toTabCopy } from './tab-icons'
 import type { MangaPageProps as Props } from './types'
 
 const {
@@ -50,6 +52,7 @@ const {
   chapterOrder,
   chapterBasePath,
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { full, characters, staff, relatedAnime, relatedWorks } = page
 const target = {
   section: MANGA_PAGE_SECTION,
@@ -69,15 +72,15 @@ const hasRelated = relatedAnime.length + relatedWorks.length > 0
   title={full.title}
   titleEnglish={full.titleEnglish}
   titleJapanese={full.titleJapanese}
-  kicker={buildMangaKicker(full)}
+  kicker={localizeValue(Astro.locals.locale, buildMangaKicker(full))}
   subtitle={full.titleJapanese ?? undefined}
   subtitleLang="ja"
   imageUrl={full.imageUrl}
   smallImageUrl={full.smallImageUrl}
   imageAlt={full.altImageText}
   backdropUrl={page.backdropUrl}
-  stat={buildMangaStat(full)}
-  tabs={tabs.map((entry) => ({ ...entry, Icon: MANGA_TAB_ICONS[entry.id] }))}
+  stat={buildMangaStat(full, Astro.locals.locale)}
+  tabs={toTabCopy(tabs, t)}
   activeTab={tab}
   label="Manga"
 >

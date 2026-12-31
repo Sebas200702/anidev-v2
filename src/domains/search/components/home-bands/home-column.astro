@@ -18,6 +18,7 @@
  * <HomeColumn sections={sections} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import '@styles/home.css'
 import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
 import { AnimeSpotlight } from '@anime/components/anime-spotlight'
@@ -42,6 +43,7 @@ const places = Array.from({ length: sections.length + 1 }, (_, index) => ({
   section: sections[index],
 }))
 const isLead = (group: string) => group === 'spotlight' || group === 'banner'
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="relative z-10 flex flex-col gap-14 py-12 md:-mt-48 md:gap-16 md:pt-0 md:pb-16 page-gutter *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
@@ -53,7 +55,7 @@ const isLead = (group: string) => group === 'spotlight' || group === 'banner'
           <div data-home-section="discord" data-home-follows class="home-discord"><DiscordInvite /></div>
         )}
         {index === moreAt && section && (
-          <p class="home-more" data-home-follows data-home-divider>More shelves</p>
+          <p class="home-more" data-home-follows data-home-divider>{t('More shelves')}</p>
         )}
         {section && (
           <div data-home-section={section.key} data-band={getBand(section.key)} data-home-bleed={isLead(section.group) || undefined}>

@@ -1,4 +1,5 @@
 ---
+import { translator } from '@shared/i18n/translate'
 /**
  * SongNowPlaying — "Now playing" label with a small equalizer, shown only
  * while the card's preview plays (`group/song` has a pressed button).
@@ -11,9 +12,10 @@ interface Props {
 }
 
 const { class: className } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 <span class:list={['font-label text-editorial-ink hidden items-center gap-2 text-10 tracking-[0.2em] whitespace-nowrap uppercase group-has-[[data-theme-play][aria-pressed=true]]/song:inline-flex', className]}>
   <span aria-hidden="true" class="eq-pulse"></span>
-  <slot>Now playing</slot>
+  <slot>{t('Now playing')}</slot>
 </span>

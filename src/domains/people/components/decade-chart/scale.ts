@@ -3,7 +3,10 @@
  *
  * @module domains/people/components/decade-chart/scale
  */
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import type { ChartTick, DecadeBar } from './types'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
 /** Shortest height (percent) a non-zero bar gets, so it never vanishes. */
@@ -58,15 +61,29 @@ const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
 
 /** Text equivalent of the whole chart, for screen readers. */
-export const getDecadeSummary = (bars: DecadeBar[], unit: string): string => {
+/** `2010s`, which Spanish writes without the suffix (`2010`). */
+export const getDecadeName = (label: string, locale?: Locale): string =>
+  isTranslated(locale) ? splitDecadeLabel(label).year : label
+
+export const getDecadeSummary = (
+  bars: DecadeBar[],
+  unit: string,
+  locale?: Locale
+): string => {
+  const t = translator(locale)
   const total = bars.reduce((sum, { value }) => sum + value, 0)
-  const title = `${capitalize(unit)} by decade`
-  if (total === 0) return `${title}: none`
+  const title = t('{unit} by decade', { unit: capitalize(unit) })
+  if (total === 0) return t('{title}: none', { title })
   const peak = bars.reduce(
     (best, bar) => (bar.value > best.value ? bar : best),
     bars[0]
   )
-  return `${title}: ${total.toLocaleString('en-US')} in total, peak ${peak.value.toLocaleString('en-US')} in the ${peak.label}`
+  return t('{title}: {total} in total, peak {peak} in the {decade}', {
+    title,
+    total: groupNumber(locale, total),
+    peak: groupNumber(locale, peak.value),
+    decade: getDecadeName(peak.label, locale),
+  })
 }
 
 /** Sentence a screen reader hears for one column; a link says what it shows. */
@@ -77,16 +94,18 @@ export const getColumnText = (
     total,
     isPeak,
     hasLink,
-  }: { unit: string; total: number; isPeak: boolean; hasLink: boolean }
+  }: { unit: string; total: number; isPeak: boolean; hasLink: boolean },
+  locale?: Locale
 ): string => {
-  const count = value.toLocaleString('en-US')
+  const t = translator(locale)
+  const decade = getDecadeName(label, locale)
+  const count = groupNumber(locale, value)
   const lead =
     hasLink && value > 0
-      ? `Show ${count} ${unit} from the ${label}`
-      : `${label}: ${count} ${unit}`
-  return [lead, `${getShare(value, total)}% of the total`, isPeak && 'peak']
-    .filter(Boolean)
-    .join(', ')
+      ? t('Show {count} {unit} from the {decade}', { count, unit, decade })
+      : `${decade}: ${count} ${unit}`
+  const share = t('{share}% of the total', { share: getShare(value, total) })
+  return [lead, share, isPeak && t('peak')].filter(Boolean).join(', ')
 }
 
 /** Splits `2010s` / `'10s` into the year part and the `s` suffix. */

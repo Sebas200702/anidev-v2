@@ -1,6 +1,6 @@
 /* The closing CTAs: ground with a dithered top edge, stacked titles and the
-   few shapes their interactions need. Static; only a turned card moves, after
-   the user turns it. */
+   few shapes their interactions need. Nothing moves on its own; what answers
+   the user is here (the turned card) and in closing-cta-motion.css. */
 .closing-cta {
   --cta-ground: var(--color-brand-900);
   position: relative;

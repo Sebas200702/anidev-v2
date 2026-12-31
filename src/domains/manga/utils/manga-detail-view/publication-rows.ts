@@ -7,6 +7,8 @@
  * released chapter and its date, original and English publishers. Unknown
  * values are left out; the anime adaptation range has its own section.
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { InfoRow } from '@anime/components/anime-info-aside'
 import { formatChapterDate } from '@manga/components/manga-chapter-list/format'
 import type { MangaPublicationRow } from '@manga/repositories/manga-catalog'
@@ -25,12 +27,17 @@ const publishersOf = (publication: MangaPublicationRow, type: string): string =>
     .slice(0, MAX_PUBLISHERS)
     .join(', ')
 
-const latestChapter = (publication: MangaPublicationRow): string => {
+const latestChapter = (
+  publication: MangaPublicationRow,
+  locale?: Locale
+): string => {
   if (publication.latestChapter === null) return ''
   const date = publication.latestChapterAt
-    ? formatChapterDate(publication.latestChapterAt)
+    ? formatChapterDate(publication.latestChapterAt, locale)
     : undefined
-  const label = `Ch. ${Number(publication.latestChapter)}`
+  const label = translator(locale)('Ch. {number}', {
+    number: Number(publication.latestChapter),
+  })
   return date ? `${label} · ${date}` : label
 }
 
@@ -39,11 +46,12 @@ const latestChapter = (publication: MangaPublicationRow): string => {
  * @returns Rows in display order, unknown values left out
  */
 export const buildPublicationRows = (
-  publication: MangaPublicationRow | undefined
+  publication: MangaPublicationRow | undefined,
+  locale?: Locale
 ): InfoRow[] => {
   if (!publication) return []
   const rows: InfoRow[] = [
-    { label: 'Latest chapter', value: latestChapter(publication) },
+    { label: 'Latest chapter', value: latestChapter(publication, locale) },
     { label: 'Publisher', value: publishersOf(publication, 'Original') },
     { label: 'English', value: publishersOf(publication, 'English') },
   ]

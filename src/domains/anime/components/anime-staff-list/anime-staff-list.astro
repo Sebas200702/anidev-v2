@@ -17,6 +17,8 @@
  *   viewAllHref="/anime/1/cowboy-bebop/staff" />
  * ```
  */
+import { localizeRole } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { getPhoneHideClass, summarizeItems } from '@anime/utils/anime-detail-tab'
@@ -42,14 +44,15 @@ interface Props {
 const { staff, limit, phoneLimit, viewAllHref, defaultView = 'list' } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(staff, limit, phoneLimit)
 const isFull = limit === undefined
+const t = translator(Astro.locals.locale)
 ---
 
 <DetailSection
   id="staff"
-  title="Staff"
+  title={t('Staff')}
   viewAllHref={hasMore ? viewAllHref : undefined}
-  viewAllLabel={`View all ${total}`}
-  count={isFull ? `${total} people` : undefined}
+  viewAllLabel={t('View all {count}', { count: total })}
+  count={isFull ? t('{count} people', { count: total }) : undefined}
   view={isFull ? defaultView : undefined}
   defaultView={defaultView}
 >
@@ -68,7 +71,9 @@ const isFull = limit === undefined
             title={formatPersonName(person.name)}
             href={buildPersonHref(person)}
             imageUrl={person.imageUrl}
-            meta={getPositionLines(positions).join(' · ')}
+            meta={getPositionLines(positions)
+              .map((line) => localizeRole(Astro.locals.locale, line))
+              .join(' · ')}
           />
         </li>
       ))

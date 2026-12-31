@@ -7,6 +7,7 @@
  * the page that opens one, which reads this player's queue and second. Not
  * shown while a room drives the player: it is shared already.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   getMenuPositionClass,
   QUIET_CLASS,
@@ -56,8 +57,8 @@ export function WatchTogether({ title }: Readonly<WatchTogetherProps>) {
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        aria-label="Watch together"
-        title="Watch together"
+        aria-label={clientText('Watch together')}
+        title={clientText('Watch together')}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
@@ -72,7 +73,7 @@ export function WatchTogether({ title }: Readonly<WatchTogetherProps>) {
           aria-labelledby={titleId}
           className={`bg-surface-overlay shadow-hard rounded-editorial inset-auto absolute text-inherit z-20 flex w-90 max-w-[calc(100vw-2rem)] flex-col gap-3 border-2 border-neutral-500 p-4.5 max-sm:fixed! max-sm:inset-x-4! max-sm:top-auto! max-sm:bottom-20! max-sm:w-auto ${getMenuPositionClass(position)}`}
         >
-          <p className="kicker">Watch together</p>
+          <p className="kicker">{clientText('Watch together')}</p>
           <p
             id={titleId}
             className="font-label text-lg leading-tight font-bold"
@@ -80,12 +81,13 @@ export function WatchTogether({ title }: Readonly<WatchTogetherProps>) {
             {title}
           </p>
           <p className="text-on-surface-muted text-sm leading-normal">
-            Turns this player into a room. Your queue comes along and nothing
-            restarts.
+            {clientText(
+              'Turns this player into a room. Your queue comes along and nothing restarts.'
+            )}
           </p>
           <a href={CREATE_ROOM_HREF} className="button-primary mt-1 min-h-11">
             <IconTicket aria-hidden="true" className="size-4" />
-            Open a room
+            {clientText('Open a room')}
           </a>
         </dialog>
       ) : null}

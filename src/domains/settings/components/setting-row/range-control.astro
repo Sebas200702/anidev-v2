@@ -4,6 +4,7 @@
  *
  * @module domains/settings/components/setting-row/range-control
  */
+import { translator } from '@shared/i18n/translate'
 import type { RangeControl as Control } from '@settings/catalog'
 import { IconMinus, IconPlus } from '@components/icon/icons'
 import { STEP_BUTTON } from './constants'
@@ -17,10 +18,12 @@ const { name, control } = Astro.props
 const { min, max, step, unit } = control
 import '@styles/setting-range.css'
 import { Icon } from '@components/icon'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="flex w-84 items-center gap-3.5 max-sm:w-full">
-  <button type="button" data-setting-step="-1" aria-label="Less" class={STEP_BUTTON}>
+  <button type="button" data-setting-step="-1" aria-label={t('Less')} class={STEP_BUTTON}>
     <Icon icon={IconMinus} aria-hidden="true" class="size-4.5" />
   </button>
   <input
@@ -32,7 +35,7 @@ import { Icon } from '@components/icon'
     aria-labelledby={`${name}-label`}
     class="setting-range focus-visible:outline-focus h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent focus-visible:outline-2 disabled:cursor-not-allowed"
   />
-  <button type="button" data-setting-step="1" aria-label="More" class={STEP_BUTTON}>
+  <button type="button" data-setting-step="1" aria-label={t('More')} class={STEP_BUTTON}>
     <Icon icon={IconPlus} aria-hidden="true" class="size-4.5" />
   </button>
   <output

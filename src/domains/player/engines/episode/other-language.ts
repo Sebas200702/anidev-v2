@@ -8,6 +8,7 @@
  * others work. Nothing is remembered: the next episode asks for the wanted
  * language again.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { readPrefs } from '@player/services/persistence'
 import type { EpisodeContext } from './context'
 import { dubLabel, episodeLanguageTag } from './language-choice'
@@ -68,7 +69,10 @@ const announce = (
   wanted: PlaybackLanguageOption,
   playing: PlaybackLanguageOption
 ) => {
-  const notice = `${dubLabel(wanted)} is not answering. Playing ${dubLabel(playing)}`
+  const notice = clientText('{wanted} is not answering. Playing {playing}', {
+    wanted: dubLabel(wanted),
+    playing: dubLabel(playing),
+  })
   patchSession({ notice })
   setTimeout(() => patchSession({ notice: undefined }), NOTICE_MS)
 }

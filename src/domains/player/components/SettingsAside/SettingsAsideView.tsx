@@ -12,6 +12,7 @@
  * level slides in from the side it came from. While closing it is inert and
  * drops `data-settings-aside`, so it already reads as closed.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import type { Ref } from 'react'
 import {
@@ -61,7 +62,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
       <dialog
         open
         ref={props.panelRef}
-        aria-label="Settings"
+        aria-label={clientText('Settings')}
         tabIndex={-1}
         data-settings-aside={isClosing ? undefined : true}
         data-settings-closing={isClosing ? true : undefined}
@@ -72,7 +73,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
           {detail ? (
             <button
               type="button"
-              aria-label="Back"
+              aria-label={clientText('Back')}
               onClick={props.onBack}
               className={`${PANEL_BUTTON} -ml-2`}
             >
@@ -81,7 +82,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
           ) : null}
           <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
             <h2 className="font-heading truncate text-13 font-bold tracking-[0.08em] text-neutral-50 uppercase">
-              {detail?.title ?? 'Settings'}
+              {detail?.title ?? clientText('Settings')}
             </h2>
             {detail ? null : (
               <span className="font-label shrink-0 text-10 tracking-[0.12em] text-neutral-400 uppercase">
@@ -91,7 +92,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
           </div>
           <button
             type="button"
-            aria-label="Close settings"
+            aria-label={clientText('Close settings')}
             onClick={props.onClose}
             className={PANEL_BUTTON}
           >

@@ -12,6 +12,7 @@ import type { PartyRoomPreview } from '@party/services/preview'
 import DoorTicket from './door-ticket.astro'
 import DoorBackdrop from './door-backdrop.astro'
 import type { DoorState } from './types'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   room: PartyRoomPreview
@@ -19,6 +20,8 @@ interface Props {
   /** It takes an account to go in: guests get the way to sign in. */
   isGuest?: boolean
 }
+
+const t = translator(Astro.locals.locale)
 
 const { room, state, isGuest = false } = Astro.props
 const { nowPlaying } = room
@@ -28,7 +31,7 @@ const { nowPlaying } = room
   <DoorBackdrop nowPlaying={state === 'open' ? nowPlaying : null} />
   <a
     href="/party"
-    aria-label="AniDev, back to AniParty"
+    aria-label={t('AniDev, back to AniParty')}
     class="page-gutter focus-visible:outline-focus absolute top-0 left-0 flex items-center gap-2.5 py-5 focus-visible:outline-2 focus-visible:-outline-offset-4"
   >
     <Isotipo className="h-9 w-auto" />
@@ -40,10 +43,10 @@ const { nowPlaying } = room
       state === 'open' && (
         <p class="text-on-surface-muted max-w-[44ch]">
           {isGuest
-            ? 'It takes an account to go in. It is free, and you come right back to this room.'
-            : 'You come in as a listener, right where the room is now.'}{' '}
+            ? t('It takes an account to go in. It is free, and you come right back to this room.')
+            : t('You come in as a listener, right where the room is now.')}{' '}
           <a href="/party#rooms" class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">
-            See open rooms instead
+            {t('See open rooms instead')}
           </a>
         </p>
       )

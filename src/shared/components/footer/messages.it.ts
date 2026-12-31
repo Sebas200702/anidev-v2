@@ -1,0 +1,27 @@
+export const footerItalian = {
+  Browse: 'Esplora',
+  Project: 'Progetto',
+  Legal: 'Note legali',
+  Anime: 'Anime',
+  Manga: 'Manga',
+  Music: 'Musica',
+  Calendar: 'Calendario',
+  News: 'Notizie',
+  Preferences: 'Preferenze',
+  'What is AniDev?': 'Cos’è AniDev?',
+  About: 'Informazioni',
+  FAQ: 'Domande frequenti',
+  Docs: 'Documentazione',
+  Contact: 'Contatti',
+  Privacy: 'Privacy',
+  Terms: 'Termini',
+  home: 'AniDev — home',
+  tagline: 'Streaming web di animanga',
+  pitch:
+    'Un catalogo aperto per scoprire anime, manga e la musica che li circonda.',
+  social: 'Social',
+  madeBy: 'Realizzato da Santy e Sebas',
+  language: 'Lingua',
+  disclaimer:
+    'Questo sito non conserva alcun file sul proprio server. Fornisce soltanto link a contenuti multimediali ospitati da servizi di terze parti.',
+}

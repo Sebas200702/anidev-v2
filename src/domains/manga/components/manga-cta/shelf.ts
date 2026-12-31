@@ -6,6 +6,8 @@
  * announcement, the centered shelf and the scroll to the pulled volume.
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 const titleOf = (input: Element | null) =>
   input?.closest<HTMLElement>('[data-shelf-item]')?.dataset.shelfItem
 
@@ -22,15 +24,25 @@ const bind = (form: HTMLFormElement) => {
   form.addEventListener('change', (event) => {
     const input = event.target as HTMLInputElement
     pulled = input
-    announce(`${titleOf(input)} is out. Pull another, or put it back.`)
-    input.closest('label')?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-    })
+    announce(
+      clientText('{title} is out. Pull another, or put it back.', {
+        title: titleOf(input) ?? '',
+      })
+    )
+    const spine = input.closest('label')
+    const reveal = () =>
+      spine?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    reveal()
+    // Again once the spine has finished widening into its cover.
+    spine?.addEventListener('transitionend', reveal, { once: true })
   })
   form.addEventListener('reset', () => {
     if (!pulled) return
-    announce(`${titleOf(pulled)} is back on the shelf.`)
+    announce(
+      clientText('{title} is back on the shelf.', {
+        title: titleOf(pulled) ?? '',
+      })
+    )
     // "Put it back" hides with the panel: the focus returns to the spine.
     pulled.focus()
     pulled = undefined

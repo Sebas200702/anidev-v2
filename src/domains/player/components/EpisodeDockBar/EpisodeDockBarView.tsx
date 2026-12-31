@@ -9,6 +9,7 @@
  * `Audio JA / Sub ES / 1080p / 1×`) below; loading and segment notices on
  * the frame. Language, quality, enhance and speed live in the aside.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   ControlBar,
   HeroButton,
@@ -78,7 +79,7 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
           {props.cast}
           <button
             type="button"
-            aria-label="Picture in picture"
+            aria-label={clientText('Picture in picture')}
             disabled={!props.canPip}
             className={QUIET_CLASS}
             onClick={props.onPip}

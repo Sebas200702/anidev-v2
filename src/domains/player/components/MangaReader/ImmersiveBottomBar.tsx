@@ -8,6 +8,7 @@
  * in RTL the left arrow turns forward. The thumbnail tray, when open, sits
  * above the slider inside the same scrim.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection } from '@player/engines/manga'
 import {
   IconChevronDown,
@@ -52,7 +53,7 @@ export function ImmersiveBottomBar(props: Readonly<ImmersiveBottomBarProps>) {
     <button
       key="previous"
       type="button"
-      aria-label="Previous page"
+      aria-label={clientText('Previous page')}
       className={ICON_BUTTON}
       onClick={props.onPrevious}
     >
@@ -63,7 +64,7 @@ export function ImmersiveBottomBar(props: Readonly<ImmersiveBottomBarProps>) {
     <button
       key="next"
       type="button"
-      aria-label="Next page"
+      aria-label={clientText('Next page')}
       className={ICON_BUTTON}
       onClick={props.onNext}
     >
@@ -95,7 +96,7 @@ export function ImmersiveBottomBar(props: Readonly<ImmersiveBottomBarProps>) {
         <span className="flex-1" />
         <button
           type="button"
-          aria-label="Thumbnails"
+          aria-label={clientText('Thumbnails')}
           aria-pressed={props.isTrayOpen}
           className={ICON_BUTTON}
           onClick={props.onTray}

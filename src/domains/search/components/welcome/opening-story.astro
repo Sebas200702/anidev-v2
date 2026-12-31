@@ -4,6 +4,7 @@
  *
  * @module domains/search/components/welcome/opening-story
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconBook, IconDeviceTv, IconMusic } from '@components/icon/icons'
 import type { WelcomeWork } from '@search/types'
@@ -14,6 +15,8 @@ interface Props {
   index: number
 }
 
+const { locale } = Astro.locals
+const t = translator(locale)
 const { work, index } = Astro.props as Props
 const ICONS = { Watch: IconDeviceTv, Read: IconBook, Listen: IconMusic }
 ---
@@ -21,11 +24,11 @@ const ICONS = { Watch: IconDeviceTv, Read: IconBook, Listen: IconMusic }
 <div data-slide={index} hidden={index > 0} class="border-brand-500 flex flex-col gap-1 border-t-2 pt-3">
   <h2 class="font-heading text-2xl leading-tight font-bold"><a href={work.anime.href} class="focus-visible:outline-focus flex min-h-11 items-center focus-visible:outline-2">{work.anime.title}</a></h2>
   <ul>
-    {toStoryRows(work).map(({ verb, text, href }) => (
+    {toStoryRows(work, locale).map(({ verb, text, href }) => (
       <li>
         <a href={href} class="hover:text-brand-300 focus-visible:outline-focus flex min-h-11 items-center gap-3 text-sm focus-visible:outline-2 pointer-fine:lg:min-h-8">
           <Icon icon={ICONS[verb]} aria-hidden="true" class="text-brand-300 size-4 shrink-0" />
-          <b class="font-label text-brand-300 w-16 shrink-0 text-11 tracking-[0.2em] uppercase">{verb}</b>
+          <b class="font-label text-brand-300 w-16 shrink-0 text-11 tracking-[0.2em] uppercase">{t(verb === 'Read' ? 'Read::welcome' : verb)}</b>
           <span class="min-w-0 truncate">{text}</span>
         </a>
       </li>

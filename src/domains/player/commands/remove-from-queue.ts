@@ -3,6 +3,7 @@
  *
  * @module domains/player/commands/remove-from-queue
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { captureEntries } from '@player/services/queue-restore'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -23,11 +24,11 @@ export const removeFromQueue = (uid: string): void => {
   if (!item) return
   toast({
     kind: 'removed',
-    title: 'Removed from the queue',
+    title: clientText('Removed from the queue'),
     detail: item.title,
     image: item.artworkUrl,
     action: {
-      label: 'Undo',
+      label: clientText('Undo'),
       run: () => {
         if (restoreRemoved(entries)) unskipInAutoQueue(item)
       },

@@ -3,6 +3,8 @@
  *
  * @module domains/search/components/search-image-fact/view
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 import type { ImageEmptyView, ImageFact } from './types'
@@ -32,11 +34,19 @@ const titleOf = (result: ImageSearchResult, malId: number) =>
  *
  * @returns `null` when the answer names nothing
  */
-export const buildImageFact = (result: ImageSearchResult): ImageFact | null => {
+export const buildImageFact = (
+  result: ImageSearchResult,
+  locale?: Locale
+): ImageFact | null => {
+  const t = translator(locale)
   const { franchise, scene } = result
   const moment = scene ? formatMoment(scene) : undefined
   if (franchise && !franchise.imageEntry && !scene) {
-    return { lead: `This image belongs to the ${franchise.name} series` }
+    return {
+      lead: t('This image belongs to the {name} series', {
+        name: franchise.name,
+      }),
+    }
   }
   const entryId =
     scene?.malId ?? franchise?.imageEntry?.malId ?? result.results[0]?.malId
@@ -50,8 +60,8 @@ export const buildImageFact = (result: ImageSearchResult): ImageFact | null => {
       : !(result.confident || scene || franchise?.imageEntry)
   return {
     lead: isGuess
-      ? `Closest match for this image: ${title}`
-      : `This image is from ${title}`,
+      ? t('Closest match for this image: {title}', { title })
+      : t('This image is from {title}', { title }),
     ...(moment ? { moment } : {}),
   }
 }
@@ -63,12 +73,14 @@ export const buildImageFact = (result: ImageSearchResult): ImageFact | null => {
 export const buildImageEmptyView = (
   state: SearchUrlState,
   filterCount: number,
-  isExpired: boolean
+  isExpired: boolean,
+  locale?: Locale
 ): ImageEmptyView => {
+  const t = translator(locale)
   if (isExpired) {
     return {
-      title: 'This search expired',
-      text: 'This search expired. Upload the image again.',
+      title: t('This search expired'),
+      text: t('This search expired. Upload the image again.'),
       actions: [],
     }
   }
@@ -82,14 +94,16 @@ export const buildImageEmptyView = (
       page: 1,
     })
     return {
-      title: 'Nothing matches these filters',
-      text: 'Remove a filter or two to see every match for this image.',
-      actions: [{ label: 'Clear filters', href: unfiltered }],
+      title: t('Nothing matches these filters'),
+      text: t('Remove a filter or two to see every match for this image.'),
+      actions: [{ label: t('Clear filters'), href: unfiltered }],
     }
   }
   return {
-    title: 'No matches for this image',
-    text: 'Try another image, a sharper crop or a frame with the characters.',
+    title: t('No matches for this image'),
+    text: t(
+      'Try another image, a sharper crop or a frame with the characters.'
+    ),
     actions: [],
   }
 }

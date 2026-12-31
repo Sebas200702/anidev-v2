@@ -7,10 +7,13 @@
  * A pixel emblem over the words "No image" (board `Cards-final-5`). Decorative:
  * the title below the art names the card.
  */
+import { translator } from '@shared/i18n/translate'
 import { PixelEmblem } from '@components/pixel-emblem'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <span aria-hidden="true" class="text-on-surface-muted text-10 absolute inset-0 flex flex-col items-center justify-center gap-1.5 tracking-widest uppercase">
   <PixelEmblem name="tv" class="size-9 max-w-[60%] grayscale" />
-  No image
+  {t('No image')}
 </span>

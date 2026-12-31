@@ -6,6 +6,7 @@
  * Items are built once when the list arrives, so "add all" and "add the
  * chosen ones" only filter.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   AnimeQueueAdd,
   MangaQueueAdd,
@@ -39,7 +40,7 @@ export const toEpisodeEntries = (
     })
     return {
       key: item.resourceId,
-      label: `EP ${episode.number}`,
+      label: clientText('EP {number}', { number: episode.number }),
       title: item.title,
       item,
     }
@@ -62,8 +63,10 @@ export const toChapterEntries = (
     })
     return {
       key: item.resourceId,
-      label: `CH ${chapter.number}`,
-      title: chapter.title ?? `Chapter ${chapter.number}`,
+      label: clientText('CH {number}', { number: chapter.number }),
+      title:
+        chapter.title ??
+        clientText('Chapter {number}', { number: chapter.number }),
       item,
     }
   })

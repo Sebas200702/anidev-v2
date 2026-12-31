@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/news-cta/news-panel
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import type { NewsPick, NewsPlayPick } from './types'
 
@@ -16,18 +17,19 @@ interface Props {
   song?: NewsPlayPick
 }
 
+const t = translator(Astro.locals.locale)
 const { kind, pick, spine, song } = Astro.props
 const isWatch = kind === 'watch'
-const label = { watch: 'Watch', read: 'Read', play: 'Play' }[kind]
+const label = t({ watch: 'Watch', read: 'read', play: 'Play' }[kind])
 const frame = {
   watch: 'lg:-rotate-2 lg:flex-[7_1_0]',
   read: 'lg:rotate-3 lg:flex-[3_1_0]',
   play: 'lg:flex-[3_1_0]',
 }[kind]
 const art = {
-  watch: 'aspect-video shadow-[10px_10px_0_var(--color-brand-950)]',
-  read: 'hidden aspect-2/3 border-l-8 border-neutral-950 shadow-[8px_8px_0_var(--color-brand-950)] lg:block',
-  play: 'hidden aspect-square shadow-[8px_8px_0_var(--color-brand-950)] lg:block',
+  watch: 'aspect-video lg:aspect-auto lg:h-[min(20rem,42dvh)] shadow-[10px_10px_0_var(--color-brand-950)]',
+  read: 'hidden aspect-2/3 lg:aspect-auto lg:h-[min(20rem,42dvh)] border-l-8 border-neutral-950 shadow-[8px_8px_0_var(--color-brand-950)] lg:block',
+  play: 'hidden aspect-square lg:mx-auto lg:w-[min(16rem,34dvh)] shadow-[8px_8px_0_var(--color-brand-950)] lg:block',
 }[kind]
 ---
 

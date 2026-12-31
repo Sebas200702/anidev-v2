@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/selection
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { getLanguageLabel } from '@streaming/languages'
 import { readPrefs } from '@player/services/persistence'
 import { preferServer, readTitlePref } from './title-pref'
@@ -73,7 +74,9 @@ export const publishSelection = (ctx: EpisodeContext): void => {
     selectedKey: ctx.option ? languageKey(ctx.option) : null,
     servers: serversOf(ctx).map(({ source, option }, index) => ({
       id: source.id,
-      name: source.serverName ?? `Servidor ${index + 1}`,
+      name:
+        source.serverName ??
+        clientText('Server {number}', { number: index + 1 }),
       isBuiltIn: option.kind === 'hardsub',
       isOff: !fitsRoom(ctx, source.id),
     })),

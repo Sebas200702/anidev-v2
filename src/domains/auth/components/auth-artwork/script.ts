@@ -7,6 +7,7 @@
  * while the card is hovered or focused, and while someone is typing in the
  * form: nothing should move beside a half-written password.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { createAutoplay } from '@anime/components/anime-carousel/autoplay'
 import { bindPauseSources } from '@anime/components/anime-carousel/pause-sources'
 import { ROTATION_MS } from './constants'
@@ -74,7 +75,9 @@ export const initAuthArtwork = (): (() => void) | undefined => {
     root.dataset.paused = String(isUserPaused)
     pause?.setAttribute(
       'aria-label',
-      isUserPaused ? 'Play artwork rotation' : 'Pause artwork rotation'
+      isUserPaused
+        ? clientText('Play artwork rotation')
+        : clientText('Pause artwork rotation')
     )
     if (isUserPaused) autoplay.hold('user')
     else autoplay.release('user')

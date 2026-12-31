@@ -9,6 +9,7 @@
  * lyrics style panel anchors to the stage, never to this 56 px row. Always visible. Under 900 px the
  * controls wrap to their own row and the title truncates.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconChevronDown, IconMusic } from '@tabler/icons-react'
@@ -42,7 +43,7 @@ export function KaraokeHeader(props: Readonly<KaraokeHeaderProps>) {
     >
       <button
         type="button"
-        aria-label="Exit fullscreen"
+        aria-label={clientText('Exit fullscreen')}
         className={QUIET_CLASS}
         onClick={props.onClose}
       >

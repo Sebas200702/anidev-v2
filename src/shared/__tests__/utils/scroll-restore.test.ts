@@ -4,7 +4,7 @@
  *
  * @module shared/__tests__/utils/scroll-restore
  */
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   entryKey,
   installScrollRestore,
@@ -90,5 +90,56 @@ describe('installScrollRestore', () => {
     const next = mountApp()
     fire('astro:after-swap')
     expect(next.scrollTop).toBe(0)
+  })
+})
+
+describe('tab return', () => {
+  const storage = memory()
+  const render = (top = 0) => {
+    document.body.innerHTML = `
+      <div id="app"><header data-header data-state="full"></header></div>
+      <nav data-scroll-tabs><a id="tab" href="#">tab</a></nav>
+      <a id="card" href="#">card</a>`
+    const app = document.getElementById('app') as HTMLElement
+    app.scrollTop = top
+    return app
+  }
+  let index = 10
+  const navigate = (path: string, source: string, top = 0) => {
+    render(top)
+    document.dispatchEvent(
+      Object.assign(new Event('astro:before-swap'), {
+        navigationType: 'push',
+        to: new URL(path, location.origin),
+        sourceElement: document.getElementById(source),
+      })
+    )
+    history.replaceState({ index: ++index }, '', path)
+    const app = render()
+    document.dispatchEvent(new Event('astro:after-swap'))
+    document.dispatchEvent(new Event('astro:page-load'))
+    return app
+  }
+
+  beforeAll(() => installScrollRestore(storage))
+
+  it('returns to where a tab was left, only through a tab link', () => {
+    navigate('/search/anime', 'card')
+    navigate('/search/manga', 'tab', 640)
+    const jump = vi.spyOn(HTMLElement.prototype, 'scrollTo')
+    const back = navigate('/search/anime', 'tab', 200)
+    // `#app` is `scroll-behavior: smooth`: the return must not animate.
+    expect(jump).toHaveBeenCalledWith({ top: 640, behavior: 'instant' })
+    expect(back.scrollTop).toBe(640)
+    const header = back.querySelector<HTMLElement>('[data-header]')
+    expect(header?.dataset.state).toBe('condensed')
+    expect(navigate('/search/manga', 'card', 10).scrollTop).toBe(0)
+  })
+
+  it('starts at the top on a re-tap and on a hash link', () => {
+    navigate('/search/anime', 'card')
+    expect(navigate('/search/anime', 'tab', 500).scrollTop).toBe(0)
+    navigate('/search/manga', 'card', 500)
+    expect(navigate('/search/anime#top', 'tab').scrollTop).toBe(0)
   })
 })

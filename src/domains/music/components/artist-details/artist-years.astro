@@ -11,6 +11,9 @@
 import { ColumnChart, EntitySection } from '@components/entity-page'
 import type { ArtistDetail } from '@music/types'
 import { buildYearChartBars } from './helpers'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   artist: ArtistDetail
@@ -23,13 +26,13 @@ const { undatedThemes } = artist
 
 {
   bars.length > 0 && (
-    <EntitySection id="years" title="Themes by year" kanji="年表">
+    <EntitySection id="years" title={t('Themes by year')} kanji="年表">
       {undatedThemes > 0 && (
         <p slot="meta" class="plate-label">
-          {undatedThemes.toLocaleString('en-US')} undated
+          {t('{count} undated', { count: groupNumber(Astro.locals.locale, undatedThemes) })}
         </p>
       )}
-      <ColumnChart bars={bars} unit="themes" />
+      <ColumnChart bars={bars} unit={t('themes')} />
     </EntitySection>
   )
 }

@@ -7,6 +7,17 @@ import type { AnimeEntityBlock } from '@anime/mappers/episode-page-blocks'
 import { Picture } from '@components/picture/Picture'
 import { SectionHeadingView } from '@components/section-heading/SectionHeadingView'
 import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
+import { clientText } from '@shared/i18n/translate/client'
+import { catalogLabel } from '@shared/i18n/catalog/label'
+import { pageLocale, readMessages } from '@shared/i18n/client'
+import { localizeValueWith } from '@shared/i18n/format/value'
+
+const localizeFact = (label: string): string => {
+  const rank = /^Rank #(\d+)$/.exec(label)
+  return rank
+    ? clientText('Rank #{rank}', { rank: rank[1] })
+    : localizeValueWith(pageLocale(), label, readMessages('catalog', {}))
+}
 
 export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
   return (
@@ -16,7 +27,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
     >
       <SectionHeadingView
         headingId="party-anime"
-        title="From the anime"
+        title={clientText('From the anime')}
         kanji="作品"
       />
       <div className="border-border bg-surface-raised rounded-editorial grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-3.5 border p-4 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]">
@@ -46,7 +57,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
                 {fact.icon === 'star' ? (
                   <IconStarFilled aria-hidden="true" className="size-3.5" />
                 ) : null}
-                {fact.label}
+                {localizeFact(fact.label)}
               </span>
             ))}
           </p>
@@ -57,7 +68,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
               key={genre}
               className="font-label border-border-strong bg-surface/50 rounded-editorial border px-2 text-11 leading-5 tracking-[0.06em] text-neutral-300"
             >
-              {genre}
+              {catalogLabel(readMessages('catalog', {}), genre)}
             </li>
           ))}
         </ul>
@@ -68,7 +79,7 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
           href={entity.href}
           className="button-tertiary col-span-2 sm:col-span-1 sm:col-start-3 sm:row-span-3 sm:row-start-1 sm:self-center"
         >
-          View anime
+          {clientText('View anime')}
           <IconArrowRight aria-hidden="true" className="size-4" />
         </a>
       </div>

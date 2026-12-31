@@ -10,6 +10,8 @@
  * the scrolling results list). It is placed under its button, or above it
  * near the bottom of the screen, just before it opens.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import {
   STORE_ICONS,
@@ -49,8 +51,14 @@ const makeItem = (title: string, url: string, provider: string) => {
   link.setAttribute('href', url)
   link.setAttribute('target', '_blank')
   link.setAttribute('rel', 'noopener noreferrer')
-  link.setAttribute('aria-label', `${title} on ${name}`)
-  link.append(makeIcon(path, 'size-4.5 shrink-0'), `Listen on ${name}`)
+  link.setAttribute(
+    'aria-label',
+    format(qsText().onStore, { title, store: name })
+  )
+  link.append(
+    makeIcon(path, 'size-4.5 shrink-0'),
+    format(qsText().listenOnStore, { store: name })
+  )
   return link
 }
 
@@ -67,7 +75,7 @@ export const makeStoreMenu = (
   button.setAttribute('popovertarget', id)
   button.setAttribute('aria-haspopup', 'menu')
   button.setAttribute('aria-expanded', 'false')
-  button.setAttribute('aria-label', `Listen to ${title} on…`)
+  button.setAttribute('aria-label', format(qsText().listenTo, { title }))
   button.append(makeIcon(STORE_MENU_DOTS_PATH, 'size-4.5'))
 
   const menu = make(

@@ -7,16 +7,19 @@
  * Container route with no data reads. The anonymous HTML edge cache covers it
  * (see `@middleware/html-cache`).
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import { ContentPage } from '@components/content-page'
 import { PixelScene } from '@components/pixel-scene'
 import { PRIVACY_SECTIONS, LAST_UPDATED, LEGAL_FOOTNOTE } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
 
+const t = translator(Astro.locals.locale)
+
 const metadata = {
-  title: 'Privacy policy - AniDev',
+  title: t('Privacy policy - AniDev'),
   description:
-    'What AniDev stores, why, who else is involved and how to delete your data.',
+    t('What AniDev stores, why, who else is involved and how to delete your data.'),
   imageUrl: config.baseImage,
   url: '/privacy',
 }
@@ -24,14 +27,14 @@ const metadata = {
 
 <Base {...metadata}>
   <ContentPage
-    eyebrow="Legal"
-    title="Privacy policy"
-    lede="What we store, why, and how you stay in control."
+    eyebrow={t('Legal')}
+    title={t('Privacy policy')}
+    lede={t('What we store, why, and how you stay in control.')}
     kanji="私的"
     layout="reading"
     numbered
     updated={LAST_UPDATED}
-    footnote={LEGAL_FOOTNOTE}
+    footnote={t(LEGAL_FOOTNOTE)}
     related="/privacy"
     sections={PRIVACY_SECTIONS}
   >

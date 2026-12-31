@@ -3,6 +3,8 @@
  *
  * @module domains/anime/components/anime-watch-order/helpers
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { AnimeWatchOrderEntry } from '@anime/types'
 import type { OrderPathEntry } from '@components/order-path'
 import { formatOrderPosition } from '@components/order-list/helpers'
@@ -33,11 +35,15 @@ export const formatWatchOrderPosition = formatOrderPosition
  * "You're on N of M" summary, or `undefined` when no entry is current.
  */
 export const getWatchOrderProgress = (
-  entries: readonly AnimeWatchOrderEntry[]
+  entries: readonly AnimeWatchOrderEntry[],
+  locale?: Locale
 ): string | undefined => {
   const current = entries.find((entry) => entry.isCurrent)
   return current
-    ? `You're on ${current.position} of ${entries.length}`
+    ? translator(locale)("You're on {position} of {total}", {
+        position: current.position,
+        total: entries.length,
+      })
     : undefined
 }
 

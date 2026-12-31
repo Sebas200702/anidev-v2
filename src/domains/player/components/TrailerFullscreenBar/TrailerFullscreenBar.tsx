@@ -8,6 +8,7 @@
  * trailer plays and stays visible when paused. Touch screens get
  * {@link TouchControls}; while the poster shows, its own play is the center.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
@@ -79,7 +80,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
             href={youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open on YouTube"
+            aria-label={clientText('Open on YouTube')}
             className={TOUCH_BUTTON}
           >
             <IconExternalLink {...TOUCH_ICON} />

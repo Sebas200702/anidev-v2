@@ -26,6 +26,9 @@ import { PHONE_PREVIEW_CLASS } from '@people/constants'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { getVoiceLanguages, listVoiceActors } from './helpers'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   groups: CharacterProfile['voiceActors']
@@ -39,16 +42,22 @@ const { groups, limit, viewAllHref } = Astro.props as Props
 const isFull = limit === undefined
 const languages = getVoiceLanguages(groups)
 const all = listVoiceActors(groups)
+const languageName = (name: string) =>
+  catalogLabel(catalogDictionary(Astro.locals.locale), name)
 const total = all.length
 const actors = all.slice(0, limit).map((actor) => ({
   ...actor,
   name: formatPersonName(actor.name),
+  language: languageName(actor.language),
   href: buildPersonHref({ malId: actor.staffId, name: actor.name }),
 }))
 const hasLanguagePicker = isFull && languages.length > 1
 const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
 const hasMore = !isFull && total > actors.length && Boolean(viewAllHref)
-const choices = [{ id: 'all', label: 'All', count: total }, ...languages]
+const choices = [
+  { id: 'all', label: t('All'), count: total },
+  ...languages.map((entry) => ({ ...entry, label: languageName(entry.label) })),
+]
 ---
 
 {languageCss && <style set:html={languageCss} />}
@@ -57,19 +66,19 @@ const choices = [{ id: 'all', label: 'All', count: total }, ...languages]
   total > 0 && (
     <EntitySection
       id="voices"
-      title="Voice actors"
+      title={t('Voice actors')}
       kanji="声優"
       view={isFull ? 'grid' : undefined}
       defaultView="grid"
       viewAllHref={hasMore ? viewAllHref : undefined}
-      viewAllLabel={`View all ${total}`}
+      viewAllLabel={t('View all {count}', { count: total })}
     >
       <p slot="meta" class="plate-label">
-        {total} · {languages.length} {languages.length === 1 ? 'language' : 'languages'}
+        {total} · {languages.length === 1 ? t('1 language') : t('{count} languages', { count: languages.length })}
       </p>
       <div data-cast class="@container flex flex-col gap-5">
         {hasLanguagePicker && (
-          <div role="radiogroup" aria-label="Voice language" class="flex flex-wrap gap-2">
+          <div role="radiogroup" aria-label={t('Voice language')} class="flex flex-wrap gap-2">
             {choices.map(({ id, label, count }) => (
               <label class={CAST_CHIP_CLASS}>
                 <input type="radio" name="voice-actors-language" value={id} data-cast-language={id} checked={id === 'all'} class="peer sr-only" />

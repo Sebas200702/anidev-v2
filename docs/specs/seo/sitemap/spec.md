@@ -25,12 +25,19 @@ absolute URLs built from `APP_BASE_URL`.
 
 The system SHALL list, on top of the parental floor:
 
-| Segment                                                     | Listed when                                       |
-| ----------------------------------------------------------- | ------------------------------------------------- |
-| `anime`                                                     | `members >= 1000`                                 |
-| `manga`                                                     | `members >= 1000`                                 |
-| `character`                                                 | `favorites >= 50` and the name is not provisional |
-| `static`, `genres`, `studio`, `magazine`, `artist`, `music` | no popularity floor                               |
+| Segment                    | Listed when                                                                |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `anime`                    | `members >= 1000`                                                          |
+| `manga`                    | `members >= 1000`                                                          |
+| `character`                | `favorites >= 50` and the name is not provisional                          |
+| `music`                    | the song is safe and `popularity >= 50000`                                 |
+| `artist`                   | at least 2 distinct safe songs, one with `popularity >= 50000`; not merged |
+| `studio`                   | at least 3 distinct safe anime credited as studio                          |
+| `magazine`                 | at least 5 distinct safe manga serialized in it                            |
+| `static`, `genres`, `news` | no floor                                                                   |
+
+A song's `popularity` is the member count of the most popular anime linked to
+it.
 
 There SHALL be no staff segment: `staff.favorites` is null on every row, so
 nothing tells which staff pages are worth indexing. Pages left out stay public,
@@ -42,6 +49,12 @@ core table has an update timestamp.
 - **WHEN** an anime has fewer than 1000 members
 - **THEN** it does not appear in any sitemap page
 - **AND** its detail page is still served and indexable
+
+#### Scenario: Unpopular song
+
+- **WHEN** a safe song has a `popularity` below 50000, or none
+- **THEN** it does not appear in any sitemap page
+- **AND** its page is still served and indexable
 
 #### Scenario: Staff segment
 

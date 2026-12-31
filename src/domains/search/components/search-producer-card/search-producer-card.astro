@@ -7,6 +7,8 @@
  * The shared `CardTile` with a square logo, then the kind and the number of
  * titles.
  */
+import { localizeRowMeta, localizeTag } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { CardTile } from '@components/card-tile'
 import { type PicturePriority } from '@components/picture/priority'
 import { LogoArt } from '@producer/components/logo-art'
@@ -19,10 +21,13 @@ interface Props {
 }
 
 const { row, priority } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const { kind, count } = getCompanyFacts(row)
+const label = kind && localizeTag(words, kind)
+const total = count && localizeRowMeta(words, count)
 ---
 
-<CardTile title={row.title} href={row.href} shape="square" meta={kind}>
+<CardTile title={row.title} href={row.href} shape="square" meta={label}>
   <LogoArt name={row.title} imageUrl={row.imageUrl} sizes="240px" priority={priority} />
-  {count && <p slot="under" class="card-meta">{count}</p>}
+  {total && <p slot="under" class="card-meta">{total}</p>}
 </CardTile>

@@ -7,6 +7,7 @@
  * (width, `none` = off) and `edge` (style); width and colour only show while
  * an edge is on. An edge colour equal to the text colour is allowed.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { SubtitleStyle } from '@player/types'
 import { SUBTITLE_EDGE_COLORS } from '@player/utils/subtitle-style'
 import {
@@ -37,9 +38,9 @@ export function EdgeFields({ style, onChange }: Readonly<EdgeFieldsProps>) {
   }
   return (
     <>
-      <Field label="Edge">
+      <Field label={clientText('Edge')}>
         <Segmented
-          label="Edge"
+          label={clientText('Edge')}
           options={EDGE_MODES}
           value={mode}
           text={EDGE_MODE_LABEL}
@@ -48,22 +49,22 @@ export function EdgeFields({ style, onChange }: Readonly<EdgeFieldsProps>) {
       </Field>
       {mode !== 'none' && (
         <>
-          <Field label="Edge width">
+          <Field label={clientText('Edge width')}>
             <Segmented
-              label="Edge width"
+              label={clientText('Edge width')}
               options={EDGE_WIDTHS}
               value={style.outline as (typeof EDGE_WIDTHS)[number]}
               text={OUTLINE_LABEL}
               onSelect={(outline) => onChange({ outline })}
             />
           </Field>
-          <Field label="Edge color">
+          <Field label={clientText('Edge color')}>
             <div className="flex gap-2">
               {SUBTITLE_EDGE_COLORS.map((edgeColor) => (
                 <button
                   key={edgeColor}
                   type="button"
-                  aria-label={EDGE_COLOR_SWATCH[edgeColor].label}
+                  aria-label={clientText(EDGE_COLOR_SWATCH[edgeColor].label)}
                   aria-pressed={style.edgeColor === edgeColor}
                   onClick={() => onChange({ edgeColor })}
                   className={`focus-visible:outline-focus size-6 cursor-pointer rounded-full border-2 border-neutral-500 focus-visible:outline-2 aria-pressed:border-brand-300 ${EDGE_COLOR_SWATCH[edgeColor].className}`}

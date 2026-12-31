@@ -3,6 +3,9 @@
  *
  * @module domains/user/components/onboarding-profile/script
  */
+import { clientText } from '@shared/i18n/translate/client'
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
 import { setFormAlert } from '@components/form-alert/script'
 import { isFormPending, setFormPending } from '@components/submit-button/script'
 import {
@@ -59,7 +62,7 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
       setFieldValid(form, field)
     } else clearFieldState(form, field)
     if (field === 'name' && name) {
-      name.textContent = input.value.trim() || 'Your name'
+      name.textContent = input.value.trim() || clientText('Your name')
     }
   }
 
@@ -70,7 +73,8 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
     const identity = readIdentity(form)
     const errors = validateProfile(identity, getToday())
     const invalid = PROFILE_FIELDS.filter((field) => errors[field])
-    for (const field of invalid) setFieldError(form, field, errors[field])
+    for (const field of invalid)
+      setFieldError(form, field, clientText(errors[field] ?? ''))
     if (invalid.length > 0) {
       form.querySelector<HTMLElement>(`[name="${invalid[0]}"]`)?.focus()
       return
@@ -87,11 +91,13 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
       draft.clear()
       pickDraft.clear()
       invalidateCachedShell()
-      window.location.assign(root.dataset.next || '/')
+      window.location.assign(
+        localizeHref(root.dataset.next || '/', pageLocale())
+      )
       return
     }
     setFormPending(form, false)
-    setFormAlert(form, failure)
+    setFormAlert(form, clientText(failure))
   }
 
   form.addEventListener('input', onInput, { signal })

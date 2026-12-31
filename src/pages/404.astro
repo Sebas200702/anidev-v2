@@ -8,15 +8,18 @@
  * rewrite from a page (invalid or unknown anime id) answers with a real
  * `404` instead of a redirect chain, and stays `noindex`.
  */
+import { translator } from '@shared/i18n/translate'
 import { PixelScene } from '@components/pixel-scene'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 
 Astro.response.status = 404
 
+const t = translator(Astro.locals.locale)
+
 const metadata = {
-  title: 'Page not found - AniDev',
-  description: 'The page you are looking for does not exist.',
+  title: t('Page not found - AniDev'),
+  description: t('The page you are looking for does not exist.'),
   imageUrl: config.baseImage,
   url: Astro.url.pathname,
 }
@@ -36,14 +39,14 @@ const metadata = {
         id="not-found-title"
         class="max-w-[24ch] text-balance text-2xl font-bold text-neutral-50 md:text-3xl"
       >
-        This page does not exist
+        {t('This page does not exist')}
       </h1>
       <p
         class="max-w-[42ch] text-pretty text-base leading-relaxed text-neutral-300"
       >
-        The link may be broken or the anime may have been removed.
+        {t('The link may be broken or the anime may have been removed.')}
       </p>
-      <a href="/" class="button-primary">Back to home</a>
+      <a href="/" class="button-primary">{t('Back to home')}</a>
     </div>
   </section>
 </Base>

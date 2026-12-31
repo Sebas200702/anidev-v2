@@ -5,6 +5,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/LyricsView
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { MAX_OFFSET_MS } from '@player/services/lyrics'
 import { IconLanguage } from '@tabler/icons-react'
 import {
@@ -20,7 +21,7 @@ export function LyricsView({
 }: Readonly<{ lyrics: LyricsSettingsInput }>) {
   return (
     <>
-      <OptionGroup title="Languages" icon={IconLanguage}>
+      <OptionGroup title={clientText('Languages')} icon={IconLanguage}>
         {lyrics.options.map((option) => (
           <SettingsSwitch
             key={option.layer}
@@ -33,15 +34,19 @@ export function LyricsView({
         ))}
       </OptionGroup>
       <SettingsSwitch
-        label="Word-by-word"
-        hint="Fills each word as it is sung, when the timing allows it."
+        label={clientText('Word-by-word')}
+        hint={clientText(
+          'Fills each word as it is sung, when the timing allows it.'
+        )}
         isOn={lyrics.sync === 'auto'}
         isDisabled={!lyrics.isSynced}
         onToggle={() => lyrics.onSync(lyrics.sync === 'auto' ? 'line' : 'auto')}
       />
       <SettingsSlider
-        label="Offset"
-        hint="Moves the lyrics earlier or later. Remembered per song. [ and ] keys."
+        label={clientText('Offset')}
+        hint={clientText(
+          'Moves the lyrics earlier or later. Remembered per song. [ and ] keys.'
+        )}
         value={lyrics.offsetMs / 1000}
         min={-MAX_OFFSET_MS / 1000}
         max={MAX_OFFSET_MS / 1000}

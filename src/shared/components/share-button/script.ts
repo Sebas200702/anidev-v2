@@ -6,6 +6,7 @@
  * Plain script, no framework. Reads the payload from `data-*` attributes and
  * delegates the share/copy decision to {@link shareLink}.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { SHARE_TOASTS } from './constants'
 import { shareLink } from './helpers'
@@ -25,7 +26,8 @@ const bindButton = (button: HTMLButtonElement): (() => void) => {
   const onClick = async () => {
     const outcome = await shareLink({ url, title, text }, getCapabilities())
     const message = SHARE_TOASTS[outcome]
-    if (message) toast({ id: 'share', ...message })
+    if (message)
+      toast({ id: 'share', ...message, title: clientText(message.title) })
   }
 
   button.addEventListener('click', onClick)

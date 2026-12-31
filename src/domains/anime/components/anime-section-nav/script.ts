@@ -10,7 +10,8 @@
  * so every swap dispatches `anime:tab-swapped` (`detail: { tab, panel }`) on
  * `document`. A capture-phase `click` (with `preventDefault()`) keeps the
  * site-wide ClientRouter out of tab clicks; back/forward goes through
- * {@link bindTabTraversal}. Either way the scroll position survives.
+ * {@link bindTabTraversal}. A tab picked again from the bar returns, without
+ * animation, to where it was left (`@utils/scroll-restore`).
  */
 import {
   ANIME_TAB_SWAPPED_EVENT,
@@ -22,27 +23,17 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import { tabOfClick } from './click-target'
 import { bindTabIndicator } from './indicator'
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
+import { cachePanel, fetchPanel } from './panel-cache'
 import { slidePanel } from './slide'
 import { revealActiveTab } from '@components/entity-page/tab-scroll'
 import { bindTabTraversal } from './traversal'
-import { isMotionReduced } from '@utils/reduced-motion'
-
-const panelCache = new Map<string, string>()
-
-/** Cached or fetched panel HTML; `undefined` when the partial failed. */
-const fetchPanel = async (href: string): Promise<string | undefined> => {
-  const cached = panelCache.get(href)
-  if (cached !== undefined) return cached
-  try {
-    const response = await fetch(href, { headers: { accept: 'text/html' } })
-    if (!response.ok) return undefined
-    const html = await response.text()
-    panelCache.set(href, html)
-    return html
-  } catch {
-    return undefined
-  }
-}
+import {
+  enterScrollEntry,
+  leaveScrollEntry,
+  restoreTabScroll,
+} from '@utils/scroll-restore'
 
 const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   const target: AnimeTabTarget = {
@@ -52,7 +43,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   let current = panel.dataset.tab as AnimeDetailTab
   let request = 0
   const indicator = bindTabIndicator(nav)
-  panelCache.set(
+  cachePanel(
     buildAnimeTabPartialHref({ ...target, tab: current }),
     panel.innerHTML
   )
@@ -74,8 +65,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     heading.focus({ preventScroll: true })
     // A "View all" deep in Overview: bring the new tab's top into view.
     if (nav.getBoundingClientRect().top < 0) {
-      const behavior = isMotionReduced() ? 'auto' : 'smooth'
-      nav.scrollIntoView({ block: 'start', behavior })
+      nav.scrollIntoView({ block: 'start', behavior: 'instant' })
     }
   }
 
@@ -90,11 +80,14 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     document.dispatchEvent(new CustomEvent(ANIME_TAB_SWAPPED_EVENT, { detail }))
   }
 
-  const show = async (tab: AnimeDetailTab) => {
+  const show = async (tab: AnimeDetailTab, isFromBar: boolean) => {
     // The timeline order (`?order=story`) rides along between tabs.
     const query = new URLSearchParams(window.location.search).get('order')
     const suffix = query === 'story' ? '?order=story' : ''
-    const pageHref = buildAnimeTabHref({ ...target, tab }) + suffix
+    const pageHref = localizeHref(
+      buildAnimeTabHref({ ...target, tab }) + suffix,
+      pageLocale()
+    )
     const id = ++request
     panel.setAttribute('aria-busy', 'true')
     const html = await fetchPanel(
@@ -106,10 +99,14 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
       window.location.assign(pageHref)
       return
     }
+    leaveScrollEntry()
     // Keep the ClientRouter's state shape so its later navigations work.
     const index = Number(history.state?.index ?? 0) + 1
     history.pushState({ ...history.state, index }, '', pageHref)
     applyPanel(tab, html)
+    enterScrollEntry()
+    // Back to a tab from the bar: exactly where it was left.
+    if (isFromBar) restoreTabScroll()
   }
 
   const onClick = (event: MouseEvent) => {
@@ -120,7 +117,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
       focusHeading()
       return
     }
-    void show(tab)
+    void show(tab, nav.contains(event.target as Node))
   }
 
   // Capture: the ClientRouter's earlier bubbling listener would navigate first.

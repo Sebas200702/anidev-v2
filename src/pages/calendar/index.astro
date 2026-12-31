@@ -8,6 +8,8 @@
  * local hours are computed in the browser. Edge cached for a short window
  * (see `@middleware/html-cache`).
  */
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
 import { CalendarCta } from '@anime/components/calendar-cta'
 import { CalendarHero, CalendarViews } from '@anime/components/calendar-hero'
 import { CalendarSeason } from '@anime/components/calendar-season'
@@ -28,6 +30,8 @@ import type { CalendarChapter } from '@manga/types'
 import { getLandingMetadata } from '@seo/utils/landing-metadata'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
+
+const t = translator(Astro.locals.locale)
 
 const now = Date.now()
 const view = Astro.url.searchParams.get('view') === 'season' ? 'season' : 'week'
@@ -68,7 +72,7 @@ const runningSlots =
 const onAir = getAnimeSeason(new Date(now))
 
 const upcoming = data ? upcomingSlots(data.episodes, now) : []
-const metadata = getLandingMetadata('/calendar', config.baseUrl)
+const metadata = getLandingMetadata('/calendar', config.baseUrl, Astro.locals.locale)
 // Each season is its own page; filters and pages are not.
 const canonical =
   view === 'season'
@@ -84,11 +88,22 @@ const canonical =
     : metadata.url
 const title =
   view === 'season'
-    ? `${season.season[0].toUpperCase()}${season.season.slice(1)} ${season.year} anime season - AniDev`
-    : metadata.title
+    ? t('{season} anime season - AniDev', {
+        season: localizeValue(
+          Astro.locals.locale,
+          `${season.season[0].toUpperCase()}${season.season.slice(1)} ${season.year}`
+        ),
+      })
+    : t(metadata.title)
 ---
 
-<Base {...metadata} title={title} url={canonical} imageUrl={config.baseImage}>
+<Base
+  {...metadata}
+  title={title}
+  description={t(metadata.description)}
+  url={canonical}
+  imageUrl={config.baseImage}
+>
   {
     data || seasonData ? (
       <>
@@ -106,8 +121,8 @@ const title =
       </>
     ) : (
       <ServiceUnavailable
-        title="We could not load the calendar right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load the calendar right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     )

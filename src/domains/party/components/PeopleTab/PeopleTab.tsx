@@ -14,6 +14,7 @@ import { IconAdjustmentsHorizontal, IconX } from '@tabler/icons-react'
 import { CopyInvite } from './CopyInvite'
 import { PhoneRules } from './PhoneRules'
 import { PersonRow } from './PersonRow'
+import { clientText } from '@shared/i18n/translate/client'
 
 export function PeopleTab({
   onOpen,
@@ -42,13 +43,15 @@ export function PeopleTab({
         <>
           {heir ? (
             <p className="text-on-surface-muted text-13">
-              If you leave, {heir.name} becomes host: they've been here the
-              longest.
+              {clientText(
+                "If you leave, {name} becomes host: they've been here the longest.",
+                { name: heir.name }
+              )}
             </p>
           ) : null}
           <RulesButton className="button-secondary min-h-11 shrink-0">
             <IconAdjustmentsHorizontal aria-hidden="true" className="size-4" />
-            Room permissions
+            {clientText('Room permissions')}
           </RulesButton>
           <CopyInvite />
           <span aria-hidden="true" className="bg-border h-px shrink-0" />
@@ -58,7 +61,7 @@ export function PeopleTab({
             className="button-ghost min-h-11 w-full shrink-0 max-md:px-2"
           >
             <IconX aria-hidden="true" className="size-4" />
-            Close room for everyone
+            {clientText('Close room for everyone')}
           </button>
         </>
       ) : null}

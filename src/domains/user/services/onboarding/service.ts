@@ -3,6 +3,7 @@
  *
  * @module domains/user/services/onboarding/service
  */
+import { intlTag, type Locale } from '@shared/i18n/locales'
 import type { User } from '@lib/auth/server'
 import { isStorageEnabled } from '@lib/storage'
 import type { OnboardingProfileProps } from '@user/components/onboarding-profile/types'
@@ -31,7 +32,8 @@ const loadGallery = async () => {
  * @param user - Signed-in user
  */
 export const loadProfileStep = async (
-  user: User
+  user: User,
+  locale?: Locale
 ): Promise<Omit<OnboardingProfileProps, 'links'>> => {
   const [profile, gallery] = await Promise.all([
     userRepository.getUserProfileById(user.id),
@@ -63,7 +65,7 @@ export const loadProfileStep = async (
             key: banner && `anime:${banner.animeId}:${banner.variant}`,
           },
     },
-    joined: new Intl.DateTimeFormat('en-US', {
+    joined: new Intl.DateTimeFormat(intlTag(locale), {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',

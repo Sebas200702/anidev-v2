@@ -9,6 +9,7 @@
  */
 import '@party/components/room-surfaces'
 import { dismissEnding, joinParty, usePartySession } from '@party/session'
+import { navigateTo } from '@player/components/MediaShell/browser'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { StageFeed } from './StageFeed'
 import { StageRetry, StageState } from './StageState'
@@ -31,7 +32,9 @@ export function RoomStage({ code }: Readonly<{ code: string }>) {
   const [hasFailed, setHasFailed] = useState(false)
   const enter = useCallback(async () => {
     setHasFailed(false)
-    setHasFailed(!(await joinParty(code)).isOk)
+    const { isOk, stayedIn } = await joinParty(code)
+    if (stayedIn) return void navigateTo(`/party/${stayedIn}`)
+    setHasFailed(!isOk)
   }, [code])
   useEffect(() => {
     void enter()

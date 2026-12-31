@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/review-screen
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconArrowLeft } from '@components/icon/icons'
 import { PixelScene } from '@components/pixel-scene'
@@ -16,6 +17,7 @@ interface Props {
   page: ReviewPage
 }
 
+const t = translator(Astro.locals.locale)
 const { page } = Astro.props as Props
 const { tab, rows, selected, isChosen } = page
 const at = rows.findIndex((row) => row.id === selected?.article.id)
@@ -32,8 +34,8 @@ const back = tab === 'published' ? '/news/review?tab=published' : '/news/review'
   <div class:list={['min-w-0', !isChosen && 'max-md:hidden', !selected && 'max-md:block!']}>
     {isChosen && (
       <div class="border-border flex items-center justify-between gap-3 border-b px-4 md:hidden">
-        <a href={back} class="kicker focus-visible:outline-focus flex min-h-11 items-center gap-2 focus-visible:outline-2"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" />Review queue</a>
-        {at >= 0 && <span class="text-on-surface-muted text-xs">{at + 1} of {rows.length}</span>}
+        <a href={back} class="kicker focus-visible:outline-focus flex min-h-11 items-center gap-2 focus-visible:outline-2"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" />{t('Review queue')}</a>
+        {at >= 0 && <span class="text-on-surface-muted text-xs">{t('{position} of {total}', { position: at + 1, total: rows.length })}</span>}
       </div>
     )}
     {selected
@@ -41,9 +43,9 @@ const back = tab === 'published' ? '/news/review?tab=published' : '/news/review'
       : (
         <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
           <PixelScene name="expect" class="w-40" />
-          <p class="font-heading text-on-surface text-lg font-bold uppercase">{tab === 'waiting' ? 'Nothing to review' : 'Nothing published yet'}</p>
-          <p class="text-on-surface-muted text-sm">{tab === 'waiting' ? 'Only articles in doubt wait here.' : 'Published articles show up here.'}</p>
-          {tab === 'waiting' && <a href="/news/review?tab=published" class="button-rule min-h-11">See what was published</a>}
+          <p class="font-heading text-on-surface text-lg font-bold uppercase">{tab === 'waiting' ? t('Nothing to review') : t('Nothing published yet')}</p>
+          <p class="text-on-surface-muted text-sm">{tab === 'waiting' ? t('Only articles in doubt wait here.') : t('Published articles show up here.')}</p>
+          {tab === 'waiting' && <a href="/news/review?tab=published" class="button-rule min-h-11">{t('See what was published')}</a>}
         </div>
       )}
   </div>

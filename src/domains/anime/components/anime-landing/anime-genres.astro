@@ -1,10 +1,13 @@
 ---
+import { intlTag } from '@shared/i18n/locales'
 /**
  * AnimeGenres — genre art with its count below, and the formats; each a
  * filtered search.
  *
  * @module domains/anime/components/anime-landing/anime-genres
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
@@ -14,10 +17,14 @@ import { FORMAT_ICONS } from './constants'
 import type { AnimeGenresProps as Props } from './types'
 
 const { genres, formats, allHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
+const figure = (value: number) =>
+  value.toLocaleString(intlTag(Astro.locals.locale))
 ---
 
 <section aria-labelledby="anime-genres" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="anime-genres" title="By genre" kanji="ジャンル" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All genres" />
+  <SectionHeading headingId="anime-genres" title={t('By genre')} kanji="ジャンル" viewAllHref={allHref} viewAllVariant="text" viewAllLabel={t('All genres')} />
   <ul class="grid grid-cols-2 gap-x-2 gap-y-4 md:grid-cols-4 lg:grid-cols-6 lg:gap-x-1">
     {
       genres.map((genre, index) => (
@@ -27,24 +34,24 @@ const { genres, formats, allHref } = Astro.props as Props
               {genre.artUrl && <Picture imageUrl={genre.artUrl} smallImageUrl={toLqipUrl(genre.artUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) 40vw, 50vw" widths={[320, 640, 960]} />}
             </span>
             <span class="flex flex-col">
-              <b class="font-heading text-sm leading-snug">{genre.name}</b>
-              <small class="card-meta">{genre.count.toLocaleString('en-US')} titles</small>
+              <b class="font-heading text-sm leading-snug">{catalogLabel(catalog, genre.name)}</b>
+              <small class="card-meta">{t('{count} titles', { count: figure(genre.count) })}</small>
             </span>
           </a>
         </li>
       ))
     }
   </ul>
-  <SectionViewAll title="Genres" href={allHref} label="All genres" placement="below" variant="text" />
-  <h3 class="plate-label mt-2">By format</h3>
+  <SectionViewAll title={t('Genres')} href={allHref} label={t('All genres')} placement="below" variant="text" />
+  <h3 class="plate-label mt-2">{t('By format')}</h3>
   <ul class="grid grid-cols-3 gap-2 lg:grid-cols-6">
     {
       formats.map((format) => (
         <li>
           <a href={format.href} class="border-border-strong rounded-editorial hover:border-focus flex flex-col items-start gap-1 border p-3 transition-colors">
             <Icon icon={FORMAT_ICONS[format.name]} aria-hidden="true" class="text-brand-300 size-5" />
-            <b class="font-heading text-sm uppercase">{format.name}</b>
-            <small class="font-label text-on-surface-muted text-11">{format.count.toLocaleString('en-US')}</small>
+            <b class="font-heading text-sm uppercase">{catalogLabel(catalog, format.name)}</b>
+            <small class="font-label text-on-surface-muted text-11">{figure(format.count)}</small>
           </a>
         </li>
       ))

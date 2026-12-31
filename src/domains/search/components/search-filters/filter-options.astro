@@ -8,6 +8,7 @@
  * `+ N more` disclosure that opens on its own when a folded chip is
  * selected. Radio lists start with `Any`.
  */
+import { translator } from '@shared/i18n/translate'
 import { SHOWN_OPTIONS } from './constants'
 import FilterOption from './filter-option.astro'
 import type { FilterGroup, FilterOption as Option } from './types'
@@ -18,10 +19,11 @@ interface Props {
 }
 
 const { group, formId } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { name, kind, options } = group
 const isRadio = kind === 'radio'
 const any: Option[] = isRadio
-  ? [{ value: '', label: 'Any', isChecked: !options.some(({ isChecked }) => isChecked) }]
+  ? [{ value: '', label: t('Any'), isChecked: !options.some(({ isChecked }) => isChecked) }]
   : []
 const shown = any.concat(group.isLong ? options.slice(0, SHOWN_OPTIONS) : options)
 const folded = group.isLong ? options.slice(SHOWN_OPTIONS) : []
@@ -34,8 +36,8 @@ const folded = group.isLong ? options.slice(SHOWN_OPTIONS) : []
   folded.length > 0 && (
     <details open={folded.some(({ isChecked }) => isChecked)} class="group/more">
       <summary class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 w-fit cursor-pointer list-none text-11 tracking-[0.16em] uppercase [&::-webkit-details-marker]:hidden">
-        <span class="group-open/more:hidden">+ {folded.length} more</span>
-        <span class="hidden group-open/more:inline">− Show less</span>
+        <span class="group-open/more:hidden">{t('+ {count} more', { count: folded.length })}</span>
+        <span class="hidden group-open/more:inline">{t('− Show less')}</span>
       </summary>
       <div class="mt-1.5 flex flex-wrap gap-1.5">
         {folded.map((option) => <FilterOption {name} {option} {formId} {isRadio} />)}

@@ -17,6 +17,9 @@ import { SearchSongTile } from '@search/components/search-song-tile'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   rows: SearchResultRow[]
@@ -35,12 +38,12 @@ const hasMore = total > rows.length
   !(tabHref && rows.length === 0) && (
     <EntitySection
       id="songs"
-      title="Songs"
+      title={t('Songs')}
       kanji="楽曲"
       view={tabHref ? undefined : 'list'}
       defaultView="list"
       viewAllHref={tabHref && hasMore ? tabHref : undefined}
-      viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
+      viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, total) })}
     >
       <ul data-view="list" class="divide-y divide-neutral-800">
         {
@@ -67,7 +70,7 @@ const hasMore = total > rows.length
             total={total}
             pageSize={ARTIST_PAGE_SIZES.songs}
             pageHref={pageHref}
-            label="Songs pages"
+            label={t('Songs pages')}
           />
         )
       }

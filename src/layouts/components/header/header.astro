@@ -15,18 +15,25 @@
 import { isRealUser } from '@auth/utils/is-real-user'
 import { AccountMenu } from '@components/account-menu'
 import { isNavTabActive } from '@components/bottom-nav/state'
+import { LanguagePicker } from '@components/language-picker'
 import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@search/components/quick-search'
 import { isEmailEnabled } from '@lib/email'
 import { IconSearch } from '@components/icon/icons'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
+import { headerMessages } from './messages'
+import { localizeHref } from '@shared/i18n/path'
 import { Icon } from '@components/icon'
 
 const { pathname } = Astro.url
+const t = headerMessages(Astro.locals.locale)
 // A guest (anonymous) session gets the visitor menu.
 const user = isRealUser(Astro.locals.user) ? Astro.locals.user : null
-const currentPath = pathname + Astro.url.search
+const currentPath = localizeHref(
+  pathname + Astro.url.search,
+  Astro.locals.locale
+)
 const NAV_LINK =
   'text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:after:bg-brand-400 aria-[current=page]:[&>svg]:text-brand-300 text-13 relative flex h-11 items-center gap-1.5 px-2 font-semibold whitespace-nowrap transition-colors after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-1 min-[68.75rem]:gap-2 min-[68.75rem]:px-3'
 ---
@@ -50,13 +57,13 @@ const NAV_LINK =
     <a
       href="/"
       class:list={['flex flex-none items-center gap-2.5 text-neutral-50 md:w-39 min-[68.75rem]:w-51', HEADER_FOCUS_RING]}
-      aria-label="AniDev — home"
+      aria-label={t.home}
     >
       <Isotipo className="h-7 w-auto" />
       <span class="text-18 leading-none font-bold">AniDev</span>
     </a>
 
-    <nav class="hidden md:block" aria-label="Main">
+    <nav class="hidden md:block" aria-label={t.main} data-scroll-tabs>
       <ul class="flex items-center min-[68.75rem]:gap-1">
         {
           HEADER_NAV.map((item) => (
@@ -67,7 +74,7 @@ const NAV_LINK =
                 class:list={[NAV_LINK, HEADER_FOCUS_RING]}
               >
                 <NavIcon name={item.icon} class="size-4 max-lg:hidden" />
-                {item.label}
+                {t[item.label]}
               </a>
             </li>
           ))
@@ -79,13 +86,14 @@ const NAV_LINK =
       <button
         type="button"
         data-quick-search-open
-        aria-label="Search"
+        aria-label={t.search}
         aria-haspopup="dialog"
-        title="Search (/)"
+        title={t.searchShortcut}
         class="button-tertiary p-2!"
       >
         <Icon icon={IconSearch} class="size-4" aria-hidden="true" />
       </button>
+      <LanguagePicker />
       <div data-auth-slot class="contents">
         {
           user ? (

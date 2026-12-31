@@ -33,6 +33,8 @@ const { positions } = Astro.props as Props
 const max = Math.max(0, ...positions.map(({ count }) => count))
 const total = positions.reduce((sum, { count }) => sum + count, 0)
 import { Icon } from '@components/icon'
+import { localizeRole } from '@shared/i18n/catalog'
+import { groupNumber } from '@shared/i18n/format/number'
 ---
 
 {
@@ -47,8 +49,8 @@ import { Icon } from '@components/icon'
           <li class="border-border border-b border-dashed first:border-t">
             <Row
               href={href}
-              title={name}
-              aria-label={href ? getPositionLinkLabel(name, count) : undefined}
+              title={localizeRole(Astro.locals.locale, name)}
+              aria-label={href ? getPositionLinkLabel(name, count, Astro.locals.locale) : undefined}
               tabindex={href ? undefined : 0}
               class:list={[
                 'group focus-visible:outline-focus hover:bg-surface-raised/60 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
@@ -60,7 +62,7 @@ import { Icon } from '@components/icon'
                 class={`row-span-2 size-5 ${isAccent ? 'text-brand-300' : 'text-on-surface-subtle'}`}
               />
               <span class="font-label text-on-surface-muted group-hover:text-on-surface text-xs tracking-[0.12em] [overflow-wrap:anywhere] break-words uppercase">
-                {name}
+                {localizeRole(Astro.locals.locale, name)}
               </span>
               <span class="font-label row-span-2 flex flex-col items-end gap-0.5 text-right tabular-nums">
                 <span
@@ -69,7 +71,7 @@ import { Icon } from '@components/icon'
                     isAccent ? 'text-brand-300' : 'text-on-surface',
                   ]}
                 >
-                  {count.toLocaleString('en-US')}
+                  {groupNumber(Astro.locals.locale, count)}
                 </span>
                 <span class="text-on-surface-subtle text-10 tracking-[0.12em]">
                   {share}%

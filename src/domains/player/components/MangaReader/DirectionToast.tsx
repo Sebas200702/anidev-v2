@@ -6,6 +6,7 @@
  * Mockup FIG. 14: shows for 1.5 seconds when the direction changes, never on
  * the first render. Presentational: the direction comes in as a prop.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection } from '@player/engines/manga'
 import {
   IconArrowLeft,
@@ -53,7 +54,7 @@ export function DirectionToast({ direction }: Readonly<DirectionToastProps>) {
       className="font-label bg-surface/85 rounded-editorial pointer-events-none absolute top-1/2 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 border border-neutral-500 px-4 py-2.5 text-11 tracking-[0.18em] whitespace-nowrap text-neutral-50 uppercase"
     >
       <Icon aria-hidden="true" className="text-brand-300 size-4" />
-      {LABELS[shown]}
+      {clientText(LABELS[shown])}
     </output>
   )
 }

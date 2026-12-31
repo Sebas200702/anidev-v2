@@ -7,6 +7,7 @@
  * 15.6): 36px, 2px border, mono caps. No status badge is ever drawn over the
  * video; these only appear for an action the viewer can take right now.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconChevronRight } from '@tabler/icons-react'
 
 const BASE =
@@ -33,7 +34,7 @@ export interface SkipTicketProps {
 export function SkipTicket({ segment, onSkip }: Readonly<SkipTicketProps>) {
   return (
     <button type="button" className={GHOST_TICKET} onClick={onSkip}>
-      Skip {segment}
+      {clientText('Skip')} {segment}
       <IconChevronRight aria-hidden="true" className="size-4" />
     </button>
   )
@@ -51,7 +52,7 @@ export interface RestartTicketProps {
 export function RestartTicket({ onRestart }: Readonly<RestartTicketProps>) {
   return (
     <button type="button" className={QUIET_GHOST_TICKET} onClick={onRestart}>
-      Start over
+      {clientText('Start over')}
     </button>
   )
 }

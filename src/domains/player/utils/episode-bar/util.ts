@@ -5,6 +5,7 @@
  * @remarks
  * Plain product copy in Spanish: never servers, sources, requests or timers.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { formatClock } from '@player/utils/format-time'
 
 const CHAPTER_LABELS: Record<string, string> = {
@@ -13,17 +14,19 @@ const CHAPTER_LABELS: Record<string, string> = {
   recap: 'Recap',
 }
 
-/** Spanish name of a skippable chapter, `undefined` for plain parts. */
-export const chapterLabel = (title: string): string | undefined =>
-  CHAPTER_LABELS[title.toLowerCase()]
+/** Name of a skippable chapter, `undefined` for plain parts. */
+export const chapterLabel = (title: string): string | undefined => {
+  const label = CHAPTER_LABELS[title.toLowerCase()]
+  return label && clientText(label)
+}
 
 /** `1080` becomes `1080P`; unknown becomes `AUTO`. */
 const qualityLabel = (height: number | null): string =>
-  height ? `${height}P` : 'AUTO'
+  height ? `${height}P` : clientText('AUTO')
 
 /** Value of the CALIDAD ticket: the pinned height, or AUTO. */
 export const qualityTicket = (quality: 'auto' | number): string =>
-  quality === 'auto' ? 'AUTO' : qualityLabel(quality)
+  quality === 'auto' ? clientText('AUTO') : qualityLabel(quality)
 
 /** Value of the language ticket, e.g. `SUB · ES`. */
 export const languageTicket = (
@@ -55,13 +58,21 @@ export interface DetailInput {
 export const buildDetail = (input: DetailInput): string | undefined => {
   const { status, isBuffering, height, segment, nextTitle } = input
   if (status === 'error')
-    return input.isNotAired ? 'Not aired yet' : "Couldn't play"
+    return input.isNotAired
+      ? clientText('Not aired yet')
+      : clientText("Couldn't play")
   if (status === 'loading' || isBuffering)
-    return `Loading… · ${qualityLabel(height)}`
-  if (status === 'paused') return 'Paused'
+    return clientText('Loading… · {detail}', { detail: qualityLabel(height) })
+  if (status === 'paused') return clientText('Paused')
   const label = segment ? chapterLabel(segment.title) : undefined
-  if (segment && label) return `${label} · skip to ${formatClock(segment.end)}`
-  return nextTitle ? `Next · ${nextTitle}` : undefined
+  if (segment && label)
+    return clientText('{label} · skip to {time}', {
+      label,
+      time: formatClock(segment.end),
+    })
+  return nextTitle
+    ? clientText('Next · {title}', { title: nextTitle })
+    : undefined
 }
 
 /** Left side of the metadata line: `S · E3 — Title`. */

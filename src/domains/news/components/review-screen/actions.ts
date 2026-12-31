@@ -4,6 +4,7 @@
  *
  * @module domains/news/components/review-screen/actions
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { dismissToast, toast } from '@components/toaster'
 import { readContent } from './content'
@@ -32,9 +33,16 @@ const call = (form: HTMLElement, action: Action, extra: object) => {
 
 const doubtText = (form: HTMLElement) => {
   const open = Number(form.dataset.doubts)
-  if (!open) return 'Readers see it right away.'
-  const what = open === 1 ? '1 doubt is' : `${open} doubts are`
-  return `${what} still open. Publishing says you checked them.`
+  if (!open) return clientText('Readers see it right away.')
+  if (open === 1) {
+    return clientText(
+      '1 doubt is still open. Publishing says you checked them.'
+    )
+  }
+  return clientText(
+    '{count} doubts are still open. Publishing says you checked them.',
+    { count: open }
+  )
 }
 
 /** @returns `false` when the editor does not go on. */
@@ -48,20 +56,20 @@ const agrees = async (
   if (action === 'publish' && Number(form.dataset.blocking) > 0) return true
   const ask = {
     publish: {
-      title: 'Publish this article?',
+      title: clientText('Publish this article?'),
       body: doubtText(form),
-      confirmLabel: 'Publish',
+      confirmLabel: clientText('Publish'),
       tone: 'default' as const,
     },
     unpublish: {
-      title: 'Take this article off the site?',
-      body: 'It goes back to the queue.',
-      confirmLabel: 'Unpublish',
+      title: clientText('Take this article off the site?'),
+      body: clientText('It goes back to the queue.'),
+      confirmLabel: clientText('Unpublish'),
     },
     rewrite: isDirty && {
-      title: 'Replace your edits?',
-      body: 'Your unsaved changes will be lost.',
-      confirmLabel: 'Rewrite',
+      title: clientText('Replace your edits?'),
+      body: clientText('Your unsaved changes will be lost.'),
+      confirmLabel: clientText('Rewrite'),
     },
   }[action as 'publish']
   if (!ask) return true
@@ -75,7 +83,7 @@ export const run = async (
   isDirty: boolean
 ): Promise<boolean> => {
   if (!(await agrees(form, action, anchor, isDirty))) return false
-  toast({ id: 'review', kind: 'working', title: 'Working…' })
+  toast({ id: 'review', kind: 'working', title: clientText('Working…') })
   const ask = (extra: object) => call(form, action, extra)
   const answer = await negotiate(ask, action, anchor)
   if (!answer) {
@@ -86,7 +94,7 @@ export const run = async (
     await done(form, action, answer)
     return true
   }
-  const message = answer.message ?? 'Failed'
+  const message = clientText(answer.message ?? 'Failed')
   toast({ id: 'review', kind: 'error', title: message })
   const alert = form.querySelector<HTMLElement>('[data-review-error]')
   if (alert) {

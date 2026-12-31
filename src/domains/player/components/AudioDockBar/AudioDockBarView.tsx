@@ -10,6 +10,7 @@
  * the frame. Version, quality, sound, sleep timer and loop live
  * in the settings aside — picking Video there again retries a failed video.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   ControlBar,
   HeroButton,
@@ -121,7 +122,7 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
         ) : undefined
       }
       meta={{ item, summary: props.summary }}
-      notice={isLoading ? 'Loading…' : props.detail}
+      notice={isLoading ? clientText('Loading…') : props.detail}
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

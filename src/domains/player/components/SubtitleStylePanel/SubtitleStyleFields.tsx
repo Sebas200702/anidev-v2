@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/SubtitleStylePanel/SubtitleStyleFields
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { SubtitleStyle } from '@player/types'
 import {
   SIZE_RANGE,
@@ -30,19 +31,19 @@ export function SubtitleStyleFields({
 }: Readonly<SubtitleStyleFieldsProps>) {
   return (
     <>
-      <Field label="Font">
+      <Field label={clientText('Font')}>
         <SelectBox
-          label="Font"
+          label={clientText('Font')}
           options={SUBTITLE_FONTS}
           value={style.font}
           text={FONT_LABEL}
           onSelect={(font) => onChange({ font })}
         />
       </Field>
-      <Field label={`Size · ${style.size} %`}>
+      <Field label={clientText('Size · {percent} %', { percent: style.size })}>
         <input
           type="range"
-          aria-label="Size"
+          aria-label={clientText('Size')}
           min={SIZE_RANGE.min}
           max={SIZE_RANGE.max}
           step={5}
@@ -51,13 +52,13 @@ export function SubtitleStyleFields({
           className={RANGE_CLASS}
         />
       </Field>
-      <Field label="Text color">
+      <Field label={clientText('Text color')}>
         <div className="flex gap-2">
           {SUBTITLE_COLORS.map((color) => (
             <button
               key={color}
               type="button"
-              aria-label={COLOR_SWATCH[color].label}
+              aria-label={clientText(COLOR_SWATCH[color].label)}
               aria-pressed={style.color === color}
               onClick={() => onChange({ color })}
               className={`focus-visible:outline-focus size-6 cursor-pointer rounded-full border-2 border-transparent focus-visible:outline-2 aria-pressed:border-neutral-50 ${COLOR_SWATCH[color].className}`}
@@ -66,11 +67,13 @@ export function SubtitleStyleFields({
         </div>
       </Field>
       <Field
-        label={`Background · ${Math.round(style.backgroundOpacity * 100)} %`}
+        label={clientText('Background · {percent} %', {
+          percent: Math.round(style.backgroundOpacity * 100),
+        })}
       >
         <input
           type="range"
-          aria-label="Background"
+          aria-label={clientText('Background')}
           min={0}
           max={100}
           step={5}
@@ -82,10 +85,10 @@ export function SubtitleStyleFields({
         />
       </Field>
       <EdgeFields style={style} onChange={onChange} />
-      <Field label="Vertical position">
+      <Field label={clientText('Vertical position')}>
         <input
           type="range"
-          aria-label="Vertical position"
+          aria-label={clientText('Vertical position')}
           min={0}
           max={100}
           step={5}

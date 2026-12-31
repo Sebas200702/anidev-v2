@@ -7,6 +7,8 @@
  * so anonymous visitors never fire a guaranteed-401 request on `Ctrl+K`, and
  * memoized in memory for 60 s between opens.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { labelOf } from '@shared/i18n/messages'
 import {
   QUICK_SEARCH_HISTORY_LIMIT,
   QUICK_SEARCH_LABELS,
@@ -97,7 +99,10 @@ export const loadHistory = async (
         ? [
             {
               label: query,
-              scope: QUICK_SEARCH_LABELS[scope as QuickSearchType] ?? scope,
+              scope: labelOf(
+                qsText(),
+                QUICK_SEARCH_LABELS[scope as QuickSearchType] ?? scope
+              ),
               href: buildFullSearchHref(query, scope as QuickSearchType),
             },
           ]

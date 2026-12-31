@@ -27,6 +27,7 @@
  *
  * @see {@link PictureProps}
  */
+import { localizeAlt } from '@shared/i18n/translate'
 import { Initials } from '@components/initials'
 import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
 import { resolvePicture } from './model'
@@ -51,7 +52,7 @@ const wrapperProps = view.lightSrcset ? { class: 'contents' } : {}
       src={view.src}
       srcset={view.srcset}
       sizes={view.sizes}
-      alt={props.alt}
+      alt={localizeAlt(Astro.locals.locale, props.alt)}
       width={view.width}
       height={view.height}
       loading={view.loading}

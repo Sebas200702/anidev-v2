@@ -15,6 +15,9 @@
 import { FOOTER_COLUMNS } from './constants'
 import FooterBrand from './footer-brand.astro'
 import FooterLegal from './footer-legal.astro'
+import { footerMessages } from './messages'
+
+const t = footerMessages(Astro.locals.locale)
 
 const LINK =
   'text-on-surface hover:text-brand-300 focus-visible:outline-brand-300 flex min-h-11 items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:-my-1.5 md:min-h-8 md:w-max'
@@ -25,12 +28,12 @@ const LINK =
     <FooterBrand />
     <div class="grid grid-cols-3 content-start gap-x-3 gap-y-6 py-8 md:gap-x-8 md:pt-14 md:pr-(--page-gutter) md:pb-12 md:pl-6">
       {FOOTER_COLUMNS.map(({ title, links }) => (
-        <nav aria-label={title}>
-          <h2 class="text-brand-300 mb-2 text-xs leading-4.5 font-semibold tracking-[0.12em] uppercase md:mb-5">{title}</h2>
+        <nav aria-label={t[title]}>
+          <h2 class="text-brand-300 mb-2 text-xs leading-4.5 font-semibold tracking-[0.12em] uppercase md:mb-5">{t[title]}</h2>
           <ul class="flex flex-col font-sans text-sm md:gap-3">
             {links.map(({ label, href }) => (
               <li class="md:h-5">
-                <a href={href} class={LINK}>{label}</a>
+                <a href={href} class={LINK}>{t[label]}</a>
               </li>
             ))}
           </ul>

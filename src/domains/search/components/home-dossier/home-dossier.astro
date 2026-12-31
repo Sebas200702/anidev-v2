@@ -13,6 +13,7 @@
  * panel and hide the chosen slice (click or arrow keys work natively); the
  * open panel carries the focus ring.
  */
+import { translator } from '@shared/i18n/translate'
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
@@ -28,10 +29,11 @@ const { entries, headingId } = Astro.props as Props
 const logoOf = (entry: Props['entries'][number]) =>
   entry.kind === 'anime' ? undefined : entry.logoUrl
 const PORTRAITS = ['character', 'artist', 'staff']
+const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
-  <SectionHeading headingId={headingId} {...DOSSIER_HEADING} size="lg" />
+  <SectionHeading headingId={headingId} {...DOSSIER_HEADING} title={t(DOSSIER_HEADING.title)} size="lg" />
   <div data-dossier>
     <article class="relative flex min-w-0 flex-col gap-1 lg:flex-row">
       {entries.map((_, index) => (
@@ -56,7 +58,7 @@ const PORTRAITS = ['character', 'artist', 'staff']
           </div>
         ))}
       </div>
-      <div role="radiogroup" aria-label="Catalog" class="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+      <div role="radiogroup" aria-label={t('Catalog')} class="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
         {entries.map((entry, index) => {
           const { label } = DOSSIER_KINDS[entry.kind]
           const logo = logoOf(entry)
@@ -74,7 +76,7 @@ const PORTRAITS = ['character', 'artist', 'staff']
                 )}
               </span>
               <span class="trend-slice-name">
-                <small class="font-label text-brand-300 text-10 font-bold tracking-[0.2em] uppercase lg:text-11">{label}</small>
+                <small class="font-label text-brand-300 text-10 font-bold tracking-[0.2em] uppercase lg:text-11">{t(label)}</small>
                 <span class="font-heading text-on-surface text-13 leading-tight font-bold lg:text-17 lg:whitespace-nowrap">{entry.title}</span>
               </span>
             </label>

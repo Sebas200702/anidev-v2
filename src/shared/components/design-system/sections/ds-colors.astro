@@ -5,6 +5,7 @@
  *
  * @module shared/components/design-system/sections/ds-colors
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import {
   IconAlertCircle,
@@ -15,12 +16,15 @@ import tokens from '@styles/tokens.css?raw'
 import { contrast, readRamp, readToken } from '@components/design-system/tokens'
 import DsContrast from './ds-contrast.astro'
 import DsRamp from './ds-ramp.astro'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const layers = readToken(tokens, 'color-surface-overlay')
 const successRatio = contrast(
   readToken(tokens, 'color-success'),
   readToken(tokens, 'color-neutral-950')
 )
+
+const t = translator(Astro.locals.locale)
 ---
 
 <DsRamp name="brand" steps={readRamp(tokens, 'brand')} />
@@ -33,7 +37,7 @@ const successRatio = contrast(
       <p class="font-label text-on-surface-muted text-11"><b class="text-on-surface">surface-raised</b> {readToken(tokens, 'color-complementary')}</p>
       <div class="border-border bg-surface-overlay mt-2 border p-3">
         <p class="font-label text-on-surface-muted text-11"><b class="text-on-surface">surface-overlay</b> {layers}</p>
-        <span class="border-border-strong outline-focus rounded-editorial text-13 mt-2 inline-block border-2 px-3 py-2 outline-2 outline-offset-2">border-strong + focus ring</span>
+        <span class="border-border-strong outline-focus rounded-editorial text-13 mt-2 inline-block border-2 px-3 py-2 outline-2 outline-offset-2">{t('border-strong + focus ring')}</span>
       </div>
     </div>
   </div>
@@ -43,18 +47,18 @@ const successRatio = contrast(
 <div class="flex flex-wrap items-center gap-3">
   <p class="border-danger bg-danger/15 rounded-editorial flex items-center gap-3 border-2 px-3.5 py-2.5">
     <Icon icon={IconAlertTriangle} aria-hidden="true" class="size-5 shrink-0" />
-    The passwords do not match.
+    {t('The passwords do not match.')}
   </p>
   <p class="border-warning rounded-editorial flex items-center gap-3 border-2 px-3.5 py-2.5">
     <Icon icon={IconAlertCircle} aria-hidden="true" class="text-warning size-5 shrink-0" />
-    Never put a password or any other secret in an email or a public issue.
+    {t('Never put a password or any other secret in an email or a public issue.')}
   </p>
   <p class="text-success flex items-center gap-1.5 text-sm font-semibold">
     <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
-    Verified
+    {t('Verified')}
   </p>
   <p class="text-on-surface-muted text-13 w-full">
     danger {readToken(tokens, 'color-danger')} · warning {readToken(tokens, 'color-warning')} ·
-    success {readToken(tokens, 'color-success')} ({successRatio} on surface)
+    success {readToken(tokens, 'color-success')} ({t('{ratio} on surface', { ratio: localizeNumber(Astro.locals.locale, successRatio) })})
   </p>
 </div>

@@ -16,6 +16,7 @@
  *
  * @see {@link module:pages/design-system}
  */
+import { translator } from '@shared/i18n/translate'
 import DsFollow from './ds-follow.astro'
 import DsHero from './ds-hero.astro'
 import DsSection from './ds-section.astro'
@@ -30,6 +31,8 @@ import DsRules from './sections/ds-rules.astro'
 import DsSurfaces from './sections/ds-surfaces.astro'
 import DsType from './sections/ds-type.astro'
 import '@styles/design-system.css'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="mx-auto flex w-full max-w-300 min-w-0 flex-col gap-10">
@@ -60,10 +63,10 @@ import '@styles/design-system.css'
 
       <div class="border-border-strong shadow-hard rounded-editorial flex flex-wrap items-center justify-between gap-4 border-2 p-5">
         <p class="text-on-surface-muted">
-          <strong class="text-on-surface">See them live.</strong> Every component,
-          rendered by the server and editable prop by prop.
+          <strong class="text-on-surface">{t('See them live.')}</strong>{' '}
+          {t('Every component, rendered by the server and editable prop by prop.')}
         </p>
-        <a href="/showcase" class="button-secondary min-h-11">Component showcase</a>
+        <a href="/showcase" class="button-secondary min-h-11">{t('Component showcase')}</a>
       </div>
     </div>
   </div>

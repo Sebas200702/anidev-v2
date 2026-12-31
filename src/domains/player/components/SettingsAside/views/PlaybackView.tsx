@@ -5,6 +5,7 @@
  * @remarks Next episode, skipping and resume; music crossfade; the mini
  * player. Every change is saved as a player preference.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   PLACE_LABEL,
   PLACE_OPTIONS,
@@ -13,6 +14,7 @@ import {
   SKIP_LABEL,
   SKIP_OPTIONS,
 } from '@player/components/PrefsPanel/constants'
+import { pairs, toggleAutoNext } from './playback-helpers'
 import {
   CROSSFADE_CHOICES,
   MINI_MAX_WIDTH_PX,
@@ -39,24 +41,6 @@ export interface PrefsViewProps {
   onChange: (change: (prefs: PlayerPrefs) => PlayerPrefs) => void
 }
 
-const pairs = <T extends string>(
-  options: readonly T[],
-  label: Record<T, string>
-) => options.map((option) => [option, label[option]] as const)
-
-const toggleAutoNext = (current: PlayerPrefs): PlayerPrefs => {
-  const { autoNext } = current.queue
-  return {
-    ...current,
-    queue: {
-      ...current.queue,
-      autoNext: autoNext.includes('episode')
-        ? autoNext.filter((kind) => kind !== 'episode')
-        : [...autoNext, 'episode'],
-    },
-  }
-}
-
 export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
   const setVideo = (change: Partial<PlayerPrefs['video']>) =>
     onChange((current) => ({
@@ -70,35 +54,48 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
     }))
   return (
     <>
-      <OptionGroup title="Episodes" icon={IconPlayerPlay} isRadioGroup={false}>
+      <OptionGroup
+        title={clientText('Episodes')}
+        icon={IconPlayerPlay}
+        isRadioGroup={false}
+      >
         <SettingsSwitch
-          label="Auto-play next"
-          hint="Plays the next episode when one ends, and queues it."
+          label={clientText('Auto-play next')}
+          hint={clientText(
+            'Plays the next episode when one ends, and queues it.'
+          )}
           isOn={prefs.queue.autoNext.includes('episode')}
           onToggle={() => onChange(toggleAutoNext)}
         />
         <div className="px-2 py-2">
           <SettingsSegmented
-            title="Skip opening / ending"
+            title={clientText('Skip opening / ending')}
             value={prefs.video.skipSegments}
             options={pairs(SKIP_OPTIONS, SKIP_LABEL)}
             onChange={(skipSegments) => setVideo({ skipSegments })}
           />
         </div>
       </OptionGroup>
-      <OptionGroup title="When returning to an episode" icon={IconHistory}>
+      <OptionGroup
+        title={clientText('When returning to an episode')}
+        icon={IconHistory}
+      >
         {RESUME_OPTIONS.map((resume) => (
           <SettingsOption
             key={resume}
-            label={RESUME_LABEL[resume]}
+            label={clientText(RESUME_LABEL[resume])}
             isChosen={prefs.video.resume === resume}
             onPick={() => setVideo({ resume })}
           />
         ))}
       </OptionGroup>
-      <OptionGroup title="Music" icon={IconMusic} isRadioGroup={false}>
+      <OptionGroup
+        title={clientText('Music')}
+        icon={IconMusic}
+        isRadioGroup={false}
+      >
         <SettingsSlider
-          label="Crossfade between tracks"
+          label={clientText('Crossfade between tracks')}
           value={prefs.crossfadeSeconds}
           min={0}
           max={Math.max(...CROSSFADE_CHOICES)}
@@ -110,13 +107,15 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
         />
       </OptionGroup>
       <OptionGroup
-        title="Mini player"
+        title={clientText('Mini player')}
         icon={IconPictureInPicture}
         isRadioGroup={false}
       >
         <SettingsSwitch
-          label="Float on scroll"
-          hint="When you scroll down, the video moves to a mini player."
+          label={clientText('Float on scroll')}
+          hint={clientText(
+            'When you scroll down, the video moves to a mini player.'
+          )}
           isOn={prefs.floatOnScroll}
           onToggle={() =>
             onChange((current) => ({
@@ -127,14 +126,14 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
         />
         <div className="px-2 py-2">
           <SettingsSegmented
-            title="Place"
+            title={clientText('Place')}
             value={prefs.mini.place}
             options={pairs(PLACE_OPTIONS, PLACE_LABEL)}
             onChange={(place) => setMini({ place })}
           />
         </div>
         <SettingsSlider
-          label="Size"
+          label={clientText('Size')}
           value={prefs.mini.width}
           min={MINI_MIN_WIDTH_PX}
           max={MINI_MAX_WIDTH_PX}

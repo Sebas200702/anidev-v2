@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/languages/kinds
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { PlaybackLanguageOption } from '@anime/types/anime-episode.d-types'
 
 /** Stable identity of an option (`sub:es`, `hardsub:es`, `dub:es-419`). */
@@ -26,7 +27,7 @@ export const optionLabel = ({
   kind,
   label,
 }: Pick<PlaybackLanguageOption, 'kind' | 'label'>): string =>
-  kind === 'hardsub' ? `${label} · built-in` : label
+  kind === 'hardsub' ? clientText('{label} · built-in', { label }) : label
 
 /**
  * Options to offer once every source of `exhausted` failed. Fallback never

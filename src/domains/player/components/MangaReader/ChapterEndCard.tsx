@@ -7,6 +7,7 @@
  * the kicker, title, saved-progress line and pills. The primary pill is the inverted next chapter; nothing
  * advances on its own.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { toSizedMediaUrl } from '@shared/utils/media-variant'
 import {
@@ -39,7 +40,9 @@ const PILL =
 export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
   const { chapterNumber, total } = props
   const { mangaTitle, coverUrl } = props
-  const kicker = `End of chapter ${chapterNumber ?? ''}`
+  const kicker = clientText('End of chapter {number}', {
+    number: chapterNumber ?? '',
+  })
   return (
     <div
       data-manga-end
@@ -66,12 +69,13 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
             {mangaTitle ? `${kicker} · ${mangaTitle}` : kicker}
           </p>
           <p className="font-label text-2xl font-bold tracking-[-0.01em] text-neutral-50 uppercase">
-            Chapter complete
+            {clientText('Chapter complete')}
           </p>
           {total ? (
             <p className="flex items-center gap-2 text-13 text-neutral-300">
               <IconCheck aria-hidden="true" className="text-success size-4" />
-              Progress saved · {total} / {total} pages
+              {clientText('Progress saved ·')}{' '}
+              {clientText('{done} / {total} pages', { done: total, total })}
             </p>
           ) : null}
           <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start">
@@ -86,7 +90,7 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
               </button>
             ) : (
               <p className="text-on-surface-muted self-center text-sm">
-                This is the last available chapter.
+                {clientText('This is the last available chapter.')}
               </p>
             )}
             <button
@@ -95,7 +99,7 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
               className={`${PILL} bg-surface/80 border-neutral-50 text-neutral-50 backdrop-blur-sm`}
             >
               <IconRefresh aria-hidden="true" className="size-4" />
-              Reread
+              {clientText('Reread')}
             </button>
             {props.onChapters ? (
               <button
@@ -104,12 +108,14 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
                 className={`${PILL} bg-surface/80 border-neutral-500 text-neutral-50 backdrop-blur-sm`}
               >
                 <IconLayoutGrid aria-hidden="true" className="size-4" />
-                Chapters
+                {clientText('Chapters')}
               </button>
             ) : null}
           </div>
           <p className="text-xs text-neutral-400">
-            It won't advance on its own: you decide when to start the next one.
+            {clientText(
+              "It won't advance on its own: you decide when to start the next one."
+            )}
           </p>
         </div>
       </div>

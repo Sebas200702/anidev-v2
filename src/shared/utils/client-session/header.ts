@@ -14,6 +14,9 @@ import {
   guestAuthEntries,
   guestMenuEntries,
 } from '@components/account-menu/entries'
+import { accountMenuEnglish } from '@components/account-menu/messages.en'
+import { readMessages } from '@shared/i18n/client'
+import { labelOf } from '@shared/i18n/messages'
 import { buildMenu } from './header-menu'
 import { readLocalProfile } from './local-profile'
 import { isRealUser } from './real-user'
@@ -47,9 +50,10 @@ const buildGuestMenu = (
   key: string
 ): HTMLDetailsElement => {
   const local = readLocalProfile()
+  const t = readMessages('account-menu', accountMenuEnglish)
   return buildMenu(doc, {
-    name: local.name ?? GUEST_NAME,
-    note: GUEST_NOTE,
+    name: local.name ?? labelOf(t, GUEST_NAME),
+    note: labelOf(t, GUEST_NOTE),
     avatar: local.avatar,
     entries: guestMenuEntries(),
     footerLinks: guestAuthEntries(returnTo),

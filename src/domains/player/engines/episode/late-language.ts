@@ -9,6 +9,7 @@
  * moves by itself, keeping the position; later it only offers the move once.
  * A hand pick or a saved per-anime choice is never overridden.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { LATE_LANGUAGE_AUTO_SECONDS } from '@player/constants'
 import { askChoice } from '@player/services/ask-choice'
 import { readPrefs } from '@player/services/persistence'
@@ -60,8 +61,8 @@ const offer = async (
   if (!current) return
   const currentKey = languageKey(current)
   const answer = await askChoice({
-    title: 'A better language arrived',
-    description: 'Switch to it, or keep the one that is playing.',
+    title: clientText('A better language arrived'),
+    description: clientText('Switch to it, or keep the one that is playing.'),
     choices: [current, best].map((option) => ({
       id: languageKey(option),
       label: dubLabel(option),

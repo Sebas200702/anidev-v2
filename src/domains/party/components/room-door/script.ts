@@ -8,17 +8,18 @@
  */
 import { callParty, type PartyAnswer } from '@party/session/api'
 import { navigate } from 'astro:transitions/client'
+import { clientText } from '@shared/i18n/translate/client'
 
 const explain = ({ status, code }: PartyAnswer, hasPassword: boolean) => {
   if (code === 'PARTY_ROOM_CLOSED' || status === 404)
-    return 'This room just closed.'
-  if (status === 401) return 'Sign in to go in.'
-  if (status === 429) return 'Too many tries. Wait a few minutes.'
+    return clientText('This room just closed.')
+  if (status === 401) return clientText('Sign in to go in.')
+  if (status === 429) return clientText('Too many tries. Wait a few minutes.')
   if (status === 403)
     return hasPassword
-      ? 'That is not the password. Ask whoever invited you.'
-      : 'You cannot go into this room.'
-  return 'That did not work. Try again.'
+      ? clientText('That is not the password. Ask whoever invited you.')
+      : clientText('You cannot go into this room.')
+  return clientText('That did not work. Try again.')
 }
 
 export const initRoomDoor = (): (() => void) | undefined => {

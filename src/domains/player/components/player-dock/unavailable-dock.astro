@@ -10,6 +10,7 @@
  * "Audio not available" button. Used for songs with no theme version; `message`
  * and the `detail` slot reword it (an episode that has not aired).
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconVolumeOff } from '@components/icon/icons'
 import { MediaPlaceholder } from '@components/media-placeholder'
@@ -23,11 +24,12 @@ interface Props {
   class?: string
 }
 
+const t = translator(Astro.locals.locale)
 const {
   item,
   message = {
-    title: 'Audio not available',
-    detail: 'This song has no audio in the catalog yet',
+    title: t('Audio not available'),
+    detail: t('This song has no audio in the catalog yet'),
   },
   class: className,
 } = Astro.props as Props
@@ -35,7 +37,7 @@ const {
 
 <section
   class:list={['flex flex-col gap-3.5', className]}
-  aria-label={`Player: ${item.title}`}
+  aria-label={t('Player: {title}', { title: item.title })}
 >
   <div class="bg-surface rounded-editorial relative aspect-video w-full overflow-hidden">
     {

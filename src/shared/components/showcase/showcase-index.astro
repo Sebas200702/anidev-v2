@@ -10,6 +10,7 @@
  *
  * @see {@link catalogGroups}
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import type { catalogGroups } from './catalog'
 import { SHOWCASE_PATH } from './constants'
@@ -19,6 +20,7 @@ interface Props {
   groups: ReturnType<typeof catalogGroups>
 }
 
+const t = translator(Astro.locals.locale)
 const { groups } = Astro.props as Props
 ---
 
@@ -33,11 +35,11 @@ const { groups } = Astro.props as Props
       >
         <SectionHeading variant="showcase"
           headingId={`group-${group.id}-heading`}
-          title={group.label}
+          title={t(group.label)}
           kanji={group.kanji}
         >
           <span slot="tools" class="plate-label">
-            {group.total} {group.total === 1 ? 'component' : 'components'}
+            {t(group.total === 1 ? '1 component' : '{count} components', { count: group.total })}
           </span>
         </SectionHeading>
 
@@ -50,7 +52,7 @@ const { groups } = Astro.props as Props
         {group.hasMore && (
           <p class="flex justify-end pt-4">
             <a href={`${SHOWCASE_PATH}?owner=${group.id}`} class="button-rule min-h-11">
-              View all {group.total}
+              {t('View all {count}', { count: group.total })}
             </a>
           </p>
         )}

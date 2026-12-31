@@ -8,6 +8,7 @@
  * No lookup is made for a title or thumbnail, so typing a link never talks to
  * YouTube. Presentational; the connected panel owns the value.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconLink, IconPlaylistAdd } from '@tabler/icons-react'
 import type { TrailerLinkFeedback as Feedback } from '@player/utils/trailer-item'
 import { useId } from 'react'
@@ -58,10 +59,10 @@ export function TrailerLinkPanelView(
           autoComplete="off"
           spellCheck={false}
           value={props.value}
-          aria-label="YouTube link"
+          aria-label={clientText('YouTube link')}
           aria-describedby={hintId}
           aria-invalid={feedback.status === 'invalid'}
-          placeholder="Paste a YouTube link…"
+          placeholder={clientText('Paste a YouTube link…')}
           onChange={(event) => props.onChange(event.target.value)}
           className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 focus-visible:outline-none placeholder:text-neutral-400"
         />
@@ -73,7 +74,7 @@ export function TrailerLinkPanelView(
           disabled={!isValid}
           className={`${ACTION} flex-1 border-border-strong bg-neutral-50 text-surface shadow-hard-sm`}
         >
-          Play now
+          {clientText('Play now')}
         </button>
         <button
           type="button"
@@ -82,7 +83,7 @@ export function TrailerLinkPanelView(
           className={`${ACTION} border-neutral-300 text-neutral-50 hover:border-neutral-50`}
         >
           <IconPlaylistAdd aria-hidden="true" className="size-4" />
-          Add to queue
+          {clientText('Add to queue')}
         </button>
       </div>
     </form>

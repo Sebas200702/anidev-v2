@@ -3,6 +3,7 @@
  *
  * @module domains/player/services/enhance/prefs
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -20,6 +21,15 @@ export const updateEnhanceSettings = (
 export const turnOffEnhance = (): void =>
   updateEnhanceSettings((settings) => ({ ...settings, enabled: false }))
 
+/** Keeps the filters running on battery from now on. */
+export const allowEnhanceOnBattery = (): void =>
+  playerStore.setState((state) => ({
+    prefs: {
+      ...state.prefs,
+      saving: { ...state.prefs.saving, isEnhancePaused: false },
+    },
+  }))
+
 /** Back to the built-in image settings; the toast brings the tuned ones back. */
 export const resetImageSettings = (): void => {
   const previous = playerStore.getState().prefs.enhance
@@ -27,10 +37,10 @@ export const resetImageSettings = (): void => {
   toast({
     id: 'image-reset',
     kind: 'success',
-    title: 'Back to default',
-    detail: 'Image settings',
+    title: clientText('Back to default'),
+    detail: clientText('Image settings'),
     action: {
-      label: 'Undo',
+      label: clientText('Undo'),
       run: () => updateEnhanceSettings(() => previous),
     },
   })

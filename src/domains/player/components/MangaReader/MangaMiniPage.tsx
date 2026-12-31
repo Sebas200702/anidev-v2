@@ -6,6 +6,7 @@
  * The cover stays behind (the layer's artwork) and the current page sits
  * over it, contained. Previous and next page live in the mini transport.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { useMangaSession } from './use-manga-session'
 
@@ -17,7 +18,7 @@ export function MangaMiniPage() {
     <div className="bg-surface/60 absolute inset-0 grid place-items-center backdrop-blur-[2px]">
       <Picture
         imageUrl={page.url}
-        alt={`Page ${page.index + 1}`}
+        alt={clientText('Page {number}', { number: page.index + 1 })}
         loading="eager"
         fetchPriority="auto"
         draggable={false}

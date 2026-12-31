@@ -17,6 +17,8 @@
  */
 import { splitSynopsis } from '@anime/components/anime-synopsis/helpers'
 import { EntitySection } from '@components/entity-page'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   about: string
@@ -26,7 +28,7 @@ const { about } = Astro.props as Props
 const { body, credit, isLong } = splitSynopsis(about)
 ---
 
-<EntitySection id="about" title="About" kanji="紹介">
+<EntitySection id="about" title={t('About')} kanji="紹介">
   <div class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3">
     {
       isLong && (
@@ -54,8 +56,8 @@ const { body, credit, isLong } = splitSynopsis(about)
           for="about-toggle"
           class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
         >
-          <span class="group-has-checked:hidden">Read more</span>
-          <span class="hidden group-has-checked:inline">Read less</span>
+          <span class="group-has-checked:hidden">{t('Read more')}</span>
+          <span class="hidden group-has-checked:inline">{t('Read less')}</span>
         </label>
       )
     }

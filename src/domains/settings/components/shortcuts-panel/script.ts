@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/shortcuts-panel/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { readPrefs } from '@player/services/persistence'
 import { formatKey } from '@player/utils/prefs-sections'
 import { toastChange, toastFailure } from '@settings/utils/change-toast'
@@ -65,7 +66,7 @@ export const initShortcutsPanel = (): (() => void) | undefined => {
     if (!button) return
     listening = button
     button.dataset.listening = ''
-    button.textContent = 'Press a key'
+    button.textContent = clientText('Press a key')
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -84,13 +85,14 @@ export const initShortcutsPanel = (): (() => void) | undefined => {
     draw()
     toastChange({
       id: `shortcut:${action}`,
-      title: 'Saved',
-      detail: 'Keyboard shortcut',
+      title: clientText('Saved'),
+      detail: clientText('Keyboard shortcut'),
       // The storage event of this write redraws the keys.
       undo: () => {
         const now = readPrefs().controls.keys
         const restored = restoreKeys(now, before, after)
-        if (!restored) return toastFailure('shortcut', 'Could not undo that')
+        if (!restored)
+          return toastFailure('shortcut', clientText('Could not undo that'))
         const isAsBefore = isSameKeys(restored, before)
         writeSetting(KEYS_PATH, isAsBefore ? wasStored : restored)
       },

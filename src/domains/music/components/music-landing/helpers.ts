@@ -4,6 +4,9 @@
  * @module domains/music/components/music-landing/helpers
  */
 import type { ThemeYear } from '@music/types'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
 
 /** What a sleeve writes; lines without data are absent. */
 export interface SleeveView {
@@ -17,18 +20,24 @@ export interface SleeveView {
 }
 
 /** @returns The text of one year's sleeve. */
-export const describeSleeve = ({
-  year,
-  total,
-  lead,
-}: ThemeYear): SleeveView => {
-  const count = `${total.toLocaleString('en-US')} ${total === 1 ? 'theme' : 'themes'}`
+export const describeSleeve = (
+  { year, total, lead }: ThemeYear,
+  locale?: Locale
+): SleeveView => {
+  const t = translator(locale)
+  const count =
+    total === 1
+      ? t('1 theme')
+      : t('{count} themes', { count: groupNumber(locale, total) })
   const label = `${year}, ${count}`
   if (!lead) return { label, count }
 
   const anime = lead.anime?.title
   return {
-    label: `${label}, best-known opening: ${[lead.title, anime].filter(Boolean).join(', ')}`,
+    label: t('{label}, best-known opening: {opening}', {
+      label,
+      opening: [lead.title, anime].filter(Boolean).join(', '),
+    }),
     count,
     title: lead.title,
     artists: lead.artists.map(({ name }) => name).join(', ') || undefined,

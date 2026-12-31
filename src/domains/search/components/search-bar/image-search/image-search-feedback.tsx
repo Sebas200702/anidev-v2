@@ -6,6 +6,7 @@
  * Posts the response's `feedbackToken` to `POST /api/search/image/feedback`.
  * Keyed by the token in the modal, so a new search starts from a clean state.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useState } from 'react'
 import { sendFeedback } from './send-feedback'
 
@@ -24,7 +25,7 @@ export function ImageSearchFeedback({ token }: { token: string }) {
   return (
     <div className="text-on-surface-muted flex flex-wrap items-center gap-2 px-3 text-xs">
       {status === 'done' ? (
-        <span>Feedback sent.</span>
+        <span>{clientText('Feedback sent.')}</span>
       ) : (
         <>
           <button
@@ -33,7 +34,7 @@ export function ImageSearchFeedback({ token }: { token: string }) {
             disabled={status === 'sending'}
             onClick={() => send('confirm')}
           >
-            Correct
+            {clientText('Correct')}
           </button>
           <button
             type="button"
@@ -41,7 +42,7 @@ export function ImageSearchFeedback({ token }: { token: string }) {
             disabled={status === 'sending'}
             onClick={() => send('reject')}
           >
-            Not this anime
+            {clientText('Not this anime')}
           </button>
         </>
       )}

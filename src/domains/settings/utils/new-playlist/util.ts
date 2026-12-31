@@ -6,6 +6,7 @@
  * Whatever screen makes a playlist calls this, so the choice of the
  * preferences page is the one place that decides who can see it.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { readSetting } from '@settings/utils/settings-store'
 import { ensureSession, withSessionRecovery } from '@utils/ensure-session'
 
@@ -44,7 +45,7 @@ export const createPlaylist = async (
 ): Promise<CreatePlaylistResult> => {
   try {
     // A visitor's first playlist creates their guest session.
-    if (!(await ensure())) return { ok: false, message: FAILED }
+    if (!(await ensure())) return { ok: false, message: clientText(FAILED) }
     const payload = JSON.stringify({
       name,
       visibility: readPlaylistVisibility(read),
@@ -62,8 +63,8 @@ export const createPlaylist = async (
     const id = body?.data?.id
     if (response.status === 201 && typeof id === 'number')
       return { ok: true, id }
-    return { ok: false, message: body?.error ?? FAILED }
+    return { ok: false, message: clientText(body?.error ?? FAILED) }
   } catch {
-    return { ok: false, message: FAILED }
+    return { ok: false, message: clientText(FAILED) }
   }
 }

@@ -8,6 +8,7 @@
  * `data-continue-*` hooks, so the cards carry the same markup and classes as
  * the rest of the design system.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { applyCardTitles } from '@anime/components/anime-card/titles'
 import { setPictureSource } from '@components/picture/client'
 import { clampPercent } from '@components/progress-bar/percent'
@@ -42,7 +43,10 @@ const fill = (card: HTMLElement, view: ContinueCardView): void => {
   card.dataset.continueId = String(view.id)
   card
     .querySelector('[data-continue-dismiss]')
-    ?.setAttribute('aria-label', `Remove ${view.title} from the list`)
+    ?.setAttribute(
+      'aria-label',
+      clientText('Remove {title} from the list', { title: view.title })
+    )
   const link = card.querySelector<HTMLAnchorElement>('[data-continue-link]')
   if (link) link.href = view.href
   for (const hook of ['title', 'spine']) {
@@ -73,7 +77,10 @@ const fill = (card: HTMLElement, view: ContinueCardView): void => {
   const percent = clampPercent(view.percent)
   const bar = card.querySelector<HTMLElement>('[data-progress-bar]')
   bar?.setAttribute('aria-valuenow', String(percent))
-  bar?.setAttribute('aria-label', `${view.title} progress`)
+  bar?.setAttribute(
+    'aria-label',
+    clientText('{title} progress', { title: view.title })
+  )
   const barFill = card.querySelector<HTMLElement>('[data-progress-fill]')
   if (barFill) barFill.style.width = `${percent}%`
 }

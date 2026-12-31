@@ -6,6 +6,7 @@
  * none), the speeds YouTube offers, and the quality, shown for information
  * because YouTube decides it.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { ShortcutsSection } from '@player/components/PrefsPanel/OtherSections'
 import type { CaptionsState } from '@player/types'
 import { IconBadgeCc, IconBrandYoutube, IconGauge } from '@tabler/icons-react'
@@ -29,25 +30,27 @@ export interface TrailerSettingsInput {
 const qualityLabel = (height?: number) => (height ? `${height}p` : '—')
 
 const subtitlesValue = (captions?: CaptionsState) => {
-  if (!captions?.tracks.length) return 'None'
+  if (!captions?.tracks.length) return clientText('None')
   const active = captions.tracks.find(
     ({ languageCode }) => languageCode === captions.active
   )
-  return active?.label ?? 'Off'
+  return active?.label ?? clientText('Off')
 }
 
 function SubtitlesView({ input }: Readonly<{ input: TrailerSettingsInput }>) {
   const tracks = input.captions?.tracks ?? []
-  const note = tracks.length ? undefined : 'This video has no subtitles'
+  const note = tracks.length
+    ? undefined
+    : clientText('This video has no subtitles')
   return (
     <OptionGroup
-      title="YouTube subtitles"
+      title={clientText('YouTube subtitles')}
       icon={IconBadgeCc}
       note={note}
-      caption="YouTube controls the subtitle style."
+      caption={clientText('YouTube controls the subtitle style.')}
     >
       <SettingsOption
-        label="Off"
+        label={clientText('Off')}
         isChosen={!input.captions?.active}
         isDisabled={!tracks.length}
         onPick={() => input.onSetCaptions(null)}
@@ -56,7 +59,7 @@ function SubtitlesView({ input }: Readonly<{ input: TrailerSettingsInput }>) {
         <SettingsOption
           key={track.languageCode}
           label={track.label}
-          hint={track.isAuto ? 'Automatic' : undefined}
+          hint={track.isAuto ? clientText('Automatic') : undefined}
           isChosen={input.captions?.active === track.languageCode}
           onPick={() => input.onSetCaptions(track.languageCode)}
         />
@@ -68,12 +71,14 @@ function SubtitlesView({ input }: Readonly<{ input: TrailerSettingsInput }>) {
 function QualityInfo({ height }: Readonly<{ height?: number }>) {
   return (
     <OptionGroup
-      title="Quality"
+      title={clientText('Quality')}
       icon={IconBrandYoutube}
-      caption="YouTube picks the quality for your connection; it cannot be changed from here."
+      caption={clientText(
+        'YouTube picks the quality for your connection; it cannot be changed from here.'
+      )}
     >
       <SettingsOption
-        label={height ? `${height}p` : 'Not known yet'}
+        label={height ? `${height}p` : clientText('Not known yet')}
         isChosen
         onPick={() => undefined}
       />
@@ -84,23 +89,25 @@ function QualityInfo({ height }: Readonly<{ height?: number }>) {
 export const buildTrailerSettingsTree = (
   input: TrailerSettingsInput
 ): SettingsTree => ({
-  crumb: 'Trailer',
+  crumb: clientText('Trailer'),
   groups: [
     {
-      title: 'This trailer',
+      title: clientText('This trailer'),
       rows: [
         row(
           'subtitles',
           IconBadgeCc,
-          'Subtitles',
+          clientText('Subtitles'),
           subtitlesValue(input.captions)
         ),
-        row('rate', IconGauge, 'Speed', rateValue(input.rate)),
+        row('rate', IconGauge, clientText('Speed'), rateValue(input.rate)),
         row(
           'quality',
           IconBrandYoutube,
-          'Quality',
-          `${qualityLabel(input.qualityHeight)} · YouTube decides`,
+          clientText('Quality'),
+          clientText('{quality} · YouTube decides', {
+            quality: qualityLabel(input.qualityHeight),
+          }),
           { isDashed: true }
         ),
       ],
@@ -108,11 +115,11 @@ export const buildTrailerSettingsTree = (
   ],
   views: {
     subtitles: {
-      title: 'Subtitles',
+      title: clientText('Subtitles'),
       render: () => <SubtitlesView input={input} />,
     },
     rate: {
-      title: 'Speed',
+      title: clientText('Speed'),
       render: () => (
         <RateView
           rates={input.rates}
@@ -122,11 +129,11 @@ export const buildTrailerSettingsTree = (
       ),
     },
     quality: {
-      title: 'Quality',
+      title: clientText('Quality'),
       render: () => <QualityInfo height={input.qualityHeight} />,
     },
     shortcuts: {
-      title: 'Keyboard shortcuts',
+      title: clientText('Keyboard shortcuts'),
       render: () => <ShortcutsSection />,
     },
   },

@@ -7,6 +7,7 @@ import { PartyAvatar } from '@party/components/PartyAvatar'
 import type { PartyChatMessage } from '@party/schemas'
 import type { PartyMoment } from '@party/session'
 import { formatHour } from '@party/utils/format-hour'
+import { clientText } from '@shared/i18n/translate/client'
 
 export type ChatEntry = PartyChatMessage | PartyMoment
 
@@ -35,7 +36,7 @@ export function ChatLine({ entry, isMine, tone }: Readonly<ChatLineProps>) {
       <PartyAvatar {...entry} tone={tone} />
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-2 text-sm leading-tight">
-          <b className="truncate">{isMine ? 'You' : entry.name}</b>
+          <b className="truncate">{isMine ? clientText('You') : entry.name}</b>
           <time
             dateTime={new Date(entry.sentAt).toISOString()}
             className="font-label text-on-surface-subtle text-11"

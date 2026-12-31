@@ -4,9 +4,12 @@
  *
  * @module domains/settings/components/privacy-panel
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { PanelRow } from '@settings/components/panel-row'
 import { IconBook, IconDeviceTv, IconSearch, IconTrash } from '@components/icon/icons'
+
+const t = translator(Astro.locals.locale)
 interface Props {
   /** Stored searches; a visitor has none. */
   searches?: number
@@ -18,14 +21,14 @@ const ROWS = [
   {
     id: 'episodes',
     icon: IconDeviceTv,
-    title: 'Where I left each episode',
-    text: isSignedIn ? 'Kept in your account' : 'Kept in this browser',
+    title: t('Where I left each episode'),
+    text: isSignedIn ? t('Kept in your account') : t('Kept in this browser'),
   },
   {
     id: 'chapters',
     icon: IconBook,
-    title: 'Where I left each chapter',
-    text: 'Kept in this browser',
+    title: t('Where I left each chapter'),
+    text: t('Kept in this browser'),
   },
   ...(searches === undefined
     ? []
@@ -33,8 +36,11 @@ const ROWS = [
         {
           id: 'searches',
           icon: IconSearch,
-          title: 'Searches',
-          text: `${searches} ${searches === 1 ? 'search' : 'searches'} in your account`,
+          title: t('Searches'),
+          text:
+            searches === 1
+              ? t('{count} search in your account', { count: searches })
+              : t('{count} searches in your account', { count: searches }),
         },
       ]),
 ]
@@ -51,7 +57,7 @@ const ROWS = [
           class="button-secondary min-h-11"
         >
           <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
-          <span data-label>Clear</span>
+          <span data-label>{t('Clear')}</span>
         </button>
       </PanelRow>
     ))

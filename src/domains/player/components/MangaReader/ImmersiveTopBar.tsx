@@ -6,6 +6,7 @@
  * @remarks Exit, the series and chapter, then the gear (the same settings
  * aside, over the page) and the queue.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconArrowLeft, IconPlaylist, IconSettings } from '@tabler/icons-react'
 import { ICON_BUTTON, TOP_SCRIM } from './immersive-styles'
 
@@ -23,7 +24,7 @@ export function ImmersiveTopBar(props: Readonly<ImmersiveTopBarProps>) {
     <div data-manga-immersive-top className={TOP_SCRIM}>
       <button
         type="button"
-        aria-label="Exit immersive mode"
+        aria-label={clientText('Exit immersive mode')}
         className={ICON_BUTTON}
         onClick={props.onExit}
       >
@@ -39,7 +40,7 @@ export function ImmersiveTopBar(props: Readonly<ImmersiveTopBarProps>) {
       </div>
       <button
         type="button"
-        aria-label="Settings"
+        aria-label={clientText('Settings')}
         aria-haspopup="dialog"
         aria-expanded={props.isSettingsOpen}
         data-settings-trigger
@@ -50,7 +51,7 @@ export function ImmersiveTopBar(props: Readonly<ImmersiveTopBarProps>) {
       </button>
       <button
         type="button"
-        aria-label="Queue"
+        aria-label={clientText('Queue')}
         className={`${ICON_BUTTON} max-sm:hidden`}
         onClick={props.onQueue}
       >

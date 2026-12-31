@@ -3,13 +3,34 @@
  *
  * @module domains/news/utils/news-dates/regroup
  */
+import type { Locale } from '@shared/i18n/locales'
 import { zonedParts } from '@anime/utils/calendar-time'
 import { dayKanji, dayTitle, groupByDay } from './util'
 
 const DAY_MS = 86_400_000
 const NEAR = [
-  { label: 'Today', kanji: '今日' },
-  { label: 'Yesterday', kanji: '昨日' },
+  {
+    en: 'Today',
+    'es-419': 'Hoy',
+    'pt-BR': 'Hoje',
+    fr: 'Aujourd’hui',
+    id: 'Hari ini',
+    de: 'Heute',
+    it: 'Oggi',
+    ja: '今日',
+    kanji: '今日',
+  },
+  {
+    en: 'Yesterday',
+    'es-419': 'Ayer',
+    'pt-BR': 'Ontem',
+    fr: 'Hier',
+    id: 'Kemarin',
+    de: 'Gestern',
+    it: 'Ieri',
+    ja: '昨日',
+    kanji: '昨日',
+  },
 ]
 
 export interface ViewerDay {
@@ -28,7 +49,8 @@ export const zonedDay = (iso: string | number, timeZone: string): string =>
 export const regroupByZone = (
   publishedAts: readonly string[],
   timeZone: string,
-  now: number
+  now: number,
+  locale?: Locale
 ): ViewerDay[] => {
   const today = Date.parse(zonedDay(now, timeZone))
   const items = publishedAts.map((iso, index) => ({
@@ -39,7 +61,7 @@ export const regroupByZone = (
     const near = NEAR[(today - Date.parse(day)) / DAY_MS]
     return {
       day,
-      label: near?.label ?? dayTitle(day),
+      label: near?.[locale ?? 'en'] ?? dayTitle(day, locale),
       kanji: near?.kanji ?? dayKanji(day),
       indexes: inDay.map((item) => item.index),
     }

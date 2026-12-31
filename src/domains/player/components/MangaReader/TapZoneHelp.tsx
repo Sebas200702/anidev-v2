@@ -6,6 +6,7 @@
  * Mockup FIG. 16: a 30 / 40 / 30 split that flips with the reading
  * direction (top / bottom in vertical reading). Any click dismisses it.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection } from '@player/engines/manga'
 import {
   IconArrowDown,
@@ -45,30 +46,30 @@ export function TapZoneHelp({
   const isVertical = direction === 'vertical'
   const zones: Array<[string, string, ReactNode]> = isVertical
     ? [
-        ['Scroll up', 'tap top', icon(<IconArrowUp />)],
-        ['Controls', 'show / hide', icon(<IconLayoutGrid />)],
-        ['Scroll down', 'tap bottom', icon(<IconArrowDown />)],
+        [clientText('Scroll up'), 'tap top', icon(<IconArrowUp />)],
+        [clientText('Controls'), 'show / hide', icon(<IconLayoutGrid />)],
+        [clientText('Scroll down'), 'tap bottom', icon(<IconArrowDown />)],
       ]
     : [
         direction === 'rtl'
-          ? ['Next page', 'tap left', icon(<IconArrowLeft />)]
-          : ['Previous page', 'tap left', icon(<IconArrowLeft />)],
-        ['Controls', 'show / hide', icon(<IconLayoutGrid />)],
+          ? [clientText('Next page'), 'tap left', icon(<IconArrowLeft />)]
+          : [clientText('Previous page'), 'tap left', icon(<IconArrowLeft />)],
+        [clientText('Controls'), 'show / hide', icon(<IconLayoutGrid />)],
         direction === 'rtl'
-          ? ['Previous page', 'tap right', icon(<IconArrowRight />)]
-          : ['Next page', 'tap right', icon(<IconArrowRight />)],
+          ? [clientText('Previous page'), 'tap right', icon(<IconArrowRight />)]
+          : [clientText('Next page'), 'tap right', icon(<IconArrowRight />)],
       ]
   return (
     <dialog
       open
       ref={dialogRef}
-      aria-label="Tap zones"
+      aria-label={clientText('Tap zones')}
       className={`absolute inset-0 z-30 m-0 grid h-auto max-h-none w-auto max-w-none bg-transparent text-inherit ${isVertical ? 'grid-rows-[30%_1fr_30%]' : 'grid-cols-[30%_1fr_30%]'}`}
     >
       <button
         type="button"
         data-manga-zone-help
-        aria-label="Close tap zone help"
+        aria-label={clientText('Close tap zone help')}
         onClick={onClose}
         className="focus-visible:outline-focus absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2"
       />
@@ -80,7 +81,7 @@ export function TapZoneHelp({
         >
           {glyph}
           <b>{label}</b>
-          <span className="text-neutral-300">{hint}</span>
+          <span className="text-neutral-300">{clientText(hint)}</span>
         </div>
       ))}
     </dialog>

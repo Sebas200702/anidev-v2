@@ -8,6 +8,9 @@ import type {
   accountMenuEntries,
   guestAuthEntries,
 } from '@components/account-menu/entries'
+import { accountMenuEnglish } from '@components/account-menu/messages.en'
+import { readMessages } from '@shared/i18n/client'
+import { format, labelOf } from '@shared/i18n/messages'
 import { computeInitials, isSafeAvatarUrl } from './avatar'
 import { createIcon, ICONS } from './icons'
 
@@ -25,6 +28,8 @@ export interface MenuView {
   readonly guest: boolean
 }
 
+const messages = () => readMessages('account-menu', accountMenuEnglish)
+
 const buildEntryAnchor = (
   doc: Document,
   { label, href, icon }: MenuView['entries'][number]
@@ -34,7 +39,7 @@ const buildEntryAnchor = (
   anchor.className = ITEM_CLASS
   anchor.append(
     createIcon(doc, ICONS[icon], 'text-on-surface-muted size-4.5'),
-    doc.createTextNode(label)
+    doc.createTextNode(labelOf(messages(), label))
   )
   return anchor
 }
@@ -45,12 +50,16 @@ export const buildMenu = (
 ): HTMLDetailsElement => {
   const details = doc.createElement('details')
   details.dataset.accountMenu = ''
+  details.setAttribute('name', 'header-menu')
   details.dataset.accountUserKey = view.key
   if (view.guest) details.dataset.accountGuest = ''
   details.className = 'group/account relative'
 
   const summary = doc.createElement('summary')
-  summary.setAttribute('aria-label', `Account — ${view.name}`)
+  summary.setAttribute(
+    'aria-label',
+    format(messages().accountOf, { name: view.name })
+  )
   summary.className =
     'border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface focus-visible:outline-focus rounded-editorial flex cursor-pointer list-none items-center gap-2 border-2 p-0.5 pr-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden'
 
@@ -122,7 +131,7 @@ export const buildMenu = (
     const signOutLabel = doc.createElement('span')
     signOutLabel.dataset.signOutLabel = ''
     signOutLabel.setAttribute('aria-live', 'polite')
-    signOutLabel.textContent = 'Sign out'
+    signOutLabel.textContent = messages()['Sign out']
 
     signOutBtn.append(
       createIcon(doc, ICONS.logout2, 'text-on-surface-muted size-4.5'),

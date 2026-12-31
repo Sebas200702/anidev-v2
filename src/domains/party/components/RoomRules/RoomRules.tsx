@@ -20,6 +20,7 @@ import {
 import { IconX } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { PresetCards } from './PresetCards'
+import { clientText } from '@shared/i18n/translate/client'
 
 const ROLES = [
   { value: 'dj', label: 'DJ' },
@@ -43,15 +44,15 @@ export function RoomRules() {
       />
       <div className="flex items-start justify-between gap-4 md:mb-5">
         <div className="flex flex-col gap-2">
-          <p className="kicker">Room permissions</p>
+          <p className="kicker">{clientText('Room permissions')}</p>
           <h2 className="font-heading text-xl leading-tight font-bold uppercase md:text-28">
-            Who can do what
+            {clientText('Who can do what')}
           </h2>
         </div>
         <button
           type="button"
           data-modal-close
-          aria-label="Close"
+          aria-label={clientText('Close')}
           className="hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2 max-md:hidden"
         >
           <IconX aria-hidden="true" className="size-5" />
@@ -61,14 +62,17 @@ export function RoomRules() {
         <>
           <Segmented
             name="rules-role"
-            label="Role"
-            options={ROLES}
+            label={clientText('Role')}
+            options={ROLES.map(({ value, label }) => ({
+              value,
+              label: clientText(label),
+            }))}
             value={role}
             onChange={setRole}
           />
           <LevelLegend />
           <RoleLevels
-            label={role}
+            label={clientText(role)}
             levels={levels[role]}
             onChange={(name, level) =>
               void setRoleLevels({ [role]: { [name]: level } })
@@ -95,12 +99,12 @@ export function RoomRules() {
       <div className="border-border flex items-center gap-4 max-md:flex-col max-md:items-stretch md:mt-1 md:border-t md:pt-4.5">
         <p className="text-on-surface-muted flex-1 text-13">
           <span className="md:hidden">
-            You can still set up each person on their own.
+            {clientText('You can still set up each person on their own.')}
           </span>
           <span className="max-md:hidden">
-            Applies right away. People you set up one by one keep their own
-            permissions. Roles, removing people and closing the room stay with
-            the host.
+            {clientText(
+              'Applies right away. People you set up one by one keep their own permissions. Roles, removing people and closing the room stay with the host.'
+            )}
           </span>
         </p>
         <button
@@ -108,7 +112,7 @@ export function RoomRules() {
           data-modal-close
           className="button-primary min-h-11"
         >
-          Done
+          {clientText('Done')}
         </button>
       </div>
     </div>

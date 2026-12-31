@@ -3,6 +3,8 @@
  *
  * @module shared/components/entity-page/helpers
  */
+import { intlTag, type Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { TablerIcon } from '@tabler/icons-react'
 import { ENTITY_INFO_FALLBACK_ICON, ENTITY_INFO_ICONS } from './constants'
 import type { EntityBar } from './types'
@@ -37,13 +39,24 @@ export const getBarHeights = getBarWidths
  *
  * @param bars - Labelled values
  * @param unit - What one unit counts (`anime`)
+ * @param locale - Language of the line; English without one
  * @returns `Peak 14 anime in 2017`, or an empty string without data
  */
-export const getChartSummary = (bars: EntityBar[], unit: string): string => {
+export const getChartSummary = (
+  bars: EntityBar[],
+  unit: string,
+  locale?: Locale
+): string => {
   const max = getMax(bars)
   const peak = bars.find(({ value }) => value === max)
   if (!peak || max <= 0) return ''
-  return `Peak ${max.toLocaleString('en-US')} ${unit} in ${peak.label}`
+  const t = translator(locale)
+  const count = max.toLocaleString(intlTag(locale))
+  return t('Peak {count} {unit} in {label}', {
+    count,
+    unit: t(unit),
+    label: peak.label,
+  })
 }
 
 /**

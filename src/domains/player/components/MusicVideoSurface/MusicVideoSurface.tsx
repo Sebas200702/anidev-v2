@@ -6,6 +6,7 @@
  * a click on a music video did nothing. As on an episode, a click toggles
  * playback and a double click toggles fullscreen.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useClickGesture } from '@player/components/EpisodeOverlay/use-click-gesture'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
@@ -29,7 +30,7 @@ export function MusicVideoSurface({
       <button
         type="button"
         data-player-region
-        aria-label="Play or pause"
+        aria-label={clientText('Play or pause')}
         onClick={onClick}
         className="focus-visible:outline-focus pointer-events-auto absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
       />

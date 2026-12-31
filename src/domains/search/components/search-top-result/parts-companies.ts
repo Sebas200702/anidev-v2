@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-top-result/parts-companies
  */
+import { PLAIN_WORDS } from '@search/utils/localize-row'
 import { mapWorks, getRowRecordId } from './parts-helpers'
 import type { PartsOf } from './types'
 
@@ -12,7 +13,7 @@ const establishedYear = (established: string | null | undefined) =>
 
 /** Top result parts of studios, magazines. */
 export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
-  studios: (row, preview) => ({
+  studios: (row, preview, _card, words = PLAIN_WORDS) => ({
     backdropUrl: preview?.notableWorks[0]?.imageUrl,
     metric: establishedYear(preview?.established)
       ? {
@@ -22,28 +23,37 @@ export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
       : undefined,
     context: preview?.notableWorks.length
       ? {
-          label: 'Notable works',
+          label: words.text('Notable works'),
           items: mapWorks(preview.notableWorks, 'anime'),
         }
       : undefined,
     actions: preview
-      ? [{ label: `All ${preview.studioWorks} titles`, href: row.href }]
+      ? [
+          {
+            label: words.text('All {count} titles', {
+              count: preview.studioWorks,
+            }),
+            href: row.href,
+          },
+        ]
       : [],
   }),
-  magazines: (row, preview) => ({
+  magazines: (row, preview, _card, words = PLAIN_WORDS) => ({
     backdropUrl: preview?.topManga[0]?.imageUrl,
     metric: preview?.firstYear
       ? { value: String(preview.firstYear), label: 'Since' }
       : undefined,
     context: preview?.topManga.length
       ? {
-          label: 'Top serialized',
+          label: words.text('Top serialized'),
           items: mapWorks(preview.topManga, 'manga'),
         }
       : undefined,
     actions: [
       {
-        label: preview ? `Browse ${preview.works} manga` : 'Browse manga',
+        label: preview
+          ? words.text('Browse {count} manga', { count: preview.works })
+          : words.text('Browse manga'),
         href: `/search/manga/magazine-${getRowRecordId(row)}`,
       },
     ],

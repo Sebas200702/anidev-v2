@@ -12,6 +12,7 @@ import { formatTabCount } from '@search/utils/format-count'
 import { Icon } from '@components/icon'
 import { IconCheck } from '@components/icon/icons'
 import type { FilterOption as Option } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   name: string
@@ -40,7 +41,7 @@ const { name, option, formId, isRadio } = Astro.props as Props
     {
       option.count !== undefined && (
         <small class="font-label text-on-surface-subtle text-10">
-          {formatTabCount(option.count)}
+          {localizeNumber(Astro.locals.locale, formatTabCount(option.count))}
         </small>
       )
     }

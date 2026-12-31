@@ -6,6 +6,7 @@
  * @remarks The link opens the next page without scripts; `client` loads it in
  * place when it scrolls into view or is pressed.
  */
+import { translator } from '@shared/i18n/translate'
 import { seasonHref, type SeasonPageState } from '@anime/utils/calendar-url'
 
 interface Props {
@@ -16,15 +17,19 @@ interface Props {
 }
 
 const { state, count, total, hasMore } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const change = { page: state.filters.page + 1 }
 ---
 
 <div data-season-more data-next={hasMore ? seasonHref(state, change, '/partials/calendar/season') : ''} class="flex flex-col items-center gap-3 pt-4">
-  <p role="status" class="plate-label">{count.toLocaleString('en-US')} of {total.toLocaleString('en-US')}</p>
+  <p role="status" class="plate-label">{t('{count} of {total}', {
+      count: count.toLocaleString(Astro.locals.locale ?? 'en'),
+      total: total.toLocaleString(Astro.locals.locale ?? 'en'),
+    })}</p>
   {
     hasMore && (
       <a href={seasonHref(state, change)} data-load-more data-astro-prefetch="false" class="button-secondary min-h-11">
-        Load more
+        {t('Load more')}
       </a>
     )
   }

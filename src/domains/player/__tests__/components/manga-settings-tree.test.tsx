@@ -45,7 +45,7 @@ describe('buildMangaSettingsTree', () => {
         .flatMap(({ rows }) => rows)
         .map(({ id, value }) => [id, value])
     ).toEqual([
-      ['language', 'Spanish'],
+      ['language', 'Español'],
       ['enhance', enhanceTicketFixture.value],
       ['reading', 'Single page · Right to left'],
       ['display', 'Fit width · 150%'],

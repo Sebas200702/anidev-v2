@@ -3,6 +3,8 @@
  *
  * @module domains/news/components/review-screen/send
  */
+import { clientText } from '@shared/i18n/translate/client'
+
 export interface Answer {
   ok: boolean
   status: number
@@ -28,15 +30,23 @@ interface Envelope {
 }
 
 const failure = (status: number, body: Envelope | null): string => {
-  if (status === 404) return 'You are not signed in as an editor any more.'
-  if (status === 429) return 'Too many AI requests. Wait a minute.'
+  if (status === 404) {
+    return clientText('You are not signed in as an editor any more.')
+  }
+  if (status === 429) {
+    return clientText('Too many AI requests. Wait a minute.')
+  }
   const fields = body?.meta?.details?.issues?.map((issue) =>
     issue.path?.filter((part) => part !== 'body').join(' ')
   )
   if (fields?.length) {
-    return `Check these fields (no HTML, not empty): ${fields.join(', ')}.`
+    return clientText('Check these fields (no HTML, not empty): {fields}.', {
+      fields: fields.join(', '),
+    })
   }
-  return body?.error ?? 'That did not work. Your text is still here.'
+  return (
+    body?.error ?? clientText('That did not work. Your text is still here.')
+  )
 }
 
 export const send = async (
@@ -55,7 +65,7 @@ export const send = async (
     if (body?.data) return { ...body.data, status }
     return { ok: false, status, message: failure(status, body) }
   } catch {
-    const message = 'No connection. Your text is still here.'
+    const message = clientText('No connection. Your text is still here.')
     return { ok: false, status: 0, message }
   }
 }

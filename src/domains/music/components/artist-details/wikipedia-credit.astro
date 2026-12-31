@@ -5,6 +5,8 @@
  *
  * @module domains/music/components/artist-details/wikipedia-credit
  */
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 interface Props {
   href: string
 }
@@ -19,6 +21,6 @@ const { href } = Astro.props as Props
     rel="noopener noreferrer"
     class="decoration-border-strong focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
   >
-    From Wikipedia, CC BY-SA 4.0
+    {t('From Wikipedia, CC BY-SA 4.0')}
   </a>
 </p>

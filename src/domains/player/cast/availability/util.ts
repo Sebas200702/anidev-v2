@@ -8,6 +8,7 @@
  * folds them into one phase the button renders: hidden when no target is
  * reachable, available, connecting or connected.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   CastBackendId,
   CastEvent,
@@ -91,9 +92,9 @@ export const isCasting = (state: CastState): boolean =>
 export const castLabel = (state: CastState): string | undefined => {
   const { session } = state
   if (!session) return undefined
-  const device = session.device ?? 'your TV'
-  if (session.hasError) return 'The TV could not play this video'
+  const device = session.device ?? clientText('your TV')
+  if (session.hasError) return clientText('The TV could not play this video')
   return session.status === 'connected'
-    ? `Playing on ${device}`
-    : `Connecting to ${device}…`
+    ? clientText('Playing on {device}', { device })
+    : clientText('Connecting to {device}…', { device })
 }

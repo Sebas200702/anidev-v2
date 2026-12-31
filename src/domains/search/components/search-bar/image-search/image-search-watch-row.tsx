@@ -8,6 +8,9 @@
  * order has no posters, so the poster slot holds the position (`plate-label`).
  * `action` is the optional "This one" pick.
  */
+import { clientText } from '@shared/i18n/translate/client'
+import { localizeRowMeta } from '@search/utils/localize-row'
+import { qsWords } from '@search/components/quick-search/text'
 import type { ImageSearchWatchEntry } from '@search/schemas/image-search-schema'
 import { IconChevronRight } from '@tabler/icons-react'
 import { buildCatalogHref } from '@utils/entity-route'
@@ -28,7 +31,7 @@ export function ImageSearchWatchRow({
   /** Let the title wrap instead of truncating (the result page). */
   wrap?: boolean
 }) {
-  const meta = formatWatchMeta(entry)
+  const meta = localizeRowMeta(qsWords(), formatWatchMeta(entry), 'anime')
   return (
     <li
       data-state={entry.probable ? 'current' : undefined}
@@ -50,7 +53,9 @@ export function ImageSearchWatchRow({
           </span>
           <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase">
             {entry.probable ? (
-              <span className={TAG_ACCENT_CLASS}>Likely this image</span>
+              <span className={TAG_ACCENT_CLASS}>
+                {clientText('Likely this image')}
+              </span>
             ) : null}
             {meta ? (
               <span className={wrap ? undefined : 'truncate'}>{meta}</span>

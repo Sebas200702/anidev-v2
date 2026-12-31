@@ -6,6 +6,8 @@
  * Song rows are `data-qs-play` buttons: the modal's delegated click handler
  * plays them through `audio.ts`, one preview at a time.
  */
+import { qsText } from '@search/components/quick-search/text'
+import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import { makeImage, makeLink, makePlayIcons } from './parts'
 import type { PreviewSong } from '@search/utils/preview-facts'
@@ -22,7 +24,7 @@ export const asPlayButton = (
 ) => {
   button.setAttribute('type', 'button')
   button.setAttribute('tabindex', '-1')
-  button.setAttribute('aria-label', `Play ${title}`)
+  button.setAttribute('aria-label', format(qsText().play, { title }))
   button.setAttribute('aria-pressed', 'false')
   button.dataset.qsPlay = audioUrl
   button.dataset.qsTitle = title

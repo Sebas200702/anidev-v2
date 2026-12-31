@@ -7,6 +7,7 @@
  */
 import { asButton } from '@components/closing-cta/as-button'
 import { openModal } from '@components/modal'
+import { clientText } from '@shared/i18n/translate/client'
 
 export const initPartyTicket = (root: HTMLElement): void => {
   const create = root.querySelector<HTMLElement>('[data-ticket-create]')
@@ -18,7 +19,10 @@ export const initPartyTicket = (root: HTMLElement): void => {
     create.setAttribute('aria-disabled', String(!input))
     if (status)
       status.textContent = input
-        ? `Ticket printed: ${input.dataset.title}, ${input.dataset.detail}.`
+        ? clientText('Ticket printed: {title}, {detail}.', {
+            title: input.dataset.title ?? '',
+            detail: input.dataset.detail ?? '',
+          })
         : ''
   }
 
@@ -27,7 +31,7 @@ export const initPartyTicket = (root: HTMLElement): void => {
     const input = picked()
     const dialog = document.getElementById(root.dataset.modal ?? '')
     if (!input || !(dialog instanceof HTMLDialogElement)) return
-    // Guests have no form: the dialog asks them to sign in.
+    // A guest's form ships hidden: the dialog shows them the sign-in message.
     const form = dialog.querySelector<HTMLFormElement>('[data-create-room]')
     if (form) {
       form.dataset.startPath = input.dataset.path

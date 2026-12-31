@@ -1,0 +1,36 @@
+import type { TitleWords } from './types'
+
+export const TITLE_WORDS_JA: TitleWords = {
+  home: 'AniDev - アニメ・マンガ・アニソンを探そう',
+  imageOf: '画像：',
+  imageOfEpisode: 'エピソード画像：',
+  kinds: {
+    Character: 'キャラクター',
+    'Anime Staff': 'アニメスタッフ',
+    'Anime Studio': 'アニメ制作会社',
+    'Manga Magazine': 'マンガ雑誌',
+    'Anime Music Artist': 'アニソンアーティスト',
+  },
+  tabs: {
+    'Watch order': '視聴順',
+    Episodes: 'エピソード',
+    'Characters & Voice Actors': 'キャラクター・声優',
+    'Staff & Crew': 'スタッフ',
+    'Openings & Endings': 'OP・ED',
+    'Trailers & Media': 'PV・メディア',
+    'Related Anime': '関連アニメ',
+    'Reading order': '読む順番',
+    Chapters: 'チャプター',
+    Media: 'メディア',
+    Characters: 'キャラクター',
+    'Authors & Staff': '作者・スタッフ',
+    'Related Works': '関連作品',
+    Appearances: '出演作',
+    'Voice Actors': '声優',
+    Credits: '参加作品',
+    'Voice Roles': '出演キャラクター',
+    'Anime Productions': '制作アニメ',
+    Series: '連載作品',
+    Songs: '楽曲',
+  },
+}

@@ -9,9 +9,11 @@ import { LISTENER_PRESETS, matchPreset } from '@party/policies/presets'
 import { callParty } from '@party/session/api'
 import { navigate } from 'astro:transitions/client'
 import { CREATE_ROOM_HASH, CREATE_ROOM_MODAL_ID } from './constants'
+import { syncCreateGate } from './gate'
 import { readPlayerStart, showPlayerStart } from './player-start'
 import { findProblems, readLevels, readRoomForm } from './read-form'
 import { openStartPath } from './start-path'
+import { clientText } from '@shared/i18n/translate/client'
 
 const check = (form: HTMLFormElement, name: string, value: string) => {
   const radio = form.querySelector<HTMLInputElement>(
@@ -47,24 +49,31 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   const data = new FormData(form)
   const { startPath } = form.dataset
   const start = !startPath && data.get('bringQueue') ? readPlayerStart() : null
+  const { askToSwitch } = await import('@party/session')
+  // Before the room exists: staying must not leave an empty one behind.
+  const departure = await askToSwitch()
+  if (!departure) return null
   const answer = await callParty<{ code: string }>(
     'POST',
     '',
     readRoomForm(data)
   )
   if (answer.code === 'PARTY_ROOM_LIMIT_EXCEEDED')
-    return `You already have ${MAX_ACTIVE_ROOMS_PER_USER} rooms open. Close one first.`
-  if (answer.status === 401) return 'Sign in to open a room.'
-  if (!answer.data) return 'The room could not be opened. Try again.'
+    return clientText('You already have {count} rooms open. Close one first.', {
+      count: MAX_ACTIVE_ROOMS_PER_USER,
+    })
+  if (answer.status === 401) return clientText('Sign in to open a room.')
+  if (!answer.data)
+    return clientText('The room could not be opened. Try again.')
   const { code } = answer.data
-  if (start) {
+  if (startPath) await openStartPath(code, startPath, departure)
+  else if (start || departure !== 'none') {
     const [{ startParty }] = await Promise.all([
       import('@party/session'),
       import('@party/components/room-surfaces'),
     ])
-    await startParty(code, start)
+    await startParty(code, start ?? { items: [], position: 0 }, departure)
   }
-  if (startPath) await openStartPath(code, startPath)
   await navigate(`/party/${code}`)
   return null
 }
@@ -118,6 +127,7 @@ export const initCreateRoom = (): (() => void) | undefined => {
   form.addEventListener('submit', onSubmit)
   const observer = new MutationObserver(onOpen)
   observer.observe(dialog, { attributeFilter: ['open'] })
+  syncCreateGate(form)
   openFromAddress()
   return () => {
     observer.disconnect()

@@ -4,6 +4,8 @@
  *
  * @module domains/search/components/search-producer-card/search-producer-row
  */
+import { localizeRowMeta, localizeTag } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { CardRow } from '@components/card-row'
 import { type PicturePriority } from '@components/picture/priority'
 import { LogoArt } from '@producer/components/logo-art'
@@ -16,13 +18,16 @@ interface Props {
 }
 
 const { row, priority } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const { kind, count } = getCompanyFacts(row)
+const label = kind && localizeTag(words, kind)
+const total = count && localizeRowMeta(words, count)
 ---
 
 <CardRow
   title={row.title}
   href={row.href}
-  meta={[kind, count].filter(Boolean).join(' · ')}
+  meta={[label, total].filter(Boolean).join(' · ')}
   thumb="square"
   arrow
 >

@@ -7,6 +7,7 @@
  * zoom, animation, background, image). Previous page, thumbnails and the
  * immersive view stay on the bar.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   DIRECTION_LABELS,
   FIT_LABELS,
@@ -36,49 +37,62 @@ export const buildMangaSettingsTree = (
   input: MangaSettingsInput
 ): SettingsTree => {
   const { enhance } = input
-  const reading = `${MODE_LABELS[input.mode]} · ${DIRECTION_LABELS[input.direction]}`
-  const display = `${FIT_LABELS[input.fit]} · ${Math.round(input.zoom * 100)}%`
+  const reading = `${clientText(MODE_LABELS[input.mode])} · ${clientText(DIRECTION_LABELS[input.direction])}`
+  const display = `${clientText(FIT_LABELS[input.fit])} · ${Math.round(input.zoom * 100)}%`
   return {
-    crumb: `Chapter · ${input.chapterNumber ?? '—'}`,
+    crumb: clientText('Chapter · {number}', {
+      number: input.chapterNumber ?? '—',
+    }),
     groups: [
       {
-        title: 'This chapter',
+        title: clientText('This chapter'),
         rows: [
           row(
             'language',
             IconLanguage,
-            'Language',
+            clientText('Language'),
             languageName(input.language)
           ),
-          row('enhance', IconSparkles, 'Image enhancement', enhance.value, {
-            isActive: enhance.isActive,
-          }),
+          row(
+            'enhance',
+            IconSparkles,
+            clientText('Image enhancement'),
+            enhance.value,
+            {
+              isActive: enhance.isActive,
+            }
+          ),
         ],
       },
       {
-        title: 'Reading',
+        title: clientText('Reading'),
         rows: [
-          row('reading', IconBook, 'Mode and direction', reading),
-          row('display', IconLayoutColumns, 'Page display', display),
+          row('reading', IconBook, clientText('Mode and direction'), reading),
+          row(
+            'display',
+            IconLayoutColumns,
+            clientText('Page display'),
+            display
+          ),
         ],
       },
     ],
     views: {
       language: {
-        title: 'Language',
+        title: clientText('Language'),
         render: () => <LanguageView input={input} />,
       },
       ...buildEnhanceViews(enhance),
       reading: {
-        title: 'Mode and direction',
+        title: clientText('Mode and direction'),
         render: () => <ReadingView input={input} />,
       },
       display: {
-        title: 'Page display',
+        title: clientText('Page display'),
         render: () => <DisplayView input={input} />,
       },
       shortcuts: {
-        title: 'Keyboard shortcuts',
+        title: clientText('Keyboard shortcuts'),
         render: () => <ShortcutsSection />,
       },
     },

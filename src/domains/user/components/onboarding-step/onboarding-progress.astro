@@ -4,7 +4,10 @@
  *
  * @module domains/user/components/onboarding-step/onboarding-progress
  */
+import { translator } from '@shared/i18n/translate'
 import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
+
+const t = translator(Astro.locals.locale)
 
 type Props = Pick<OnboardingStepLinks, 'number' | 'total'>
 
@@ -19,5 +22,5 @@ const { number, total } = Astro.props
       ))
     }
   </span>
-  Step {number} of {total}
+  {t('Step {number} of {total}', { number, total })}
 </div>

@@ -18,10 +18,13 @@ import {
   DEFAULT_PREFERRED_LANGUAGE,
   LANGUAGES,
 } from '@settings/utils/languages'
+import { LOCALES } from '@shared/i18n/locales'
 import { option, segments, select } from '@settings/catalog/build'
 import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 const languages = LANGUAGES.map(({ tag, label }) => option(tag, label))
+// Every interface language, each named in itself.
+const siteLanguages = LOCALES.map(({ tag, label }) => option(tag, label))
 const samePreferred = option('preferred', 'Same as preferred')
 
 /** A language that only applies to one kind of thing. */
@@ -41,6 +44,14 @@ export const languagePage: SettingsPage = {
   blocks: [
     {
       settings: [
+        {
+          path: 'site.language.interface',
+          label: 'Site language',
+          hint: "Menus and texts. Automatic follows your preferred language, or your browser's.",
+          icon: IconLanguage,
+          control: select(option('auto', 'Automatic'), ...siteLanguages),
+          fallback: 'auto',
+        },
         {
           path: 'player.language.preferred',
           label: 'Preferred language',

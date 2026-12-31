@@ -7,11 +7,13 @@
 import Picture from '@components/picture/picture.astro'
 import type { PartyRoomPreview } from '@party/services/preview'
 import { formatClock } from '@player/utils/format-time'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   nowPlaying: PartyRoomPreview['nowPlaying']
 }
 
+const t = translator(Astro.locals.locale)
 const { nowPlaying } = Astro.props
 const length = nowPlaying?.durationSeconds
 const done = length ? Math.min(100, ((nowPlaying?.position ?? 0) / length) * 100) : 0
@@ -27,7 +29,7 @@ const done = length ? Math.min(100, ((nowPlaying?.position ?? 0) / length) * 100
 {
   nowPlaying && (
     <div class="bg-surface/92 border-border absolute right-7 bottom-7 w-82 border p-4 max-lg:hidden">
-      <p class="plate-label">Playing right now</p>
+      <p class="plate-label">{t('Playing right now')}</p>
       <p class="font-heading mt-1.5 truncate font-bold">{nowPlaying.title}</p>
       {nowPlaying.subtitle && <p class="text-on-surface-muted truncate text-13">{nowPlaying.subtitle}</p>}
       {length && (

@@ -75,6 +75,16 @@ session (`401` otherwise).
 - **AND** joining from the lobby, by code or by picking a public room, leads to
   creating an account and then into that room
 
+#### Scenario: One lobby for everybody
+
+- **WHEN** `/party` is requested without `code`
+- **THEN** the HTML is the same for every visitor, and the browser decides from
+  the session which room links and which side of the create dialog to show
+- **AND** until the session is known, or without JavaScript, rooms link to their
+  page, whose door serves anybody; if the lookup fails the form stays, and the
+  API refuses to create a room without an account
+- **AND WHEN** `code` is given, the server resolves the session and redirects
+
 ### Requirement: Room preview
 
 Every listed room and `GET /:code` SHALL carry `memberCount`, up to 5 `people`
@@ -224,7 +234,19 @@ or a listener preset SHALL ask only when custom permissions would be lost.
 #### Scenario: A guest leaves
 
 - **WHEN** a member who is not the host leaves
-- **THEN** they leave without a question and may join again
+- **THEN** they are asked to confirm, and once they do they may join again
+- **AND WHEN** they cancel
+- **THEN** they stay in the room
+
+#### Scenario: Going to another room
+
+- **WHEN** a member of a room enters or creates another one
+- **THEN** they get the same question as when leaving, before anything is
+  created or joined
+- **AND WHEN** they cancel
+- **THEN** they stay, and no new room is left behind
+- **AND WHEN** the new room refuses them
+- **THEN** they keep the one they had
 
 ### Requirement: Idle closing
 

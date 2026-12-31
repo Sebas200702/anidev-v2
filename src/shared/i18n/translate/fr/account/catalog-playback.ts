@@ -1,0 +1,88 @@
+/** Settings catalog: queue, player and sound. */
+export const CATALOG_PLAYBACK_FR: Record<string, string> = {
+  'What plays next, whatever it is.':
+    'La suite de la lecture, quelle qu’elle soit.',
+  'One queue for everything': 'Une seule file pour tout',
+  'Episodes, songs and chapters together. Off: each kind keeps its own.':
+    'Épisodes, chansons et chapitres ensemble. Désactivé : chaque type garde la sienne.',
+  'Until I close AniDev': 'Jusqu’à la fermeture d’AniDev',
+  'On this device': 'Sur cet appareil',
+  'On all my devices': 'Sur tous mes appareils',
+  Adding: 'Ajout',
+  'What I add goes': 'Ce que j’ajoute va',
+  Last: 'À la fin',
+  'Playing something else': 'Quand je lance autre chose',
+  'Keeps the queue': 'Garde la file',
+  'Replaces the queue': 'Remplace la file',
+  'Asks me': 'Me demande',
+  'Allow repeats': 'Autoriser les doublons',
+  'Continuing by itself': 'Enchaînement automatique',
+  'Go on to the next': 'Passer au suivant',
+  'Wait before an episode': 'Attente avant un épisode',
+  'Ask if I am still there': 'Demander si je suis toujours là',
+  'After 3 episodes': 'Après 3 épisodes',
+  'After 5 episodes': 'Après 5 épisodes',
+  'When nothing is left': 'Quand il ne reste rien',
+  Stop: 'Arrêter',
+  'Start again': 'Recommencer',
+  'Play something similar': 'Lire un contenu similaire',
+  Exit: 'Quitter',
+  'It follows you around AniDev.': 'Il vous suit partout sur AniDev.',
+  'Use the mini player': 'Utiliser le mini-lecteur',
+  'When I leave the player': 'Quand je quitte le lecteur',
+  'Only sound': 'Son seul',
+  For: 'Pour',
+  'Also when I scroll past the video':
+    'Aussi quand je fais défiler plus bas que la vidéo',
+  'The same for episodes, songs and trailers.':
+    'Identique pour les épisodes, les chansons et les bandes-annonces.',
+  'Volume when I arrive': 'Volume à mon arrivée',
+  'The last one': 'Le dernier utilisé',
+  Jump: 'Saut',
+  'Hold to play at 2×': 'Maintenir pour lire en 2×',
+  'Hide controls after': 'Masquer les commandes après',
+  '2 seconds': '2 secondes',
+  '3 seconds': '3 secondes',
+  '5 seconds': '5 secondes',
+  'Start in full screen': 'Démarrer en plein écran',
+  'When I change tabs': 'Quand je change d’onglet',
+  'Keep playing': 'Continuer la lecture',
+  Float: 'Fenêtre flottante',
+  'Remember my changes in each title': 'Retenir mes réglages pour chaque titre',
+  'Language, server, speed and manga layout.':
+    'Langue, serveur, vitesse et mise en page des mangas.',
+  'Volume and equalizer for everything AniDev plays.':
+    'Volume et égaliseur pour tout ce qu’AniDev lit.',
+  General: 'Général',
+  'Multiplies the three below. Above 100 % boosts the sound.':
+    'Multiplie les trois réglages ci-dessous. Au-delà de 100 %, le son est amplifié.',
+  Trailers: 'Bandes-annonces',
+  'Trailers play inside YouTube, which cannot go over 100 %.':
+    'Les bandes-annonces sont lues dans YouTube, qui ne peut pas dépasser 100 %.',
+  'Volume normalizer': 'Normalisation du volume',
+  'Songs, episodes and films come out at the same level.':
+    'Chansons, épisodes et films sortent au même niveau.',
+  Equalizer: 'Égaliseur',
+  'Moving a band makes it Custom, and Custom is kept.':
+    'Déplacer une bande passe en Personnalisé, et ce réglage est conservé.',
+  Flat: 'Neutre',
+  'Bass boost': 'Plus de graves',
+  'Treble boost': 'Plus d’aigus',
+  Vocals: 'Voix',
+  Night: 'Nuit',
+  Cinema: 'Cinéma',
+  Loudness: 'Loudness',
+  Preamp: 'Préampli',
+  'Night mode': 'Mode nuit',
+  'Loud parts come down and quiet ones stay audible.':
+    'Les passages forts sont atténués et les faibles restent audibles.',
+  'Dialogue boost': 'Renfort des dialogues',
+  'Raises the range where voices are.': 'Relève la plage des voix.',
+  Balance: 'Balance',
+  'Left is negative, right is positive.':
+    'La gauche est négative, la droite positive.',
+  'Both ears hear the same.': 'Les deux oreilles entendent la même chose.',
+  'At 0, one song starts right after the other.':
+    'À 0, les chansons s’enchaînent sans pause.',
+  'Openings and endings play the': 'Pour les openings et endings, lire',
+}

@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/continue-shelf/removal
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { removeTitle } from './remove-title'
 import type { RemovalContext, RemovalTarget } from './types'
@@ -31,10 +32,12 @@ export const askRemoval = async (
   if (!target) return
   const answer = await confirmAction({
     anchor: button,
-    title: `Remove ${target.title} from the list?`,
-    body: 'Your place is kept. The title comes back when you watch more of it.',
-    cancelLabel: 'Keep it',
-    confirmLabel: 'Remove',
+    title: clientText('Remove {title} from the list?', { title: target.title }),
+    body: clientText(
+      'Your place is kept. The title comes back when you watch more of it.'
+    ),
+    cancelLabel: clientText('Keep it'),
+    confirmLabel: clientText('Remove'),
     tone: 'default',
   })
   if (answer === 'confirm') removeTitle(target, context)

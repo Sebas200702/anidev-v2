@@ -6,6 +6,7 @@
  * @remarks The cached HTML is in Japan time and says so; a script rewrites
  * the hours in the visitor's zone. Narrow screens list today and the day after under a strip of the week.
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomeDay } from '@search/types'
 import CalendarDay from './calendar-day.astro'
 
@@ -13,6 +14,7 @@ interface Props {
   week: WelcomeDay[]
 }
 
+const t = translator(Astro.locals.locale)
 const { week } = Astro.props as Props
 const today = Math.max(0, week.findIndex((day) => day.isToday))
 const near = [today, Math.min(today + 1, week.length - 1)]
@@ -20,16 +22,16 @@ const near = [today, Math.min(today + 1, week.length - 1)]
 
 <section data-welcome-week aria-labelledby="welcome-calendar-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-6">
   <div class="grid items-center gap-3 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
-    <p aria-hidden="true" class="font-heading text-brand-300 text-4xl font-bold tracking-widest uppercase lg:text-6xl">Calendar</p>
+    <p aria-hidden="true" class="font-heading text-brand-300 text-4xl font-bold tracking-widest uppercase lg:text-6xl">{t('Calendar')}</p>
     <header class="flex flex-col gap-2">
-      <h2 id="welcome-calendar-heading" class="wl-title"><a href="/calendar" class="focus-visible:outline-focus focus-visible:outline-2">Know what airs today, and what comes next.</a></h2>
-      <p data-week-zone class="text-lg">The whole week, with airing times in Japan time (JST).</p>
+      <h2 id="welcome-calendar-heading" class="wl-title"><a href="/calendar" class="focus-visible:outline-focus focus-visible:outline-2">{t('Know what airs today, and what comes next.')}</a></h2>
+      <p data-week-zone class="text-lg">{t('The whole week, with airing times in Japan time (JST).')}</p>
     </header>
   </div>
   <ol aria-hidden="true" class="grid grid-cols-7 gap-1 text-center lg:hidden">
     {week.map((day) => (
       <li class:list={['font-heading flex flex-col border-b-2 py-1 text-11 uppercase', day.isToday ? 'border-brand-500' : 'border-border']}>
-        {day.label}<b class="text-lg">{day.day}</b>
+        {t(day.label)}<b class="text-lg">{day.day}</b>
       </li>
     ))}
   </ol>

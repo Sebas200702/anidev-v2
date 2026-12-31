@@ -10,6 +10,8 @@ import { IconAward, IconStarFilled, IconTrophy } from '@components/icon/icons'
 import type { AwardGroup, AwardKind } from '@people/utils/awards'
 import AwardWins from './award-wins.astro'
 import { CARD_CLAMP, CATEGORY_LIMIT } from './helpers'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   group: AwardGroup
@@ -25,6 +27,7 @@ const GLYPHS: Record<AwardKind, typeof IconTrophy> = {
   star: IconStarFilled,
 }
 const rest = categories.length - CATEGORY_LIMIT
+const EDITION = /^(\d+)(?:st|nd|rd|th)? edition$/
 ---
 
 <li
@@ -38,7 +41,7 @@ const rest = categories.length - CATEGORY_LIMIT
     <h3 class="font-heading text-on-surface min-w-0 flex-1 text-base leading-snug font-bold wrap-anywhere">
       {title}
     </h3>
-    <span class="card-meta shrink-0 pt-1">{count} {count === 1 ? 'win' : 'wins'}</span>
+    <span class="card-meta shrink-0 pt-1">{count === 1 ? t('1 win') : t('{count} wins', { count })}</span>
   </div>
   <AwardWins wins={wins} />
   {
@@ -46,7 +49,7 @@ const rest = categories.length - CATEGORY_LIMIT
       <ul class="flex flex-col gap-3">
         {categories.map((category, index) => (
           <li class:list={['flex flex-col gap-1.5 wrap-anywhere', index >= CATEGORY_LIMIT && 'hidden group-has-checked/awards:flex']}>
-            <span class="font-heading text-on-surface text-13 font-bold">{category.name}</span>
+            <span class="font-heading text-on-surface text-13 font-bold">{category.name.replace(EDITION, (_, number) => t('Edition {number}', { number }))}</span>
             <AwardWins wins={category.wins} />
           </li>
         ))}
@@ -55,7 +58,7 @@ const rest = categories.length - CATEGORY_LIMIT
   }
   {rest > 0 && (
     <p class="text-on-surface-muted text-xs group-has-checked/awards:hidden">
-      +{rest} more {rest === 1 ? 'category' : 'categories'}
+      {rest === 1 ? t('+1 more category') : t('+{count} more categories', { count: rest })}
     </p>
   )}
 </li>

@@ -15,6 +15,12 @@ import { useEffect } from 'react'
 import { ChatBox } from './ChatBox'
 import { ChatMessages } from './ChatMessages'
 import { ChatRules } from './ChatRules'
+import { clientText } from '@shared/i18n/translate/client'
+
+const describeSwitchOff = (name?: string) =>
+  name
+    ? clientText('{name} switched it off for everyone.', { name })
+    : clientText('The host switched it off for everyone.')
 
 export function ChatTab() {
   const me = usePartySession(selectMe)
@@ -38,11 +44,15 @@ export function ChatTab() {
             aria-hidden="true"
             className="text-on-surface-subtle size-8"
           />
-          <p className="font-heading font-bold">The chat is off</p>
+          <p className="font-heading font-bold">
+            {clientText('The chat is off')}
+          </p>
           <p className="text-on-surface-muted text-13">
             {isHost
-              ? 'Nobody can read or write until you switch it back on.'
-              : `${host?.name ?? 'The host'} switched it off for everyone.`}
+              ? clientText(
+                  'Nobody can read or write until you switch it back on.'
+                )
+              : describeSwitchOff(host?.name)}
           </p>
         </div>
       ) : (
@@ -60,9 +70,13 @@ export function ChatTab() {
               <IconLock aria-hidden="true" className="size-4 shrink-0" />
               <span>
                 <b className="text-on-surface">
-                  {host?.name ?? 'The host'} picks who writes here.
+                  {host
+                    ? clientText('{name} picks who writes here.', {
+                        name: host.name,
+                      })
+                    : clientText('The host picks who writes here.')}
                 </b>{' '}
-                You can read everything.
+                {clientText('You can read everything.')}
               </span>
             </p>
           )}

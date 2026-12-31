@@ -3,6 +3,8 @@
  *
  * @module shared/components/confirm/fill
  */
+import { readMessages } from '@shared/i18n/client'
+import { confirmEnglish } from './messages.en'
 import { ACCEPT, ALTERNATIVE } from './styles'
 import type { ConfirmOptions } from './types'
 
@@ -23,7 +25,8 @@ export const fillConfirm = (
   if (body) dialog.setAttribute('aria-describedby', 'confirm-body')
   else dialog.removeAttribute('aria-describedby')
   dialog.setAttribute('aria-labelledby', 'confirm-title')
-  confirmPart(dialog, 'cancel').textContent = options.cancelLabel ?? 'Cancel'
+  confirmPart(dialog, 'cancel').textContent =
+    options.cancelLabel ?? readMessages('confirm', confirmEnglish).cancel
   const accept = confirmPart(dialog, 'accept')
   accept.textContent = confirmLabel
   accept.className = ACCEPT[options.tone ?? 'danger']

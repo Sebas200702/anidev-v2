@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/QueueColumn/QueueControls
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconArrowsShuffle,
   IconPlaylistAdd,
@@ -53,7 +54,7 @@ export function QueueModes(
     <div data-queue-controls className="flex shrink-0 items-center">
       <button
         type="button"
-        aria-label="Shuffle"
+        aria-label={clientText('Shuffle')}
         aria-pressed={props.isShuffle}
         className={BUTTON}
         onClick={props.onShuffle}
@@ -62,7 +63,7 @@ export function QueueModes(
       </button>
       <button
         type="button"
-        aria-label={REPEAT_LABEL[props.repeat]}
+        aria-label={clientText(REPEAT_LABEL[props.repeat])}
         aria-pressed={props.repeat !== 'off'}
         className={BUTTON}
         onClick={props.onRepeat}
@@ -81,7 +82,7 @@ export function QueueCrossfade({
   return (
     <label className="flex shrink-0 items-center gap-2.5">
       <span className="font-label text-10 tracking-[0.12em] text-neutral-400 uppercase">
-        Crossfade
+        {clientText('Crossfade')}
       </span>
       <input
         type="range"
@@ -90,7 +91,9 @@ export function QueueCrossfade({
         step={1}
         value={crossfadeSeconds}
         aria-valuetext={
-          crossfadeSeconds === 0 ? 'No crossfade' : `${crossfadeSeconds} s`
+          crossfadeSeconds === 0
+            ? clientText('No crossfade')
+            : `${crossfadeSeconds} s`
         }
         onChange={(event) => onCrossfade(Number(event.target.value))}
         style={
@@ -101,7 +104,7 @@ export function QueueCrossfade({
         className={RANGE}
       />
       <span className="font-label w-9 text-right text-11 text-neutral-400 tabular-nums">
-        {crossfadeSeconds === 0 ? 'Off' : `${crossfadeSeconds} s`}
+        {crossfadeSeconds === 0 ? clientText('Off') : `${crossfadeSeconds} s`}
       </span>
     </label>
   )
@@ -115,8 +118,8 @@ export function SaveButton({
   return (
     <button
       type="button"
-      aria-label="Save as playlist"
-      title="Save as playlist"
+      aria-label={clientText('Save as playlist')}
+      title={clientText('Save as playlist')}
       disabled={isBusy}
       aria-busy={isBusy}
       className={`${BUTTON} disabled:cursor-wait disabled:opacity-60`}

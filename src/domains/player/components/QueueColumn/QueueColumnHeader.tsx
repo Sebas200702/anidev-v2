@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/QueueColumn/QueueColumnHeader
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconPlaylist } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
@@ -25,7 +26,7 @@ export function QueueColumnHeader({
       className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border"
     >
       <h2 className="font-heading text-13 font-bold tracking-[0.08em] text-neutral-50 uppercase">
-        Queue
+        {clientText('Queue')}
       </h2>
       <span className="font-label min-w-0 flex-1 truncate text-10 tracking-[0.06em] text-neutral-400">
         {summary}
@@ -43,7 +44,7 @@ export function QueueEmpty() {
         <IconPlaylist aria-hidden="true" className="size-6" />
       </span>
       <p className="text-sm">
-        The queue is empty. Add songs to listen to them next.
+        {clientText('The queue is empty. Add songs to listen to them next.')}
       </p>
     </div>
   )

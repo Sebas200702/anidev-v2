@@ -16,6 +16,7 @@ import { CodeCells } from '@party/components/code-cells'
 import { TicketArt, TicketStub } from '@party/components/party-ticket'
 import type { PartyAccessType } from '@party/types'
 import { toSizedMediaUrl } from '@shared/utils/media-variant'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   code: string
@@ -27,15 +28,17 @@ interface Props {
   layout?: 'row' | 'sheet'
 }
 
+const t = translator(Astro.locals.locale)
+
 const { code, name, accessType, memberCount, artworkUrl, layout = 'row' } = Astro.props as Props
 const isSheet = layout === 'sheet'
-const admits = accessType === 'password' ? 'Needs this code and the password' : 'Admits anyone with the code'
+const admits = accessType === 'password' ? t('Needs this code and the password') : t('Admits anyone with the code')
 ---
 
 <div data-invite data-code={code} data-name={name} class:list={['relative w-full', isSheet && 'mx-auto max-w-110']}>
   {
     isSheet && (
-      <button type="button" data-modal-close aria-label="Close" class="bg-scrim/85 text-neutral-50 rounded-editorial focus-visible:outline-focus absolute top-2 right-2 z-10 grid size-11 cursor-pointer place-items-center focus-visible:outline-2">
+      <button type="button" data-modal-close aria-label={t('Close')} class="bg-scrim/85 text-neutral-50 rounded-editorial focus-visible:outline-focus absolute top-2 right-2 z-10 grid size-11 cursor-pointer place-items-center focus-visible:outline-2">
         <Icon icon={IconX} class="size-5" aria-hidden="true" />
       </button>
     )
@@ -54,25 +57,25 @@ const admits = accessType === 'password' ? 'Needs this code and the password' : 
           {
             isSheet && (
               <h2 class="font-heading pr-12 text-22 leading-tight font-bold uppercase">
-                Invite friends <span lang="ja" class="text-brand-300 text-15">招待</span>
+                {t('Invite friends')} <span lang="ja" class="text-brand-300 text-15">招待</span>
               </h2>
             )
           }
-          <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">Room code</p>
+          <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">{t('Room code')}</p>
           <CodeCells code={code} />
           <p class="text-neutral-200 text-xs">
-            {name} · <span data-invite-count>{memberCount} in the room</span> · {admits}
+            {name} · <span data-invite-count>{t('{count} in the room', { count: memberCount })}</span> · {admits}
           </p>
         </div>
       </div>
-      <TicketStub kicker="Friend’s stub" tone="invite">
+      <TicketStub kicker={t('Friend’s stub')} tone="invite">
         <button type="button" data-invite-link class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
           <Icon icon={IconUpload} class="size-4" aria-hidden="true" />
-          Copy link
+          {t('Copy link')}
         </button>
         <button type="button" data-invite-code class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
           <Icon icon={IconTicket} class="size-4" aria-hidden="true" />
-          Copy code
+          {t('Copy code')}
         </button>
       </TicketStub>
     </div>

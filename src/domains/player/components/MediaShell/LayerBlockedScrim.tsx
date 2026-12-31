@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MediaShell/LayerBlockedScrim
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useEpisodeSession } from '@player/engines/episode/session'
 import { playbackControls } from '@player/services/coordinator'
 import { LoadingSpinner } from './LoadingSpinner'
@@ -22,14 +23,14 @@ export function LayerBlockedScrim({
 }: Readonly<LayerBlockedScrimProps>) {
   const isNotAired = useEpisodeSession((state) => state.isNotAired)
   const message = isNotAired
-    ? 'This episode has not aired yet'
-    : "Couldn't play"
+    ? clientText('This episode has not aired yet')
+    : clientText("Couldn't play")
   return (
     <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
       <div className="flex flex-col items-center gap-3">
         {status === 'loading' ? <LoadingSpinner /> : null}
         <output className="block font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
-          {status === 'loading' ? 'Loading…' : message}
+          {status === 'loading' ? clientText('Loading…') : message}
         </output>
         {status === 'error' && !isNotAired ? (
           <button
@@ -37,7 +38,7 @@ export function LayerBlockedScrim({
             onClick={playbackControls.retry}
             className="font-label focus-visible:outline-focus rounded-editorial shadow-hard-sm text-surface pointer-events-auto h-9 cursor-pointer border-2 border-neutral-50 bg-neutral-50 px-4 text-xs tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            Retry
+            {clientText('Retry')}
           </button>
         ) : null}
       </div>

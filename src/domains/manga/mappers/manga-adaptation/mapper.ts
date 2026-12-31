@@ -7,6 +7,7 @@
  * Arc)`, separated by newlines, `<br>` or ` / `, with free remarks between
  * them. Anything that does not pair up cleanly is shown as published.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   AdaptationPoint,
   AdaptationRange,
@@ -55,7 +56,11 @@ const labelOf = (start: Entry, end: Entry, index: number): string => {
   if (start.label && end.label && start.label !== end.label) {
     return `${start.label} → ${end.label}`
   }
-  return start.label ?? end.label ?? `Adaptation ${index + 1}`
+  return (
+    start.label ??
+    end.label ??
+    clientText('Adaptation {number}', { number: index + 1 })
+  )
 }
 
 const percent = (value: number): number => Math.round(value * 1000) / 10

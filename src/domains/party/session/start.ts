@@ -8,7 +8,9 @@ import type { MediaItem } from '@player/types'
 import { sendCommand } from './commands'
 import { joinParty } from './runtime'
 import { partySessionStore } from './store'
+import type { Departure } from './switch-room'
 import { toPartyItem } from '@party/utils/to-party-item'
+import { clientText } from '@shared/i18n/translate/client'
 
 interface Carried {
   items: readonly MediaItem[]
@@ -30,8 +32,8 @@ const bring = async (code: string, carried: Carried): Promise<void> => {
     toast({
       id: 'party-queue',
       kind: 'error',
-      title: 'Your queue did not come along',
-      action: { label: 'Retry', run: retry },
+      title: clientText('Your queue did not come along'),
+      action: { label: clientText('Retry'), run: retry },
     })
     return
   }
@@ -42,9 +44,10 @@ const bring = async (code: string, carried: Carried): Promise<void> => {
 /** Enters `code` and lines up `items`, the first one at `position`. */
 export const startParty = async (
   code: string,
-  carried: Carried
+  carried: Carried,
+  departure?: Departure
 ): Promise<void> => {
-  const { isOk } = await joinParty(code)
+  const { isOk } = await joinParty(code, undefined, departure)
   if (!isOk || carried.items.length === 0) return
   await bring(code, carried)
 }

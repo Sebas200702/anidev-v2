@@ -7,6 +7,9 @@
  * Container route. `?code=` is the code ticket: a room that exists redirects to
  * its page, anything else comes back with the reason under the field. The open
  * rooms are not awaited, so the top of the page streams first.
+ *
+ * Without `?code=` the HTML is publicly cached and the same for everybody:
+ * nothing here may depend on who asks, the lobby's scripts do.
  */
 import { config } from '@config/index'
 import { animeCarouselService } from '@anime/services/anime-carousel'
@@ -31,8 +34,9 @@ import { SEARCH_UNFILTERED_FACETS } from '@search/constants'
 import { mapCatalogRequest } from '@search/mappers/catalog-request'
 import { catalogSearchService } from '@search/services/catalog-search'
 import { logger } from '@utils/logger-util'
+import { translator } from '@shared/i18n/translate'
 
-const isGuest = !isRealUser(Astro.locals.user)
+const t = translator(Astro.locals.locale)
 const code = Astro.url.searchParams.get('code')?.trim().toUpperCase()
 let codeError: string | undefined
 if (code) {
@@ -40,8 +44,8 @@ if (code) {
   const room = parsed.success
     ? await partyRoomService.get(code, Astro.locals.user?.id ?? '').catch(() => null)
     : null
-  if (room) return Astro.redirect(wayIn(code, isGuest))
-  codeError = 'No room has that code. Check it with whoever sent it.'
+  if (room) return Astro.redirect(wayIn(code, !isRealUser(Astro.locals.user)))
+  codeError = t('No room has that code. Check it with whoever sent it.')
 }
 
 const rooms = partyRoomService.list(DEFAULT_ROOM_LIST_LIMIT).catch((error) => {
@@ -74,9 +78,10 @@ const ticketPicks = Promise.all([
 )
 
 const metadata = {
-  title: 'AniParty: watch anime together - AniDev',
-  description:
-    'Open a room, share the code and watch, listen or read together, all on the same second.',
+  title: t('AniParty: watch anime together - AniDev'),
+  description: t(
+    'Open a room, share the code and watch, listen or read together, all on the same second.'
+  ),
   imageUrl: config.baseImage,
   url: '/party',
 }
@@ -92,7 +97,7 @@ const metadata = {
     />
     <StartKinds art={art} createModalId={CREATE_ROOM_MODAL_ID} />
     <HowItWorks />
-    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} isGuest={isGuest} />
+    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} />
     <RoleGuide />
     <PartyFaq />
   </div>
@@ -101,5 +106,5 @@ const metadata = {
     createModalId={CREATE_ROOM_MODAL_ID}
     signInHref={buildAuthHref('/login', '/party#create')}
   />
-  <CreateRoom isGuest={isGuest} />
+  <CreateRoom />
 </Base>

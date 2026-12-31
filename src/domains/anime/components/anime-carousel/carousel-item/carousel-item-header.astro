@@ -14,6 +14,9 @@
  * title below it. With "Anime titles as: Text" (`data-anime-title="text"` on
  * `<html>`, see `settings-display.css`) the logo hides and the title grows.
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { IconStarFilled } from '@components/icon/icons'
@@ -22,10 +25,13 @@ import CarouselKicker from './carousel-kicker.astro'
 import { pickHeroGenres } from './hero-genres'
 import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
 const season = item.season.charAt(0).toUpperCase() + item.season.slice(1)
 const genres = pickHeroGenres(item.genres)
+const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 ---
 
 <header class="flex w-full flex-col items-start gap-3">
@@ -33,14 +39,14 @@ const genres = pickHeroGenres(item.genres)
 
   {
     genres.length > 0 && (
-      <ul class="font-heading flex flex-wrap gap-1.5" aria-label="Anime genres">
+      <ul class="font-heading flex flex-wrap gap-1.5" aria-label={t('Anime genres')}>
         {genres.map((genre) => (
           <li>
             <a
               href={toNavigableUrl(genre.url ?? '')}
               class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface rounded-editorial bg-surface/50 inline-block border px-2 py-0.5 text-11 tracking-[0.08em] transition-colors"
             >
-              #{genre.name}
+              #{catalogLabel(catalog, genre.name ?? '')}
             </a>
           </li>
         ))}
@@ -75,13 +81,13 @@ const genres = pickHeroGenres(item.genres)
   <div
     class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase"
   >
-    <span class="text-warning flex items-center gap-1" aria-label={`Score: ${item.score}`}>
+    <span class="text-warning flex items-center gap-1" aria-label={t('Score: {score}', { score: localizeNumber(Astro.locals.locale, item.score) })}>
       <Icon icon={IconStarFilled} class="size-3.5" aria-hidden="true" />
-      <span>{item.score.toFixed(1)}</span>
+      <span>{localizeNumber(Astro.locals.locale, item.score.toFixed(1))}</span>
     </span>
     <span aria-hidden="true" class="max-md:hidden">·</span>
     <time datetime={String(item.year)}>{item.year}</time>
     <span aria-hidden="true" class="max-md:hidden">·</span>
-    <span>{season}</span>
+    <span>{localizeValue(Astro.locals.locale, season)}</span>
   </div>
 </header>

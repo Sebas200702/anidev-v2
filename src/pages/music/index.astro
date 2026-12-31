@@ -23,6 +23,8 @@ import { loadMusicLanding } from '@music/services/music-landing-page'
 import { getLandingMetadata } from '@seo/utils/landing-metadata'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 let data: Awaited<ReturnType<typeof loadMusicLanding>> | undefined
 try {
@@ -33,7 +35,7 @@ try {
 }
 ---
 
-<Base {...getLandingMetadata('/music', config.baseUrl)} imageUrl={config.baseImage}>
+<Base {...getLandingMetadata('/music', config.baseUrl, Astro.locals.locale)} imageUrl={config.baseImage}>
   {data?.hero.song?.coverUrl && (
     <ImagePreload slot="head" url={data.hero.song.coverUrl} sizes={HERO_SLEEVE_SIZES} widths={HERO_SLEEVE_WIDTHS} />
   )}
@@ -54,8 +56,8 @@ try {
       </>
     ) : (
       <ServiceUnavailable
-        title="We could not load music right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load music right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     )

@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/room-align/watch
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { languageKey } from '@player/engines/episode/languages'
 import {
@@ -24,7 +25,7 @@ const align = (ctx: EpisodeContext, switchSource: SourceSwitcher) => {
     const option = optionForRoom(ctx)
     if (option)
       return void switchSource({
-        label: "the room's version",
+        label: clientText("the room's version"),
         apply() {
           ctx.option = option
           ctx.failover.reset()

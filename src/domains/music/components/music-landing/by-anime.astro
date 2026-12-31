@@ -4,12 +4,15 @@
  *
  * @module domains/music/components/music-landing/by-anime
  */
+import { localizeUnknown } from '@shared/i18n/format'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import { getMusicRoute } from '@player/utils/music-item'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
 import type { ByAnimeProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { sets } = Astro.props as Props
 ---
@@ -17,7 +20,7 @@ const { sets } = Astro.props as Props
 {
   sets.length > 0 && (
     <section aria-labelledby="music-by-anime" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="music-by-anime" title="By anime" kanji="作品" />
+      <SectionHeading headingId="music-by-anime" title={t('By anime')} kanji="作品" />
       <ul class="grid gap-6 lg:grid-cols-3">
         {sets.map((set) => (
           <li class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
@@ -34,7 +37,7 @@ const { sets } = Astro.props as Props
                     <a href={getMusicRoute(song.id, song.title)} class="hover:text-focus grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-2 py-2">
                       <span class="font-label text-brand-300 text-11 font-bold">{label}</span>
                       <span class="min-w-0">
-                        <b class="font-heading block text-sm leading-snug">{song.title}</b>
+                        <b class="font-heading block text-sm leading-snug">{localizeUnknown(Astro.locals.locale, song.title)}</b>
                         <small class="font-label text-on-surface-muted block text-11 uppercase">{song.artists.map((artist) => artist.name).join(', ')}</small>
                       </span>
                     </a>
@@ -42,7 +45,7 @@ const { sets } = Astro.props as Props
                 ))}
               </ul>
               <a href={`${buildCatalogHref('anime', set.malId, set.title)}/music`} class="button-rule min-h-11">
-                {set.total === 1 ? '1 theme' : `All ${set.total} themes`}
+                {set.total === 1 ? t('1 theme') : t('All {count} themes', { count: set.total })}
               </a>
             </div>
           </li>

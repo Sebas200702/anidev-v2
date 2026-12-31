@@ -6,6 +6,7 @@
  * A quiet placeholder shows until the image loads; a failed image keeps its
  * slot with a warning mark and stays pressable (the page itself may load).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import type { MangaPage } from '@player/manga-sources'
 import { IconAlertTriangle } from '@tabler/icons-react'
@@ -28,7 +29,7 @@ export function Thumbnail({
   return (
     <button
       type="button"
-      aria-label={`Go to page ${page.index + 1}`}
+      aria-label={clientText('Go to page {number}', { number: page.index + 1 })}
       aria-current={isCurrent}
       data-thumb-status={status}
       onClick={() => onSeek(page.index)}

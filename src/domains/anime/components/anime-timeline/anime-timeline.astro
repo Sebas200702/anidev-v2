@@ -16,6 +16,7 @@
  * <AnimeTimeline timeline={timeline} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeTimeline } from '@anime/types'
 import { OrderList } from '@components/order-list'
@@ -27,15 +28,16 @@ interface Props {
 }
 
 const { timeline } = Astro.props as Props
-const entries = toOrderListEntries(timeline)
+const entries = toOrderListEntries(timeline, Astro.locals.locale)
 const total = timeline.main.length + timeline.branches.length
 const current = timeline.main.find((entry) => entry.isCurrent)
 const isStory = timeline.order.active === 'story'
+const t = translator(Astro.locals.locale)
 ---
 
 {
   entries.length > 0 && (
-    <DetailSection id="timeline" title="Watch order">
+    <DetailSection id="timeline" title={t('Watch order')}>
       <div slot="meta" class="flex flex-wrap items-center gap-3">
         {current && (
           <TimelineOrderToggle
@@ -45,7 +47,9 @@ const isStory = timeline.order.active === 'story'
           />
         )}
         <p class="plate-label">
-          {total} titles, in {isStory ? 'story' : 'airing'} order
+          {isStory
+            ? t('{total} titles, in story order', { total })
+            : t('{total} titles, in airing order', { total })}
         </p>
       </div>
       <OrderList entries={entries} />

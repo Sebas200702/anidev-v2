@@ -11,12 +11,15 @@
 import Picture from '@components/picture/picture.astro'
 import { PixelEmblem } from '@components/pixel-emblem'
 import type { PartyRoomPreview } from '@party/services/preview'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   nowPlaying: PartyRoomPreview['nowPlaying']
   isSmall?: boolean
   slot?: string
 }
+
+const t = translator(Astro.locals.locale)
 
 const { nowPlaying, isSmall = false, slot } = Astro.props
 const imageUrl = nowPlaying?.artworkUrl

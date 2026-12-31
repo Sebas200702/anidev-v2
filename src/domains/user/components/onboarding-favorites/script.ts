@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-favorites/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { setFormAlert } from '@components/form-alert/script'
 import {
   bindOnboardingForm,
@@ -17,8 +18,6 @@ import { readCard } from './cards'
 import { groupKeys } from './helpers'
 import { drawPicked } from './tray'
 import type { PickedItem } from './types'
-
-const LIST_FULL = `You can pick up to ${MAX_FAVORITES_PER_LIST} of each. Remove one first.`
 
 const readStored = (root: HTMLElement): PickedItem[] =>
   JSON.parse(root.dataset.favorites || '[]')
@@ -50,7 +49,13 @@ export const initOnboardingFavorites = (): (() => void) | undefined => {
     const isFull =
       groupKeys(picked.keys())[type].length >= MAX_FAVORITES_PER_LIST
     if (!picked.delete(item.key)) {
-      if (isFull) return setFormAlert(form, LIST_FULL)
+      if (isFull)
+        return setFormAlert(
+          form,
+          clientText('You can pick up to {count} of each. Remove one first.', {
+            count: MAX_FAVORITES_PER_LIST,
+          })
+        )
       picked.set(item.key, item)
     }
     setFormAlert(form, '')

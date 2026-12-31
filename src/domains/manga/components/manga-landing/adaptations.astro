@@ -4,6 +4,7 @@
  *
  * @module domains/manga/components/manga-landing/adaptations
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
@@ -12,13 +13,15 @@ import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
 import type { MangaPairsProps as Props } from './types'
 
+const t = translator(Astro.locals.locale)
+
 const { pairs } = Astro.props as Props
 ---
 
 {
   pairs.length > 0 && (
     <section aria-labelledby="manga-adaptations" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="manga-adaptations" title="From manga to anime" kanji="原作" />
+      <SectionHeading headingId="manga-adaptations" title={t('From manga to anime')} kanji="原作" />
       <ul class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-3 xl:grid-cols-6">
         {pairs.map((pair) => (
           <li class="flex min-w-0 flex-col gap-2">

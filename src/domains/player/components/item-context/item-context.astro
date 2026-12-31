@@ -14,6 +14,7 @@
  * the shell fills with the reader's second page. The `actions` slot (a song's
  * store links) sits under the facts, full width on phones.
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import { MetaList } from '@player/components/meta-list'
 import { ITEM_HEADINGS, NAV_LAYOUT_CLASSES } from './constants'
@@ -38,6 +39,7 @@ const {
   headingId = 'item-context-title',
   spoilers = false,
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const frame = getArtworkFrame(aspect)
 const body = getItemDescription(description, kind)
 const watched =
@@ -56,7 +58,7 @@ const showDescription = !(kind === 'song' && body.isEmpty)
 <div class="flex min-w-0 flex-col gap-4">
   <SectionHeading
     headingId={`${headingId}-section`}
-    title={heading.title}
+    title={t(heading.title)}
     kanji={heading.kanji}
     size={kind === 'episode' ? 'lg' : 'md'}
     count={kind === 'episode' ? code : undefined}
@@ -101,7 +103,7 @@ const showDescription = !(kind === 'song' && body.isEmpty)
             data-spoiler={spoilers ? 'synopsis' : undefined}
             class:list={['line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2', tone]}
           >
-            {body.text}
+            {body.isEmpty ? t(body.text) : body.text}
           </p>
         )}
       </div>
@@ -111,25 +113,25 @@ const showDescription = !(kind === 'song' && body.isEmpty)
           data-spoiler={spoilers ? 'synopsis' : undefined}
           class:list={['col-span-2 max-w-[70ch] text-sm leading-relaxed sm:col-span-1 sm:col-start-2', tone]}
         >
-          {body.text}
+          {body.isEmpty ? t(body.text) : body.text}
         </p>
       )}
     </div>
     {
       nav && (
-        <nav aria-label="Neighbour items" data-queue-nav class={NAV_LAYOUT_CLASSES[aspect]}>
+        <nav aria-label={t('Neighbour items')} data-queue-nav class={NAV_LAYOUT_CLASSES[aspect]}>
           <NavCard
             side="previous"
             aspect={aspect}
             card={nav.previous}
-            fallback={getNavFallback(kind, 'previous')}
+            fallback={t(getNavFallback(kind, 'previous'))}
             spoilers={spoilers}
           />
           <NavCard
             side="next"
             aspect={aspect}
             card={nav.next}
-            fallback={getNavFallback(kind, 'next')}
+            fallback={t(getNavFallback(kind, 'next'))}
             spoilers={spoilers}
           />
         </nav>

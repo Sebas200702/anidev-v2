@@ -4,7 +4,6 @@
  * @module domains/party/components/RoomStage/StageState
  */
 import {
-  type PartyEnding,
   type PartySessionState,
   resumeHere,
   useCan,
@@ -21,28 +20,10 @@ import {
 } from '@tabler/icons-react'
 import { StageMessage } from './StageMessage'
 import { visibleKind } from './veil'
+import { clientText } from '@shared/i18n/translate/client'
+import { ENDINGS } from './endings'
 
 const ICON = 'size-10'
-
-const ENDINGS: Record<PartyEnding, { title: string; text: string }> = {
-  host: {
-    title: 'This room is closed',
-    text: 'The host closed it for everyone.',
-  },
-  empty: {
-    title: 'This room is closed',
-    text: 'The last person left, so it closed.',
-  },
-  idle: {
-    title: 'This room is closed',
-    text: 'Nobody was around for 5 minutes, so it closed on its own.',
-  },
-  removed: {
-    title: 'You are out of the room',
-    text: 'The host took you out, so you cannot go back in.',
-  },
-  left: { title: 'You left the room', text: 'You can go back in any time.' },
-}
 
 const readKind = (state: PartySessionState) => {
   if (state.ending) return 'ended'
@@ -58,8 +39,12 @@ function EmptyQueue({ hasPlayed }: Readonly<{ hasPlayed: boolean }>) {
   return (
     <StageMessage
       icon={<IconPlaylistAdd className={ICON} />}
-      title={hasPlayed ? 'Nothing left in the queue' : 'What are we playing?'}
-      text="Add an episode, a song, a trailer or a chapter to keep going."
+      title={clientText(
+        hasPlayed ? 'Nothing left in the queue' : 'What are we playing?'
+      )}
+      text={clientText(
+        'Add an episode, a song, a trailer or a chapter to keep going.'
+      )}
     >
       {canAdd ? (
         <button
@@ -68,7 +53,7 @@ function EmptyQueue({ hasPlayed }: Readonly<{ hasPlayed: boolean }>) {
           className="button-primary min-h-11"
         >
           <IconPlus aria-hidden="true" className="size-4" />
-          Add to queue
+          {clientText('Add to queue')}
         </button>
       ) : null}
     </StageMessage>
@@ -80,15 +65,17 @@ export function StageRetry({ onRetry }: Readonly<{ onRetry: () => void }>) {
   return (
     <StageMessage
       icon={<IconPlugConnectedX className={ICON} />}
-      title="You could not get in"
-      text="The room did not answer. Check your connection and try again."
+      title={clientText('You could not get in')}
+      text={clientText(
+        'The room did not answer. Check your connection and try again.'
+      )}
     >
       <button
         type="button"
         className="button-tertiary min-h-11"
         onClick={onRetry}
       >
-        Try again
+        {clientText('Try again')}
       </button>
     </StageMessage>
   )
@@ -100,9 +87,13 @@ export function StageState() {
   const ending = usePartySession((state) => state.ending)
   if (ending)
     return (
-      <StageMessage icon={<IconDoor className={ICON} />} {...ENDINGS[ending]}>
+      <StageMessage
+        icon={<IconDoor className={ICON} />}
+        title={clientText(ENDINGS[ending].title)}
+        text={clientText(ENDINGS[ending].text)}
+      >
         <a href="/party#rooms" className="button-tertiary min-h-11">
-          See open rooms
+          {clientText('See open rooms')}
         </a>
       </StageMessage>
     )
@@ -111,8 +102,10 @@ export function StageState() {
       <StageMessage
         isVeil
         icon={<IconPlugConnectedX className={ICON} />}
-        title="Getting you back in"
-        text="The room keeps playing. You land right where everyone else is."
+        title={clientText('Getting you back in')}
+        text={clientText(
+          'The room keeps playing. You land right where everyone else is.'
+        )}
       />
     )
   if (kind === 'empty' || kind === 'done')
@@ -122,8 +115,10 @@ export function StageState() {
       <StageMessage
         isVeil
         icon={<IconUsers className={ICON} />}
-        title="Waiting for everyone"
-        text="It starts for all of you at once, as soon as it has loaded."
+        title={clientText('Waiting for everyone')}
+        text={clientText(
+          'It starts for all of you at once, as soon as it has loaded.'
+        )}
       />
     )
   if (kind === 'held')
@@ -131,15 +126,17 @@ export function StageState() {
       <StageMessage
         isVeil
         icon={<IconVolume className={ICON} />}
-        title="The room is playing"
-        text="You stopped on this device. Come back to where everyone is."
+        title={clientText('The room is playing')}
+        text={clientText(
+          'You stopped on this device. Come back to where everyone is.'
+        )}
       >
         <button
           type="button"
           className="button-tertiary min-h-11"
           onClick={resumeHere}
         >
-          Play with the room
+          {clientText('Play with the room')}
         </button>
       </StageMessage>
     )

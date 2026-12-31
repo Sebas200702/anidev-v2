@@ -4,6 +4,8 @@
  * @module domains/manga/utils/manga-page/helpers
  * @remarks Unknown values (`0`, blanks, `Unknown`) are left out, never printed.
  */
+import type { Locale } from '@shared/i18n/locales'
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   EntityInfoRow,
   EntityStat,
@@ -19,6 +21,7 @@ import {
   formatMangaType,
   formatPublished,
 } from './format'
+import { localizeNumber, groupNumber } from '@shared/i18n/format/number'
 
 export { formatMangaType, formatPublished } from './format'
 
@@ -41,24 +44,30 @@ export const buildMangaKicker = ({
  *
  * @returns The stat, or `undefined` for an unscored work
  */
-export const buildMangaStat = ({
-  score,
-  scoredBy,
-  popularityRank,
-}: Pick<MangaFullDetails, 'score' | 'scoredBy' | 'popularityRank'>):
-  | EntityStat
-  | undefined => {
+export const buildMangaStat = (
+  {
+    score,
+    scoredBy,
+    popularityRank,
+  }: Pick<MangaFullDetails, 'score' | 'scoredBy' | 'popularityRank'>,
+  locale?: Locale
+): EntityStat | undefined => {
   if (!score || score <= 0) return undefined
-  const votes = formatCount(scoredBy)
+  const votes = scoredBy && scoredBy > 0 ? scoredBy : 0
   const note = [
-    votes && `${votes} votes`,
-    popularityRank && popularityRank > 0 && `Popularity #${popularityRank}`,
+    votes &&
+      clientText('{count} votes', {
+        count: groupNumber(locale, votes),
+      }),
+    popularityRank &&
+      popularityRank > 0 &&
+      clientText('Popularity #{rank}', { rank: popularityRank }),
   ]
     .filter(Boolean)
     .join(' · ')
   return {
-    label: 'Score',
-    value: score.toFixed(2),
+    label: clientText('Score'),
+    value: localizeNumber(locale, score.toFixed(2)),
     isScore: true,
     note: note || undefined,
   }
@@ -94,14 +103,17 @@ const getSerialization = ({
  *
  * @param full - The extended payload
  */
-export const buildMangaInfoRows = (full: MangaFullDetails): EntityInfoRow[] => {
+export const buildMangaInfoRows = (
+  full: MangaFullDetails,
+  locale?: Locale
+): EntityInfoRow[] => {
   const [demographic] = full.demographics
   return [
     { label: 'Type', value: formatMangaType(full.type) },
     { label: 'Status', value: formatMangaStatus(full.status) },
     { label: 'Published', value: formatPublished(full) },
-    { label: 'Chapters', value: formatCount(full.chapters) },
-    { label: 'Volumes', value: formatCount(full.volumes) },
+    { label: 'Chapters', value: formatCount(full.chapters, locale) },
+    { label: 'Volumes', value: formatCount(full.volumes, locale) },
     getSerialization(full),
     { label: 'Source', value: full.source ?? '' },
     {
@@ -112,7 +124,7 @@ export const buildMangaInfoRows = (full: MangaFullDetails): EntityInfoRow[] => {
           ? `/search/manga/demo-${slugify(demographic.name)}`
           : undefined,
     },
-    { label: 'Members', value: formatCount(full.members) },
-    { label: 'Favorites', value: formatCount(full.favorites) },
+    { label: 'Members', value: formatCount(full.members, locale) },
+    { label: 'Favorites', value: formatCount(full.favorites, locale) },
   ]
 }

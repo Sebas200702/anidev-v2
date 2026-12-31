@@ -22,6 +22,7 @@
  * `idle` (the "Play" overlay shows until the item is loaded) or `active`
  * (this item is the current one).
  */
+import { translator } from '@shared/i18n/translate'
 import {
   getPageColumnProps,
   getPageSeedItems,
@@ -58,6 +59,7 @@ const {
   isQueueHidden = false,
   class: className,
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const hasBar = item.kind !== 'manga'
 // Every page player shows the queue (it mixes kinds, episodes included);
 // only a trailer docked beside page content keeps it in the drawer.
@@ -76,7 +78,7 @@ const column = getPageColumnProps(
 
 <section
   class:list={['flex flex-col gap-6 lg:flex-row', className]}
-  aria-label={`Player: ${item.title}`}
+  aria-label={t('Player: {title}', { title: item.title })}
   data-player-region
 >
   <div class="flex min-w-0 flex-1 flex-col gap-3.5">
@@ -116,7 +118,7 @@ const column = getPageColumnProps(
       <aside
         data-player-queue
         tabindex="-1"
-        aria-label="Queue"
+        aria-label={t('Queue')}
         class="focus-visible:outline-focus hidden max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:flex lg:max-h-none lg:self-start lg:w-[365px] lg:flex-none lg:border-l lg:border-border lg:pl-6"
       >
         <div data-queue-prerender class="flex min-h-0 flex-1 flex-col">

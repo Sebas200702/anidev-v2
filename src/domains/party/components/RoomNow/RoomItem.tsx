@@ -14,6 +14,7 @@ import {
   IconPlayerPlay,
   IconUser,
 } from '@tabler/icons-react'
+import { clientText } from '@shared/i18n/translate/client'
 
 const GLYPHS = {
   episode: IconMovie,
@@ -47,12 +48,17 @@ export function RoomItem({
   const Glyph = GLYPHS[item.kind]
   const shape = `rounded-editorial shrink-0 ${SHAPES[item.kind]}`
   const minutes = item.durationSeconds
-    ? `${Math.max(1, Math.round(item.durationSeconds / 60))} min`
+    ? clientText('{count} min', {
+        count: Math.max(1, Math.round(item.durationSeconds / 60)),
+      })
     : ''
   const facts = [
     { Icon: IconCalendar, label: aired },
     { Icon: IconClock, label: minutes },
-    { Icon: IconUser, label: addedBy && `Added by ${addedBy}` },
+    {
+      Icon: IconUser,
+      label: addedBy && clientText('Added by {name}', { name: addedBy }),
+    },
   ].filter(({ label }) => label)
   const subtitle = item.kind === 'music' ? undefined : item.subtitle
   return (
@@ -98,7 +104,7 @@ export function RoomItem({
             href={href}
             className="text-editorial-ink focus-visible:outline-focus hover:text-on-surface text-13 w-fit underline underline-offset-4 focus-visible:outline-2"
           >
-            Open its page
+            {clientText('Open its page')}
           </a>
         ) : null}
       </div>

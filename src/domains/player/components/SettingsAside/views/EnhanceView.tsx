@@ -6,6 +6,7 @@
  * radio options; why the original picture is shown, the low-resolution
  * hint, and a way into fine-tuning (a deeper level, not a dialog).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { UpscalerId } from '@player/filters/types'
 import type {
   EnhanceChoice,
@@ -23,6 +24,8 @@ export interface EnhanceViewProps {
   menu: EnhanceMenuModel
   /** Why the original picture is shown, when it is. */
   notice?: string | null
+  /** Set while the filters wait for the charger. */
+  onUseOnBattery?: () => void
   onChoose: (choice: EnhanceChoice) => void
   onTune: () => void
 }
@@ -30,19 +33,27 @@ export interface EnhanceViewProps {
 export function EnhanceView({
   menu,
   notice,
+  onUseOnBattery,
   onChoose,
   onTune,
 }: Readonly<EnhanceViewProps>) {
   return (
     <>
       <OptionGroup
-        title="Enhancement"
+        title={clientText('Enhancement')}
         icon={IconSparkles}
         note={notice ?? undefined}
       >
+        {onUseOnBattery ? (
+          <SettingsOption
+            label={clientText('Use it on battery')}
+            hint={clientText('Filters paused to save battery.')}
+            onPick={onUseOnBattery}
+          />
+        ) : null}
         <SettingsOption
-          label="Off"
-          hint="The picture as the source sends it."
+          label={clientText('Off')}
+          hint={clientText('The picture as the source sends it.')}
           isChosen={menu.offChecked}
           onPick={() => onChoose({ kind: 'off' })}
         />
@@ -58,7 +69,7 @@ export function EnhanceView({
         ))}
       </OptionGroup>
       <OptionGroup
-        title="Filter"
+        title={clientText('Filter')}
         icon={IconFilters}
         caption={menu.hint ?? undefined}
       >
@@ -77,8 +88,8 @@ export function EnhanceView({
       </OptionGroup>
       <div className="border-t border-border pt-2">
         <SettingsOption
-          label="Fine-tune"
-          hint="Every quality and performance setting."
+          label={clientText('Fine-tune')}
+          hint={clientText('Every quality and performance setting.')}
           icon={IconAdjustmentsHorizontal}
           onPick={onTune}
         />

@@ -7,6 +7,7 @@ import { CHAT_TEXT_MAX_LENGTH } from '@party/constants'
 import { sayInRoom } from '@party/session'
 import { IconSend } from '@tabler/icons-react'
 import { type SubmitEvent, useState } from 'react'
+import { clientText } from '@shared/i18n/translate/client'
 
 export function ChatBox() {
   const [text, setText] = useState('')
@@ -23,7 +24,9 @@ export function ChatBox() {
     if (isOk) setProblem('')
     else
       setProblem(
-        status === 429 ? 'Slow down a little.' : 'That was not sent. Try again.'
+        status === 429
+          ? clientText('Slow down a little.')
+          : clientText('That was not sent. Try again.')
       )
   }
   return (
@@ -33,15 +36,15 @@ export function ChatBox() {
           value={text}
           onChange={(event) => setText(event.target.value)}
           maxLength={CHAT_TEXT_MAX_LENGTH}
-          aria-label="Say something to the room"
-          placeholder="Say something to the room"
+          aria-label={clientText('Say something to the room')}
+          placeholder={clientText('Say something to the room')}
           autoComplete="off"
           enterKeyHint="send"
           className="placeholder:text-on-surface-subtle h-11 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none lg:text-sm"
         />
         <button
           type="submit"
-          aria-label="Send"
+          aria-label={clientText('Send')}
           disabled={!text.trim()}
           className="text-editorial-ink focus-visible:outline-focus disabled:text-on-surface-subtle grid size-11 cursor-pointer place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-default"
         >

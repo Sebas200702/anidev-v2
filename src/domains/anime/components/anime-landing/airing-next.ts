@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/anime-landing/airing-next
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { viewerZone } from '@anime/components/calendar-zone/zone'
 import { AIRING_SHOWN, dayLabel } from '@anime/utils/airing-next'
 import { formatClock, zonedParts, zoneLabel } from '@anime/utils/calendar-time'
@@ -38,5 +39,9 @@ export const showAiringNext = (now: number): void => {
   if (empty) empty.hidden = shown > 0
   const line = root.querySelector('[data-airing-zone]')
   const { city, offset } = zoneLabel(zone, now)
-  if (line) line.textContent = `Times in your time zone: ${city}, ${offset}`
+  if (line)
+    line.textContent = clientText('Times in your time zone: {city}, {offset}', {
+      city,
+      offset,
+    })
 }

@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/review-notice
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertTriangle } from '@components/icon/icons'
 import { ReviewNote } from '@news/components/review-note'
@@ -14,10 +15,11 @@ interface Props {
   selected: SelectedArticle
 }
 
+const t = translator(Astro.locals.locale)
 const { selected } = Astro.props as Props
 const { status, alerts, hasEntries } = selected
 const { blocking, details, whole, notes } = alerts
-const state = { published: 'Published.', discarded: 'Discarded.', draft: '' }[status]
+const state = { published: t('Published.'), discarded: t('Discarded.'), draft: '' }[status]
 const count = blocking + details
 const summary = [
   blocking > 0 ? `${blocking} blocking` : 'Nothing serious found',
@@ -35,7 +37,7 @@ const needsEntry = hasEntries && selected.doubts.some((doubt) => doubt.code === 
         {count > 0 && <strong class="text-on-surface" data-alert-summary>{summary}. </strong>}
         {notes.join('. ')}
       </p>
-      {needsEntry && <button type="button" popovertarget="review-entry" class="text-editorial-ink focus-visible:outline-focus min-h-6 flex-none cursor-pointer underline focus-visible:outline-2">Choose entry</button>}
+      {needsEntry && <button type="button" popovertarget="review-entry" class="text-editorial-ink focus-visible:outline-focus min-h-6 flex-none cursor-pointer underline focus-visible:outline-2">{t('Choose entry')}</button>}
     </div>
     {whole.length > 0 && <ReviewNote alerts={whole} scope="the whole article" />}
   </div>

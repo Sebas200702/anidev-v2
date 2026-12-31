@@ -12,6 +12,7 @@ vi.mock('@config/env', () => ({
 
 const m = vi.hoisted(() => ({
   getMusicById: vi.fn(),
+  findVersions: vi.fn(),
   findResolutions: vi.fn(),
   getCached: vi.fn(),
   setCached: vi.fn(),
@@ -24,7 +25,10 @@ vi.mock('@music/repositories/music', () => ({
   musicRepository: { getMusicById: m.getMusicById },
 }))
 vi.mock('@music/repositories/music-version', () => ({
-  musicVersionRepository: { findResolutionsByVersionIds: m.findResolutions },
+  musicVersionRepository: {
+    findVersionsByMusicId: m.findVersions,
+    findResolutionsByVersionIds: m.findResolutions,
+  },
 }))
 vi.mock('@music/cache/music-sources', () => ({
   musicSourcesCache: { get: m.getCached, set: m.setCached },
@@ -43,13 +47,47 @@ beforeEach(() => {
   m.getMusicById.mockResolvedValue({ id: 42 })
   m.getCached.mockResolvedValue(null)
   m.has.mockResolvedValue(false)
+  m.findVersions.mockResolvedValue([])
+  m.findResolutions.mockResolvedValue([])
 })
 
 describe('musicSourceService.getSources', () => {
-  it('never reads stored files', async () => {
+  it('serves stored files without calling the scraper', async () => {
+    m.findVersions.mockResolvedValue([{ versionId: 11133, version: 1 }])
+    m.findResolutions.mockResolvedValue([
+      {
+        musicVersionId: 11133,
+        resolution: '1080',
+        audioUrl: 'https://a.moe/ed.ogg',
+        videoUrl: 'https://v.moe/ed.webm',
+      },
+    ])
+    expect(await musicSourceService.getSources(42)).toEqual([
+      {
+        provider: 'stored',
+        audioUrl: 'https://a.moe/ed.ogg',
+        videoUrl: 'https://v.moe/ed.webm',
+        resolution: '1080',
+        versionId: 11133,
+        version: 1,
+      },
+    ])
+    expect(m.findResolutions).toHaveBeenCalledWith([11133])
+    expect(m.post).not.toHaveBeenCalled()
+  })
+
+  it('resolves through the scraper when no stored file is playable', async () => {
+    m.findVersions.mockResolvedValue([{ versionId: 1, version: 1 }])
+    m.findResolutions.mockResolvedValue([
+      {
+        musicVersionId: 1,
+        resolution: '720',
+        audioUrl: null,
+        videoUrl: 'https://www.youtube.com/watch',
+      },
+    ])
     m.post.mockResolvedValue({ status: 'ok', data: { sources: [] } })
     await musicSourceService.getSources(42)
-    expect(m.findResolutions).not.toHaveBeenCalled()
     expect(m.post).toHaveBeenCalledOnce()
   })
 

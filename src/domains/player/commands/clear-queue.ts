@@ -7,6 +7,7 @@
  * these keep the item that is playing. Both ask by the button and can be
  * undone.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { toast } from '@components/toaster'
 import { captureEntries } from '@player/services/queue-restore'
@@ -39,9 +40,11 @@ export const clearUpNext = async (anchor?: HTMLElement): Promise<void> => {
   const verb = waiting.length === 1 ? 'is' : 'are'
   const answer = await confirmAction({
     anchor,
-    title: 'Clear Up next?',
-    body: `${countNoun(waiting.length, nounFor(waiting))} ${verb} waiting in it.`,
-    confirmLabel: 'Clear',
+    title: clientText('Clear Up next?'),
+    body: clientText(`{items} ${verb} waiting in it.`, {
+      items: countNoun(waiting.length, nounFor(waiting)),
+    }),
+    confirmLabel: clientText('Clear'),
   })
   if (!answer || isInRoom()) return
   const { queue } = playerStore.getState()
@@ -54,9 +57,9 @@ export const clearUpNext = async (anchor?: HTMLElement): Promise<void> => {
   for (const uid of uids) dispatch({ type: 'remove', uid })
   toast({
     kind: 'removed',
-    title: 'Queue cleared',
+    title: clientText('Queue cleared'),
     action: {
-      label: 'Undo',
+      label: clientText('Undo'),
       run: () => {
         if (restoreRemoved(entries)) restoreAutoQueueHalt(halted)
       },
@@ -71,18 +74,20 @@ export const clearHistory = async (anchor?: HTMLElement): Promise<void> => {
   const verb = played.length === 1 ? 'is' : 'are'
   const answer = await confirmAction({
     anchor,
-    title: 'Clear history?',
-    body: `${countNoun(played.length, nounFor(played))} ${verb} in it.`,
-    confirmLabel: 'Clear',
+    title: clientText('Clear history?'),
+    body: clientText(`{items} ${verb} in it.`, {
+      items: countNoun(played.length, nounFor(played)),
+    }),
+    confirmLabel: clientText('Clear'),
   })
   if (!answer || isInRoom()) return
   const removed = itemsOf(playerStore.getState().queue.history)
   dispatch({ type: 'restoreHistory', entries: [] })
   toast({
     kind: 'removed',
-    title: 'History cleared',
+    title: clientText('History cleared'),
     action: {
-      label: 'Undo',
+      label: clientText('Undo'),
       run: () => {
         if (!canRestore(removed)) return
         const known = new Set(removed.map((item) => item.uid))

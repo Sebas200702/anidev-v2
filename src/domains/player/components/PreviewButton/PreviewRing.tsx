@@ -7,6 +7,7 @@
  * next one stops it. The ring fills while it plays; a track with no preview
  * shows it disabled. Presentational.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
@@ -28,9 +29,10 @@ export interface PreviewRingProps {
 }
 
 const getLabel = (status: PreviewRingProps['status']) => {
-  if (status === 'unavailable') return 'No preview'
-  if (status === 'playing' || status === 'loading') return 'Stop preview'
-  return 'Play 30-second preview'
+  if (status === 'unavailable') return clientText('No preview')
+  if (status === 'playing' || status === 'loading')
+    return clientText('Stop preview')
+  return clientText('Play 30-second preview')
 }
 
 /** Ring button that starts or stops the preview. */
@@ -52,7 +54,7 @@ export function PreviewRing({
       aria-label={getLabel(status)}
       aria-pressed={isActive}
       aria-busy={status === 'loading'}
-      title={status === 'error' ? 'Preview unavailable' : undefined}
+      title={status === 'error' ? clientText('Preview unavailable') : undefined}
       data-preview-error={status === 'error' ? '' : undefined}
       disabled={status === 'unavailable'}
       onClick={onToggle}

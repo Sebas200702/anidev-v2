@@ -16,9 +16,11 @@
  */
 import { NavIcon } from '@components/nav-icon'
 import { BOTTOM_NAV_ITEMS } from './constants'
+import { bottomNavMessages } from './messages'
 import { isNavTabActive } from './state'
 
 const { pathname } = Astro.url
+const t = bottomNavMessages(Astro.locals.locale)
 
 const TAB =
   'focus-visible:outline-focus text-on-surface-muted aria-[current=page]:text-brand-300 aria-[current=page]:before:bg-brand-950 before:absolute before:inset-0.75 before:-z-1 isolate font-label relative flex h-14 w-full cursor-pointer flex-col items-center justify-center gap-1 bg-transparent text-10 font-bold tracking-[0.06em] uppercase transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4'
@@ -36,8 +38,9 @@ const TAB =
 
 <nav
   data-bottom-nav
+  data-scroll-tabs
   data-hidden="false"
-  aria-label="Primary"
+  aria-label={t.primary}
   class="bg-surface-raised border-brand-900 fixed inset-x-0 bottom-0 z-30 border-t-2 pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out data-[hidden=true]:translate-y-full motion-reduce:transition-none md:hidden"
 >
   <ul class="grid grid-cols-6">
@@ -50,7 +53,7 @@ const TAB =
             class={TAB}
           >
             <NavIcon name={item.icon} class="size-5.5" />
-            {item.label}
+            {t[item.label]}
           </a>
         </li>
       ))

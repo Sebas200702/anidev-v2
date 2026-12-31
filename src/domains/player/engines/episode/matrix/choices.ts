@@ -10,6 +10,7 @@
  * pickable — choosing a dub switches to it, choosing the original goes back
  * keeping the subtitle language when it can.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { languageKey } from '@player/engines/episode/languages'
 import { REASON_DUB_NO_SUBTITLES, REASON_OTHER_CUT } from './constants'
 import { ofKind } from './of-kind'
@@ -34,7 +35,7 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
     input.offKeys?.includes(languageKey(option)) ?? false
   const canPick = (option: (typeof languages)[number]) =>
     isOff(option)
-      ? { isEnabled: false, reason: REASON_OTHER_CUT }
+      ? { isEnabled: false, reason: clientText(REASON_OTHER_CUT) }
       : { isEnabled: true }
   const original = (from: typeof languages) =>
     pickMode(from, selectedKey, 'sub') ?? pickMode(from, selectedKey, 'hardsub')
@@ -46,7 +47,9 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
       isChecked: !isDub,
       isEnabled: originalKey !== undefined,
       reason:
-        !originalKey && original(languages) ? REASON_OTHER_CUT : undefined,
+        !originalKey && original(languages)
+          ? clientText(REASON_OTHER_CUT)
+          : undefined,
       key: isDub ? originalKey : undefined,
     },
     ...ofKind(languages, 'dub').map((option) => ({
@@ -63,10 +66,10 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
       subtitles: [
         {
           id: 'off',
-          label: OFF_LABEL,
+          label: clientText(OFF_LABEL),
           isChecked: true,
           isEnabled: false,
-          reason: REASON_DUB_NO_SUBTITLES,
+          reason: clientText(REASON_DUB_NO_SUBTITLES),
           isOff: true,
         },
       ],
@@ -91,17 +94,17 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
     subtitles: [
       {
         id: 'off',
-        label: OFF_LABEL,
+        label: clientText(OFF_LABEL),
         isChecked: isSubtitleOff,
         isEnabled: selected?.kind === 'sub',
         reason:
           selected?.kind === 'sub'
             ? undefined
-            : 'These subtitles are built into the video',
+            : clientText('These subtitles are built into the video'),
         isOff: true,
       },
       ...soft.map((option) => entry(option)),
-      ...builtIn.map((option) => entry(option, BUILT_IN)),
+      ...builtIn.map((option) => entry(option, clientText(BUILT_IN))),
     ],
   }
 }

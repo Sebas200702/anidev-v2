@@ -4,6 +4,7 @@
  *
  * @module shared/components/design-system/sections/ds-surfaces
  */
+import { translator } from '@shared/i18n/translate'
 import { DS_POSTERS, DS_PORTRAIT } from '@components/design-system/constants'
 import Picture from '@components/picture/picture.astro'
 import '@styles/band.css'
@@ -17,28 +18,30 @@ const shadows = [
   { cls: 'shadow-hard-sm', text: '2px, at rest' },
   { cls: 'shadow-hard', text: '4px, hover and popovers' },
 ]
+
+const t = translator(Astro.locals.locale)
 ---
 
 <ul class="grid gap-4 md:grid-cols-3 md:items-end">
   {radii.map((radius) => (
     <li class="flex flex-col items-start gap-2">
       <span class={radius.shape} aria-hidden="true">
-        {radius.label}
+        {radius.label && t(radius.label)}
         {radius.image && <Picture imageUrl={radius.image} alt="" imageStyles="size-full" fit="portrait-crop" />}
       </span>
-      <p class="text-on-surface-muted text-13"><b class="text-on-surface">{radius.name}</b> {radius.text}</p>
+      <p class="text-on-surface-muted text-13"><b class="text-on-surface">{t(radius.name)}</b> {t(radius.text)}</p>
     </li>
   ))}
 </ul>
 <div class="grid gap-6 md:grid-cols-2">
   <div class="text-on-surface-muted text-13 flex flex-col gap-3">
-    <p class="border-border border-b pb-3"><b class="text-on-surface">1px border</b> neutral-800: dividers between rows</p>
-    <p class="border-border-strong border-b-2 pb-3"><b class="text-on-surface">2px border-strong</b> neutral-700: controls and group titles</p>
+    <p class="border-border border-b pb-3"><b class="text-on-surface">{t('1px border')}</b> {t('neutral-800: dividers between rows')}</p>
+    <p class="border-border-strong border-b-2 pb-3"><b class="text-on-surface">{t('2px border-strong')}</b> {t('neutral-700: controls and group titles')}</p>
   </div>
   <div class="flex flex-col items-start gap-4">
     {shadows.map((shadow) => (
       <p class={`border-border-strong rounded-editorial text-13 border px-3.5 py-2.5 ${shadow.cls}`}>
-        <b>{shadow.cls}</b> <span class="text-on-surface-muted">{shadow.text}</span>
+        <b>{shadow.cls}</b> <span class="text-on-surface-muted">{t(shadow.text)}</span>
       </p>
     ))}
   </div>
@@ -49,6 +52,5 @@ const shadows = [
   </div>
 </div>
 <p class="text-on-surface-muted text-13">
-  Dithered edge: a raised band dissolves into the page in 4px pixels. Never two
-  bands in a row.
+  {t('Dithered edge: a raised band dissolves into the page in 4px pixels. Never two bands in a row.')}
 </p>

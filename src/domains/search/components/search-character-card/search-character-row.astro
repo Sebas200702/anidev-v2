@@ -5,6 +5,8 @@
  *
  * @module domains/search/components/search-character-card/search-character-row
  */
+import { translateLabel } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { MediaRow } from '@components/media-row'
 import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
 import { formatPersonName } from '@utils/person-name'
@@ -16,13 +18,15 @@ interface Props {
 }
 
 const { character } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const { name, imageUrl, role, anime, animeCount } = character
+const shownRole = translateLabel(words, role ?? UNKNOWN_CHARACTER_ROLE)
 ---
 
 <MediaRow
   title={formatPersonName(name)}
   href={getCharacterCardHref(character)}
   imageUrl={imageUrl}
-  badge={role ?? UNKNOWN_CHARACTER_ROLE}
+  badge={shownRole}
   meta={getCharacterAppearance(anime, animeCount)}
 />

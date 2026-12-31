@@ -11,6 +11,9 @@
  * score, plus the add-to-queue icon beside the link (it asks which episodes
  * or chapters). A row with neither ends in an arrow.
  */
+import { localizeUnknown } from '@shared/i18n/format'
+import { localizeRowMeta, localizeTag } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { CardRow } from '@components/card-row'
 import Picture from '@components/picture/picture.astro'
 import { type PicturePriority } from '@components/picture/priority'
@@ -29,6 +32,7 @@ interface Props {
 }
 
 const { row, priority } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 /** A 40px thumb: the smallest candidate covers up to 4x. */
 const THUMB_WIDTHS = mediaWidthsUpTo(160)
 const queueRequest = getRowQueueRequest(row)
@@ -39,11 +43,11 @@ const thumb = row.thumb === 'book' ? 'book' : isTall ? 'portrait' : 'square'
 ---
 
 <CardRow
-  title={row.title}
+  title={localizeUnknown(Astro.locals.locale, row.title)}
   titleEnglish={row.titleEnglish}
   titleJapanese={row.titleJapanese}
   href={row.href}
-  meta={row.meta}
+  meta={localizeRowMeta(words, row.meta, row.type)}
   thumb={thumb}
   arrow={!row.score && !queueRequest}
 >
@@ -71,7 +75,7 @@ const thumb = row.thumb === 'book' ? 'book' : isTall ? 'portrait' : 'square'
   {
     row.tag && (
       <span slot="tag" class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
-        {row.tag}
+        {localizeTag(words, row.tag)}
       </span>
     )
   }
@@ -82,7 +86,7 @@ const thumb = row.thumb === 'book' ? 'book' : isTall ? 'portrait' : 'square'
       <span slot="end" data-card-part="score" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
         <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
         <span class="sr-only">Score </span>
-        {row.score}
+        {words.number(row.score)}
       </span>
     )
   }

@@ -17,6 +17,7 @@
 import Icon from '@components/icon/icon.astro'
 import { resolveMetaItems } from './helpers'
 import type { MetaItem } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   items: readonly MetaItem[]
@@ -50,7 +51,7 @@ const resolved = resolveMetaItems(items)
             ]}
             aria-hidden="true"
           />
-          <span class:list={[layout === 'stack' ? 'max-sm:leading-snug sm:truncate' : 'truncate']}>{label}</span>
+          <span class:list={[layout === 'stack' ? 'max-sm:leading-snug sm:truncate' : 'truncate']}>{localizeNumber(Astro.locals.locale, label)}</span>
         </li>
       ))}
     </ul>

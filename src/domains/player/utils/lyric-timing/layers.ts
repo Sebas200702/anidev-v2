@@ -7,6 +7,7 @@
  * carries `romaji` and its translations in `tr`; the toggles are enabled
  * strictly by what the lines (or the stored translations list) actually provide.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { LyricLine } from './types'
 
 /** Base layers, drawn first. */
@@ -41,7 +42,8 @@ export const sortLayers = (layers: readonly string[]): string[] =>
   [...layers].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 
 /** Name shown for a layer (`Translation` when the code is unknown). */
-const getLayerLabel = (layer: string): string => LABELS[layer] ?? 'Translation'
+const getLayerLabel = (layer: string): string =>
+  clientText(LABELS[layer] ?? 'Translation')
 
 const getLayerText = (line: LyricLine, layer: string): string | undefined => {
   if (layer === 'original') return line.text
@@ -127,10 +129,12 @@ export const getLayerOptions = (
     if (!isEnabled)
       hint =
         layer === 'romaji' && meta.romajiStatus === 'latin'
-          ? 'Already in Latin script'
-          : `No ${label} lyrics for this song`
+          ? clientText('Already in Latin script')
+          : clientText('No {language} lyrics for this song', {
+              language: label,
+            })
     else if (layer === 'romaji' && meta.romajiStatus === 'partial')
-      hint = 'Lines with kanji have no romaji'
+      hint = clientText('Lines with kanji have no romaji')
     return {
       layer,
       label,

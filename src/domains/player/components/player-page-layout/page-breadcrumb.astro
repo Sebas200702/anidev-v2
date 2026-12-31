@@ -5,6 +5,7 @@
  * @module domains/player/components/player-page-layout/page-breadcrumb
  * @remarks Presentational; the last crumb is the current page.
  */
+import { translator } from '@shared/i18n/translate'
 import { buildBreadcrumbTrail } from './helpers'
 import type { Crumb } from './types'
 
@@ -12,6 +13,7 @@ interface Props {
   crumbs: readonly Crumb[]
 }
 
+const t = translator(Astro.locals.locale)
 const trail = buildBreadcrumbTrail(Astro.props.crumbs)
 const link = 'hover:text-on-surface transition-colors'
 // Titles are swapped to the preferred language after first paint, so the trail
@@ -20,7 +22,7 @@ const fit = (hasTitles: boolean) => (hasTitles ? 'min-w-0 truncate' : 'shrink-0'
 ---
 
 <nav
-  aria-label="Breadcrumb"
+  aria-label={t('Breadcrumb')}
   class="font-label text-on-surface-subtle flex flex-nowrap items-center gap-2 overflow-hidden text-11 tracking-[0.18em] uppercase"
 >
   {

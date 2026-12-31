@@ -19,6 +19,8 @@ import ArtistSongs from './artist-songs.astro'
 import ArtistVoices from './artist-voices.astro'
 import ArtistYears from './artist-years.astro'
 import type { ArtistDetailsProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { tab, slug, artist, sections, page } = Astro.props as Props
 const { songs, anime, voices, media } = sections
@@ -30,8 +32,8 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
 {
   isOverview && (
     <>
-      <ArtistRelatives id="members" title="Members" kanji="メンバー" artists={artist.members} />
-      <ArtistRelatives id="member-of" title="Member of" kanji="所属グループ" artists={artist.memberOf} />
+      <ArtistRelatives id="members" title={t('Members')} kanji="メンバー" artists={artist.members} />
+      <ArtistRelatives id="member-of" title={t('Member of')} kanji="所属グループ" artists={artist.memberOf} />
       <AwardCards awards={artist.awards} />
     </>
   )

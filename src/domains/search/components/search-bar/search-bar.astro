@@ -15,6 +15,7 @@
  * <SearchBar formId="search-form" type="anime" q="samurai" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { IconArrowRight, IconSearch } from '@components/icon/icons'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { SearchType } from '@search/utils/search-url'
@@ -35,16 +36,21 @@ interface Props {
 }
 
 const { formId, type, q = '', img } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const placeholder =
   type === 'all'
-    ? 'Try “frieren”, “madhouse” or “yoasobi”…'
-    : `Search ${SEARCH_TYPE_LABELS[type].toLowerCase()}…`
+    ? t('Try “frieren”, “madhouse” or “yoasobi”…')
+    : t('Search {catalog}…', {
+        catalog: t(SEARCH_TYPE_LABELS[type]).toLowerCase(),
+      })
 ---
 
 <div class="relative">
 <form id={formId} action="/search" method="get" role="search">
   <input type="hidden" name="type" value={type} />
-  <label for={`${formId}-q`} class="sr-only">Search {type}</label>
+  <label for={`${formId}-q`} class="sr-only">
+    {t('Search {catalog}', { catalog: t(SEARCH_TYPE_LABELS[type]).toLowerCase() })}
+  </label>
   <div data-image-drop data-dropping="false" class="bg-surface-raised border-border-strong focus-within:border-brand-700 focus-within:shadow-hard data-[dropping=true]:border-brand-700 data-[dropping=true]:shadow-hard rounded-editorial flex h-14 items-center gap-3.5 border-2 pr-2.5 pl-5 transition-shadow md:h-16">
     <Icon icon={IconSearch} class="text-editorial-ink size-5.5 shrink-0" aria-hidden="true" />
     <ImageSearchChip client:load imageId={img} />
@@ -61,7 +67,7 @@ const placeholder =
     <ImageSearchTrigger hostId={`${formId}-image-panel`} />
     <kbd class="font-label rounded-editorial hidden border border-b-2 border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-11 text-neutral-300 md:inline">/</kbd>
     <button type="submit" class="button-primary h-11 py-0! px-4! md:px-5!">
-      <span class="max-sm:sr-only">Search</span>
+      <span class="max-sm:sr-only">{t('Search')}</span>
       <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" />
     </button>
   </div>

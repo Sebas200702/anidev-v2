@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/anime-landing/anime-studios
  */
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import { LogoArt } from '@producer/components/logo-art'
 import { SectionHeading } from '@components/section-heading'
@@ -12,12 +13,13 @@ import { buildNamedEntityHref } from '@utils/entity-route'
 import type { AnimeStudiosProps as Props } from './types'
 
 const { studios, allHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 {
   studios.length > 0 && (
     <section aria-labelledby="anime-studios" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="anime-studios" title="Studios" kanji="制作" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All studios" />
+      <SectionHeading headingId="anime-studios" title={t('Studios')} kanji="制作" viewAllHref={allHref} viewAllVariant="text" viewAllLabel={t('All studios')} />
       <ul class="grid grid-cols-5 gap-x-2 gap-y-4 lg:grid-cols-10">
         {studios.map((studio) => (
           <li class="flex min-w-0">
@@ -27,7 +29,7 @@ const { studios, allHref } = Astro.props as Props
           </li>
         ))}
       </ul>
-      <SectionViewAll title="Studios" href={allHref} label="All studios" placement="below" variant="text" />
+      <SectionViewAll title={t('Studios')} href={allHref} label={t('All studios')} placement="below" variant="text" />
     </section>
   )
 }

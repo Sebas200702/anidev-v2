@@ -3,6 +3,9 @@
  *
  * @module domains/search/components/quick-search/session/state
  */
+import { qsText } from '@search/components/quick-search/text'
+import { pageLocale } from '@shared/i18n/client'
+import { plural } from '@shared/i18n/messages'
 import {
   finishLoadingBar,
   startLoadingBar,
@@ -74,9 +77,10 @@ export const showView = (
 }
 
 const getFooterLabel = (q: string, total?: number) => {
-  if (!q) return 'Advanced search'
-  if (total) return `See all ${total} results`
-  return 'See all results'
+  const t = qsText()
+  if (!q) return t.advanced
+  if (total) return plural(pageLocale(), t.seeAllCount, total)
+  return t.seeAll
 }
 
 export const updateFooter = (

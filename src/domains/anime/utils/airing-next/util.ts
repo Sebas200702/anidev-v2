@@ -4,6 +4,7 @@
  * @module domains/anime/utils/airing-next/util
  * @remarks Pure and shared by the server (JST) and the browser (viewer zone).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { AiringSlot } from '@anime/types'
 import {
   addDays,
@@ -59,7 +60,7 @@ export const upcomingSlots = (
 export const dayLabel = (at: number, now: number, timeZone: string): string => {
   const { date } = zonedParts(at, timeZone)
   const today = zonedParts(now, timeZone).date
-  if (date === today) return 'Today'
-  if (date === addDays(today, 1)) return 'Tomorrow'
+  if (date === today) return clientText('Today')
+  if (date === addDays(today, 1)) return clientText('Tomorrow')
   return weekdayName(date).slice(0, 3)
 }

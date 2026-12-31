@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/profile-panel/visitor
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toStoredMediaUrl } from '@utils/media-revision'
 import { toastChange } from '@settings/utils/change-toast'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
@@ -26,7 +27,7 @@ export const keepVisitorPicture = (picture: Picture, pick: ImagePick) => {
   }
   toastChange({
     id: `profile:${picture.kind}`,
-    title: SAVED,
+    title: clientText(SAVED),
     // An uploaded file does not outlive the page.
     undo: pick.file || before.file ? undefined : undo,
   })
@@ -45,7 +46,7 @@ export const createVisitorName = (input: HTMLInputElement) => {
     writeSetting(path, input.value.trim() || undefined)
     toastChange({
       id: 'profile',
-      title: SAVED,
+      title: clientText(SAVED),
       undo: () => {
         writeSetting(path, before.stored)
         input.value = shown = before.shown

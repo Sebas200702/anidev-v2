@@ -14,6 +14,7 @@
  * complete. A section whose source is `null`/empty renders nothing, and an
  * Overview with none of them says so.
  */
+import { translator } from '@shared/i18n/translate'
 import { AnimeCast } from '@anime/components/anime-cast'
 import { AnimeEpisodes } from '@anime/components/anime-episodes'
 import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
@@ -36,7 +37,6 @@ import { filterOverviewRelated } from './overview-related'
 import type { AnimeDetailPanelProps } from './types'
 
 type Props = AnimeDetailPanelProps
-
 const {
   tab,
   details,
@@ -77,11 +77,12 @@ const isBare = isOverview && ![
   hasSynopsis, hasOrder, trailer, characters?.length, relatedShown.length,
   staff?.length, media?.length, hasMusic,
 ].some(Boolean)
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="flex min-w-0 flex-col gap-16">
   {isBare && (
-    <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">There is nothing more about this anime yet.</p>
+    <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">{t('There is nothing more about this anime yet.')}</p>
   )}
   {isOverview && hasSynopsis && (
     <AnimeSynopsis synopsis={full.synopsis ?? ''} />

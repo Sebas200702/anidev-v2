@@ -18,6 +18,9 @@
  * <MangaHero details={full} readHref="/manga/2/chapter/7" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
+import { localizeValue } from '@shared/i18n/format'
+import { formatMangaType } from '@manga/utils/manga-page'
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
 import { mediaWidthsUpTo } from '@utils/media-variant'
@@ -25,6 +28,7 @@ import { IconBook2 } from '@components/icon/icons'
 import MangaScoreBox from './manga-score-box.astro'
 import type { MangaFullDetails } from '@manga/types'
 import { Icon } from '@components/icon'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 interface Props {
   details: MangaFullDetails
@@ -35,6 +39,7 @@ interface Props {
 }
 
 const { details, readHref, language } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const meta = [
   details.type,
   details.status,
@@ -79,7 +84,7 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
     />
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-2.5">
-      {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
+      {meta.length > 0 && <p class="kicker">{localizeValue(Astro.locals.locale, meta.map(formatMangaType).join(' · '))}</p>}
       <h1
         data-title-en={details.titleEnglish || undefined}
         data-title-ja={details.titleJapanese || undefined}
@@ -112,7 +117,7 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                <span data-manga-read-label>Start reading</span>
+                <span data-manga-read-label>{t('Start reading')}</span>
               </a>
               <QueueAddButton
                 request={{
@@ -131,6 +136,6 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
         <slot name="actions" />
       </div>
     </div>
-    {score && <MangaScoreBox score={score} volumes={volumes} />}
+    {score && <MangaScoreBox score={localizeNumber(Astro.locals.locale, score)} volumes={volumes && localizeValue(Astro.locals.locale, volumes)} />}
   </div>
 </header>

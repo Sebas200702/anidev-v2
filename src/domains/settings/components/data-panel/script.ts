@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/data-panel/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { SYNC_MODE_KEY } from '@settings/constants'
 import { takeSnapshot } from '@settings/utils/account-sync'
@@ -22,30 +23,36 @@ const exportFile = () => {
     link.download = FILE_NAME
     link.click()
     URL.revokeObjectURL(url)
-    toastChange({ id: 'export', title: 'Preferences exported' })
+    toastChange({ id: 'export', title: clientText('Preferences exported') })
   } catch {
-    toastFailure('export', 'Could not export your preferences')
+    toastFailure('export', clientText('Could not export your preferences'))
   }
 }
 
 const importFile = async (file: File, anchor: HTMLElement) => {
   const groups = await readFile(file)
   if (groups.length === 0) {
-    return toastFailure('import', 'That file does not work')
+    return toastFailure('import', clientText('That file does not work'))
   }
   const answer = await confirmAction({
     anchor,
-    title: 'Import preferences?',
-    body: 'The settings in this file replace the ones you have now.',
-    confirmLabel: 'Import',
+    title: clientText('Import preferences?'),
+    body: clientText(
+      'The settings in this file replace the ones you have now.'
+    ),
+    confirmLabel: clientText('Import'),
     tone: 'default',
   })
   if (!answer) return
   try {
     const undo = writeGroups(groups)
-    toastChange({ id: 'import', title: 'Preferences imported', undo })
+    toastChange({
+      id: 'import',
+      title: clientText('Preferences imported'),
+      undo,
+    })
   } catch {
-    toastFailure('import', 'Could not import your preferences')
+    toastFailure('import', clientText('Could not import your preferences'))
   }
 }
 
@@ -79,8 +86,8 @@ export const initDataPanel = (): (() => void) | undefined => {
       setSync(sync.checked)
       toastChange({
         id: 'setting:sync',
-        title: 'Saved',
-        detail: 'The same on all my devices',
+        title: clientText('Saved'),
+        detail: clientText('The same on all my devices'),
         undo: () => setSync(wasOn),
       })
       return

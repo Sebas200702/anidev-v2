@@ -4,33 +4,37 @@
  * hosting disclaimer.
  *
  * @module shared/components/footer/footer-legal
- * @remarks Part of {@link Footer}. The languages are a static list with the
- * current one marked; there is no switching yet.
+ * @remarks Part of {@link Footer}. Each language links to this same page
+ * under its prefix; `hreflang` keeps the link rewriter off them and the full
+ * load replaces the persisted shell.
  */
 import { Icon } from '@components/icon'
 import { IconLanguage } from '@components/icon/icons'
 import { APP_VERSION } from '@config/version'
-import { FOOTER_LANGUAGES } from './constants'
+import { LOCALES, localeInfo } from '@shared/i18n/locales'
+import { localizeHref } from '@shared/i18n/path'
+import { footerMessages } from './messages'
 
 const year = new Date().getFullYear()
+const t = footerMessages(Astro.locals.locale)
+const current = localeInfo(Astro.locals.locale).tag
+const page = `${Astro.url.pathname}${Astro.url.search}`
 ---
 
 <div class="border-border page-gutter text-on-surface-muted border-t bg-neutral-950 pt-4 pb-6 text-xs leading-normal md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-8 md:gap-y-2 md:pt-5">
-  <p>© {year} AniDev · Made by Santy and Sebas · v{APP_VERSION}</p>
+  <p>© {year} AniDev · {t.madeBy} · v{APP_VERSION}</p>
   <div class="my-4 flex min-h-11 items-center gap-2 tracking-[0.06em] uppercase md:my-0 md:min-h-0">
     <Icon icon={IconLanguage} class="size-3.5" aria-hidden="true" />
-    <span class="sr-only">Language</span>
+    <span class="sr-only">{t.language}</span>
     <ul class="flex gap-0.5">
-      {FOOTER_LANGUAGES.map((lang, index) => (
-        <li class:list={['rounded-editorial flex min-h-11 min-w-11 items-center justify-center px-1.5 md:min-h-0 md:min-w-0 md:py-0.5', index === 0 && 'bg-surface-overlay text-on-surface']}>
-          {lang}
-          {index === 0 && <span class="sr-only">(current)</span>}
+      {LOCALES.map(({ tag, label }) => (
+        <li>
+          <a href={localizeHref(page, tag)} hreflang={tag} lang={tag} title={label} aria-current={tag === current ? 'true' : undefined} data-astro-reload class="rounded-editorial aria-current:bg-surface-overlay aria-current:text-on-surface hover:text-on-surface focus-visible:outline-brand-300 flex min-h-11 min-w-11 items-center justify-center px-1.5 focus-visible:outline-2 md:min-h-0 md:min-w-0 md:py-0.5">
+            {tag.slice(0, 2)}
+          </a>
         </li>
       ))}
     </ul>
   </div>
-  <p class="basis-full font-sans">
-    This website does not retain any files on its server. Rather, it solely
-    provides links to media content hosted by third-party services.
-  </p>
+  <p class="basis-full font-sans">{t.disclaimer}</p>
 </div>

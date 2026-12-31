@@ -9,6 +9,7 @@
  * syntax-colored JSON response rendering and copy-as-curl.
  */
 import { toast } from '@components/toaster'
+import { clientText } from '@shared/i18n/translate/client'
 import {
   COPY_SELECTOR,
   FORM_SELECTOR,
@@ -93,9 +94,9 @@ export const initTryIt = (): (() => void) => {
     const { curl } = readFormState(form)
     try {
       await navigator.clipboard.writeText(curl)
-      toast({ id: 'curl', kind: 'success', title: 'Copied' })
+      toast({ id: 'curl', kind: 'success', title: clientText('Copied') })
     } catch {
-      toast({ id: 'curl', kind: 'error', title: 'Could not copy' })
+      toast({ id: 'curl', kind: 'error', title: clientText('Could not copy') })
     }
   }
 

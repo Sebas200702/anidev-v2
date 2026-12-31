@@ -20,6 +20,7 @@
  * <QueueAddButton request={{ kind: 'anime', malId: 1, title: 'Bebop' }} variant="overlay" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconPlaylistAdd } from '@components/icon/icons'
 import { toQueueAddAttributes, type QueueAddRequest } from './request'
@@ -34,13 +35,14 @@ interface Props {
 }
 
 const { request, variant = 'row', label, class: className } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const named =
   request.kind === 'episode'
-    ? `episode ${request.number}`
+    ? t('episode {number}', { number: request.number })
     : request.kind === 'chapter'
-      ? `chapter ${request.number}`
+      ? t('chapter {number}', { number: request.number })
       : request.title
-const accessibleName = label ?? `Add ${named} to queue`
+const accessibleName = label ?? t('Add {title} to queue', { title: named })
 const iconButton =
   'focus-visible:outline-focus tap-target grid cursor-pointer place-items-center rounded-editorial transition-colors focus-visible:outline-2'
 const looks = {
@@ -64,8 +66,8 @@ const isLabelled = variant === 'hero' || variant === 'menu'
     class={variant === 'hero' ? 'size-5 stroke-2' : 'size-[18px] shrink-0 stroke-2'}
     aria-hidden="true"
   />
-  {variant === 'hero' && 'Add to queue'}
-  {variant === 'menu' && <span class="flex-1">{label ?? 'Queue'}</span>}
+  {variant === 'hero' && t('Add to queue')}
+  {variant === 'menu' && <span class="flex-1">{label ?? t('Queue')}</span>}
 </button>
 
 <script>

@@ -15,6 +15,7 @@
  * capture lost before `pointerup`) reverts to the real position instead of
  * seeking.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import type { ReactNode } from 'react'
 import { getFill, useTimelineSeek } from './useTimelineSeek'
@@ -46,7 +47,7 @@ export function Timeline({
   sections = [1],
   skippable = [],
   activeSection,
-  label = 'Progress',
+  label = clientText('Progress'),
   renderPreview,
   overlay,
   onSeek,
@@ -74,7 +75,10 @@ export function Timeline({
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(position)}
-      aria-valuetext={`${formatClock(position)} of ${formatDuration(duration)}`}
+      aria-valuetext={clientText('{position} of {duration}', {
+        position: formatClock(position),
+        duration: formatDuration(duration),
+      })}
       aria-disabled={!isSeekable}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

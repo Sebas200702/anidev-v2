@@ -7,6 +7,7 @@
  * group and is hidden on touch devices (they keep Mute and the system volume).
  * Without `onVolume` only the Mute button renders.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconVolume, IconVolumeOff } from '@tabler/icons-react'
 
@@ -36,7 +37,7 @@ export function VolumeControl({
     <span data-volume-control className="group/volume flex items-center">
       <button
         type="button"
-        aria-label={isMuted ? 'Unmute' : 'Mute'}
+        aria-label={isMuted ? clientText('Unmute') : clientText('Mute')}
         aria-pressed={isMuted}
         className={buttonClassName}
         onClick={onToggleMute}
@@ -49,7 +50,7 @@ export function VolumeControl({
           min={0}
           max={1}
           step={0.01}
-          aria-label="Volume"
+          aria-label={clientText('Volume')}
           value={isMuted ? 0 : volume}
           onChange={(event) => onVolume(Number(event.target.value))}
           className="focus-visible:outline-focus accent-brand-300 h-1 w-0 cursor-pointer opacity-0 transition-[width,opacity] duration-150 group-focus-within/volume:ml-1 group-focus-within/volume:w-16 group-focus-within/volume:opacity-100 group-hover/volume:ml-1 group-hover/volume:w-16 group-hover/volume:opacity-100 pointer-coarse:hidden focus-visible:outline-2 motion-reduce:transition-none"

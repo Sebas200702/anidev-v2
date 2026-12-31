@@ -1,0 +1,43 @@
+/** Manga reader texts. */
+export const MANGA_2_FR: Record<string, string> = {
+  Image: 'Image',
+  'Enhance image': 'Améliorer l’image',
+  'Sharper pages, on your device': 'Des pages plus nettes, sur votre appareil',
+  'Choose a preset in Preferences':
+    'Choisissez un préréglage dans les Préférences',
+  'Scroll up': 'Défiler vers le haut',
+  'tap top': 'toucher en haut',
+  Controls: 'Commandes',
+  'Scroll down': 'Défiler vers le bas',
+  'tap bottom': 'toucher en bas',
+  'tap left': 'toucher à gauche',
+  'tap right': 'toucher à droite',
+  'Close tap zone help': 'Fermer l’aide des zones tactiles',
+  'Go to page {number}': 'Aller à la page {number}',
+  Pages: 'Pages',
+  'Reset zoom': 'Réinitialiser le zoom',
+  'Chapter pages': 'Pages du chapitre',
+  'Page {page} of {total}': 'Page {page} sur {total}',
+  'Chapter {number} is not available in {language}.':
+    'Le chapitre {number} n’est pas disponible en {language}.',
+  'Image and background': 'Image et arrière-plan',
+  'Zoom fit': 'Ajustement du zoom',
+  'Page animation': 'Animation des pages',
+  "With the system 'reduce motion' setting, 'None' is forced.":
+    'Avec le réglage système « réduire les animations », « Aucun » est imposé.',
+  'Trim margins': 'Couper les marges',
+  'Warmer tone and less blue light.':
+    'Ton plus chaud et moins de lumière bleue.',
+  'Continue where I left off': 'Reprendre là où j’en étais',
+  'Always start over': 'Toujours recommencer au début',
+  Ask: 'Demander',
+  Never: 'Jamais',
+  Button: 'Bouton',
+  'Bottom right': 'En bas à droite',
+  'Bottom left': 'En bas à gauche',
+  'Top right': 'En haut à droite',
+  'Top left': 'En haut à gauche',
+  'Where I drop it': 'Là où je le dépose',
+  Curl: 'Feuilletage',
+  Sepia: 'Sépia',
+}

@@ -7,6 +7,8 @@
  * the enhanced copy is on screen, still rendering, or why the original is.
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 /** Why the original page is shown instead of an enhanced copy. */
 export type StillFallbackReason = 'unsupported' | 'too-large' | 'failed'
 
@@ -55,6 +57,6 @@ export const reduceStillStatus = (
   return {
     pending,
     isActive: false,
-    notice: STILL_NOTICES[event.reason],
+    notice: clientText(STILL_NOTICES[event.reason]),
   }
 }

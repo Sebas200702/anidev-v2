@@ -26,6 +26,7 @@ const m = vi.hoisted(() => {
     callParty: vi.fn(),
     navigate: vi.fn(),
     startParty: vi.fn(),
+    askToSwitch: vi.fn(),
     readPlayerStart: vi.fn(),
     showPlayerStart: vi.fn(),
   }
@@ -34,7 +35,10 @@ vi.mock('astro:transitions/client', () => ({ navigate: m.navigate }))
 vi.mock('@components/modal', () => ({ openModal: vi.fn() }))
 vi.mock('@components/toaster', () => ({ toast: vi.fn() }))
 vi.mock('@party/session/api', () => ({ callParty: m.callParty }))
-vi.mock('@party/session', () => ({ startParty: m.startParty }))
+vi.mock('@party/session', () => ({
+  startParty: m.startParty,
+  askToSwitch: m.askToSwitch,
+}))
 vi.mock('@party/components/room-surfaces', () => ({}))
 vi.mock('@party/components/create-room/player-start', () => ({
   readPlayerStart: m.readPlayerStart,
@@ -46,6 +50,7 @@ import { mount, submit } from './create-room-support'
 
 beforeEach(() => {
   vi.resetAllMocks()
+  m.askToSwitch.mockResolvedValue('none')
   m.callParty.mockResolvedValue({ status: 201, data: { code: 'ABCD1234' } })
 })
 afterEach(() => {
@@ -62,10 +67,11 @@ describe('a start path on the create form', () => {
     initCreateRoom()
     await submit(form)
     await vi.waitFor(() => expect(m.navigate).toHaveBeenCalled())
-    expect(m.startParty).toHaveBeenCalledWith('ABCD1234', {
-      items: [],
-      position: 0,
-    })
+    expect(m.startParty).toHaveBeenCalledWith(
+      'ABCD1234',
+      { items: [], position: 0 },
+      'none'
+    )
     expect(m.callParty).toHaveBeenCalledWith('POST', '/ABCD1234/open', {
       path: '/music/7',
     })

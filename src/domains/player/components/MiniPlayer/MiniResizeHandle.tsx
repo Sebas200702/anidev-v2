@@ -6,6 +6,7 @@
  * Pointer drag resizes the card (the media keeps 16:9); Left / Right arrows
  * resize it by 16 px for keyboard users.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { KeyboardEventHandler, PointerEventHandler } from 'react'
 
 /** Props of {@link MiniResizeHandle}. */
@@ -19,7 +20,7 @@ export function MiniResizeHandle(props: Readonly<MiniResizeHandleProps>) {
   return (
     <button
       type="button"
-      aria-label="Resize"
+      aria-label={clientText('Resize')}
       onPointerDown={props.onPointerDown}
       onKeyDown={props.onKeyDown}
       className="focus-visible:outline-focus absolute right-0.5 bottom-0.5 grid size-4 cursor-nwse-resize touch-none place-items-center text-neutral-500 hover:text-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-2"

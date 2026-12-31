@@ -3,6 +3,7 @@
  *
  * @module domains/auth/components/auth-form/helpers
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { PASSWORD_MIN_LENGTH } from '@auth/constants'
 import type { PasswordStrength } from '@auth/services/password-policy'
 import {
@@ -20,9 +21,7 @@ import type {
   PasswordStatus,
 } from './types'
 
-/** Highest zxcvbn score. */
-const MAX_SCORE = 4
-
+const MAX_SCORE = 4 // Highest zxcvbn score.
 const EMAIL_PART = /^[^\s@]+$/
 
 /** One `@`, no whitespace, and a dot inside the domain (not at its ends). */
@@ -118,10 +117,12 @@ const pad = (value: number) => String(value).padStart(2, '0')
  * Describes a new password for the meter under its field.
  *
  * @param strength - Rating of the server; unset while it is not known
+ * @param tr - Translator of the server render; the browser one by default
  */
 export const describePassword = (
   { length }: string,
-  strength?: PasswordStrength
+  strength?: PasswordStrength,
+  tr: typeof clientText = clientText
 ): PasswordStatus => {
   const missing = PASSWORD_MIN_LENGTH - length
   if (missing > 0) {
@@ -131,19 +132,19 @@ export const describePassword = (
       label: `${pad(length)} / ${PASSWORD_MIN_LENGTH}`,
       note:
         length === 0
-          ? `${PASSWORD_MIN_LENGTH} characters minimum`
-          : `${missing} more to go`,
+          ? tr('{count} characters minimum', { count: PASSWORD_MIN_LENGTH })
+          : tr('{count} more to go', { count: missing }),
     }
   }
   if (!strength) {
-    const note = 'Checking how strong it is'
+    const note = tr('Checking how strong it is')
     return { filled: PASSWORD_MIN_LENGTH, isStrong: false, label: '', note }
   }
-  const { score, isStrong, hint } = strength
+  const { score, isStrong, hint = 'Easy to guess' } = strength
   return {
     filled: Math.round((Math.max(1, score) / MAX_SCORE) * PASSWORD_MIN_LENGTH),
     isStrong,
-    label: STRENGTH_LABELS[score] ?? '',
-    note: isStrong ? 'Hard to guess' : (hint ?? 'Easy to guess'),
+    label: tr(STRENGTH_LABELS[score] ?? ''),
+    note: tr(isStrong ? 'Hard to guess' : hint),
   }
 }

@@ -17,6 +17,8 @@
  *   viewAllHref="/anime/1/cowboy-bebop/characters" />
  * ```
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import {
   getDetailCardGrid,
   getPhoneHideClass,
@@ -56,23 +58,25 @@ const language = cast ? cast.language : languages[0]
 const voiced = language ? [language] : []
 // The default language stays out of the page links.
 const linked = language?.id === languages[0]?.id ? undefined : language?.id
+const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 ---
 
 <SpoilerCover />
 
 <DetailSection
   id="characters"
-  title="Characters & cast"
+  title={t('Characters & cast')}
   viewAllHref={hasMore ? viewAllHref : undefined}
-  viewAllLabel={`View all ${total}`}
-  count={isFull ? `${total} characters` : undefined}
+  viewAllLabel={t('View all {count}', { count: total })}
+  count={isFull ? t('{count} characters', { count: total }) : undefined}
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
   <div data-cast class="@container flex flex-col gap-5">
     {
       cast && languages.length > 1 && (
-        <nav aria-label="Voice language" class="flex flex-wrap gap-2">
+        <nav aria-label={t('Voice language')} class="flex flex-wrap gap-2">
           {languages.map(({ id, label, count }) => (
             <a
               href={buildCastHref(cast.page, id)}
@@ -80,7 +84,7 @@ const linked = language?.id === languages[0]?.id ? undefined : language?.id
               aria-current={id === language?.id ? 'true' : undefined}
               class:list={[CAST_CHIP_CLASS, id === language?.id && 'border-editorial-accent bg-editorial-accent text-on-brand hover:text-on-brand']}
             >
-              {label}
+              {catalogLabel(catalog, label)}
               <span class:list={['ml-1 font-normal', id === language?.id ? 'text-on-brand/80' : 'text-on-surface-subtle']}>{count}</span>
             </a>
           ))}

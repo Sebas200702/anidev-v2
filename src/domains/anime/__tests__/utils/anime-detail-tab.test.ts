@@ -95,6 +95,13 @@ describe('buildAnimeTabPartialHref', () => {
 })
 
 describe('matchAnimeTabHref', () => {
+  it('matches the same tabs under a language prefix', () => {
+    const anime = { malId: 1, slug: 'cowboy-bebop' }
+    expect(matchAnimeTabHref('/es/anime/1/cowboy-bebop/staff', anime)).toBe(
+      'staff'
+    )
+  })
+
   it('recognises the tab URLs of the same anime', () => {
     expect(matchAnimeTabHref('/anime/1/cowboy-bebop', anime)).toBe('overview')
     expect(matchAnimeTabHref('/anime/1/cowboy-bebop/', anime)).toBe('overview')

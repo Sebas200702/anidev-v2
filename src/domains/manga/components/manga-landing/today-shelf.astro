@@ -8,6 +8,7 @@
  * The page is edge cached, so it carries the dates around the render and the
  * browser shows the viewer's.
  */
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
@@ -18,6 +19,7 @@ import { dateName } from './today-chapters'
 import type { TodayShelfProps as Props } from './types'
 
 const { chapters, now } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const today = new Date(now).toISOString().slice(0, 10)
 const picked = chapters.map((c) => c.date).sort().findLast((date) => date <= today)
 const total = chapters.find((c) => c.date === picked)?.dayTotal ?? 0
@@ -26,9 +28,9 @@ const total = chapters.find((c) => c.date === picked)?.dayTotal ?? 0
 {
   chapters.length > 0 && (
     <div data-today-chapters hidden={!picked}>
-      <ShelfRail headingId="today-chapters" title={picked === today ? 'Today’s chapters' : 'Latest chapters'} kanji="今日" viewAllHref={calendarHref({ kind: 'manga' })} viewAllVariant="text" shape="wide" viewAllLabel="Full calendar" count={`${total.toLocaleString('en-US')} manga`}>
+      <ShelfRail headingId="today-chapters" title={picked === today ? t('Today’s chapters') : t('Latest chapters')} kanji="今日" viewAllHref={calendarHref({ kind: 'manga' })} viewAllVariant="text" shape="wide" viewAllLabel={t('Full calendar')} count={`${total.toLocaleString(Astro.locals.locale ?? 'en')} manga`}>
         {chapters.map((work) => {
-          const chapter = work.chapter === null ? '' : `Ch ${work.chapter}`
+          const chapter = work.chapter === null ? '' : t('Ch. {number}', { number: work.chapter })
           return (
             <li class="flex min-w-0 snap-start" data-date={work.date} data-total={work.dayTotal} data-chapter={chapter} hidden={work.date !== picked}>
               <CardTile title={work.title} href={`${buildCatalogHref('manga', work.malId, work.title)}/chapters`} meta={[chapter, picked && dateName(work.date, today)].filter(Boolean).join(' · ')} volume class="max-w-none!">

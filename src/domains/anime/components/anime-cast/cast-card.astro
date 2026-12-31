@@ -11,6 +11,8 @@
  * `languages` (`data-cast-voice`): the section passes only the chosen dub. A missing voice shows "Unknown". The card
  * is marked `data-spoiler="cast"` so the preferences can cover who is who.
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import { formatPersonName } from '@utils/person-name'
 import { buildCharacterHref } from '@people/utils/people-href'
@@ -24,9 +26,11 @@ interface Props {
   languages: CastLanguage[]
 }
 
+const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl } = character
-const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterName = name ? formatPersonName(name) : t('Unknown character')
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
 const voices = buildCastVoices(character, languages)
 const lower = 'absolute inset-0 [clip-path:polygon(0_60%,100%_50%,100%_100%,0_100%)]'
@@ -47,15 +51,15 @@ const lower = 'absolute inset-0 [clip-path:polygon(0_60%,100%_50%,100%_100%,0_10
     <span aria-hidden="true" class="bg-surface absolute inset-0 [clip-path:polygon(0_calc(60%-1.5px),100%_calc(50%-1.5px),100%_calc(50%+1.5px),0_calc(60%+1.5px))]"></span>
     {characterHref && <a href={characterHref} tabindex="-1" aria-hidden="true" class="absolute inset-0" />}
     <Fragment slot="under">
-      {role && <p class="card-meta">{role}</p>}
+      {role && <p class="card-meta">{catalogLabel(catalog, role)}</p>}
       {
         voices.map(({ id, label, actorName, actorHref, others }) => (
           <p data-cast-voice={id} class="card-meta">
-            <span class="sr-only">{label} voice: </span>
+            <span class="sr-only">{t('{label} voice:', { label: catalogLabel(catalog, label) })} </span>
             {actorHref ? (
               <a href={actorHref} class="hover:text-on-surface focus-visible:outline-focus relative z-1 focus-visible:outline-2">{actorName}</a>
             ) : (
-              'Unknown'
+              t('Unknown')
             )}
             {others > 0 && ` +${others}`}
           </p>

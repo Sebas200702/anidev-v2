@@ -6,6 +6,7 @@
  * Anchored by its host (`POPOVER_HOST_CLASS`): right-aligned under the bar,
  * about 22rem wide, same border, radius and surface as the bar; no backdrop. The loading rule on its top edge reuses the shared `loading-bar`.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { RefObject } from 'react'
 import { ImageSearchBody } from './image-search-body'
 import type { PanelSearch } from './types'
@@ -23,7 +24,7 @@ export function ImageSearchPanel({ id, search, dragging, panelRef }: Props) {
     <section
       ref={panelRef}
       id={id}
-      aria-label="Search by image"
+      aria-label={clientText('Search by image')}
       aria-busy={search.loading}
       data-dragging={dragging ? 'true' : 'false'}
       className="bg-surface-raised border-border-strong shadow-hard rounded-editorial relative flex flex-col gap-3 overflow-hidden border-2 p-3"

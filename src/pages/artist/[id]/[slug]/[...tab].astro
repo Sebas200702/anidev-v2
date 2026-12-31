@@ -33,6 +33,8 @@ import ServiceUnavailable from '@components/service-unavailable/service-unavaila
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const page = parseArtistPage(Astro.url.searchParams.get('page'))
 const resolved =
@@ -104,7 +106,7 @@ const shown =
 {
   resolved.kind === 'ok' && sections && shown ? (
     <Base
-      {...buildArtistPageMeta(resolved.artist, resolved.slug, resolved.tab)}
+      {...buildArtistPageMeta(resolved.artist, resolved.slug, resolved.tab, Astro.locals.locale)}
       jsonLd={buildArtistPageJsonLd({
         baseUrl: config.baseUrl,
         artist: resolved.artist,
@@ -125,22 +127,22 @@ const shown =
           <ShareButton
             url={Astro.url.href}
             title={resolved.artist.name}
-            text={`${resolved.artist.name} on AniDev`}
+            text={t('{name} on AniDev', { name: resolved.artist.name })}
           />
         </Fragment>
       </ArtistDetails>
     </Base>
   ) : (
     <Base
-      title="Service unavailable - AniDev"
-      description="AniDev is temporarily unavailable. Please retry shortly."
+      title={t('Service unavailable - AniDev')}
+      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
       imageUrl=""
       url={Astro.url.pathname}
       noIndex
     >
       <ServiceUnavailable
-        title="We could not load this artist right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load this artist right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     </Base>

@@ -9,6 +9,7 @@ import { IconStarFilled } from '@components/icon/icons'
 import { buildCatalogHref } from '@utils/entity-route'
 import { rankFacts } from './facts'
 import type { RankedMangaProps } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { items } = Astro.props as Pick<RankedMangaProps, 'items'>
 const rest = items.slice(1)
@@ -22,12 +23,12 @@ const rest = items.slice(1)
           <b class="font-heading text-brand-300 text-base tabular-nums">{index + 2}</b>
           <span class="min-w-0">
             <b class="font-heading block text-sm leading-snug">{work.title}</b>
-            <small class="font-label text-on-surface-muted text-11 tracking-[0.14em] uppercase">{rankFacts(work)}</small>
+            <small class="font-label text-on-surface-muted text-11 tracking-[0.14em] uppercase">{rankFacts(work, Astro.locals.locale)}</small>
           </span>
           {work.score != null && (
             <span class="font-label text-on-surface-muted flex items-center gap-1 text-xs font-bold">
               <Icon icon={IconStarFilled} aria-hidden="true" class="size-3" />
-              {work.score.toFixed(2)}
+              {localizeNumber(Astro.locals.locale, work.score.toFixed(2))}
             </span>
           )}
         </a>

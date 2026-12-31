@@ -7,6 +7,7 @@
  * The accessible name and the keyboard shortcut come from the action, so the
  * markup and the controller agree on one table. The icon is the slot.
  */
+import { translator } from '@shared/i18n/translate'
 import { VIEWER_LABELS, VIEWER_SHORTCUTS } from './constants'
 import type { ViewerAction } from './types'
 
@@ -18,7 +19,8 @@ interface Props {
 }
 
 const { action, class: className, isAutofocus } = Astro.props as Props
-const label = VIEWER_LABELS[action]
+const t = translator(Astro.locals.locale)
+const label = t(VIEWER_LABELS[action])
 ---
 
 <button

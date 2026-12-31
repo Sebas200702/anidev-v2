@@ -12,6 +12,8 @@ import { RoomAnime } from './RoomAnime'
 import { RoomItem } from './RoomItem'
 import { RoomNeighbours } from './RoomNeighbours'
 import { useRoomBlocks } from './use-room-blocks'
+import { clientText } from '@shared/i18n/translate/client'
+import { pageLocale } from '@shared/i18n/client'
 
 const HEADINGS = {
   episode: { title: 'This episode' },
@@ -19,6 +21,19 @@ const HEADINGS = {
   trailer: { title: 'This trailer' },
   manga: { title: 'This chapter' },
 } as const
+
+/** The mapper words the date in English. */
+const localizeAired = (label: string, aired?: string | null): string => {
+  const date = new Date(aired ?? '')
+  return pageLocale() === 'en' || Number.isNaN(date.getTime())
+    ? label
+    : date.toLocaleDateString(pageLocale(), {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+}
 
 export function RoomNow() {
   const items = usePartySession((state) => state.items)
@@ -30,7 +45,8 @@ export function RoomNow() {
   const { episode, context, entity } = useRoomBlocks(item)
   if (!item) return null
   const heading = HEADINGS[item.kind]
-  const aired = context?.meta.find(({ icon }) => icon === 'calendar')?.label
+  const label = context?.meta.find(({ icon }) => icon === 'calendar')?.label
+  const aired = label && localizeAired(label, episode?.aired)
   return (
     <div className="flex min-w-0 flex-col gap-12">
       <section
@@ -39,7 +55,7 @@ export function RoomNow() {
       >
         <SectionHeadingView
           headingId="party-now"
-          title={heading.title}
+          title={clientText(heading.title)}
           kanji="今回"
           count={
             item.kind === 'episode'

@@ -6,6 +6,7 @@
  * Built from the subtitle panel's field components. The preview line is
  * drawn with the stage's own classes, so it follows the controls live.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   Field,
   Segmented,
@@ -48,7 +49,7 @@ export interface LyricsStylePanelProps {
 /** Controls of the lyrics style. */
 export function LyricsStylePanel({
   style,
-  previewText = 'When the music starts',
+  previewText = clientText('When the music starts'),
   onChange,
   onReset,
   onClose,
@@ -56,34 +57,38 @@ export function LyricsStylePanel({
 }: Readonly<LyricsStylePanelProps>) {
   return (
     <section
-      aria-label="Lyrics style"
+      aria-label={clientText('Lyrics style')}
       data-lyrics-style-panel
       className="bg-surface-raised pointer-events-auto absolute top-14 right-4 z-30 flex max-h-[calc(100%-4.5rem)] w-[22rem] max-w-[calc(100%-2rem)] in-data-[karaoke-stage]:max-h-[calc(100%-10.5rem)] flex-col gap-3.5 overflow-y-auto border-2 border-neutral-700 p-3.5"
     >
       <h4 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
-        Lyrics style
+        {clientText('Lyrics style')}
       </h4>
       <LyricsStylePreview text={previewText} />
-      <Field label="Font">
+      <Field label={clientText('Font')}>
         <SelectBox
-          label="Font"
+          label={clientText('Font')}
           options={LYRICS_FONTS}
           value={style.font}
           text={LYRICS_FONT_LABEL}
           onSelect={(font) => onChange({ font })}
         />
       </Field>
-      <Field label={`Size · ${Math.round(style.size * 100)} %`}>
+      <Field
+        label={clientText('Size · {percent} %', {
+          percent: Math.round(style.size * 100),
+        })}
+      >
         <LyricsRange
-          label="Size"
+          label={clientText('Size')}
           range={LYRICS_SIZE_RANGE}
           value={style.size}
           onSelect={(size) => onChange({ size })}
         />
       </Field>
-      <Field label="Weight">
+      <Field label={clientText('Weight')}>
         <Segmented
-          label="Weight"
+          label={clientText('Weight')}
           options={WEIGHT_KEYS}
           value={`${style.weight}`}
           text={LYRICS_WEIGHT_LABEL}
@@ -93,34 +98,36 @@ export function LyricsStylePanel({
         />
       </Field>
       <LyricsColorField
-        label="Sung line color"
+        label={clientText('Sung line color')}
         value={style.activeColor}
         onSelect={(activeColor) => onChange({ activeColor })}
       />
       <LyricsColorField
-        label="Other lines color"
+        label={clientText('Other lines color')}
         value={style.inactiveColor}
         onSelect={(inactiveColor) => onChange({ inactiveColor })}
       />
       <Field
-        label={`Translation size · ${Math.round(style.translationSize * 100)} %`}
+        label={clientText('Translation size · {percent} %', {
+          percent: Math.round(style.translationSize * 100),
+        })}
       >
         <LyricsRange
-          label="Translation size"
+          label={clientText('Translation size')}
           range={LYRICS_TRANSLATION_RANGE}
           value={style.translationSize}
           onSelect={(translationSize) => onChange({ translationSize })}
         />
       </Field>
       <LyricsColorField
-        label="Translation color"
+        label={clientText('Translation color')}
         value={style.translationColor}
         onSelect={(translationColor) => onChange({ translationColor })}
       />
       {hasBackground ? (
-        <Field label="Background">
+        <Field label={clientText('Background')}>
           <Segmented
-            label="Background"
+            label={clientText('Background')}
             options={LYRICS_BACKGROUNDS}
             value={style.background}
             text={LYRICS_BACKGROUND_LABEL}

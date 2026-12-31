@@ -7,6 +7,7 @@
  * (shared-patterns 15.6). Hidden while no target is available; pressed
  * (brand ink) while a TV plays the media.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import type { CastPhase } from '@player/cast/types'
 import { IconCast } from '@tabler/icons-react'
@@ -20,8 +21,13 @@ export interface CastButtonViewProps {
 }
 
 const labelOf = ({ phase, device }: CastButtonViewProps) => {
-  if (phase === 'connected') return `Casting to ${device ?? 'your TV'}`
-  return phase === 'connecting' ? 'Connecting to your TV' : 'Cast'
+  if (phase === 'connected')
+    return clientText('Casting to {device}', {
+      device: device ?? clientText('your TV'),
+    })
+  return phase === 'connecting'
+    ? clientText('Connecting to your TV')
+    : clientText('Cast')
 }
 
 /** Cast icon button; renders nothing when no device can be reached. */

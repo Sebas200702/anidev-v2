@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-panel-preview
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { createRef } from 'react'
 import { ImageSearchPanel } from './image-search-panel'
 import type { PanelSearch } from './types'
@@ -26,7 +27,10 @@ export function ImageSearchPanelPreview({ state = 'open', error }: Props) {
     loading: false,
     error:
       state === 'error'
-        ? error || 'Network error while searching by image. Please try again.'
+        ? error ||
+          clientText(
+            'Network error while searching by image. Please try again.'
+          )
         : null,
     canSubmit: false,
     fileInputRef: createRef<HTMLInputElement>(),

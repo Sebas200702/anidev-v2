@@ -8,6 +8,7 @@
  * The `menu` variant renders the link as a menu row, like the "Queue" item of
  * `AddToMenu`.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconPlaylistAdd, IconPlus } from '@components/icon/icons'
 import { buildAuthHref } from '@auth/utils/auth-href'
 import { SUBMIT_LABELS } from './constants'
@@ -23,6 +24,7 @@ const signInHref = buildAuthHref(
   '/login',
   `${Astro.url.pathname}${Astro.url.search}`
 )
+const t = translator(Astro.locals.locale)
 ---
 
 {
@@ -30,11 +32,11 @@ const signInHref = buildAuthHref(
     <a
       href={signInHref}
       class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
-      aria-label={`${SUBMIT_LABELS.add} (sign in first)`}
+      aria-label={t(`${SUBMIT_LABELS.add} (sign in first)`)}
       data-sign-in-link
     >
       <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
-      List
+      {t('List')}
     </a>
   ) : (
     <div class="flex flex-col gap-2">
@@ -44,8 +46,8 @@ const signInHref = buildAuthHref(
         data-sign-in-link
       >
         <Icon icon={IconPlus} aria-hidden="true" class="size-4 shrink-0" strokeWidth={2.5} />
-        {SUBMIT_LABELS.add}
-        <span class="sr-only">(sign in first)</span>
+        {t(SUBMIT_LABELS.add)}
+        <span class="sr-only">{t('(sign in first)')}</span>
       </a>
     </div>
   )

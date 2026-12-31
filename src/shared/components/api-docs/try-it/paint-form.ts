@@ -4,6 +4,7 @@
  *
  * @module shared/components/api-docs/try-it/paint-form
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   MISSING_SELECTOR,
   PREVIEW_SELECTOR,
@@ -24,7 +25,9 @@ export const paintForm = (
   const submit = form.querySelector<HTMLButtonElement>(SUBMIT_SELECTOR)
   if (submit) {
     submit.disabled = state.missing.length > 0 || isPending
-    submit.textContent = isPending ? 'Sending...' : 'Send request'
+    submit.textContent = isPending
+      ? clientText('Sending...')
+      : clientText('Send request')
   }
 
   const missing = form.querySelector<HTMLElement>(MISSING_SELECTOR)
@@ -32,7 +35,9 @@ export const paintForm = (
     missing.hidden = state.missing.length === 0
     missing.textContent =
       state.missing.length > 0
-        ? `Fill in ${state.missing.join(', ')} first.`
+        ? clientText('Fill in {names} first.', {
+            names: state.missing.join(', '),
+          })
         : ''
   }
 

@@ -5,6 +5,7 @@
  */
 import { IconPlaylistAdd, IconUsers } from '@tabler/icons-react'
 import type { KeyboardEvent } from 'react'
+import { clientText } from '@shared/i18n/translate/client'
 
 export type PanelTab = 'queue' | 'people' | 'chat'
 
@@ -58,7 +59,7 @@ export function PanelTabs({
   return (
     <div
       role="tablist"
-      aria-label="Room"
+      aria-label={clientText('Room')}
       className="border-border grid shrink-0 max-md:-mx-4 grid-cols-3 border-b"
     >
       {TABS.map(({ id, label, Icon }) => (
@@ -75,11 +76,13 @@ export function PanelTabs({
           className="focus-visible:outline-focus font-label text-on-surface-muted hover:text-on-surface aria-selected:text-editorial-ink aria-selected:border-brand-500 -mb-px flex h-12 cursor-pointer items-center justify-center gap-1.5 border-b-2 border-transparent text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <Icon className="size-4" aria-hidden="true" />
-          {label}
+          {clientText(label)}
           {counts[id] ? (
             <span className="text-11 font-normal">
               {counts[id]}
-              {id === 'chat' ? <span className="sr-only"> unread</span> : null}
+              {id === 'chat' ? (
+                <span className="sr-only"> {clientText('unread')}</span>
+              ) : null}
             </span>
           ) : null}
         </button>

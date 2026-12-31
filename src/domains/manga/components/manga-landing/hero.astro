@@ -5,6 +5,7 @@
  *
  * @module domains/manga/components/manga-landing/hero
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconBook, IconSearch, IconStarFilled } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
@@ -14,12 +15,14 @@ import { toLqipUrl } from '@utils/media-variant'
 import { formatPersonName } from '@utils/person-name'
 import { PULLED_COVER_SIZES, PULLED_COVER_WIDTHS } from './hero-image'
 import type { MangaLandingHeroProps as Props } from './types'
+import { localizeNumber } from '@shared/i18n/format/number'
 
 const { total, featured, author, covers, searchHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const href = featured
   ? buildCatalogHref('manga', featured.malId, featured.title)
   : undefined
-const facts = [author && formatPersonName(author), featured?.year ? `Since ${featured.year}` : null]
+const facts = [author && formatPersonName(author), featured?.year ? t('Since {year}', { year: featured.year }) : null]
   .filter(Boolean)
   .join(' · ')
 const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
@@ -27,33 +30,39 @@ const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
 
 <header class="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-end lg:gap-10 lg:pt-6">
   <div class="flex min-w-0 flex-col gap-4 lg:pb-2">
-    <p class="kicker">{total.toLocaleString('en-US')} manga on the shelves</p>
+    <p class="kicker">
+      {t('{count} manga on the shelves', {
+        count: total.toLocaleString(Astro.locals.locale ?? 'en'),
+      })}
+    </p>
     <h1 class="font-heading text-on-surface text-[clamp(48px,8vw,104px)] leading-[0.95] tracking-[-0.03em] font-bold uppercase">Manga</h1>
     {
       featured && (
         <div class="flex flex-col gap-2.5">
-          <p class="plate-label">Pulled from the shelf</p>
+          <p class="plate-label">{t('Pulled from the shelf')}</p>
           <p class="font-heading text-on-surface text-2xl font-bold">{featured.title}</p>
           {facts && <p class="plate-label">{facts}</p>}
           {featured.score != null && (
             <p class="font-label text-brand-300 flex items-center gap-1.5 text-lg font-bold">
               <Icon icon={IconStarFilled} aria-hidden="true" class="size-4" />
-              {featured.score.toFixed(2)}
+              {localizeNumber(Astro.locals.locale, featured.score.toFixed(2))}
             </p>
           )}
           <div class="flex flex-col gap-3 pt-1 sm:flex-row">
             <a href={`${href}/chapters`} class="button-primary gap-2">
               <Icon icon={IconBook} aria-hidden="true" class="size-4" />
-              Start reading
+              {t('Start reading')}
             </a>
-            <a href={href} class="button-secondary">Details</a>
+            <a href={href} class="button-secondary">{t('Details')}</a>
           </div>
         </div>
       )
     }
     <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
       <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
-      Search {total.toLocaleString('en-US')} manga
+      {t('Search {count} manga', {
+        count: total.toLocaleString(Astro.locals.locale ?? 'en'),
+      })}
     </a>
   </div>
   <div class="border-surface-overlay flex w-full min-w-0 items-end gap-5 overflow-x-auto border-b-8 pt-3 pr-1 pl-3.5 lg:max-w-264 lg:gap-8 lg:justify-self-end lg:overflow-visible lg:border-b-0 lg:p-0">

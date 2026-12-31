@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MangaReader/SettingsDisplayGroups
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   BRIGHTNESS_RANGE,
   NIGHT_RANGE,
@@ -27,12 +28,12 @@ export function SettingsDisplayGroups(
   return (
     <>
       <div className={GROUP}>
-        <span className={LABEL}>Margins</span>
+        <span className={LABEL}>{clientText('Margins')}</span>
         <label className={FIELD}>
           <span>
-            Crop margins{' '}
+            {clientText('Crop margins')}{' '}
             <small className="block text-xs font-normal text-neutral-400">
-              Removes the white border from each page
+              {clientText('Removes the white border from each page')}
             </small>
           </span>
           <input
@@ -52,19 +53,19 @@ export function SettingsDisplayGroups(
         ) : null}
       </div>
       <div className={GROUP}>
-        <span className={LABEL}>Display</span>
+        <span className={LABEL}>{clientText('Display')}</span>
         <div className="flex flex-col gap-1.5">
           <span className={FIELD}>
             <span className="flex items-center gap-2">
               <IconSun aria-hidden="true" className="size-4" />
-              Brightness
+              {clientText('Brightness')}
             </span>
             <span className="font-label text-11 font-normal">
               {visual.brightness}%
             </span>
           </span>
           <SettingsSlider
-            label="Brightness"
+            label={clientText('Brightness')}
             min={BRIGHTNESS_RANGE.min}
             max={BRIGHTNESS_RANGE.max}
             value={visual.brightness}
@@ -75,9 +76,9 @@ export function SettingsDisplayGroups(
           <span className="flex items-center gap-2">
             <IconMoon aria-hidden="true" className="size-4" />
             <span>
-              Night filter{' '}
+              {clientText('Night filter')}{' '}
               <small className="block text-xs font-normal text-neutral-400">
-                Warm tint, less blue light
+                {clientText('Warm tint, less blue light')}
               </small>
             </span>
           </span>
@@ -92,7 +93,7 @@ export function SettingsDisplayGroups(
         </label>
         {visual.nightFilter ? (
           <SettingsSlider
-            label="Night intensity"
+            label={clientText('Night intensity')}
             min={NIGHT_RANGE.min}
             max={NIGHT_RANGE.max}
             value={visual.nightIntensity}

@@ -10,6 +10,7 @@
  * HTML: `picker.ts` fetches `/api/profile-gallery` on first open and renders
  * them into `[data-picker-list]` (see `picker-gallery.ts`).
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertTriangle, IconUpload } from '@components/icon/icons'
 import type { ProfileImageKind } from '@user/utils/profile-image'
@@ -30,6 +31,8 @@ const GRID = isAvatar
   : 'grid grid-cols-2 gap-3.5'
 const HEADING = 'font-heading mb-3.5 text-base leading-snug font-semibold'
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div
@@ -49,14 +52,14 @@ import Picture from '@components/picture/picture.astro'
       data-picker-title
       class="font-heading flex-auto text-22 leading-tight font-bold tracking-tight outline-none lg:text-26"
     >
-      {copy.title}
+      {t(copy.title)}
     </h2>
     {
       canUpload && (
         <label class="font-label rounded-editorial hover:border-on-surface has-focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
           <Icon icon={IconUpload} aria-hidden="true" class="size-4.5" />
           <span>
-            Upload<span class="max-md:hidden">{` ${copy.upload}`}</span>
+            {t('Upload')}<span class="max-md:hidden">{` ${t(copy.upload)}`}</span>
           </span>
           <input type="file" accept={UPLOAD_TYPES.join(',')} data-picker-file class="sr-only" />
         </label>
@@ -76,9 +79,9 @@ import Picture from '@components/picture/picture.astro'
     data-picker-lazy={kind}
   >
     <section hidden data-picker-upload>
-      <h3 class={HEADING}>Your upload</h3>
+      <h3 class={HEADING}>{t('Your upload')}</h3>
       <div class={GRID}>
-        <PickerOption kind={kind} imageKey="upload" name="Your image" from="Uploaded by you" />
+        <PickerOption kind={kind} imageKey="upload" name={t('Your image')} from={t('Uploaded by you')} />
       </div>
     </section>
   </div>
@@ -98,10 +101,10 @@ import Picture from '@components/picture/picture.astro'
     </p>
     <div class="grid w-full grid-cols-2 gap-3 md:w-auto">
       <button type="button" data-picker-cancel class="button-secondary min-h-12 md:min-w-33">
-        Cancel
+        {t('Cancel')}
       </button>
       <button type="button" data-picker-save class="button-primary min-h-12 md:min-w-33">
-        Save
+        {t('Save')}
       </button>
     </div>
   </div>

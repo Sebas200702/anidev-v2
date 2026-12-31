@@ -12,10 +12,12 @@
  * <NewsCta picks={picks} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import NewsPanel from './news-panel.astro'
 import type { NewsCtaProps as Props } from './types'
 
+const t = translator(Astro.locals.locale)
 const { watch, read, play } = await (Astro.props as Props).picks
 ---
 
@@ -23,9 +25,9 @@ const { watch, read, play } = await (Astro.props as Props).picks
   (watch || read || play) && (
     <ClosingCta headingId="news-cta-heading">
       <div class="lg:[&_.cta-title>span]:inline">
-        <CtaHeading id="news-cta-heading" title={['Enough reading.', 'Pick one.']} />
+        <CtaHeading id="news-cta-heading" title={[t('Enough reading.'), t('Pick one.')]} />
       </div>
-      <ul class="flex flex-col gap-3 pt-5 lg:flex-row lg:items-center lg:gap-8 lg:pt-10">
+      <ul class="flex flex-col gap-3 pt-5 lg:flex-row lg:items-center lg:gap-8 lg:pt-7">
         {watch && <NewsPanel kind="watch" pick={watch} />}
         {read && <NewsPanel kind="read" pick={read} spine={read.spine} />}
         {play && <NewsPanel kind="play" pick={play} song={play} />}

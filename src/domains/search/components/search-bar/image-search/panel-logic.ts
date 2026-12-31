@@ -6,6 +6,7 @@
  * No React and no DOM: open/close state, the outside-click test, the paste
  * reader and the search-then-navigate flow, so each is testable on its own.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { ACCEPTED_MIME_TYPES } from './constants'
 import type { SubmitOutcome } from './submit-image-search'
 import {
@@ -94,10 +95,10 @@ export async function searchAndNavigate(
   deps: SearchDeps
 ): Promise<{ ok: true } | { error: string }> {
   const url = input.url.trim()
-  if (!input.file && !url) return { error: EMPTY_INPUT_MESSAGE }
+  if (!input.file && !url) return { error: clientText(EMPTY_INPUT_MESSAGE) }
   const outcome = await deps.submit({ file: input.file, url })
   if ('error' in outcome) return { error: outcome.error }
-  if (!outcome.id) return { error: NO_RESULT_PAGE_MESSAGE }
+  if (!outcome.id) return { error: clientText(NO_RESULT_PAGE_MESSAGE) }
   try {
     await deps.saveThumbnail?.(outcome.id)
   } catch {
@@ -106,7 +107,7 @@ export async function searchAndNavigate(
   try {
     await deps.navigate(deps.href(outcome.id))
   } catch {
-    return { error: NO_RESULT_PAGE_MESSAGE }
+    return { error: clientText(NO_RESULT_PAGE_MESSAGE) }
   }
   return { ok: true }
 }

@@ -7,6 +7,7 @@
  * nothing. This layer gives it the episode gesture: one click toggles
  * playback, a double click toggles fullscreen.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useClickGesture } from '@player/components/EpisodeOverlay/use-click-gesture'
 
 /** Props of {@link TrailerClickLayerView}. */
@@ -25,7 +26,7 @@ export function TrailerClickLayerView({
     <button
       type="button"
       data-trailer-click-layer
-      aria-label="Play or pause"
+      aria-label={clientText('Play or pause')}
       onClick={onClick}
       className="focus-visible:outline-focus pointer-events-auto absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
     />

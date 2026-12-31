@@ -5,6 +5,7 @@
  *
  * @module shared/components/showcase/showcase-mock
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import {
   IconBook,
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const { slug } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const links = [
   ['Anime', IconDeviceTv],
   ['Manga', IconBook],
@@ -40,16 +42,16 @@ const links = [
         {links.map(([label, icon]) => (
           <span class="flex items-center gap-2 whitespace-nowrap">
             <Icon icon={icon} aria-hidden="true" class="size-4 max-md:hidden" />
-            {label}
+            {t(label)}
           </span>
         ))}
       </span>
     </div>
   ) : (
     <div class="flex flex-col items-center gap-2">
-      <span class="button-primary min-h-11">Watch now</span>
-      <span class="button-secondary min-h-11">More info</span>
-      <span class="button-rule min-h-11">View all</span>
+      <span class="button-primary min-h-11">{t('Watch now')}</span>
+      <span class="button-secondary min-h-11">{t('More info')}</span>
+      <span class="button-rule min-h-11">{t('View all')}</span>
     </div>
   )
 }

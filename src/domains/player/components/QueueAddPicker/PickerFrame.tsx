@@ -8,6 +8,7 @@
  * a bottom sheet below it. A press on the backdrop closes it too. The header
  * holds a back arrow while a sub-view is open.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useRef } from 'react'
 
@@ -83,7 +84,7 @@ export function PickerFrame({
         {onBack ? (
           <button
             type="button"
-            aria-label="Back"
+            aria-label={clientText('Back')}
             data-picker-back
             onClick={onBack}
             className={iconButton}
@@ -104,7 +105,7 @@ export function PickerFrame({
         </div>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={clientText('Close')}
           onClick={() => (isStatic ? onClose() : ref.current?.close())}
           className={iconButton}
         >

@@ -38,11 +38,27 @@ beforeEach(() => {
 })
 
 describe('askToLeave', () => {
-  it('lets a guest go without a question', async () => {
+  it('asks a guest, and stays on cancel', async () => {
     open('listener')
+    vi.mocked(confirmAction).mockResolvedValue(null)
+    await expect(askToLeave(leave)).resolves.toBe(false)
+    expect(confirmAction).toHaveBeenCalledWith({
+      anchor: undefined,
+      title: 'Leave the room?',
+      body: 'The party goes on without you.',
+      confirmLabel: 'Leave',
+      cancelLabel: 'Stay',
+      tone: 'default',
+    })
+    expect(leave).not.toHaveBeenCalled()
+  })
+
+  it('lets a guest go once confirmed', async () => {
+    open('listener')
+    vi.mocked(confirmAction).mockResolvedValue('confirm')
     await expect(askToLeave(leave)).resolves.toBe(true)
-    expect(confirmAction).not.toHaveBeenCalled()
     expect(leave).toHaveBeenCalledOnce()
+    expect(m.callParty).not.toHaveBeenCalled()
   })
 
   it('asks the host, naming the heir, and stays on cancel', async () => {

@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/ControlBar/SkipButtons
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { useRoomSession } from '@player/services/room-session'
 import {
@@ -40,7 +41,7 @@ export function SkipButtons({
     <>
       <button
         type="button"
-        aria-label={lockedLabel('Previous', isLocked)}
+        aria-label={lockedLabel(clientText('Previous'), isLocked)}
         disabled={!canPrevious && !isLocked}
         className={look}
         onClick={onPrevious}
@@ -49,7 +50,7 @@ export function SkipButtons({
       </button>
       <button
         type="button"
-        aria-label={lockedLabel('Next', isLocked)}
+        aria-label={lockedLabel(clientText('Next'), isLocked)}
         disabled={!canNext && !isLocked}
         className={look}
         onClick={onNext}

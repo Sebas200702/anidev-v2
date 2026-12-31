@@ -6,6 +6,7 @@
  * Every row is skipped when its value is unknown, so callers can pass all
  * the data they have.
  */
+import { isTranslated, type Locale } from '@shared/i18n/locales'
 import type {
   EntityInfoRow,
   EntityStat,
@@ -16,18 +17,31 @@ import type { CastRole, CharacterProfile } from '@people/types'
 import type { AboutFact } from '@people/utils/about-facts'
 import { buildCharacterHref } from '@people/utils/people-href'
 import type { CharacterSections } from '@people/utils/load-character-sections'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+import { drawnFact } from './drawn-fact'
+import { groupNumber } from '@shared/i18n/format/number'
 
 type Tab = (typeof CHARACTER_PAGE_TABS)[number]
 
-const count = (value: number, unit: string) =>
-  value > 0 ? `${value.toLocaleString('en-US')} ${unit}` : ''
+const count = (value: number, unit: string, locale?: Locale) =>
+  value > 0 ? `${groupNumber(locale, value)} ${unit}` : ''
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
 
 /** Mono line above the title: `Character · Main role`. */
-export const getCharacterKicker = (role: CastRole | undefined): string =>
-  role ? `Character · ${capitalize(role)} role` : 'Character'
+export const getCharacterKicker = (
+  role: CastRole | undefined,
+  locale?: Locale
+): string => {
+  const t = translator(locale)
+  if (!role) return t('Character')
+  const name = catalogLabel(catalogDictionary(locale), role)
+  return t('Character · {role} role', {
+    role: isTranslated(locale) ? name.toLowerCase() : capitalize(role),
+  })
+}
 
 /** Number of voice actors across every dub language of the character. */
 export const countVoiceActors = ({ voiceActors }: CharacterProfile): number =>
@@ -50,7 +64,8 @@ export const getCharacterTabAvailability = (
 /** Tab bar of the page: only the tabs with data, each a real link. */
 export const getCharacterTabs = (
   profile: CharacterProfile,
-  sections: Pick<CharacterSections, 'total' | 'media'>
+  sections: Pick<CharacterSections, 'total' | 'media'>,
+  locale?: Locale
 ): EntityTab[] => {
   const available = getCharacterTabAvailability(profile, sections)
   const counts: Partial<Record<Tab, number>> = {
@@ -60,7 +75,7 @@ export const getCharacterTabs = (
   }
   return CHARACTER_PAGE_TABS.filter((id) => available[id]).map((id) => ({
     id,
-    label: PEOPLE_TAB_LABELS[id],
+    label: translator(locale)(PEOPLE_TAB_LABELS[id]),
     href: buildCharacterHref(profile, id),
     count: counts[id],
   }))
@@ -69,18 +84,19 @@ export const getCharacterTabs = (
 /** Hero figure: favorites with the anime and manga the character is in. */
 export const getCharacterStat = (
   { favorites }: CharacterProfile,
-  counts: CharacterSections['counts']
+  counts: CharacterSections['counts'],
+  locale?: Locale
 ): EntityStat | undefined => {
   if (!favorites) return undefined
   const note = [
-    count(counts?.anime ?? 0, 'anime'),
-    count(counts?.manga ?? 0, 'manga'),
+    count(counts?.anime ?? 0, 'anime', locale),
+    count(counts?.manga ?? 0, 'manga', locale),
   ]
     .filter(Boolean)
     .join(' · ')
   return {
-    label: 'Favorites',
-    value: favorites.toLocaleString('en-US'),
+    label: translator(locale)('Favorites'),
+    value: groupNumber(locale, favorites),
     note: note || undefined,
   }
 }
@@ -95,13 +111,19 @@ export const getCharacterInfoRows = (
   { favorites }: CharacterProfile,
   facts: AboutFact[],
   role: CastRole | undefined,
-  counts: CharacterSections['counts']
+  counts: CharacterSections['counts'],
+  locale?: Locale
 ): EntityInfoRow[] => [
-  { label: 'Role', value: role ? capitalize(role) : '' },
-  ...facts,
+  {
+    label: 'Role',
+    value: role
+      ? capitalize(catalogLabel(catalogDictionary(locale), role))
+      : '',
+  },
+  ...facts.map((fact) => ({ ...fact, value: drawnFact(fact, locale) })),
   {
     label: 'Favorites',
-    value: favorites ? favorites.toLocaleString('en-US') : '',
+    value: favorites ? groupNumber(locale, favorites) : '',
   },
   { label: 'Anime', value: counts?.anime ? String(counts.anime) : '' },
   { label: 'Manga', value: counts?.manga ? String(counts.manga) : '' },

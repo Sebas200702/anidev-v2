@@ -6,6 +6,7 @@
  * @remarks The browser refreshes it from the week on screen and counts down
  * (`calendar-week/client`); without an upcoming slot it stays hidden.
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import {
   NEXT_ART_WIDTHS,
@@ -28,6 +29,7 @@ interface Props {
 }
 
 const { next, now, slots = [] } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const local = next ? zonedParts(next.at, JST_ZONE) : null
 ---
 
@@ -44,7 +46,7 @@ const local = next ? zonedParts(next.at, JST_ZONE) : null
     <Picture imageUrl={nextPosterUrl(next?.posterUrl ?? '')} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} loading="eager" fetchPriority="high" imgAttrs={{ 'data-next-poster': true }} />
   </span>
   <span class="flex min-w-0 flex-col gap-1.5">
-    <span class="plate-label">Next on air</span>
+    <span class="plate-label">{t('Next on air')}</span>
     <b data-next-title class="font-heading text-on-surface line-clamp-3 text-xl leading-tight">{next?.title}</b>
     <span data-next-countdown class="font-heading text-brand-300 text-22 font-bold">{next && countdownLabel(next.at - now)}</span>
     <span data-next-when class="text-on-surface-muted text-13">

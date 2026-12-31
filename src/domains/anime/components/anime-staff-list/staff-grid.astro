@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/anime-staff-list/staff-grid
  */
+import { localizeRole } from '@shared/i18n/catalog'
 import { getDetailCardGrid } from '@anime/utils/anime-detail-tab'
 import { PortraitCard } from '@components/portrait-card'
 import { buildPersonHref } from '@people/utils/people-href'
@@ -26,7 +27,9 @@ const columns = isRow
 
 <ul class:list={['grid gap-x-4 gap-y-6', columns, className]}>
   {staff.map(({ person, positions }) => {
-    const [meta, detail] = getPositionLines(positions)
+    const [meta, detail] = getPositionLines(positions).map((line) =>
+      localizeRole(Astro.locals.locale, line)
+    )
     return (
       <li class="flex min-w-0">
         <PortraitCard name={formatPersonName(person.name)} href={buildPersonHref(person)} imageUrl={person.imageUrl} meta={meta} detail={detail} />

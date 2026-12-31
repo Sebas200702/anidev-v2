@@ -6,6 +6,7 @@
  * 3px flush line that thickens to 5px on hover, with a 12px pointer hit area
  * (shared-patterns §15.1). Without `onSeek` it is a plain, non-interactive line.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 /** Props of {@link MiniProgress}. */
@@ -50,7 +51,7 @@ export function MiniProgress({
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Seek"
+      aria-label={clientText('Seek')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(progress * 100)}

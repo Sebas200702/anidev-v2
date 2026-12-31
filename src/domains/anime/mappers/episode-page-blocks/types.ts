@@ -3,6 +3,8 @@
  *
  * @module domains/anime/mappers/episode-page-blocks/types
  */
+import type { CatalogDictionary } from '@shared/i18n/catalog/label'
+import type { Locale } from '@shared/i18n/locales'
 import type {
   AnimeDetails,
   AnimeEpisodeDetail,
@@ -23,6 +25,10 @@ export interface EpisodePageBlocksInput {
   neighbours?: { previous?: EpisodeNeighbour; next?: EpisodeNeighbour }
   /** Watch URL of an episode number; required with `neighbours`. */
   hrefFor?: (number: number) => string
+  /** Language of the drawn copy; English when missing. */
+  locale?: Locale
+  /** Catalog values in that language; the English ones when missing. */
+  catalog?: CatalogDictionary
 }
 
 /** A neighbour episode as the episode window lists it. */

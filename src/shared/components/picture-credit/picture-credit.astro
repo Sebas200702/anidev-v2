@@ -4,12 +4,14 @@
  *
  * @module shared/components/picture-credit/picture-credit
  */
+import { translator } from '@shared/i18n/translate'
 import type { PictureCredit } from './types'
 
 interface Props {
   credit: PictureCredit
 }
 
+const t = translator(Astro.locals.locale)
 const { credit } = Astro.props as Props
 const link = 'decoration-border-strong focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
 const COMMONS = 'Wikimedia Commons'
@@ -19,12 +21,12 @@ const COMMONS = 'Wikimedia Commons'
   {
     credit.source === 'x' ? (
       <>
-        Profile picture from{' '}
+        {t('Profile picture from')}{' '}
         <a href={credit.href} target="_blank" rel="noopener noreferrer" class={link}>X</a>
       </>
     ) : (
       <>
-        Photo:{' '}
+        {t('Photo:')}{' '}
         {credit.author && <span>{credit.author} · </span>}
         {credit.license && (
           <span>

@@ -21,6 +21,7 @@ import type { PersonVoice } from '@people/types'
 import { buildCharacterHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { getRolePrefix } from './helpers'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 
 interface Props {
   voice: PersonVoice
@@ -30,7 +31,7 @@ interface Props {
 const { voice, showLanguage = false } = Astro.props as Props
 const { character, language } = voice
 const [firstAnime] = voice.anime
-const role = getRolePrefix(voice, false)
+const role = getRolePrefix(voice, false, Astro.locals.locale)
 ---
 
 <li class="min-w-0">
@@ -53,7 +54,7 @@ const role = getRolePrefix(voice, false)
           </p>
         )
       }
-      {showLanguage && language && <p class="card-meta">{language}</p>}
+      {showLanguage && language && <p class="card-meta">{catalogLabel(catalogDictionary(Astro.locals.locale), language)}</p>}
     </Fragment>
   </CardTile>
 </li>

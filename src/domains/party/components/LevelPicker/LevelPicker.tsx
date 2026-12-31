@@ -10,6 +10,7 @@ import { PERMISSION_LEVELS } from '@party/constants'
 import type { PartyPermissionLevel } from '@party/types'
 import { LEVEL_COPY } from '@party/utils/permission-copy'
 import { LEVEL_ICONS } from './icons'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface LevelPickerProps {
   /** Name of the radios; unique on the page. */
@@ -45,14 +46,14 @@ export function LevelPicker({
         return (
           <label
             key={level}
-            title={LEVEL_COPY[level]}
+            title={clientText(LEVEL_COPY[level])}
             className={`has-focus-visible:outline-focus text-on-surface-subtle hover:text-on-surface grid h-8.5 w-9 cursor-pointer place-items-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 pointer-coarse:h-11 pointer-coarse:w-11 ${CHECKED[level]}`}
           >
             <input
               type="radio"
               name={name}
               value={level}
-              aria-label={LEVEL_COPY[level]}
+              aria-label={clientText(LEVEL_COPY[level])}
               className="sr-only"
               {...(onChange
                 ? {

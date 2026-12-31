@@ -4,10 +4,12 @@
  *
  * @module domains/people/components/tmdb-credit
  */
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 ---
 
 <p class="plate-label">
-  Some details from{' '}
+  {t('Some details from')}{' '}
   <a
     href="https://www.themoviedb.org/"
     target="_blank"

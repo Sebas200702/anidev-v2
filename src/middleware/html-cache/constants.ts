@@ -31,6 +31,8 @@ export const STATIC_PAGE_PATHS = [
   '/privacy',
   '/terms',
   '/manga',
+  '/showcase',
+  '/design-system',
 ] as const
 
 /** The home page path, matched exactly. */
@@ -52,7 +54,7 @@ export const HOME_HTML_CACHE_PROFILE: PublicCacheProfile = {
 }
 
 /**
- * Catalog and static HTML pages share a 1-hour edge window with 24-hour SWR.
+ * Catalog listings and static pages share a 1-hour edge window with 24-hour SWR.
  * A 60-second browser `max-age` lets `<ClientRouter />` hover prefetch and
  * revisits hit browser cache while user state hydrates client-side.
  */
@@ -60,6 +62,19 @@ export const CATALOG_HTML_CACHE_PROFILE: PublicCacheProfile = {
   browser: 60,
   edge: 3600,
   swr: 86400,
+}
+
+/**
+ * The party lobby, matched exactly: rooms (`/party/:code`) are never cached,
+ * nor is the lobby with `?code=`, which needs the session and redirects.
+ */
+export const PARTY_LOBBY_PATH = '/party'
+
+/** The lobby lists the open rooms, so it is kept for a minute. */
+export const PARTY_LOBBY_CACHE_PROFILE: PublicCacheProfile = {
+  browser: 30,
+  edge: 60,
+  swr: 60,
 }
 
 /** The anime landing, matched exactly. */

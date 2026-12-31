@@ -3,6 +3,7 @@
  *
  * @module domains/player/commands/restore-queue
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import {
   restoreEntries,
@@ -26,7 +27,7 @@ export const canRestore = (items: readonly MediaItem[]): boolean => {
     current !== undefined &&
     items.some((item) => item.kind !== current.kind)
   if (!isInRoom() && !isMixing) return true
-  toast({ kind: 'error', title: 'Could not restore the queue' })
+  toast({ kind: 'error', title: clientText('Could not restore the queue') })
   return false
 }
 

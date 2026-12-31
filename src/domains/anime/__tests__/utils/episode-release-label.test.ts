@@ -64,10 +64,16 @@ describe('releaseCacheControl', () => {
 
   it('limits the edge to the seconds left, without stale serving', () => {
     expect(releaseCacheControl([null, at(9000), at(1200)], now)).toBe(
-      'public, max-age=300, s-maxage=1200'
+      'public, max-age=60, s-maxage=1200'
     )
     expect(releaseCacheControl([at(50_000)], now)).toBe(
-      'public, max-age=300, s-maxage=3600'
+      'public, max-age=60, s-maxage=3600'
+    )
+  })
+
+  it('drops stale serving for a release a day-long copy would outlive', () => {
+    expect(releaseCacheControl([at(100_000)], now)).toBe(
+      'public, max-age=60, s-maxage=3600'
     )
   })
 
@@ -79,7 +85,7 @@ describe('releaseCacheControl', () => {
 
   it.each([
     ['nothing pending', [null, at(-60)]],
-    ['beyond the cache window', [at(100_000)]],
+    ['beyond the cache window', [at(200_000)]],
     ['an unconfirmed day', [at(600, { isDayKnown: false })]],
   ])('leaves the default with %s', (_name, releases) => {
     expect(releaseCacheControl(releases, now)).toBeUndefined()

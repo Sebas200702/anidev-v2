@@ -44,6 +44,9 @@ import {
 } from '@producer/utils/studio-page'
 import { buildEntityHref } from '@utils/entity-route'
 import type { StudioPageProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
+const t = translator(Astro.locals.locale)
 
 const { page, tab, tabs, animePage } = Astro.props as Props
 const target = {
@@ -62,26 +65,26 @@ const gallery = getMediaSectionProps(
 
 <EntityPage
   title={page.name}
-  kicker={buildStudioKicker(page)}
-  subtitle={buildStudioSubtitle(page)}
-  stat={buildStudioStat(page)}
+  kicker={buildStudioKicker(page, Astro.locals.locale)}
+  subtitle={buildStudioSubtitle(page, Astro.locals.locale)}
+  stat={buildStudioStat(page, Astro.locals.locale)}
   tabs={tabs}
   activeTab={tab}
-  label="Studio"
-  {...buildStudioHeroImage(page)}
+  label={t('Studio')}
+  {...buildStudioHeroImage(page, Astro.locals.locale)}
 >
   <slot name="actions" slot="actions" />
-  <InfoCard slot="aside" label="Studio information" groups={buildStudioInfoGroups(page)} />
+  <InfoCard slot="aside" label={t('Studio information')} groups={buildStudioInfoGroups(page, Astro.locals.locale)} />
   {tab === 'overview' && page.about && <ProducerAbout about={page.about} />}
   {
     tab === 'overview' && page.popular.length > 0 && (
       <EntitySection
         id="popular"
-        title="Most popular"
+        title={t('Most popular')}
         kanji="人気作品"
         defaultView="grid"
         viewAllHref={page.summary.anime > page.popular.length ? animePath : undefined}
-        viewAllLabel={`View all ${page.summary.anime.toLocaleString('en-US')}`}
+        viewAllLabel={t('View all {count}', { count: groupNumber(Astro.locals.locale, page.summary.anime) })}
       >
         <div data-view="grid" class="@container">
           <ul class={ENTITY_CARD_GRID_WIDE}>
@@ -100,8 +103,8 @@ const gallery = getMediaSectionProps(
   }
   {
     tab === 'overview' && yearBars.length > 1 && (
-      <EntitySection id="per-year" title="Anime per year" kanji="制作数">
-        <ColumnChart bars={yearBars} unit="anime" />
+      <EntitySection id="per-year" title={t('Anime per year')} kanji="制作数">
+        <ColumnChart bars={yearBars} unit={t('anime')} />
       </EntitySection>
     )
   }
@@ -113,7 +116,7 @@ const gallery = getMediaSectionProps(
   {
     tab === 'anime' && animePage && (
       <ProducerWorks
-        title="Anime"
+        title={t('Anime')}
         kind="anime"
         anime={animePage.list}
         page={animePage.page}

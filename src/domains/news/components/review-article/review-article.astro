@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/review-article
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertTriangle } from '@components/icon/icons'
 import { ArticleBody, SuggestedNote } from '@news/components/article-body'
@@ -29,6 +30,7 @@ interface Props {
   history?: HistoryEntry[]
 }
 
+const t = translator(Astro.locals.locale)
 const { selected, next, history = [] } = Astro.props as Props
 const { article, status, subject, opening, inline } = selected
 const { byField } = selected.alerts
@@ -56,13 +58,13 @@ const portrait = subject?.type === 'staff' ? { url: subject.coverUrl, name: subj
     {marked && (
       <button type="button" data-jump class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden">
         <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-warning size-4 flex-none" />
-        <span class="truncate"><strong class="text-warning">{marked.lines[0].label}:</strong> {marked.sentence}</span>
+        <span class="truncate"><strong class="text-warning">{t(marked.lines[0].label)}:</strong> {marked.sentence}</span>
       </button>
     )}
     <ArticleHero article={article} art={art} portrait={portrait} subjectName={subjectName} review={{ doubts: marks, isDraft: status !== 'published' }}>
       <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-        <button type="button" popovertarget="review-art" class={ART_BUTTON}>{art ? 'Change image' : 'Choose image'}</button>
-        <p data-opening-note hidden class="bg-surface-raised rounded-editorial px-2 py-1 text-xs">Save to see the image.</p>
+        <button type="button" popovertarget="review-art" class={ART_BUTTON}>{art ? t('Change image') : t('Choose image')}</button>
+        <p data-opening-note hidden class="bg-surface-raised rounded-editorial px-2 py-1 text-xs">{t('Save to see the image.')}</p>
         {art && selected.isSuggested && <div class="bg-surface-raised rounded-editorial px-2 py-1"><SuggestedNote /></div>}
       </div>
     </ArticleHero>
@@ -76,14 +78,14 @@ const portrait = subject?.type === 'staff' ? { url: subject.coverUrl, name: subj
           <div data-entry-slot>
             {subject
               ? <ArticleCard subject={subject} />
-              : <p class="border-border-strong rounded-editorial text-on-surface-muted border border-dashed p-4 text-sm">No catalog card. Readers get one once an entry is linked.</p>}
+              : <p class="border-border-strong rounded-editorial text-on-surface-muted border border-dashed p-4 text-sm">{t('No catalog card. Readers get one once an entry is linked.')}</p>}
           </div>
-          <button type="button" popovertarget="review-entry" class="button-secondary min-h-11 self-start">{subject ? 'Change entry' : 'Choose entry'}</button>
+          <button type="button" popovertarget="review-entry" class="button-secondary min-h-11 self-start">{subject ? t('Change entry') : t('Choose entry')}</button>
         </div>
         <div class="flex max-w-[40rem] flex-col gap-10">
           {bodyNotes(article.body).map((note) => (
             <aside class="border-border-strong rounded-editorial flex flex-col gap-2 border p-4">
-              <p class="kicker">Editor's note</p>
+              <p class="kicker">{t("Editor's note")}</p>
               <p class="text-on-surface text-sm">{note}</p>
             </aside>
           ))}

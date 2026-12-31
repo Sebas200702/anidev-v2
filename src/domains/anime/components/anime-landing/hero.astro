@@ -8,17 +8,24 @@
  * tab order and the accessibility tree.
  */
 import '@styles/landing.css'
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
 import { HERO_BANNER_SIZES, HERO_BANNER_WIDTHS } from './hero-image'
 import HeroLineup from './hero-lineup.astro'
 import { heroPick } from './hero-pick'
+import { heroTitleSize } from './hero-title'
 import type { AnimeLandingHeroProps as Props } from './types'
+import { groupNumber } from '@shared/i18n/format/number'
 
 const props = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { season, year, week, totalWeeks, seasonCount, feature, leaders } = props
 const pick = heroPick(feature, leaders)
+const name = localizeValue(Astro.locals.locale, season)
+const title = heroTitleSize(name)
 const fan = pick.others.slice(0, 4).map(({ anime }) => anime)
 /** Where each poster of the fan sits, on a phone and then at board width. */
 const FAN = [
@@ -37,8 +44,8 @@ const FAN = [
       <span aria-hidden="true" class="season-stripe bg-brand-800 absolute inset-0"></span>
     </div>
     <div class="page-gutter absolute inset-x-0 top-14 z-1 flex flex-col items-start gap-3 min-[43.75rem]:top-[calc(100*var(--u))] min-[43.75rem]:gap-[calc(24*var(--u))]">
-      <p class="bg-surface text-on-surface font-label rounded-editorial px-3 py-2 text-11 font-bold tracking-[0.2em] uppercase md:text-13">Week {week} of {totalWeeks} · {seasonCount.toLocaleString('en-US')} anime</p>
-      <h1 class="font-heading text-on-surface text-56 leading-[0.86] font-bold tracking-[-0.04em] uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:text-[calc(190*var(--u))] min-[43.75rem]:[text-shadow:0.053em_0.053em_0_var(--color-surface)]">{season}<span class="max-[43.74rem]:hidden"><br /></span> {year}</h1>
+      <p class="bg-surface text-on-surface font-label rounded-editorial px-3 py-2 text-11 font-bold tracking-[0.2em] uppercase md:text-13">{t('Week {week} of {total} · {count} anime', { week, total: totalWeeks, count: groupNumber(Astro.locals.locale, seasonCount) })}</p>
+      <h1 style={`--title:${title.board};--line:${title.line}`} class="font-heading text-on-surface text-[length:min(56px,calc((100cqw-40px)*1.7/var(--line)))] leading-[0.86] font-bold tracking-[-0.04em] uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:max-w-[calc(600*var(--u))] min-[43.75rem]:text-[calc(var(--title)*var(--u))] min-[43.75rem]:[text-shadow:0.053em_0.053em_0_var(--color-surface)]">{name}<span class="max-[43.74rem]:hidden"><br /></span> {year}</h1>
     </div>
     <div aria-hidden="true">
       {fan.map((anime, index) => (

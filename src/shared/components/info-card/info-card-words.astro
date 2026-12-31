@@ -5,6 +5,8 @@
  * @module shared/components/info-card/info-card-words
  */
 import { getInfoRowIcon } from '@components/entity-page/helpers'
+import { format } from '@shared/i18n/messages'
+import { infoText } from './text'
 import type { InfoWord } from './types'
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 
 const { label, words, shown = words.length } = Astro.props as Props
 const LabelIcon = label ? getInfoRowIcon(label) : undefined
+const text = infoText(Astro.locals.locale)
 const parts = [words.slice(0, shown), words.slice(shown)]
 ---
 
@@ -23,7 +26,7 @@ const parts = [words.slice(0, shown), words.slice(shown)]
     label && LabelIcon && (
       <h4 class="info-label">
         <LabelIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
-        {label}
+        {text.label(label)}
       </h4>
     )
   }
@@ -40,10 +43,10 @@ const parts = [words.slice(0, shown), words.slice(shown)]
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
                 >
-                  {name}
+                  {text.word(label, name)}
                 </a>
               ) : (
-                name
+                text.word(label, name)
               )}
             </li>
           ))}
@@ -53,7 +56,7 @@ const parts = [words.slice(0, shown), words.slice(shown)]
         list
       ) : (
         <details class="info-more">
-          <summary>Show all {words.length}</summary>
+          <summary>{format(text.t['Show all {count}'], { count: words.length })}</summary>
           {list}
         </details>
       )

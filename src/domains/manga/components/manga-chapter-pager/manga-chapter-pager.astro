@@ -13,6 +13,7 @@
  * <MangaChapterPager page={2} pageCount={5} hrefs={hrefs} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { IconChevronLeft, IconChevronRight } from '@components/icon/icons'
 import { Icon } from '@components/icon'
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
 }
 
 const { page, pageCount, hrefs } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const previous = page > 1 ? hrefs[page - 2] : undefined
 const next = page < pageCount ? hrefs[page] : undefined
 const linkClass = 'button-secondary px-3 py-2'
@@ -33,23 +35,23 @@ const idleClass =
 {
   pageCount > 1 && (
     <nav
-      aria-label="Chapter pages"
+      aria-label={t('Chapter pages')}
       class="mt-4 flex items-center justify-between gap-3"
     >
       {previous ? (
         <a href={previous} rel="prev" class={linkClass}>
           <Icon icon={IconChevronLeft} class="size-4" aria-hidden="true" />
-          Newer
+          {t('Newer')}
         </a>
       ) : (
         <span class={idleClass} />
       )}
       <p class="plate-label" aria-live="polite">
-        Page {page} of {pageCount}
+        {t('Page {page} of {total}', { page, total: pageCount })}
       </p>
       {next ? (
         <a href={next} rel="next" class={linkClass}>
-          Older
+          {t('Older')}
           <Icon icon={IconChevronRight} class="size-4" aria-hidden="true" />
         </a>
       ) : (

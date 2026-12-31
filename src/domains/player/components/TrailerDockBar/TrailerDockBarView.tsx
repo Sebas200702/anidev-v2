@@ -8,6 +8,7 @@
  * line (`Trailer — Series` and `YouTube · 720p / Sub ES / 1×`) below.
  * Subtitles, speed and quality live in the settings aside.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   ControlBar,
   HeroButton,
@@ -93,8 +94,8 @@ export function TrailerDockBarView(props: Readonly<TrailerDockBarViewProps>) {
           href={props.youtubeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Open in YouTube"
-          title="Open in YouTube"
+          aria-label={clientText('Open in YouTube')}
+          title={clientText('Open in YouTube')}
           className={QUIET_CLASS}
         >
           <IconBrandYoutube
@@ -105,7 +106,9 @@ export function TrailerDockBarView(props: Readonly<TrailerDockBarViewProps>) {
         </a>
       }
       meta={{ item, summary: props.summary }}
-      notice={props.status === 'loading' ? 'Loading…' : props.detail}
+      notice={
+        props.status === 'loading' ? clientText('Loading…') : props.detail
+      }
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

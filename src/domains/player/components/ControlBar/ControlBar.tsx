@@ -11,6 +11,7 @@
  * `12:48 / 24:00`, the icons, the gear and fullscreen, and the timeline
  * becomes a strip above it. A passing notice is a chip on the frame.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { RoomStrip } from '@player/components/RoomStrip'
 import { WatchTogether } from '@player/components/WatchTogether'
@@ -90,7 +91,12 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
             className={`sm:@max-2xl:hidden ${props.beforeGear ? 'max-sm:hidden' : ''}`}
           >
             <WatchTogether
-              title={props.togetherTitle ?? `Bring people to ${props.position}`}
+              title={
+                props.togetherTitle ??
+                clientText('Bring people to {title}', {
+                  title: props.position,
+                })
+              }
             />
           </span>
           <GearButton
@@ -101,7 +107,7 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
           {props.onFullscreen ? (
             <button
               type="button"
-              aria-label={props.fullscreenLabel ?? 'Fullscreen'}
+              aria-label={props.fullscreenLabel ?? clientText('Fullscreen')}
               className={QUIET_CLASS}
               onClick={props.onFullscreen}
             >

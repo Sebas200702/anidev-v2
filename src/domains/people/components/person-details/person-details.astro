@@ -41,6 +41,9 @@ import {
 } from './helpers'
 import { PERSON_TAB_ICONS } from './tab-icons'
 import type { PersonDetailsProps as Props } from './types'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { tab, profile, sections, descriptionLinks, isTmdbSourced } =
   Astro.props as Props
@@ -48,9 +51,9 @@ const { stats } = sections
 const name = formatPersonName(profile.name)
 const { prose } = getPersonAbout(profile)
 const hasLead = tab === 'overview' && prose !== ''
-const subtitle = getPersonSubtitle(profile, stats)
+const subtitle = getPersonSubtitle(profile, stats, Astro.locals.locale)
 const languages = (stats?.languages ?? []).map(({ language }) => ({
-  name: language,
+  name: catalogLabel(catalogDictionary(Astro.locals.locale), language),
   href: buildSearchPath({
     type: 'staff',
     genre: [],
@@ -64,7 +67,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
 
 <EntityPage
   title={name}
-  kicker={getPersonKicker(profile, stats)}
+  kicker={getPersonKicker(profile, stats, Astro.locals.locale)}
   subtitle={subtitle?.text}
   subtitleLang={subtitle?.lang}
   imageUrl={profile.imageUrl}
@@ -72,23 +75,23 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   initials={name}
   imageShape="portrait"
   backdropUrl={sections.backdropUrl}
-  stat={getPersonStat(profile, stats)}
-  tabs={getPersonTabs(profile, sections).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
+  stat={getPersonStat(profile, stats, Astro.locals.locale)}
+  tabs={getPersonTabs(profile, sections, Astro.locals.locale).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
   activeTab={tab}
-  label="Person"
+  label={t('Person')}
   hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
   {profile.pictureCredit && <PictureCredit slot="picture-credit" credit={profile.pictureCredit} />}
   <InfoCard
     slot="aside"
-    label="Person information"
-    groups={buildPersonInfoGroups(profile, stats, languages)}
+    label={t('Person information')}
+    groups={buildPersonInfoGroups(profile, stats, languages, Astro.locals.locale)}
   >
     {isTmdbSourced && <TmdbCredit />}
   </InfoCard>
   {hasLead && (
-    <EntitySection slot="lead" id="about" title="About" kanji="紹介">
+    <EntitySection slot="lead" id="about" title={t('About')} kanji="紹介">
       <AboutText id="about" text={prose} links={descriptionLinks} />
     </EntitySection>
   )}

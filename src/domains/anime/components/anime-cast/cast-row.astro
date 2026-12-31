@@ -8,6 +8,8 @@
  * language, with the voice actor's photo at the right. Same `data-cast-voice`
  * blocks as the card.
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import { CardRow } from '@components/card-row'
 import { buildCharacterHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
@@ -21,9 +23,11 @@ interface Props {
   languages: CastLanguage[]
 }
 
+const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl } = character
-const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterName = name ? formatPersonName(name) : t('Unknown character')
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
 const voices = buildCastVoices(character, languages)
 ---
@@ -35,12 +39,12 @@ const voices = buildCastVoices(character, languages)
       {
         voices.map(({ id, label, actorName, actorHref }) => (
           <span data-cast-voice={id} class="card-meta max-w-full">
-            {role && `${role} · `}
-            <span class="sr-only">{label} voice: </span>
+            {role && `${catalogLabel(catalog, role)} · `}
+            <span class="sr-only">{t('{label} voice:', { label: catalogLabel(catalog, label) })} </span>
             {actorHref ? (
               <a href={actorHref} class="hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2">{actorName}</a>
             ) : (
-              'Unknown'
+              t('Unknown')
             )}
           </span>
         ))

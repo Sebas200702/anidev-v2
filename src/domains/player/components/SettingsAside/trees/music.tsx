@@ -1,12 +1,9 @@
 /**
  * Music settings tree — what the gear offers on a song.
- *
  * @module domains/player/components/SettingsAside/trees/music
- * @remarks This song: view as (audio / video), version and video quality
- * when there is more than one; Listening: sound (crossfade, levelling),
- * sleep timer; in audio mode, the lyrics level (languages,
- * word sync, offset). The lyrics toggle and the queue stay on the bar.
+ * @remarks This song: view, version, quality. Listening: sound, sleep timer. Audio mode: lyrics level.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { ShortcutsSection } from '@player/components/PrefsPanel/OtherSections'
 import {
   IconBadgeHd,
@@ -39,14 +36,19 @@ export type { MusicSettingsInput } from './music-types'
 const songRows = (input: MusicSettingsInput): SettingsRowSpec[] => {
   const mode = input.pendingMode ?? input.mode
   const rows = [
-    row('mode', IconMovie, 'View as', mode === 'video' ? 'Video' : 'Audio'),
+    row(
+      'mode',
+      IconMovie,
+      clientText('View as'),
+      mode === 'video' ? clientText('Video') : clientText('Audio')
+    ),
   ]
   if (input.versions.length > 1)
     rows.push(
       row(
         'version',
         IconVersions,
-        'Version',
+        clientText('Version'),
         input.version === undefined ? '—' : `v${input.version}`
       )
     )
@@ -57,10 +59,10 @@ const songRows = (input: MusicSettingsInput): SettingsRowSpec[] => {
       row(
         'lyrics',
         IconLanguage,
-        'Lyrics',
-        on.map(({ label }) => label).join(' · ') || 'Original'
+        clientText('Lyrics'),
+        on.map(({ label }) => label).join(' · ') || clientText('Original')
       ),
-      row('lyrics-style', IconTypography, 'Lyrics style', '')
+      row('lyrics-style', IconTypography, clientText('Lyrics style'), '')
     )
   }
   if (mode === 'video' && input.resolutions.length > 1)
@@ -68,7 +70,7 @@ const songRows = (input: MusicSettingsInput): SettingsRowSpec[] => {
       row(
         'quality',
         IconBadgeHd,
-        'Video quality',
+        clientText('Video quality'),
         input.resolution ?? input.resolutions[0] ?? ''
       )
     )
@@ -80,41 +82,51 @@ export const buildMusicSettingsTree = (
 ): SettingsTree => {
   const fade =
     input.crossfadeSeconds > 0
-      ? `${input.crossfadeSeconds} s crossfade`
-      : 'No crossfade'
-  const sound = input.isNormalized ? `${fade} · levelled` : fade
+      ? clientText('{seconds} s crossfade', {
+          seconds: input.crossfadeSeconds,
+        })
+      : clientText('No crossfade')
+  const sound = input.isNormalized
+    ? clientText('{fade} · levelled', { fade })
+    : fade
   return {
-    crumb: 'Song',
+    crumb: clientText('Song'),
     groups: [
-      { title: 'This song', rows: songRows(input) },
+      { title: clientText('This song'), rows: songRows(input) },
       {
-        title: 'Listening',
+        title: clientText('Listening'),
         rows: [
-          row('sound', IconVolume, 'Sound', sound),
-          row('sleep', IconMoon, 'Sleep timer', input.sleepLabel, {
+          row('sound', IconVolume, clientText('Sound'), sound),
+          row('sleep', IconMoon, clientText('Sleep timer'), input.sleepLabel, {
             isActive: input.sleep !== undefined,
           }),
         ],
       },
     ],
     views: {
-      mode: { title: 'View as', render: () => <ModeView input={input} /> },
+      mode: {
+        title: clientText('View as'),
+        render: () => <ModeView input={input} />,
+      },
       version: {
-        title: 'Version',
+        title: clientText('Version'),
         render: () => <VersionView input={input} />,
       },
       quality: {
-        title: 'Video quality',
+        title: clientText('Video quality'),
         render: () => <VideoQualityView input={input} />,
       },
-      sound: { title: 'Sound', render: () => <SoundView input={input} /> },
+      sound: {
+        title: clientText('Sound'),
+        render: () => <SoundView input={input} />,
+      },
       lyrics: {
-        title: 'Lyrics',
+        title: clientText('Lyrics'),
         render: () =>
           input.lyrics ? <LyricsView lyrics={input.lyrics} /> : null,
       },
       'lyrics-style': {
-        title: 'Lyrics style',
+        title: clientText('Lyrics style'),
         render: () =>
           input.lyrics ? (
             <LyricsStylePanel
@@ -126,11 +138,11 @@ export const buildMusicSettingsTree = (
           ) : null,
       },
       sleep: {
-        title: 'Sleep timer',
+        title: clientText('Sleep timer'),
         render: () => <SleepView input={input} />,
       },
       shortcuts: {
-        title: 'Keyboard shortcuts',
+        title: clientText('Keyboard shortcuts'),
         render: () => <ShortcutsSection />,
       },
     },

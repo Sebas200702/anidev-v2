@@ -20,7 +20,9 @@
   import { installChunkReloadGuard } from '@utils/chunk-reload'
   import { installScrollRestore } from '@utils/scroll-restore'
   import { initClientShell } from '@utils/client-session'
+  import { followPageLocale } from '@shared/i18n/client'
 
+  followPageLocale(document)
   installChunkReloadGuard()
   installScrollRestore()
   bindAccountHydration()

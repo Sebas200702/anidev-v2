@@ -13,6 +13,7 @@
  * <MangaAdaptation view={mapMangaAdaptation(start, end)!} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { DetailSection } from '@anime/components/detail-section'
 import type { MangaAdaptationView } from '@manga/mappers/manga-adaptation'
 import AdaptationRow from './adaptation-row.astro'
@@ -22,10 +23,11 @@ interface Props {
 }
 
 const { view } = Astro.props as Props
-const count = view.kind === 'ranges' ? `${view.ranges.length} adaptations` : ''
+const t = translator(Astro.locals.locale)
+const count = view.kind === 'ranges' ? t('{count} adaptations', { count: view.ranges.length }) : ''
 ---
 
-<DetailSection id="adaptation" title="Anime adaptation">
+<DetailSection id="adaptation" title={t('Anime adaptation')}>
   {count && <p slot="meta" class="plate-label">{count}</p>}
   {
     view.kind === 'ranges' ? (
@@ -42,8 +44,8 @@ const count = view.kind === 'ranges' ? `${view.ranges.length} adaptations` : ''
     ) : (
       <div class="grid gap-4 sm:grid-cols-2">
         {[
-          { label: 'Starts', lines: view.starts },
-          { label: 'Ends', lines: view.ends },
+          { label: t('Starts'), lines: view.starts },
+          { label: t('Ends'), lines: view.ends },
         ].map(({ label, lines }) => (
           <div>
             <p class="plate-label">{label}</p>
