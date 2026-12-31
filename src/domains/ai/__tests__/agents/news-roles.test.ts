@@ -24,7 +24,6 @@ const GEMINI = 'gemini-3.5-flash-lite'
 const GLM = 'glm-4.7-flash'
 const COHERE = 'command-a-plus-05-2026'
 const GEMMA = 'google/gemma-4-31b-it:free'
-const QWEN = '@cf/qwen/qwen3-30b-a3b-fp8'
 const SLOW_GEMMA = 'google/gemma-4-31b-it'
 
 const input = {
@@ -84,7 +83,7 @@ describe('the order of each job', () => {
 
   it('turns both readers over one pool, Requesty only in reserve', async () => {
     const pairs = []
-    for (let at = 0; at < 6; at++) {
+    for (let at = 0; at < 5; at++) {
       await read(GPT)
       const [first] = wanted()
       expect(wanted().at(-1)).toBe(SLOW_GEMMA)
@@ -96,8 +95,7 @@ describe('the order of each job', () => {
       [MISTRAL, GLM],
       [GLM, COHERE],
       [COHERE, GEMMA],
-      [GEMMA, QWEN],
-      [QWEN, GEMINI],
+      [GEMMA, MISTRAL],
     ])
   })
 
@@ -106,7 +104,7 @@ describe('the order of each job', () => {
     const { minTimeMs = 0 } =
       PROVIDERS.find(({ id }) => id === 'requesty')?.models[0] ?? {}
     expect(last().timeoutMs).toBeGreaterThanOrEqual(minTimeMs)
-    expect(run.mock.lastCall?.[2].budgetMs).toBe(6 * last().timeoutMs)
+    expect(run.mock.lastCall?.[2].budgetMs).toBe(5 * last().timeoutMs)
   })
 
   it('starts at the first without Dragonfly', async () => {
@@ -145,7 +143,7 @@ describe('four hands of different families', () => {
 
   it('counts Gemini and Gemma as one', async () => {
     await read(GPT, GEMINI)
-    expect(wanted()).toEqual([MISTRAL, GLM, COHERE, QWEN])
+    expect(wanted()).toEqual([MISTRAL, GLM, COHERE])
   })
 
   it.each(authors)(
@@ -165,7 +163,7 @@ describe('four hands of different families', () => {
   )
 
   it('leaves nobody when every family had a hand in it', async () => {
-    await read(MISTRAL, undefined, [GEMINI, GLM, COHERE, QWEN])
+    await read(MISTRAL, undefined, [GEMINI, GLM, COHERE])
     expect(wanted()).toEqual([])
     const { exclude } = last().models
     const left = PROVIDERS.filter(({ id }) => !exclude.includes(id))

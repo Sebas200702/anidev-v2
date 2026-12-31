@@ -34,6 +34,7 @@ const answer = z.strictObject({
   verdict: z.enum(['supported', 'not supported', 'unclear']),
 })
 
+/** No length on the list: Gemini refuses the schema, "too many states". */
 export const newsCheckerOutputSchema = z.strictObject({
-  answers: z.array(answer).max(MAX_SENTENCES),
+  answers: z.array(answer),
 })

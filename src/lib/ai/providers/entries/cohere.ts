@@ -26,8 +26,10 @@ export const cohere: ProviderDefinition = {
       tools: true,
       // The compatibility API documents its own schema form.
       structuredOutput: 'prompt',
-      // Live trial: 1,394 on a short article.
-      reasoningTokens: 2048,
+      // Live trials: 1,400 for two sentences, whatever thinking budget it is
+      // given; a whole article spent 2,048 and answered nothing. Its quota
+      // counts requests, so the room costs nothing.
+      reasoningTokens: 8192,
       // https://docs.cohere.com/docs/compatibility-api
       // JSON mode only: this model answers 422 to reasoning_effort 'none'.
       direct: {

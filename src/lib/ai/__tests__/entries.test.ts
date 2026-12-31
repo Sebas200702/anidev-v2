@@ -73,7 +73,6 @@ describe('registry', () => {
         'text @cf/google/gemma-4-26b-a4b-it',
         'text @cf/mistralai/mistral-small-3.1-24b-instruct',
         'text @cf/openai/gpt-oss-120b',
-        'text @cf/qwen/qwen3-30b-a3b-fp8',
       ],
       openrouter: [
         'text google/gemma-4-31b-it:free',
@@ -106,7 +105,7 @@ describe('registry', () => {
       'cloudflare-gpt': 1024,
       zai: 2048,
       requesty: 2048,
-      cohere: 2048,
+      cohere: 8192,
       kilo: 4096,
     })
   })

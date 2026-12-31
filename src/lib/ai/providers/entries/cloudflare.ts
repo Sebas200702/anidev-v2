@@ -48,15 +48,5 @@ export const cloudflare: ProviderDefinition = {
       reasoningEffort: 'low',
       reasoningTokens: 1024,
     },
-    {
-      id: '@cf/qwen/qwen3-30b-a3b-fp8',
-      modality: 'text',
-      structuredOutput: 'prompt',
-      // Pricing page, read on 2026-12-28.
-      rates: { neurons: { inputTokens: 4625, outputTokens: 30_475 } },
-      // Assumption: it reasons before it answers; no live call yet.
-      reasoningTokens: 2048,
-      minTimeMs: 15_000,
-    },
   ],
 }

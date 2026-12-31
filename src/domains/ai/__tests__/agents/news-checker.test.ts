@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { relativesOf } from '@ai/agents/news-checker/family'
-import { checkNewsArticle } from '@ai/agents/news-checker'
+import {
+  checkNewsArticle,
+  newsCheckerOutputSchema,
+} from '@ai/agents/news-checker'
 
 const run = vi.hoisted(() => vi.fn())
 vi.mock('@config/env', () => ({ env: {} }))
@@ -89,5 +93,15 @@ describe('the second model of Groq', () => {
         expect.arrayContaining(['openai/gpt-oss-20b', 'openai/gpt-oss-120b'])
       )
     }
+  })
+})
+
+describe('the answer schema', () => {
+  // Gemini: "too many states for serving" with a length on this list.
+  it('puts no length limit on the list of answers', () => {
+    const { properties } = z.toJSONSchema(newsCheckerOutputSchema, {
+      io: 'input',
+    })
+    expect(properties?.answers).not.toHaveProperty('maxItems')
   })
 })

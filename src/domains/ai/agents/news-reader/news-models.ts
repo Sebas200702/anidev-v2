@@ -24,7 +24,7 @@ export const NEWS_MODELS: Record<NewsRole, Pool> = {
   // The weaker two write only when both others are spent.
   author: { equals: [GPT, CF_GPT], reserve: [MISTRAL, GEMINI] },
   editor: { equals: ['openai/gpt-oss-20b', GPT], reserve: [] },
-  // Five families: whoever writes, two stay without Cloudflare too.
+  // Four families: whoever writes, two stay without Cloudflare too.
   reader: {
     equals: [
       GEMINI,
@@ -32,8 +32,6 @@ export const NEWS_MODELS: Record<NewsRole, Pool> = {
       'glm-4.7-flash',
       'command-a-plus-05-2026',
       'google/gemma-4-31b-it:free',
-      // No live call confirmed it yet: an answer it garbles is none.
-      '@cf/qwen/qwen3-30b-a3b-fp8',
     ],
     reserve: ['google/gemma-4-31b-it'],
   },

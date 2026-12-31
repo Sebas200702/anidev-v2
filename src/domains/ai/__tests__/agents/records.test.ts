@@ -55,7 +55,7 @@ describe('logs and records', () => {
       records.push(record)
     })
     const result = await run()
-    await vi.waitFor(() => expect(records).toHaveLength(6))
+    await vi.waitFor(() => expect(records).toHaveLength(5))
     const text = logged() + JSON.stringify([result, records])
     expect(text).not.toMatch(/secret-|groq-key|router-key|"token"/)
     setAiRecorder()
