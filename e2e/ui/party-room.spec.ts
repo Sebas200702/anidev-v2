@@ -78,7 +78,8 @@ const goIn = async (guest: Page, path: string) => {
 }
 
 test.describe('AniParty room', () => {
-  test.setTimeout(60_000)
+  // Two real players per test: the longest needs over 45 s on a loaded runner.
+  test.setTimeout(90_000)
 
   test('a guest lands on the second of the host and asks before pausing', async ({
     browser,

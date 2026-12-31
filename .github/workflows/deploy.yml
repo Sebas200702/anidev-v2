@@ -158,6 +158,8 @@ jobs:
           # Pull BuildKit from Google's Docker Hub mirror: Docker Hub auth outages
           # must not block builds (same digest as moby/buildkit:buildx-stable-1).
           driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          # The runner is discarded: removing the builder only costs ~25 s.
+          cleanup: false
 
       - name: Log in to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
@@ -176,7 +178,8 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          push: true
+          # Level 1 exports much faster for an image about 9 % bigger.
+          outputs: type=image,push=true,compression=gzip,compression-level=1
           tags: |
             ${{ steps.image.outputs.name }}:latest
             ${{ steps.image.outputs.name }}:${{ env.BUILD_SHA }}
@@ -244,7 +247,7 @@ jobs:
             exit 1
           fi
           echo "Waiting for https://anidev.app to report version ${EXPECTED_VERSION}"
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 200); do
             served="$(curl --silent --max-time 10 \
               "https://anidev.app/api/health/version?cb=${RANDOM}${attempt}" \
               | jq -r '.data.version // empty' 2>/dev/null || true)"
@@ -252,8 +255,8 @@ jobs:
               echo "Production serves ${served}"
               exit 0
             fi
-            echo "Attempt ${attempt}/60: serving '${served}'"
-            sleep 10
+            echo "Attempt ${attempt}/200: serving '${served}'"
+            sleep 3
           done
           echo "::error::Timed out after 10 minutes waiting for version ${EXPECTED_VERSION}"
           exit 1
@@ -392,14 +395,6 @@ jobs:
             gh release create "$TAG" --target "$BUILD_SHA" --title "$TAG" \
               --generate-notes
           fi
-
-      - name: Set up Docker Buildx
-        if: steps.resolve.outputs.tag != ''
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
-        with:
-          # Pull BuildKit from Google's Docker Hub mirror: Docker Hub auth outages
-          # must not block builds (same digest as moby/buildkit:buildx-stable-1).
-          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
 
       - name: Log in to GHCR
         if: steps.resolve.outputs.tag != ''
