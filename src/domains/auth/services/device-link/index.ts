@@ -3,6 +3,6 @@
  *
  * @module domains/auth/services/device-link
  */
-export { formatUserCode, normalizeUserCode } from './code'
+export { buildQr, formatUserCode, normalizeUserCode } from './code'
 export { deviceLinkService } from './service'
 export type * from './types'

@@ -3,15 +3,19 @@
  *
  * @module domains/tv/focus/navigator
  */
-import { getFocusables, getScope, getZone, reveal } from './dom'
+import { getBox, getFocusables, getScope, getZone, reveal } from './dom'
 import { pickNext } from './spatial'
 import type { Direction } from './types'
 
 /** Last element in focus of each zone. */
 const memory = new WeakMap<HTMLElement, HTMLElement>()
 
+/** Last element in focus of the page. */
+let latest: HTMLElement | undefined
+
 /** Remembers the focused element for its zone. */
 export const rememberFocus = (element: HTMLElement): void => {
+  latest = element
   const zone = getZone(element)
   if (zone) memory.set(zone, element)
 }
@@ -34,7 +38,8 @@ const getEntry = (
   const zone = getZone(reached)
   if (!zone) return reached
   const last = memory.get(zone)
-  if (last && candidates.includes(last)) return last
+  // A script may have moved it to another zone since.
+  if (last && zone.contains(last) && candidates.includes(last)) return last
   return (
     candidates.find(
       (element) => zone.contains(element) && isPreferred(element)
@@ -66,13 +71,23 @@ const pickElement = (
   candidates: readonly HTMLElement[],
   direction: Direction
 ): HTMLElement | undefined =>
-  candidates[
-    pickNext(
-      from.getBoundingClientRect(),
-      candidates.map((element) => element.getBoundingClientRect()),
-      direction
-    )
-  ]
+  candidates[pickNext(getBox(from), candidates.map(getBox), direction)]
+
+/**
+ * Where a step starts. A button that is disabled while it works drops the
+ * focus, and the viewer is still looking at it.
+ */
+const getOrigin = (
+  candidates: readonly HTMLElement[],
+  doc: Document
+): HTMLElement | undefined => {
+  const active = doc.activeElement as HTMLElement | null
+  if (active && candidates.includes(active)) return active
+  const isDropped = !active || active === doc.body
+  return isDropped && latest?.isConnected && getBox(latest).width > 1
+    ? latest
+    : undefined
+}
 
 /**
  * Moves the focus one step.
@@ -86,8 +101,8 @@ export const moveFocus = (
   doc: Document = document
 ): boolean => {
   const candidates = getFocusables(getScope(doc))
-  const current = doc.activeElement as HTMLElement | null
-  if (!current || !candidates.includes(current)) return focusFirst(doc)
+  const current = getOrigin(candidates, doc)
+  if (!current) return focusFirst(doc)
 
   const zone = getZone(current)
   const others = candidates.filter((element) => element !== current)

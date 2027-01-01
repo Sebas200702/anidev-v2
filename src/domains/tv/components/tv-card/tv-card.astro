@@ -24,6 +24,7 @@ const {
   isEager = false,
   isFluid = false,
   isCurrent = false,
+  rank,
   attrs,
 } = Astro.props as Props
 const isWide = shape === 'wide'
@@ -62,6 +63,11 @@ const t = translator(Astro.locals.locale)
       sizes={isWide ? '22vw' : '14vw'}
       loading={isEager ? 'eager' : 'lazy'}
     />
+    {rank !== undefined && (
+      <span class="font-heading bg-brand-700 text-on-brand text-18 absolute bottom-0 left-0 grid size-8 place-items-center font-bold">
+        {rank}
+      </span>
+    )}
     {percent !== undefined && (
       <ProgressBar
         percent={percent}

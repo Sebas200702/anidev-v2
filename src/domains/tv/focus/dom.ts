@@ -9,14 +9,29 @@
  * - `data-tv-trap`: while it is on screen the focus stays inside.
  * - `data-tv-prefer`: where the focus lands on entering the page, or a zone
  *   for the first time (a zone also takes its current or checked element).
+ *
+ * A radio hidden under its label counts as the label.
  */
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
+/** Whether it is a choice that Enter does not press on its own. */
+export const isChoice = (
+  element: Element | null
+): element is HTMLInputElement =>
+  element instanceof HTMLInputElement && /^(checkbox|radio)$/.test(element.type)
+
+/** What the viewer sees of an element: a hidden choice is its label. */
+export const getBox = (element: HTMLElement): DOMRect =>
+  (isChoice(element) && element.matches('.sr-only')
+    ? (element.labels?.[0] ?? element)
+    : element
+  ).getBoundingClientRect()
+
 const isShown = (element: HTMLElement): boolean => {
   if (element.closest('[inert],[hidden],[aria-hidden="true"]')) return false
-  const { width, height } = element.getBoundingClientRect()
+  const { width, height } = getBox(element)
   // `sr-only` elements are 1px boxes: nobody would see the focus there.
   return width > 1 && height > 1
 }
@@ -60,11 +75,12 @@ export const reveal = (
   const behavior = isFast ? 'instant' : 'smooth'
   const track = element.closest<HTMLElement>('[data-tv-track]')
   if (track) {
-    const offset =
-      element.getBoundingClientRect().left - track.getBoundingClientRect().left
+    const offset = getBox(element).left - track.getBoundingClientRect().left
     const start = Number.parseFloat(getComputedStyle(track).paddingLeft) || 0
     track.scrollTo({ left: track.scrollLeft + offset - start, behavior })
   }
-  const row = element.closest<HTMLElement>('[data-tv-row]') ?? element
-  row.scrollIntoView({ block, inline: 'nearest', behavior })
+  const row = element.closest<HTMLElement>('[data-tv-row]')
+  // A section taller than the screen would leave the element out of it.
+  const fits = row !== null && row.offsetHeight <= window.innerHeight
+  ;(fits ? row : element).scrollIntoView({ block, inline: 'nearest', behavior })
 }

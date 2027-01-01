@@ -20,6 +20,8 @@ export interface TvCardProps {
   percent?: number
   /** Posters of the first screen load at once. */
   isEager?: boolean
+  /** Place in a list that counts, drawn over the art. */
+  rank?: number
   /** The card of the page on screen. */
   isCurrent?: boolean
   /** Hooks for the script of a page. */

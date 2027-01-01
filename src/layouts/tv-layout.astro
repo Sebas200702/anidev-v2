@@ -95,6 +95,7 @@ const head = {
       import { watchCardTitles } from '@anime/components/anime-card/titles'
       import { followPageLocale } from '@shared/i18n/client'
       import { startTvFocus } from '@tv/focus'
+      import { bindTvLinks } from '@tv/links'
       import { installChunkReloadGuard } from '@utils/chunk-reload'
       import { initClientShell } from '@utils/client-session'
 
@@ -104,6 +105,7 @@ const head = {
       initClientShell()
       startAccountSync()
       watchCardTitles()
+      bindTvLinks()
       startTvFocus()
     </script>
   </body>

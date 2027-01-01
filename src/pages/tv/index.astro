@@ -1,29 +1,23 @@
 ---
 /**
- * TV home: what to continue, the season on air and the catalog in rails.
+ * TV home: the sections of the home of the site, plus what to continue.
  *
  * @module pages/tv
  * @see docs/specs/tv/spec.md
  */
-import { catalogLabel, catalogDictionary } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
-import { Icon } from '@components/icon'
-import { IconPlayerPlayFilled } from '@components/icon/icons'
-import { getAnimeSeason } from '@layouts/components/header/season'
 import TvLayout from '@layouts/tv-layout.astro'
+import { TvBlocks } from '@tv/components/tv-blocks'
 import { TvCard } from '@tv/components/tv-card'
-import { TvHero } from '@tv/components/tv-hero'
 import { TvRail } from '@tv/components/tv-rail'
+import { TvSearchCta } from '@tv/components/tv-search-cta'
+import { TvSlides } from '@tv/components/tv-slides'
 import { tvHomeService } from '@tv/services/tv-home'
-import { getAnimeFacts } from '@tv/utils/anime-facts'
-import { tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
 
 const t = translator(Astro.locals.locale)
-const { featured, rails } = await tvHomeService.getHome({
-  season: getAnimeSeason(new Date()),
-  locale: Astro.locals.locale,
-})
-if (rails.length === 0) Astro.response.status = 503
+const { slides, blocks } = await tvHomeService.getHome(Astro.locals.locale)
+const isEmpty = slides.length === 0 && blocks.length === 0
+if (isEmpty) Astro.response.status = 503
 ---
 
 <TvLayout
@@ -31,48 +25,22 @@ if (rails.length === 0) Astro.response.status = 503
   description={t('Anime, manga and music on your TV, with the remote.')}
   url="/tv"
 >
-  {featured && (
-    <TvHero
-      title={featured.title}
-      titleEnglish={featured.titleEnglish}
-      titleJapanese={featured.titleJapanese}
-      imageUrl={featured.bannerImage}
-      synopsis={featured.description}
-      facts={getAnimeFacts(
-        { ...featured, genres: featured.genres.map(({ name }) => name) },
-        Astro.locals.locale
-      )}
-    >
-      <a
-        class="button-primary"
-        href={tvEpisodeHref(featured.malId, 1)}
-        data-tv-prefer
-      >
-        <Icon icon={IconPlayerPlayFilled} class="size-4" aria-hidden="true" />
-        {t('Watch')}
-      </a>
-      <a class="button-secondary" href={tvAnimeHref(featured.malId)}>
-        {t('More information')}
-      </a>
-    </TvHero>
-  )}
+  <h1 class="sr-only">{t('Discover anime, manga and music')}</h1>
+  {slides.length > 0 && <TvSlides items={slides} />}
+  <TvBlocks blocks={blocks.slice(0, 1)} name="tv-lead" />
   <TvRail title={t('Continue watching')} name="continue" hidden />
   <template data-tv-continue>
     <TvCard href="/tv" title="" imageUrl="" shape="wide" percent={0} />
   </template>
-  {rails.map(({ title, items }, row) => (
-    <TvRail
-      title={catalogLabel(catalogDictionary(Astro.locals.locale), t(title))}
-    >
-      {items.map((card, index) => (
-        <TvCard {...card} isEager={row === 0 && index < 7} />
-      ))}
-    </TvRail>
-  ))}
-  {rails.length === 0 && (
+  <TvBlocks blocks={blocks.slice(1)} />
+  {isEmpty ? (
     <p class="text-18 px-(--tv-safe-x) py-10">
       {t('The catalog is not available right now. Try again in a while.')}
     </p>
+  ) : (
+    <div class="pt-8">
+      <TvSearchCta />
+    </div>
   )}
 </TvLayout>
 

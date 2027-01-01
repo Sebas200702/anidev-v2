@@ -1,47 +1,39 @@
 /**
- * Loads the TV home.
+ * Loads the TV home: the sections of the home of the site, in its order.
  *
  * @module domains/tv/services/tv-home/service
  */
 import { animeCarouselService } from '@anime/services/anime-carousel'
-import { animeListService } from '@anime/services/anime-list'
-import type { AnimeFiltersParams } from '@anime/types'
+import { DISCORD_INVITE } from '@components/discord-invite/constants'
+import { newsPageService } from '@news/services/news-pages'
+import { homeSectionsService } from '@search/services/home-sections'
+import { getDiscordSlot } from '@search/utils/home-order'
 import type { Locale } from '@shared/i18n/locales'
-import { loadPopular } from '@tv/services/tv-search'
-import { mapTvCards, type TvCatalog } from '@tv/utils/card-data'
+import { translator } from '@shared/i18n/translate'
+import { type TvHomeDraw, tvHomeCache } from '@tv/cache/tv-home'
+import { filled, mapHomeSection, mapStories } from '@tv/utils/tv-blocks'
 import { logger } from '@utils/logger-util'
-import { TV_GENRE_RAILS, TV_RAIL_LIMIT } from './constants'
-import type { TvHome, TvHomeRail, TvHomeRequest } from './types'
+import type { TvHome } from './types'
 
-/** A rail that fails is left out: the others are still worth showing. */
-const quietly = async <T>(name: string, load: Promise<T>): Promise<T | null> =>
+/** A part that fails is left out: the others are still worth showing. */
+const quietly = async <T>(load: Promise<T>, fallback: T): Promise<T> =>
   load.catch((error: unknown) => {
-    logger.warn({ err: error, name }, 'tv home: a block did not load')
-    return null
+    logger.warn({ err: error }, 'tv home: a part did not load')
+    return fallback
   })
 
-const loadRail = async (
-  title: string,
-  filters: Partial<AnimeFiltersParams>,
-  locale?: Locale
-): Promise<TvHomeRail | null> => {
-  const result = await quietly(
-    title,
-    animeListService.getAnimeList({ page: 1, limit: TV_RAIL_LIMIT, ...filters })
+const draw = async (): Promise<TvHomeDraw> => {
+  const slides = quietly(
+    animeCarouselService.getCarousel().then(({ items }) => items),
+    []
   )
-  return (
-    result && { title, items: mapTvCards('anime', result.value.list, locale) }
+  const sections = quietly(
+    homeSectionsService.getSections(
+      slides.then((items) => items.map(({ malId }) => malId))
+    ),
+    []
   )
-}
-
-/** What is popular in another catalog. */
-const loadOther = async (
-  title: string,
-  catalog: TvCatalog,
-  locale?: Locale
-): Promise<TvHomeRail | null> => {
-  const items = await quietly(title, loadPopular(catalog, locale))
-  return items && { title, items }
+  return { slides: await slides, sections: await sections }
 }
 
 export const tvHomeService = {
@@ -49,35 +41,33 @@ export const tvHomeService = {
    * Everything the TV home shows, except what to continue: that belongs to the
    * viewer and is filled in the browser.
    *
-   * @param request - The season on air and the language of the numbers
-   * @returns The featured anime and the rails that have cards; never throws
-   * for a catalog failure, so an empty result means nothing could be loaded
+   * @returns Never throws for a catalog failure, so an empty result means
+   * that nothing could be loaded
    */
-  async getHome({ season, locale }: TvHomeRequest): Promise<TvHome> {
-    const [carousel, ...rails] = await Promise.all([
-      quietly('featured', animeCarouselService.getCarousel()),
-      loadRail(
-        'Airing this season',
-        {
-          season: season.name.toLowerCase(),
-          year: season.year,
-          sort: 'popularity',
-        },
-        locale
-      ),
-      loadRail('Most popular', { sort: 'popularity' }, locale),
-      loadOther('Popular manga', 'manga', locale),
-      loadOther('Popular music', 'music', locale),
-      loadRail('Top rated', { sort: 'score' }, locale),
-      ...TV_GENRE_RAILS.map(({ genre, title }) =>
-        loadRail(title, { genre: [genre], sort: 'popularity' }, locale)
-      ),
+  async getHome(locale?: Locale): Promise<TvHome> {
+    const t = translator(locale)
+    const [{ slides, sections }, stories] = await Promise.all([
+      tvHomeCache
+        .with({
+          shouldCache: (home) =>
+            home.slides.length > 0 && home.sections.length > 0,
+        })
+        .wrap('draw', draw),
+      newsPageService.getLatest(),
     ])
+    const blocks = sections.map((section) => mapHomeSection(section, locale))
+    if (DISCORD_INVITE && blocks.length > 0)
+      blocks.splice(getDiscordSlot(sections), 0, { kind: 'discord' })
     return {
-      featured: carousel?.items[0] ?? null,
-      rails: rails.filter(
-        (rail): rail is TvHomeRail => rail !== null && rail.items.length > 0
-      ),
+      slides,
+      blocks: filled([
+        ...blocks,
+        {
+          kind: 'rail',
+          title: t('Latest news'),
+          items: mapStories(stories, locale),
+        },
+      ]),
     }
   },
 }

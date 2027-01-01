@@ -5,13 +5,18 @@
  * @module pages/tv/explore
  */
 import TvLayout from '@layouts/tv-layout.astro'
+import { slugify } from '@search/utils/search-url'
 import { humanize } from '@search/utils/search-labels'
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import { TvCard } from '@tv/components/tv-card'
 import { TvChips } from '@tv/components/tv-chips'
 import { TvRanges } from '@tv/components/tv-ranges'
-import { TV_EXPLORE_PAGE, tvExploreService } from '@tv/services/tv-explore'
+import {
+  TV_DEMOGRAPHICS,
+  TV_EXPLORE_PAGE,
+  tvExploreService,
+} from '@tv/services/tv-explore'
 import {
   exploreHref,
   type ExploreQuery,
@@ -27,18 +32,24 @@ const MAX_PAGES = 20
 const { locale } = Astro.locals
 const t = translator(locale)
 const names = catalogDictionary(locale)
-const query = parseExplore(Astro.url.searchParams)
+const asked = parseExplore(Astro.url.searchParams)
 const page = Math.min(
   parsePageParam(Astro.url.searchParams.get('page')),
   MAX_PAGES
 )
-const [options, { items, total }] = await Promise.all([
-  tvExploreService.getOptions(query.catalog),
-  tvExploreService.getPage(query, page, locale),
-])
+const options = await tvExploreService.getOptions(asked.catalog)
+const query = {
+  ...asked,
+  // A link of the site writes the genre its own way.
+  genre:
+    options.genres.find(
+      (name) => slugify(name) === slugify(asked.genre ?? '')
+    ) ?? asked.genre,
+}
+const { items, total } = await tvExploreService.getPage(query, page, locale)
 
 const chipsOf = (
-  key: 'genre' | 'format' | 'year',
+  key: 'genre' | 'format' | 'year' | 'demo',
   values: readonly string[],
   nameOf: (value: string) => string
 ) => [
@@ -85,6 +96,14 @@ const formatName = (value: string) =>
     <TvChips
       label={t('Genre')}
       chips={chipsOf('genre', options.genres, (name) =>
+        catalogLabel(names, name)
+      )}
+    />
+  )}
+  {query.catalog === 'manga' && (
+    <TvChips
+      label={t('By reader')}
+      chips={chipsOf('demo', TV_DEMOGRAPHICS, (name) =>
         catalogLabel(names, name)
       )}
     />

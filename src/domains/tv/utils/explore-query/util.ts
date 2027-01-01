@@ -10,6 +10,8 @@ export interface ExploreQuery {
   catalog: TvCatalog
   genre?: string
   format?: string
+  /** Readers a manga is for; only the manga catalog has it. */
+  demo?: string
   /** A year (`2024`) or a decade (`1990s`). */
   year?: string
 }
@@ -29,6 +31,7 @@ export const parseExplore = (params: URLSearchParams): ExploreQuery => {
     catalog: isCatalog(catalog) ? catalog : 'anime',
     genre: params.get('genre')?.slice(0, 60) || undefined,
     format: params.get('format')?.slice(0, 60) || undefined,
+    demo: params.get('demo')?.slice(0, 60) || undefined,
     year: /^(19|20)\d{2}$|^(19|20)\d0s$/.test(year) ? year : undefined,
   }
 }

@@ -16,6 +16,9 @@ const OVERLAP = 0.5
 /** Times wider than a box that the one in focus has to be to count as a bar. */
 const WIDE = 3
 
+/** How far off its line, in its own heights, left and right still look. */
+const REACH = 8
+
 const isHorizontal = (direction: Direction): boolean =>
   direction === 'left' || direction === 'right'
 
@@ -68,7 +71,13 @@ export const pickNext = (
   const facing = isHorizontal(direction)
     ? ahead.filter(({ box }) => getSideGap(origin, box) === 0)
     : []
-  const pool = facing.length > 0 ? facing : ahead
+  const reach = isHorizontal(direction)
+    ? (origin.right - origin.left) * REACH
+    : Infinity
+  const pool =
+    facing.length > 0
+      ? facing
+      : ahead.filter(({ box }) => getSideGap(origin, box) <= reach)
   if (pool.length === 0) return -1
 
   const nearest = pool.reduce((a, b) => (b.box.top < a.box.top ? b : a)).box

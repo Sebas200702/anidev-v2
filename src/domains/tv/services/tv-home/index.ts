@@ -1,7 +1,7 @@
 /**
- * Public exports of the TV home service.
+ * Public exports of the TV home loader.
  *
  * @module domains/tv/services/tv-home
  */
 export { tvHomeService } from './service'
-export type { TvHome, TvHomeRail, TvHomeRequest } from './types'
+export type * from './types'

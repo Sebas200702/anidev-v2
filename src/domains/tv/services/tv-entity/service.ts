@@ -1,14 +1,14 @@
 /**
- * Loads the TV page of a character, a person, a studio or an artist.
+ * Loads the TV page of a person, a character or a company.
  *
  * @module domains/tv/services/tv-entity/service
  * @remarks
- * The four share one page: a portrait, a text and rows of what they are in.
+ * All of them share one page: a portrait, a text and rows of what they are in.
  */
 import type { Locale } from '@shared/i18n/locales'
 import type { TvRailData } from '@tv/utils/card-data'
 import type { TvEntityKind } from '@tv/utils/tv-href'
-import { loadArtist, loadStudio } from './companies'
+import { loadArtist, loadMagazine, loadStudio } from './companies'
 import { loadCharacter, loadPerson } from './people'
 
 export interface TvEntity {
@@ -30,6 +30,7 @@ const LOADERS: Record<
   staff: loadPerson,
   studio: loadStudio,
   artist: loadArtist,
+  magazine: loadMagazine,
 }
 
 const isMissing = (error: unknown): boolean =>

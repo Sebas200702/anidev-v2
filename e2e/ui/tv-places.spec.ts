@@ -60,7 +60,10 @@ test.describe('TV places', () => {
     page,
   }) => {
     await open(page, '/tv')
-    await page.getByRole('link', { name: 'Explore' }).focus()
+    await page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'Explore' })
+      .focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/tv\/explore$/)
     await page

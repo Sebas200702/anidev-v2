@@ -1,9 +1,10 @@
 /**
- * Studios and the artists of the songs.
+ * Studios, magazines and the artists of the songs.
  *
  * @module domains/tv/services/tv-entity/companies
  */
 import { artistDetailService } from '@music/services/artist-detail'
+import { producerMagazineService } from '@producer/services/producer-magazine'
 import { producerStudioService } from '@producer/services/producer-studio'
 import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
@@ -58,6 +59,33 @@ export const loadArtist = async (
       {
         title: t('Anime'),
         items: mapTvCards('anime', anime.value.list, locale),
+      },
+    ],
+  }
+}
+
+export const loadMagazine = async (
+  malId: number,
+  locale?: Locale
+): Promise<TvEntity> => {
+  const t = translator(locale)
+  const [{ value: magazine }, series] = await Promise.all([
+    producerMagazineService.getMagazinePage(malId),
+    producerMagazineService.getSeriesPage(malId, 1, TV_RELATED_LIMIT),
+  ])
+  return {
+    name: magazine.name,
+    backdropUrl: magazine.backdropUrl,
+    about: null,
+    facts: [
+      magazine.nativeName,
+      magazine.publisher,
+      magazine.demographic,
+    ].filter(isText),
+    rails: [
+      {
+        title: t('Most popular'),
+        items: mapTvCards('manga', series.list, locale),
       },
     ],
   }

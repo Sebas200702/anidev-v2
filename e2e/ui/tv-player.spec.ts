@@ -102,8 +102,9 @@ test.describe('TV player with a remote', () => {
     await layer(page, 'video')
     await page.keyboard.press('Escape')
     await page.waitForURL(`**${DETAIL}`)
+    // "Continue" when enough was watched for the progress to be kept.
     await expect(
-      page.getByRole('link', { name: 'Watch episode 1' })
+      page.getByRole('link', { name: /^(Watch|Continue) episode 1$/ })
     ).toBeFocused()
   })
 

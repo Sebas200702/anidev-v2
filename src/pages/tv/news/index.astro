@@ -5,6 +5,7 @@
  * @module pages/tv/news
  */
 import TvLayout from '@layouts/tv-layout.astro'
+import { NewsCta } from '@news/components/news-cta'
 import { newsPageService } from '@news/services/news-pages'
 import { longDate } from '@news/utils/news-dates'
 import { NEWS_TABS, parseNewsTab } from '@news/utils/news-tabs'
@@ -12,6 +13,7 @@ import { translator } from '@shared/i18n/translate'
 import { TvCard } from '@tv/components/tv-card'
 import { TvChips } from '@tv/components/tv-chips'
 import { TvRanges } from '@tv/components/tv-ranges'
+import { loadTvNewsPicks } from '@tv/services/tv-news-picks'
 import { TV_HOME, TV_NEWS, tvNewsHref } from '@tv/utils/tv-href'
 import { parsePageParam } from '@utils/page-param'
 
@@ -69,4 +71,7 @@ const tabs = NEWS_TABS.map(({ id, label }) => ({
     page={page}
     pageCount={landing.pageCount}
   />
+  <div class="pt-8">
+    <NewsCta picks={loadTvNewsPicks(Date.now(), locale)} />
+  </div>
 </TvLayout>

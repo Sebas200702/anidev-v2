@@ -8,7 +8,7 @@
  * for seeking. The pointer keeps working beside it: nothing is hidden from it.
  */
 import { goBack } from './back'
-import { isTextField } from './dom'
+import { isChoice, isTextField } from './dom'
 import { isDirection, readTvKey } from './keys'
 import { focusFirst, moveFocus, rememberFocus } from './navigator'
 import { restoreRow, restoreSpot, saveRow, saveSpot } from './restore'
@@ -40,6 +40,9 @@ const onKeyDown = (event: KeyboardEvent): void => {
     if (isMovingCaret(key)) return
     event.preventDefault()
     moveFocus(key, event.repeat)
+  } else if (key === 'enter' && isChoice(document.activeElement)) {
+    event.preventDefault()
+    if (!event.repeat) document.activeElement.click()
   } else if (key === 'back') {
     // Backspace erases while typing; the other names of Back still go back.
     if (event.key === 'Backspace' && isTextField(document.activeElement)) return
@@ -52,10 +55,14 @@ export const startTvFocus = (): void => {
   const root = document.documentElement
   if (root.dataset.tvFocus !== undefined) return
   let isReturning = false
+  let isSettled = false
   const settle = () => {
     root.dataset.tvFocus = ''
+    // The load of the page left behind can arrive late, over this one: the
+    // second one must not take the focus from where the viewer already is.
+    if (isSettled && document.activeElement !== document.body) return
+    isSettled = true
     const isRestored = isReturning && restoreSpot(location.pathname)
-    isReturning = false
     if (!isRestored && !restoreRow()) focusFirst()
   }
   document.addEventListener('keydown', onKeyDown)
@@ -67,11 +74,11 @@ export const startTvFocus = (): void => {
     saveSpot(from.pathname, document.activeElement as HTMLElement | null)
     saveRow(document.activeElement)
   })
-  // Read at the swap: Back may be pressed before the page it leaves finished
-  // loading, and that load must not use up the mark.
+  // Each swap starts a page: how it was reached holds until the next one.
   document.addEventListener('astro:before-swap', (event) => {
     const { navigationType } = event as Event & { navigationType: string }
     isReturning = navigationType === 'traverse'
+    isSettled = false
   })
   document.addEventListener('astro:page-load', settle)
   settle()

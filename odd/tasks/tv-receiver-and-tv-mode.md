@@ -13,6 +13,7 @@ Branch: claude/kind-volta-tqqhaz. Delivery: Part A implemented; Part B in progre
 - S6: "tambien el color de acento y las preferencias [...] se le pueden pasar directamente sin que el usuario las cambie": on connect the sender sends theme and accent, audio and subtitle language, subtitle style, quality, skip opening/ending and next episode. Volume is not sent. What is changed under "TV screen" (accent, info, clock, progress bar, cards) applies to the TV only; the rest is saved to the preferences.
 - S7: the TV has no menus. Remote: OK or play/pause toggles, left/right ±10 s, up shows the info, down hides it, OK on the ticket skips, OK on the card plays next, Back closes the top layer. Without the phone the video goes on. With two senders the last change wins and both receive `state`.
 - S8 (L30): "en el sing hay que poder autentica por qr o codigo, solo veo busqueda de anime pero esta ignorando las de anime musica y mangas": sign a TV in with a QR or a short code approved on the phone; search, home and pages for manga and music, usable with the remote.
+- S10 (L33): the same sections and calls as the site, adapted to the remote.
 - S9 (L32): the functions of the site that a TV lacked, as they are or trimmed for a remote.
 
 Out of scope (S3, "ya nada más"): install button / PWA manifest, native Android TV app, Samsung / LG / Roku / Fire TV SDKs, AirPlay changes, hand-off to external apps.
@@ -113,3 +114,10 @@ Order: A2 → A3 → A4 → A5 → A7 → A8 → A9. B1–B2 do not depend on Pa
   - The navigation shows icons; the page on screen and the entry with the focus write their name.
   - Found on the way, in code already pushed: the guard of the "Full screen" button used the same attribute as the button on `<html>`, so any press asked for full screen and then hid the whole page. Fixed and covered by a test.
   - Not checked: anything on a real TV, and real artwork (the local catalog has none).
+- L33 (2027-01-01): "en el inicio esta recortado no hay spotlight no hay cta de discord ni los cta de las portadas porque razon?", "si  y los cta de las otras paginas?" and "la idea de esta adaptacion es hacerlo compatible con control y lo que no se vea bien en tv modificarlo, no recortar por completo la app" (S10). The home had been cut down by choice, not for a technical reason; from here on TV mode adapts and does not cut:
+  - Home: every featured anime, the sections of the site (kept for an hour, so Back finds the same card), Discord with a QR, news and the search call.
+  - New `/tv/anime`, `/tv/manga` and `/tv/music` with the sections of their landings; magazines get a page and the catalog a filter by reader.
+  - The spotlight, the banner and the closing calls are the components of the site. The focus engine learnt to use choices hidden under a label, and links of the site open their TV page (`bindTvLinks`).
+  - Fixed on the way: Down could get stuck in the calendar after the hours moved a card to another day; a button that was disabled while it worked lost the focus.
+  - Still out: AniParty (asked for), search by image, real-time image enhancement, chat, sign-up, review of news, account security, legal pages.
+  - Not checked: anything on a real TV, and real artwork.

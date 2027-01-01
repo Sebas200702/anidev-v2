@@ -20,6 +20,12 @@ interface Props {
   imageUrl?: string
   /** Cover drawn upright at the side, for a work with no backdrop. */
   coverUrl?: string
+  /** The cover is square, as the one of a song. */
+  isSquare?: boolean
+  /** `false` when the page has its main heading somewhere else. */
+  isFirst?: boolean
+  /** `false` for a hero that is not on screen yet. */
+  isEager?: boolean
 }
 
 const {
@@ -30,7 +36,11 @@ const {
   synopsis,
   imageUrl,
   coverUrl,
+  isSquare = false,
+  isFirst = true,
+  isEager = true,
 } = Astro.props
+const Heading = isFirst ? 'h1' : 'h2'
 const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
 ---
 
@@ -44,8 +54,8 @@ const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
         width={1280}
         height={720}
         sizes="75vw"
-        loading="eager"
-        fetchPriority="high"
+        loading={isEager ? 'eager' : 'lazy'}
+        fetchPriority={isEager ? 'high' : 'auto'}
       />
       <span class="from-surface absolute inset-0 bg-linear-to-r to-transparent"></span>
       <span class="from-surface absolute inset-0 bg-linear-to-t to-transparent"></span>
@@ -55,7 +65,7 @@ const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
     <Picture
       imageUrl={coverUrl}
       alt=""
-      imageStyles="rounded-editorial absolute top-4 right-(--tv-safe-x) h-60 w-40 object-cover"
+      imageStyles={`rounded-editorial absolute top-4 right-(--tv-safe-x) h-60 object-cover ${isSquare ? 'w-60' : 'w-40'}`}
       width={320}
       height={480}
       sizes="20vw"
@@ -64,13 +74,13 @@ const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
     />
   )}
   <div class:list={['flex max-w-120 flex-col gap-3', coverUrl && 'min-h-60']}>
-    <h1
+    <Heading
       class="font-heading text-32 line-clamp-2 leading-tight font-bold text-balance"
       data-title-en={titleEnglish || undefined}
       data-title-ja={titleJapanese || undefined}
     >
       {title}
-    </h1>
+    </Heading>
     <p class="font-label text-on-surface-muted text-xs">{facts.join(' · ')}</p>
     {text && (
       <p class="text-on-surface-muted text-15 line-clamp-3 leading-snug">

@@ -47,6 +47,32 @@ describe('moveFocus', () => {
     expect(document.activeElement?.id).toBe('b2')
   })
 
+  it('leaves a row whose card was moved to another one', () => {
+    press('down')
+    press('down')
+    const moved = document.querySelector<HTMLElement>('#b1')!
+    moved.parentElement!.previousElementSibling!.append(moved)
+    moved.dataset.box = '220,0'
+    place()
+    moved.focus()
+    expect(press('down')).toBe('b3')
+  })
+
+  it('goes on from a button that was disabled under the focus', () => {
+    document.querySelector<HTMLElement>('#b2')!.focus()
+    rememberFocus(document.activeElement as HTMLElement)
+    ;(document.activeElement as HTMLElement).blur()
+    expect(press('right')).toBe('b3')
+  })
+
+  it('takes the label of a hidden choice as its box', () => {
+    document.body.innerHTML = `${card('c1', 0, 0)}
+      <label data-box="0,200"><input class="sr-only" type="radio" id="pick"></label>`
+    place()
+    document.querySelector<HTMLElement>('#c1')!.focus()
+    expect(press('down')).toBe('pick')
+  })
+
   it('stops at the end of a row instead of jumping to another', () => {
     expect([press('down'), press('right'), press('right')]).toEqual([
       'a1',

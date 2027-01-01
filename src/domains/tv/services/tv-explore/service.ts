@@ -19,6 +19,9 @@ import { type ExploreQuery, yearRange } from '@tv/utils/explore-query'
 /** Cards per page: four rows of seven. */
 export const TV_EXPLORE_PAGE = 28
 
+/** Readers a manga can be for. */
+export const TV_DEMOGRAPHICS = ['Shounen', 'Seinen', 'Shoujo', 'Josei'] as const
+
 /** Genres offered: the ones with more titles. */
 const GENRES = 18
 
@@ -34,7 +37,7 @@ export interface TvExplorePage {
 }
 
 const load = async (
-  { catalog, genre, format, year }: ExploreQuery,
+  { catalog, genre, format, year, demo }: ExploreQuery,
   page: number,
   locale?: Locale
 ): Promise<TvExplorePage> => {
@@ -50,7 +53,11 @@ const load = async (
     return { items: mapTvCards('music', value.list), total: value.total }
   }
   if (catalog === 'manga') {
-    const { value } = await mangaListService.getMangaList({ ...shared, genre })
+    const { value } = await mangaListService.getMangaList({
+      ...shared,
+      genre,
+      demographic: demo,
+    })
     return {
       items: mapTvCards('manga', value.list, locale),
       total: value.total,

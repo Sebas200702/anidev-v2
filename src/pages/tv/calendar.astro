@@ -7,11 +7,15 @@
  * Written with the hours of Japan; the browser moves every card to the day
  * and the hour of the viewer.
  */
+import { CalendarCta } from '@anime/components/calendar-cta'
+import { calendarService } from '@anime/services/calendar'
 import {
   broadcastInstant,
   dayTitle,
   formatClock,
 } from '@anime/utils/calendar-time'
+import { parseWeekParams } from '@anime/utils/calendar-url'
+import { getAnimeSeason } from '@layouts/components/header/season'
 import TvLayout from '@layouts/tv-layout.astro'
 import { translator } from '@shared/i18n/translate'
 import { TvCard } from '@tv/components/tv-card'
@@ -20,7 +24,10 @@ import { tvCalendarService } from '@tv/services/tv-calendar'
 import { TV_CALENDAR, TV_HOME, tvAnimeHref } from '@tv/utils/tv-href'
 
 const t = translator(Astro.locals.locale)
-const days = await tvCalendarService.getDays(Date.now())
+const now = Date.now()
+const days = await tvCalendarService.getDays(now)
+const { monday } = parseWeekParams(new URLSearchParams(), now)
+const season = getAnimeSeason(new Date(now))
 const hasEpisodes = days.some(({ episodes }) => episodes.length > 0)
 ---
 
@@ -69,6 +76,13 @@ const hasEpisodes = days.some(({ episodes }) => episodes.length > 0)
       {t('There are no episodes announced for these days.')}
     </p>
   )}
+  <div class="pt-8">
+    <CalendarCta
+      episodes={calendarService.getWeek(monday).catch(() => [])}
+      monday={monday}
+      season={`${season.name} ${season.year}`}
+    />
+  </div>
 </TvLayout>
 
 <script>

@@ -352,6 +352,13 @@ const ROWS: Row[] = (
       86400,
     ],
     [
+      'tvHomeCache',
+      '@tv/cache/tv-home/cache',
+      ['draw'],
+      'tv:home:v1:draw',
+      3600,
+    ],
+    [
       'homeShelvesCache',
       '@search/cache/home-shelves/cache',
       [3],
@@ -495,7 +502,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(61)
+    expect(ROWS).toHaveLength(62)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

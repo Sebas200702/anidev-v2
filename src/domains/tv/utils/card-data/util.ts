@@ -24,7 +24,12 @@ export interface TvCardData {
   titleJapanese?: string | null
   imageUrl: string
   meta: string
-  shape: 'poster' | 'square'
+  /** Wide for a scene, square for a song or an artist. */
+  shape: 'poster' | 'square' | 'wide'
+  /** Place in a list that counts, from 1. */
+  rank?: number
+  /** Hooks for the script of a page. */
+  attrs?: Record<`data-${string}`, string | number | undefined>
   /** The work of the page itself, in a list that includes it. */
   isCurrent?: boolean
 }

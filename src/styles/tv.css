@@ -4,6 +4,7 @@
    `:focus-visible`), and nothing depends on hovering. TV chips are slow: no
    backdrop blur, and the only thing that moves is the focused card. */
 @import "./tv-scale.css";
+@import "./tv-sections.css";
 
 :root.tv {
   --tv-safe-x: 3rem;
@@ -40,6 +41,11 @@
     &:has(> button:focus) {
       outline: none;
     }
+  }
+  /* A choice hidden under its label: the label takes the ring. */
+  & :is(label:has(> input.sr-only:focus), input.sr-only:focus + label) {
+    outline: 0.1875rem solid var(--color-neutral-50);
+    outline-offset: 0.1875rem;
   }
   /* The video covers the screen: no card corners. */
   & [data-media-layer] {

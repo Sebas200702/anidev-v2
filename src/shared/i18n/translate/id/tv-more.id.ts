@@ -7,9 +7,13 @@
 export const TV_MORE_ID: Record<string, string> = {
   'Anime adaptations': 'Adaptasi anime',
   Explore: 'Jelajahi',
+  'Featured anime': 'Anime unggulan',
   'Language, subtitles and what to skip, on your TV.':
     'Bahasa, takarir, dan yang dilewati, di TV-mu.',
   'Nothing matches these filters.': 'Tidak ada yang cocok dengan filter ini.',
+  'QR code of the Discord': 'Kode QR Discord',
+  'Scan the QR with your phone to join.':
+    'Pindai QR dengan ponselmu untuk bergabung.',
   'The anime you saved, on your TV.': 'Anime yang kamu simpan, di TV-mu.',
   'The episodes of the next days, on your TV.':
     'Episode beberapa hari ke depan, di TV-mu.',

@@ -1,0 +1,37 @@
+---
+/**
+ * TvSearchCta — "What are you looking for?", at the end of the TV home.
+ *
+ * @module domains/tv/components/tv-search-cta
+ * @remarks
+ * A button to the search page, where the keyboard of the TV has its results
+ * beside it. No search by image: a TV has none to give.
+ */
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
+import { Icon } from '@components/icon'
+import { IconLayoutGrid, IconSearch } from '@components/icon/icons'
+import { translator } from '@shared/i18n/translate'
+import { TV_EXPLORE, TV_SEARCH } from '@tv/utils/tv-href'
+
+const t = translator(Astro.locals.locale)
+---
+
+<ClosingCta headingId="tv-search-cta">
+  <span aria-hidden="true" class="cta-plane"></span>
+  <div class="relative flex flex-col gap-6">
+    <CtaHeading
+      id="tv-search-cta"
+      title={[t('What are you'), t('looking for?')]}
+    />
+    <div data-tv-zone="row" class="flex w-max gap-3">
+      <a href={TV_SEARCH} class="button-primary">
+        <Icon icon={IconSearch} class="size-4" aria-hidden="true" />
+        {t('Search')}
+      </a>
+      <a href={TV_EXPLORE} class="button-secondary">
+        <Icon icon={IconLayoutGrid} class="size-4" aria-hidden="true" />
+        {t('Explore')}
+      </a>
+    </div>
+  </div>
+</ClosingCta>

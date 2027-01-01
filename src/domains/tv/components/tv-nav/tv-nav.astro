@@ -10,24 +10,30 @@
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import {
+  IconBook2,
   IconCalendarEvent,
+  IconDeviceTv,
   IconHome,
   IconLayoutGrid,
   IconListDetails,
   IconLogin2,
   IconLogout2,
   IconMaximize,
+  IconMusic,
   IconNews,
   IconSearch,
   IconSettings,
 } from '@components/icon/icons'
 import { Isotipo } from '@components/logos'
 import {
+  TV_ANIME,
   TV_CALENDAR,
   TV_EXPLORE,
   TV_HOME,
   TV_LIST,
   TV_LOGIN,
+  TV_MANGA,
+  TV_MUSIC,
   TV_NEWS,
   TV_SEARCH,
   TV_SETTINGS,
@@ -45,6 +51,9 @@ const t = translator(Astro.locals.locale)
 const LINKS = [
   { href: TV_HOME, label: t('Home'), icon: IconHome },
   { href: TV_SEARCH, label: t('Search'), icon: IconSearch },
+  { href: TV_ANIME, label: t('Anime'), icon: IconDeviceTv },
+  { href: TV_MANGA, label: t('Manga'), icon: IconBook2 },
+  { href: TV_MUSIC, label: t('Music'), icon: IconMusic },
   { href: TV_EXPLORE, label: t('Explore'), icon: IconLayoutGrid },
   { href: TV_LIST, label: t('My list'), icon: IconListDetails },
   { href: TV_CALENDAR, label: t('Calendar'), icon: IconCalendarEvent },
@@ -52,7 +61,7 @@ const LINKS = [
   { href: TV_SETTINGS, label: t('Settings'), icon: IconSettings },
 ]
 const ITEM =
-  'group font-label whitespace-nowrap rounded-editorial text-on-surface-muted aria-[current]:text-on-surface aria-[current]:border-brand-600 flex h-9 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 text-xs tracking-[0.12em] uppercase hover:text-on-surface focus:text-on-surface'
+  'group font-label whitespace-nowrap rounded-editorial text-on-surface-muted aria-[current]:text-on-surface aria-[current]:border-brand-600 flex h-9 cursor-pointer items-center gap-2 border-b-2 border-transparent px-2.5 text-xs tracking-[0.12em] uppercase hover:text-on-surface focus:text-on-surface'
 /** Read out always, seen only on the entry that matters. */
 const NAME =
   'sr-only group-focus:not-sr-only group-hover:not-sr-only group-aria-[current]:not-sr-only'
@@ -62,7 +71,7 @@ const NAME =
   aria-label={t('TV navigation')}
   data-tv-zone="row"
   data-tv-row
-  class="flex items-center gap-2 px-(--tv-safe-x) pt-(--tv-safe-y) pb-3"
+  class="flex items-center gap-0.5 px-(--tv-safe-x) pt-(--tv-safe-y) pb-3"
 >
   <span class="mr-4 flex items-center gap-2">
     <Isotipo className="h-7 w-auto" />
@@ -84,7 +93,7 @@ const NAME =
     <span class={NAME}>{t('Full screen')}</span>
   </button>
   {isSignedIn ? (
-    <span class="font-label text-on-surface-muted max-w-40 truncate px-3 text-xs">
+    <span class="font-label text-on-surface-muted max-w-32 truncate px-2 text-xs">
       {name}
     </span>
   ) : (
@@ -94,7 +103,7 @@ const NAME =
       aria-current={pathname === TV_LOGIN ? 'page' : undefined}
     >
       <Icon icon={IconLogin2} class="size-4" aria-hidden="true" />
-      {t('Sign in')}
+      <span class={NAME}>{t('Sign in')}</span>
     </a>
   )}
   <a href="/" class={ITEM} data-astro-reload>

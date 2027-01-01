@@ -7,9 +7,13 @@
 export const TV_MORE_ES: Record<string, string> = {
   'Anime adaptations': 'Adaptaciones al anime',
   Explore: 'Explorar',
+  'Featured anime': 'Anime destacado',
   'Language, subtitles and what to skip, on your TV.':
     'Idioma, subtítulos y qué saltar, en tu TV.',
   'Nothing matches these filters.': 'Nada coincide con estos filtros.',
+  'QR code of the Discord': 'Código QR del Discord',
+  'Scan the QR with your phone to join.':
+    'Escanea el QR con tu teléfono para unirte.',
   'The anime you saved, on your TV.': 'Los anime que guardaste, en tu TV.',
   'The episodes of the next days, on your TV.':
     'Los episodios de los próximos días, en tu TV.',

@@ -107,6 +107,31 @@ trailer, its order, its relatives, its songs and its characters.
 - WHEN the viewer is in a country where it is still Friday
 - THEN it shows on Friday with the local hour
 
+### Requirement: The same sections as the site
+
+The home, the calendar, the news and the landings of anime, manga and music
+SHALL show the sections of the site, in its order, with its closing calls.
+What does not work with a remote SHALL change shape, not disappear. A link of a
+shared section SHALL open the TV page that stands for it.
+
+#### Scenario: The featured anime
+
+- GIVEN the home with several featured anime
+- WHEN the viewer presses right on the last button
+- THEN the next anime shows, with the focus on its first button
+
+#### Scenario: Turning a card
+
+- GIVEN "Pick tonight's anime"
+- WHEN the viewer turns a card
+- THEN its title shows and the focus goes to "Watch"
+
+#### Scenario: Discord
+
+- GIVEN the Discord invite
+- WHEN it shows on a TV
+- THEN a QR takes the place of its link
+
 ## Limits
 
 - AniParty is not offered on the TV.
