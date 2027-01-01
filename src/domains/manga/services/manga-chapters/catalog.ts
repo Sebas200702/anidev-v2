@@ -61,8 +61,9 @@ export const toCatalogItems = (
 }
 
 /**
- * Adds volume, publication date and thumbnail to each item; the reading
- * language's own title wins, the catalog title fills the gap.
+ * Adds volume, publication date and thumbnail to each item. Catalog titles are
+ * English: they win in English (uploads carry notes such as `v2 :`) and only
+ * fill the gap in any other language.
  */
 export const withCatalog = (
   malId: number,
@@ -76,7 +77,10 @@ export const withCatalog = (
     const volume = resolveVolume(item.number)
     return {
       ...item,
-      title: item.title ?? info?.title ?? null,
+      title:
+        (item.language === 'en'
+          ? (info?.title ?? item.title)
+          : (item.title ?? info?.title)) ?? null,
       volume,
       publishedAt: info?.publishedAt ?? null,
       thumbnailUrl: thumbnailUrl(malId, volume),

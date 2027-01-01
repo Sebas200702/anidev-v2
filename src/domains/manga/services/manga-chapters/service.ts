@@ -13,6 +13,7 @@ import {
   mangaChapterRepository,
   type MangaChapterSources,
 } from '@manga/repositories/manga-chapter'
+import { keepWorkChapters, lastChapterOf } from '@manga/utils/manga-work-length'
 import { groupChapters } from './group'
 import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
@@ -20,6 +21,13 @@ import type {
   MangaCatalogItem,
   MangaChaptersState,
 } from '@manga/types/manga-chapters-service-types'
+
+/** Last chapter of a finished work; `undefined` when not certain. */
+const loadLastChapter = async (malId: number, catalogLast?: string) =>
+  lastChapterOf(
+    await mangaCatalogRepository.getWorkLength(malId),
+    Number(catalogLast ?? 0)
+  )
 
 export const mangaChaptersService = {
   /**
@@ -50,20 +58,34 @@ export const mangaChaptersService = {
       mangaChapterRepository.getLanguageSummary(malId),
       isMangaPending(malId),
     ])
-    const pick = pickLanguage(summary, language)
-    if (!pick) return { chapters: [], languages: [], pending }
+    if (summary.length === 0) return { chapters: [], languages: [], pending }
 
-    const languages = orderLanguages(summary, pick.chosen)
-    const [rows, catalog] = await Promise.all([
-      mangaChapterRepository.getChapters(malId, pick.chosen),
-      mangaCatalogRepository.getChapters(malId),
-    ])
-    return {
-      chapters: withCatalog(malId, groupChapters(rows), catalog),
-      languages,
-      pending,
-      activeLanguage: pick.chosen,
-      ...(pick.missing ? { requestedLanguage: pick.missing } : {}),
+    const catalog = await mangaCatalogRepository.getChapters(malId)
+    const last = await loadLastChapter(malId, catalog.at(-1)?.number)
+    let known = summary
+    for (;;) {
+      const pick = pickLanguage(known, language)
+      if (!pick) return { chapters: [], languages: [], pending }
+      const { chosen, missing } = pick
+      const stored = await mangaChapterRepository.getChapters(malId, chosen)
+      const items = groupChapters(keepWorkChapters(stored, last))
+      // Every chapter was of another work: this language has none.
+      if (stored.length > 0 && items.length === 0) {
+        known = known.filter((entry) => entry.language !== chosen)
+        continue
+      }
+      const counted = known.map((entry) =>
+        entry.language === chosen && items.length > 0
+          ? { ...entry, count: items.length }
+          : entry
+      )
+      return {
+        chapters: withCatalog(malId, items, catalog),
+        languages: orderLanguages(counted, chosen),
+        pending,
+        activeLanguage: chosen,
+        ...(missing ? { requestedLanguage: missing } : {}),
+      }
     }
   },
   /**
@@ -95,6 +117,15 @@ export const mangaChaptersService = {
     chapterId: number
   ): Promise<{ id: number; number: number } | null> {
     const found = await mangaChapterRepository.findNext(malId, chapterId)
-    return found ? { id: found.id, number: Number(found.number) } : null
+    if (!found) return null
+    const next = { id: found.id, number: Number(found.number) }
+    const last = await loadLastChapter(malId)
+    if (last === undefined || next.number <= last) return next
+    const current = await mangaChapterRepository.getChapterSources(
+      malId,
+      chapterId
+    )
+    const { chapters } = await this.list(malId, current?.language)
+    return chapters.some(({ id }) => id === next.id) ? next : null
   },
 }

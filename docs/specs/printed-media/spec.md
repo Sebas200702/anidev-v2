@@ -179,6 +179,31 @@ any provider was asked. Such a chapter is addressed by number, `n<number>`
 - AND when no source has it, the reader stays open and says "No sources found
   for this chapter.", with "Try again" and the neighbouring chapters
 
+### Requirement: The catalog decides which chapters belong to a work
+
+Providers are matched by title, so their chapters are checked against the
+length of the work (MyAnimeList total or the last catalog chapter, whichever is
+higher). Only finished works that are not webtoons are judged
+(`@manga/utils/manga-work-length`). Nothing is deleted: the rows are left out
+when read.
+
+#### Scenario: A provider matched another work
+
+- WHEN a provider lists several times the chapters of the work (a one-shot with
+  the 700 chapters of its series)
+- THEN none of its chapters are listed, and a language left without chapters is
+  not offered
+
+#### Scenario: A stray chapter
+
+- WHEN up to 5 chapters come more than 10 numbers after the end of the work
+- THEN they are not listed, and the chapter before them has no next one
+
+#### Scenario: Chapter titles
+
+- WHEN the language is English and the catalog has the title
+- THEN the catalog title is shown; other languages keep their own title
+
 ### Requirement: Page image proxy hosts
 
 Page images are fetched server-side through `GET /api/manga/image/:token`
