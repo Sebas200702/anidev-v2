@@ -7,6 +7,8 @@
  * @module domains/player/__tests__/components/dock-dblclick-episode
  */
 import { EpisodeOverlay } from '@player/components/EpisodeOverlay'
+import { castController } from '@player/cast/controller'
+import { pipStore } from '@player/engines/episode/pip'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { act } from 'react'
@@ -95,5 +97,21 @@ describe('episode picture click', () => {
   it('keyboard activation toggles at once', async () => {
     await click(0)
     expect(spies.toggle).toHaveBeenCalledOnce()
+  })
+
+  it('leaves the picture free for the stage while it plays elsewhere', async () => {
+    const { session } = castController.store.getState()
+    await act(async () => pipStore.setState({ isOpen: true }))
+    expect(surface()).toBeNull()
+    expect(host.querySelector('[data-center-play]')).toBeNull()
+    await act(async () => pipStore.setState({ isOpen: false }))
+    expect(surface()).not.toBeNull()
+    await act(async () =>
+      castController.store.setState({
+        session: { device: 'TV', status: 'connected' } as never,
+      })
+    )
+    expect(surface()).toBeNull()
+    await act(async () => castController.store.setState({ session }))
   })
 })

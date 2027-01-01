@@ -17,6 +17,7 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { CastStage } from '@player/components/CastStage'
+import { PipStage } from '@player/components/PipStage'
 import { TrailerStage } from '@player/components/TrailerStage'
 import { getHiddenFrameClass } from '@player/utils/frame-visibility'
 import { useRef } from 'react'
@@ -97,6 +98,7 @@ export function MediaLayer({
       />
       <BufferingRing kind={item?.kind} />
       <TrailerStage />
+      <PipStage />
       <CastStage />
       <div
         ref={overlayRef}

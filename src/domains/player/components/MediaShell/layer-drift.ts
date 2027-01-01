@@ -23,6 +23,8 @@ export type DriftRect = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
 export interface DriftState {
   frames: number
   latched: boolean
+  /** Where the dock was on the last observed frame. */
+  dock?: DriftRect
 }
 
 /** Initial state: aligned, not latched. */
@@ -53,4 +55,22 @@ export const stepDrift = (
   if (!isDrifted) return state.frames === 0 ? state : INITIAL_DRIFT
   const frames = state.frames + 1
   return { frames, latched: frames >= limit }
+}
+
+/**
+ * Observes one frame: `placed` is the layer's rect, `dock` its target's.
+ *
+ * @remarks
+ * While the page scrolls, the anchored layer's rect read inside a frame is the
+ * previous frame's, although the browser paints it in place. Only a dock at
+ * rest can prove a real drift; counting the moving frames abandoned a working
+ * anchor and left the video trailing behind every later scroll.
+ */
+export const observeDrift = (
+  state: DriftState,
+  placed: DriftRect,
+  dock: DriftRect
+): DriftState => {
+  const isAtRest = state.dock !== undefined && !hasDrifted(state.dock, dock, 0)
+  return { ...stepDrift(state, isAtRest && hasDrifted(placed, dock)), dock }
 }

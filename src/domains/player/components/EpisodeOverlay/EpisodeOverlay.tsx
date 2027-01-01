@@ -6,11 +6,13 @@
  * Portaled into the dock (or into the media layer while fullscreen), above
  * the media layer. Its click surface toggles play and pause, like clicking a
  * video; it is dropped while the layer shows the loading or error scrim so
- * "Retry" stays reachable, and on a fullscreen touch screen, where a tap
- * shows the controls instead.
+ * "Retry" stays reachable, while the video plays elsewhere (its stage has the
+ * way back), and on a fullscreen touch screen, where a tap shows the controls
+ * instead.
  */
 import { clientText } from '@shared/i18n/translate/client'
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
+import { useIsPictureAway } from '@player/components/PictureAway'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
 import { useRoomSession } from '@player/services/room-session'
@@ -47,8 +49,12 @@ export function EpisodeOverlay({
   const isWaiting = useRoomSession((state) => state.isWaiting)
   // Fullscreen on touch: TouchControls owns the taps and the center button.
   const isTouchFullscreen = isTouch && isFullscreen === true
+  const isPictureAway = useIsPictureAway()
   const isClickable =
-    !isTouchFullscreen && status !== 'loading' && status !== 'error'
+    !isTouchFullscreen &&
+    !isPictureAway &&
+    status !== 'loading' &&
+    status !== 'error'
   const onGesture = useClickGesture(playbackControls.toggle, toggleFullscreen)
   const hold = useMemo(
     () =>
