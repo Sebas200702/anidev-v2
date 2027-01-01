@@ -22,8 +22,8 @@ import {
  * @param parts - Parsed stream path
  * @param upstreamUrl - Upstream URL of the manifest
  * @param source - Source row (only its provider is read)
- * @param headers - Merged upstream headers of the source's host
- * @param choice - Quality and audio the viewer picked
+ * @param options - Merged upstream headers of the source's host, and the
+ * quality and audio the viewer picked
  * @returns A function from raw playlist text to the text to rewrite, or
  * `undefined` for a sub-request
  */
@@ -31,8 +31,7 @@ export const normalizerFor = (
   parts: StreamPathParts,
   upstreamUrl: string,
   source: { provider?: string | null },
-  headers: UpstreamHeaders,
-  choice: RenditionChoice = {}
+  { headers, choice }: { headers: UpstreamHeaders; choice: RenditionChoice }
 ): ((text: string) => Promise<string>) | undefined =>
   parts.blob
     ? undefined

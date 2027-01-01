@@ -14,9 +14,7 @@
  * inheriting this request's signature, and VTT is normalized to `text/vtt`.
  * A client-provided URL is never fetched, so SSRF collapses to the DB row
  * plus the allow-list.
- *
- * Headers and resolved upstream URLs stay server-side: error details never
- * carry them, and no response echoes them (see `errors/index.ts`).
+ * Headers and resolved upstream URLs never reach a response or an error.
  */
 import { env } from '@config/env'
 import { streamNotConfigured, streamSourceNotFound } from '@streaming/errors'
@@ -45,9 +43,7 @@ import { withUpstreamFailureRecording } from './upstream-failure'
 
 export { parseStreamPath }
 
-/**
- * Public streaming operations consumed by the API route.
- */
+/** Public streaming operations consumed by the API route. */
 export const streamingService = {
   /**
    * Handles one `/api/stream` request end to end.
@@ -55,8 +51,7 @@ export const streamingService = {
    * @param request - Incoming request (the `Range` header is passed through)
    * @param path - The catch-all path param
    * @param choice - Quality and audio a master playlist is narrowed to
-   * @returns The player-facing response (raw stream, rewritten playlist, or
-   * normalized VTT)
+   * @returns A raw stream, a rewritten playlist or normalized VTT
    * @throws {DomainError} `STREAM_NOT_CONFIGURED`, `SIGNATURE_INVALID`,
    * `STREAM_SOURCE_NOT_FOUND`, `STREAM_SOURCE_INVALID`,
    * `STREAM_HOST_NOT_ALLOWED`
@@ -107,13 +102,10 @@ export const streamingService = {
           ? {}
           : { direct: true }),
       })
-      const normalize = normalizerFor(
-        parts,
-        upstreamUrl,
-        source,
+      const normalize = normalizerFor(parts, upstreamUrl, source, {
         headers,
-        choice
-      )
+        choice,
+      })
       return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 
