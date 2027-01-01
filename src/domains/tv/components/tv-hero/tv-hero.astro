@@ -4,7 +4,7 @@
  *
  * @module domains/tv/components/tv-hero
  * @remarks
- * The default slot holds the actions. The backdrop is one image under two flat
+ * The default slot holds the actions and `more` a second row of them. The backdrop is one image under two flat
  * gradients: no blur and no parallax, which weak TVs cannot keep up with.
  */
 import Picture from '@components/picture/picture.astro'
@@ -77,8 +77,19 @@ const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
         {text}
       </p>
     )}
-    <div data-tv-zone="row" class="mt-1 flex items-center gap-3">
+    <div
+      data-tv-zone="row"
+      class="mt-1 flex w-max items-center gap-3 whitespace-nowrap"
+    >
       <slot />
     </div>
+    {Astro.slots.has('more') && (
+      <div
+        data-tv-zone="row"
+        class="flex min-h-9 w-max items-center gap-3 whitespace-nowrap"
+      >
+        <slot name="more" />
+      </div>
+    )}
   </div>
 </section>

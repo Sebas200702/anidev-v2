@@ -1,0 +1,78 @@
+---
+/**
+ * TV page of the episodes of the next seven days.
+ *
+ * @module pages/tv/calendar
+ * @remarks
+ * Written with the hours of Japan; the browser moves every card to the day
+ * and the hour of the viewer.
+ */
+import {
+  broadcastInstant,
+  dayTitle,
+  formatClock,
+} from '@anime/utils/calendar-time'
+import TvLayout from '@layouts/tv-layout.astro'
+import { translator } from '@shared/i18n/translate'
+import { TvCard } from '@tv/components/tv-card'
+import { TvRail } from '@tv/components/tv-rail'
+import { tvCalendarService } from '@tv/services/tv-calendar'
+import { TV_CALENDAR, TV_HOME, tvAnimeHref } from '@tv/utils/tv-href'
+
+const t = translator(Astro.locals.locale)
+const days = await tvCalendarService.getDays(Date.now())
+const hasEpisodes = days.some(({ episodes }) => episodes.length > 0)
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('Calendar') })}
+  description={t('The episodes of the next days, on your TV.')}
+  url={TV_CALENDAR}
+  parentHref={TV_HOME}
+>
+  <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">
+    {t('Calendar')}
+  </h1>
+  {days.map(({ date, episodes }, index) => (
+    <TvRail
+      title={dayTitle(date)}
+      day={date}
+      hidden={index === 0 || episodes.length === 0}
+    >
+      {episodes.map((slot) => {
+        const note =
+          slot.episode === null
+            ? ''
+            : t('Episode {number}', { number: slot.episode })
+        const clock =
+          slot.minutes === null ? t('TBA') : formatClock(slot.minutes)
+        return (
+          <TvCard
+            href={tvAnimeHref(slot.malId)}
+            title={slot.title}
+            imageUrl={slot.posterUrl}
+            meta={[clock, note].filter(Boolean).join(' · ')}
+            attrs={{
+              'data-tv-note': note,
+              'data-tv-at':
+                slot.minutes === null
+                  ? undefined
+                  : broadcastInstant(slot.date, slot.minutes),
+            }}
+          />
+        )
+      })}
+    </TvRail>
+  ))}
+  {!hasEpisodes && (
+    <p class="text-18 px-(--tv-safe-x) pt-8">
+      {t('There are no episodes announced for these days.')}
+    </p>
+  )}
+</TvLayout>
+
+<script>
+  import { bindTvCalendar } from '@tv/calendar/script'
+
+  bindTvCalendar()
+</script>

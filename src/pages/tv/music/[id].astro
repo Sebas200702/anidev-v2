@@ -12,7 +12,12 @@ import { createSongItem } from '@music/utils/song-item'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { translator } from '@shared/i18n/translate'
 import { TvPlayer } from '@tv/components/TvPlayer'
-import { TV_HOME, tvMusicHref } from '@tv/utils/tv-href'
+import {
+  TV_HOME,
+  tvAnimeHref,
+  tvEntityHref,
+  tvMusicHref,
+} from '@tv/utils/tv-href'
 import { isRealUser } from '@utils/client-session/real-user'
 
 const musicId = Number(Astro.params.id)
@@ -28,6 +33,7 @@ const { coverUrl, anime } = await loadSongPage(
 )
 const item = createSongItem({ musicId, details, coverUrl, anime })
 if (!item) return Astro.rewrite('/404')
+const [artist] = details.artist
 const t = translator(Astro.locals.locale)
 ---
 
@@ -42,6 +48,8 @@ const t = translator(Astro.locals.locale)
     data-player-dock
     data-item={serializeDockItem(item)}
     data-state="none"
+    data-artist-href={artist ? tvEntityHref('artist', artist.id) : undefined}
+    data-anime-href={anime ? tvAnimeHref(anime.malId) : undefined}
     data-signed-in={isRealUser(Astro.locals.user) ? 'true' : 'false'}
     class="bg-shade fixed inset-0"
   ></div>

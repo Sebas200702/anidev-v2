@@ -29,13 +29,17 @@ const TvMusic = lazy(() =>
     default: TvMusic,
   }))
 )
-
+const TvTrailer = lazy(() =>
+  import('@tv/components/TvTrailer').then(({ TvTrailer }) => ({
+    default: TvTrailer,
+  }))
+)
 export function TvPlayer() {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   useShellRuntime(surfaceRef)
-  const dock = useTvDock()
   const current = useCurrentItem()
+  const dock = useTvDock()
   const hasMounted = useHasMounted()
   const { item } = dock
   const isReady =
@@ -66,7 +70,12 @@ export function TvPlayer() {
             key={item.resourceId}
             item={item}
             overlay={overlayRef.current}
+            artistHref={dock.element?.dataset.artistHref}
+            animeHref={dock.element?.dataset.animeHref}
           />
+        ) : null}
+        {isReady && item.kind === 'trailer' ? (
+          <TvTrailer key={item.resourceId} item={item} />
         ) : null}
       </Suspense>
     </>

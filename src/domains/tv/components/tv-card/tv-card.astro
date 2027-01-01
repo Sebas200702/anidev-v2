@@ -23,6 +23,8 @@ const {
   percent,
   isEager = false,
   isFluid = false,
+  isCurrent = false,
+  attrs,
 } = Astro.props as Props
 const isWide = shape === 'wide'
 const ASPECT = {
@@ -37,6 +39,8 @@ const t = translator(Astro.locals.locale)
 <a
   href={href}
   data-tv-card
+  {...attrs}
+  aria-current={isCurrent ? 'page' : undefined}
   class:list={[
     'tv-card flex shrink-0 cursor-pointer flex-col gap-2',
     isFluid ? 'w-full' : isWide ? 'w-52' : 'w-32',

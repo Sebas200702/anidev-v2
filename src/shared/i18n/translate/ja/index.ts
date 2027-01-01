@@ -16,6 +16,7 @@ import { PLAYER_JA } from './player'
 import { SEARCH_JA } from './search'
 import { SHELL_JA } from './shell'
 import { TV_JA } from './tv.ja'
+import { TV_MORE_JA } from './tv-more.ja'
 import { TV_SIGN_IN_JA } from './tv-sign-in.ja'
 
 /** English text → Japanese. */
@@ -36,4 +37,5 @@ export const japaneseTexts: Record<string, string> = {
   ...SHELL_JA,
   ...TV_JA,
   ...TV_SIGN_IN_JA,
+  ...TV_MORE_JA,
 }

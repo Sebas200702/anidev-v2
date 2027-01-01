@@ -17,6 +17,9 @@ const go = async (href: string, history: 'push' | 'replace'): Promise<void> => {
 /** Another episode takes the place of this one, so Back leaves the player. */
 export const openEpisode = (href: string): void => void go(href, 'replace')
 
+/** Goes to another page; Back returns to this one. */
+export const openPlace = (href: string): void => void go(href, 'push')
+
 /** Adds a history entry to this page, for a layer that Back can close. */
 export const pushLayer = (hash: string): Promise<void> => go(hash, 'push')
 

@@ -12,15 +12,18 @@ interface Props {
   /** Names the row for a script that fills it later. */
   name?: string
   hidden?: boolean
+  /** Japanese date of the row, for the script of the calendar. */
+  day?: string
 }
 
-const { title, name, hidden } = Astro.props
+const { title, name, hidden, day } = Astro.props
 ---
 
 <section
   aria-label={title}
   data-tv-row
   data-tv-rail={name}
+  data-tv-day={day}
   hidden={hidden}
   class="tv-row pt-4"
 >

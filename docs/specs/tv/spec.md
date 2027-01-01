@@ -79,8 +79,37 @@ SHALL stay available.
 - **WHEN** the phone refuses, or the code expires
 - **THEN** the TV says so and shows a new code
 
+### Requirement: The rest of the site on a TV
+
+The system SHALL offer under `/tv`, usable with the remote alone: the viewer's
+list, the calendar of the next seven days, the whole catalog with filters, the
+news, the preferences that matter on a TV, and the pages of characters, people,
+studios and artists. A page of an anime or a manga SHALL also lead to its
+trailer, its order, its relatives, its songs and its characters.
+
+#### Scenario: Saving an anime
+
+- GIVEN an anime that is not in the list
+- WHEN the viewer presses "Add to list"
+- THEN it is saved with their default status
+- AND the statuses show as buttons, with the focus on the chosen one
+
+#### Scenario: Choosing a filter
+
+- GIVEN the catalog
+- WHEN the viewer chooses a genre
+- THEN the titles change and the focus stays on that genre
+- AND Back leaves the catalog, not the filter
+
+#### Scenario: Another time zone
+
+- GIVEN an episode at 00:30 on Saturday in Japan
+- WHEN the viewer is in a country where it is still Friday
+- THEN it shows on Friday with the local hour
+
 ## Limits
 
+- AniParty is not offered on the TV.
 - Browsers below Chrome 111 are not supported.
 - Google, Discord and other providers are not offered on the TV: sign in with
   them on the phone and approve the code.

@@ -89,6 +89,9 @@
     outline-color: var(--color-neutral-50);
     transform: scale(1.04);
   }
+  &[aria-current] [data-tv-title] {
+    color: var(--color-brand-300);
+  }
   &:is(:focus, :hover) [data-tv-title] {
     color: var(--color-neutral-50);
   }

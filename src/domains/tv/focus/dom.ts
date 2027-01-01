@@ -50,8 +50,13 @@ export const isTextField = (
  * to center the whole row, so its heading is on screen too.
  *
  * @param isFast - The key is held down: no animation, or it would never end
+ * @param block - `nearest` moves the page only as much as the row needs
  */
-export const reveal = (element: HTMLElement, isFast = false): void => {
+export const reveal = (
+  element: HTMLElement,
+  isFast = false,
+  block: 'center' | 'nearest' = 'center'
+): void => {
   const behavior = isFast ? 'instant' : 'smooth'
   const track = element.closest<HTMLElement>('[data-tv-track]')
   if (track) {
@@ -61,5 +66,5 @@ export const reveal = (element: HTMLElement, isFast = false): void => {
     track.scrollTo({ left: track.scrollLeft + offset - start, behavior })
   }
   const row = element.closest<HTMLElement>('[data-tv-row]') ?? element
-  row.scrollIntoView({ block: 'center', inline: 'nearest', behavior })
+  row.scrollIntoView({ block, inline: 'nearest', behavior })
 }

@@ -25,6 +25,14 @@ export interface TvCardData {
   imageUrl: string
   meta: string
   shape: 'poster' | 'square'
+  /** The work of the page itself, in a list that includes it. */
+  isCurrent?: boolean
+}
+
+/** A titled row of cards. */
+export interface TvRailData {
+  title: string
+  items: TvCardData[]
 }
 
 interface CatalogCards {

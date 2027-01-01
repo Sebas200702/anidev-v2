@@ -11,7 +11,7 @@ import { goBack } from './back'
 import { isTextField } from './dom'
 import { isDirection, readTvKey } from './keys'
 import { focusFirst, moveFocus, rememberFocus } from './navigator'
-import { restoreSpot, saveSpot } from './restore'
+import { restoreRow, restoreSpot, saveRow, saveSpot } from './restore'
 import type { Direction } from './types'
 
 /** Left and right belong to the text while the caret can still move. */
@@ -56,7 +56,7 @@ export const startTvFocus = (): void => {
     root.dataset.tvFocus = ''
     const isRestored = isReturning && restoreSpot(location.pathname)
     isReturning = false
-    if (!isRestored) focusFirst()
+    if (!isRestored && !restoreRow()) focusFirst()
   }
   document.addEventListener('keydown', onKeyDown)
   document.addEventListener('focusin', ({ target }) => {
@@ -65,6 +65,7 @@ export const startTvFocus = (): void => {
   document.addEventListener('astro:before-preparation', (event) => {
     const { from } = event as Event & { from: URL }
     saveSpot(from.pathname, document.activeElement as HTMLElement | null)
+    saveRow(document.activeElement)
   })
   // Read at the swap: Back may be pressed before the page it leaves finished
   // loading, and that load must not use up the mark.

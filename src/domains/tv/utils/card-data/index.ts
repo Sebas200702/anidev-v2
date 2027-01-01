@@ -3,4 +3,5 @@
  *
  * @module domains/tv/utils/card-data
  */
+export * from './related'
 export * from './util'

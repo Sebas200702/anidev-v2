@@ -7,22 +7,34 @@
  */
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
-import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { IconMovie, IconPlayerPlayFilled } from '@components/icon/icons'
 import TvLayout from '@layouts/tv-layout.astro'
 import { TvEpisodeCard } from '@tv/components/tv-episode-card'
 import { TvHero } from '@tv/components/tv-hero'
+import { TvListControl } from '@tv/components/tv-list-control'
+import { TvRails } from '@tv/components/tv-rails'
 import { TvRanges } from '@tv/components/tv-ranges'
 import { TV_EPISODES_PAGE, tvAnimeService } from '@tv/services/tv-anime'
+import { tvExtrasService } from '@tv/services/tv-extras'
 import { getAnimeFacts } from '@tv/utils/anime-facts'
-import { TV_HOME, tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
+import {
+  TV_HOME,
+  tvAnimeHref,
+  tvEntityHref,
+  tvEpisodeHref,
+  tvTrailerHref,
+} from '@tv/utils/tv-href'
 import { parsePageParam } from '@utils/page-param'
 
 const malId = Number(Astro.params.malId)
 if (!Number.isInteger(malId) || malId <= 0) return Astro.rewrite('/404')
-const result = await tvAnimeService.getAnime(
-  malId,
-  parsePageParam(Astro.url.searchParams.get('page'))
-)
+const [result, extras] = await Promise.all([
+  tvAnimeService.getAnime(
+    malId,
+    parsePageParam(Astro.url.searchParams.get('page'))
+  ),
+  tvExtrasService.getAnime(malId, Astro.locals.locale),
+])
 if (result.kind === 'not-found') return Astro.rewrite('/404')
 const { anime, backdropUrl, episodes, page, pageCount } = result
 const t = translator(Astro.locals.locale)
@@ -53,6 +65,21 @@ const t = translator(Astro.locals.locale)
     ) : (
       <p class="text-15">{t('There are no episodes yet.')}</p>
     )}
+    {extras.hasTrailer && (
+      <a class="button-secondary" href={tvTrailerHref(malId)}>
+        <Icon icon={IconMovie} class="size-4" aria-hidden="true" />
+        {t('Trailer')}
+      </a>
+    )}
+    {extras.studio && (
+      <a
+        class="button-secondary"
+        href={tvEntityHref('studio', extras.studio.malId)}
+      >
+        {extras.studio.name}
+      </a>
+    )}
+    <TvListControl slot="more" malId={malId} />
   </TvHero>
   {episodes.total > 0 && (
     <section aria-label={t('Episodes')}>
@@ -74,6 +101,7 @@ const t = translator(Astro.locals.locale)
       </div>
     </section>
   )}
+  <TvRails rails={extras.rails} />
 </TvLayout>
 
 <script>

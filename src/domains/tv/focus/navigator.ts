@@ -55,7 +55,9 @@ export const focusFirst = (doc: Document = document): boolean => {
     candidates.find((element) => element.closest('main')) ??
     candidates[0]
   if (!target) return false
-  focusOn(target, true)
+  // The page opens on its title: only what is cut comes into view.
+  target.focus({ preventScroll: true })
+  reveal(target, true, 'nearest')
   return true
 }
 

@@ -15,7 +15,9 @@ import {
 } from '@manga/utils/manga-language-preference'
 import { translator } from '@shared/i18n/translate'
 import { TvHero } from '@tv/components/tv-hero'
+import { TvRails } from '@tv/components/tv-rails'
 import { TvRanges } from '@tv/components/tv-ranges'
+import { tvExtrasService } from '@tv/services/tv-extras'
 import { TV_CHAPTERS_PAGE, tvMangaService } from '@tv/services/tv-manga'
 import { getAnimeFacts } from '@tv/utils/anime-facts'
 import { TV_HOME, tvChapterHref, tvMangaHref } from '@tv/utils/tv-href'
@@ -24,12 +26,15 @@ import { parsePageParam } from '@utils/page-param'
 
 const malId = Number(Astro.params.malId)
 if (!Number.isSafeInteger(malId) || malId <= 0) return Astro.rewrite('/404')
-const result = await tvMangaService.getManga(
-  malId,
-  parsePageParam(Astro.url.searchParams.get('page')),
-  parseLanguagePreference(Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value) ??
-    undefined
-)
+const [result, rails] = await Promise.all([
+  tvMangaService.getManga(
+    malId,
+    parsePageParam(Astro.url.searchParams.get('page')),
+    parseLanguagePreference(Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value) ??
+      undefined
+  ),
+  tvExtrasService.getManga(malId, Astro.locals.locale),
+])
 if (result.kind === 'not-found') return Astro.rewrite('/404')
 const { manga, chapters, first, total, page, pageCount } = result
 const t = translator(Astro.locals.locale)
@@ -122,6 +127,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-cache')
       </div>
     </section>
   )}
+  <TvRails rails={rails} />
 </TvLayout>
 
 <script>

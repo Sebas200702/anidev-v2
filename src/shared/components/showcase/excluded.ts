@@ -113,10 +113,13 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   { folder: 'user/onboarding-done', reason: PENDING },
   { folder: 'user/onboarding-verify-email', reason: PENDING },
   { folder: 'tv/tv-card', reason: TV },
+  { folder: 'tv/tv-chips', reason: TV },
   { folder: 'tv/tv-episode-card', reason: TV },
   { folder: 'tv/tv-hero', reason: TV },
+  { folder: 'tv/tv-list-control', reason: TV },
   { folder: 'tv/tv-nav', reason: TV },
   { folder: 'tv/tv-rail', reason: TV },
+  { folder: 'tv/tv-rails', reason: TV },
   { folder: 'tv/tv-ranges', reason: TV },
   {
     folder: 'tv/tv-suggestion',

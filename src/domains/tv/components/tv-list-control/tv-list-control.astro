@@ -1,0 +1,65 @@
+---
+/**
+ * TvListControl — puts an anime in the viewer's list, with the remote.
+ *
+ * @module domains/tv/components/tv-list-control
+ * @remarks
+ * The statuses are buttons in a row, not a menu: a menu takes three more
+ * presses. They show once the title is in the list. The browser fills in
+ * which one it is, since the page is the same for everybody.
+ */
+import { Icon } from '@components/icon'
+import { IconPlaylistAdd } from '@components/icon/icons'
+import { translator } from '@shared/i18n/translate'
+import { LIST_STATUS_OPTIONS } from '@user/components/add-to-list/constants'
+
+interface Props {
+  malId: number
+}
+
+const { malId } = Astro.props
+const t = translator(Astro.locals.locale)
+const CHIP =
+  'font-label rounded-editorial border-border text-on-surface-muted aria-checked:bg-on-surface aria-checked:text-surface shrink-0 cursor-pointer border px-3 py-1.5 text-xs disabled:opacity-50'
+---
+
+<div data-tv-list={malId} class="contents">
+  <button
+    type="button"
+    data-tv-list-add
+    hidden
+    class="button-secondary [&[hidden]]:hidden"
+  >
+    <Icon icon={IconPlaylistAdd} class="size-4" aria-hidden="true" />
+    {t('Add to list')}
+  </button>
+  <div
+    role="radiogroup"
+    aria-label={t('My list')}
+    data-tv-list-options
+    hidden
+    class="flex items-center gap-2 [&[hidden]]:hidden"
+  >
+    {LIST_STATUS_OPTIONS.map(({ value, label }) => (
+      <button
+        type="button"
+        role="radio"
+        aria-checked="false"
+        data-tv-list-status={value}
+        class={CHIP}
+      >
+        {t(label)}
+      </button>
+    ))}
+    <button type="button" data-tv-list-remove class={CHIP}>
+      {t('Remove')}
+    </button>
+  </div>
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { bindTvList } from './script'
+
+  mountOnPage('[data-tv-list]', bindTvList)
+</script>

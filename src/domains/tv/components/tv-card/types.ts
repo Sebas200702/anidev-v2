@@ -20,6 +20,10 @@ export interface TvCardProps {
   percent?: number
   /** Posters of the first screen load at once. */
   isEager?: boolean
+  /** The card of the page on screen. */
+  isCurrent?: boolean
+  /** Hooks for the script of a page. */
+  attrs?: Record<`data-${string}`, string | number | undefined>
   /** Fill the grid cell instead of the fixed width of a rail. */
   isFluid?: boolean
 }

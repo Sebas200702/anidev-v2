@@ -16,6 +16,8 @@ import { useEffect, useRef } from 'react'
 export interface MusicRemoteInput {
   scrub: ReturnType<typeof useScrub>
   onNext: () => void
+  /** Only while the queue is open: Back closes it. */
+  onCloseQueue?: () => void
 }
 
 export const useMusicRemote = (input: MusicRemoteInput): void => {
@@ -25,9 +27,9 @@ export const useMusicRemote = (input: MusicRemoteInput): void => {
     const onKeyDown = (event: KeyboardEvent) => {
       const key = readTvKey(event)
       if (!key) return
-      const { scrub, onNext } = latest.current
+      const { scrub, onNext, onCloseQueue } = latest.current
       const action = resolvePlayerKey(key, {
-        layer: 'controls',
+        layer: onCloseQueue ? 'settings' : 'controls',
         prompt: 'none',
         isOnTimeline:
           document.activeElement?.matches('[data-tv-control="timeline"]') ===
@@ -44,6 +46,7 @@ export const useMusicRemote = (input: MusicRemoteInput): void => {
       else if (action.type === 'pause') playbackControls.pause()
       else if (action.type === 'next') onNext()
       else if (action.type === 'previous') playbackControls.seek(0)
+      else if (action.type === 'close-settings') onCloseQueue?.()
       else leavePlayer()
     }
     document.addEventListener('keydown', onKeyDown, true)

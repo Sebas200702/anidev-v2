@@ -7,7 +7,7 @@
  */
 interface Props {
   label: string
-  /** Page the ranges belong to; each adds `?page=`. */
+  /** Page the ranges belong to; each adds its `page`. */
   href: string
   total: number
   /** Entries per range. */
@@ -19,6 +19,7 @@ interface Props {
 const { label, href, total, size, page, pageCount } = Astro.props
 const ranges = Array.from({ length: pageCount }, (_, index) => ({
   page: index + 1,
+  href: `${href}${href.includes('?') ? '&' : '?'}page=${index + 1}`,
   label: `${index * size + 1}–${Math.min((index + 1) * size, total)}`,
 }))
 ---
@@ -33,7 +34,7 @@ const ranges = Array.from({ length: pageCount }, (_, index) => ({
   >
     {ranges.map((range) => (
       <a
-        href={`${href}?page=${range.page}`}
+        href={range.href}
         data-astro-history="replace"
         class="font-label rounded-editorial border-border text-on-surface-muted aria-[current]:bg-on-surface aria-[current]:text-surface shrink-0 border px-3 py-1.5 text-xs"
         aria-current={range.page === page ? 'page' : undefined}

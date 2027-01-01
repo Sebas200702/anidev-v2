@@ -3,4 +3,5 @@
  *
  * @module domains/tv/utils/tv-href
  */
+export * from './places'
 export * from './util'

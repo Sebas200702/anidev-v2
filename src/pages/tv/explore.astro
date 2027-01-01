@@ -1,0 +1,115 @@
+---
+/**
+ * TV page of the whole catalog, with its filters as rows of buttons.
+ *
+ * @module pages/tv/explore
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { humanize } from '@search/utils/search-labels'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+import { TvCard } from '@tv/components/tv-card'
+import { TvChips } from '@tv/components/tv-chips'
+import { TvRanges } from '@tv/components/tv-ranges'
+import { TV_EXPLORE_PAGE, tvExploreService } from '@tv/services/tv-explore'
+import {
+  exploreHref,
+  type ExploreQuery,
+  exploreYears,
+  parseExplore,
+} from '@tv/utils/explore-query'
+import { TV_EXPLORE, TV_HOME } from '@tv/utils/tv-href'
+import { parsePageParam } from '@utils/page-param'
+
+/** Pages offered: further than that nobody gets with a remote. */
+const MAX_PAGES = 20
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const names = catalogDictionary(locale)
+const query = parseExplore(Astro.url.searchParams)
+const page = Math.min(
+  parsePageParam(Astro.url.searchParams.get('page')),
+  MAX_PAGES
+)
+const [options, { items, total }] = await Promise.all([
+  tvExploreService.getOptions(query.catalog),
+  tvExploreService.getPage(query, page, locale),
+])
+
+const chipsOf = (
+  key: 'genre' | 'format' | 'year',
+  values: readonly string[],
+  nameOf: (value: string) => string
+) => [
+  {
+    label: t('All'),
+    href: exploreHref(query, { [key]: undefined }),
+    isCurrent: query[key] === undefined,
+  },
+  ...values.map((value) => ({
+    label: nameOf(value),
+    href: exploreHref(query, { [key]: value }),
+    isCurrent: query[key] === value,
+  })),
+]
+const CATALOGS: { value: ExploreQuery['catalog']; label: string }[] = [
+  { value: 'anime', label: t('Anime') },
+  { value: 'manga', label: t('Manga') },
+  { value: 'music', label: t('Music') },
+]
+const catalogs = CATALOGS.map(({ value, label }) => ({
+  label,
+  // The year means the same everywhere; the genre and the format do not.
+  href: exploreHref({ catalog: value, year: query.year }),
+  isCurrent: query.catalog === value,
+}))
+const SONGS: Record<string, string> = { OP: 'Opening', ED: 'Ending' }
+const formatName = (value: string) =>
+  catalogLabel(names, SONGS[value] ?? humanize(value))
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('Explore') })}
+  description={t('The whole catalog, on your TV.')}
+  url={TV_EXPLORE}
+  parentHref={TV_HOME}
+>
+  <h1 class="sr-only">{t('Explore')}</h1>
+  <TvChips label={t('Catalog')} chips={catalogs} />
+  <TvChips
+    label={t('Format')}
+    chips={chipsOf('format', options.formats, formatName)}
+  />
+  {options.genres.length > 0 && (
+    <TvChips
+      label={t('Genre')}
+      chips={chipsOf('genre', options.genres, (name) =>
+        catalogLabel(names, name)
+      )}
+    />
+  )}
+  <TvChips
+    label={t('Year')}
+    chips={chipsOf('year', exploreYears(Date.now()), (year) => year)}
+  />
+  {items.length > 0 ? (
+    <div class="grid grid-cols-7 gap-x-4 gap-y-5 px-(--tv-safe-x) pt-4 pb-3">
+      {items.map((card, index) => (
+        <TvCard {...card} isFluid isEager={index < 7} />
+      ))}
+    </div>
+  ) : (
+    <p class="text-18 px-(--tv-safe-x) pt-8">
+      {t('Nothing matches these filters.')}
+    </p>
+  )}
+  <TvRanges
+    label={t('Pages')}
+    href={exploreHref(query)}
+    total={total}
+    size={TV_EXPLORE_PAGE}
+    page={page}
+    pageCount={Math.min(Math.ceil(total / TV_EXPLORE_PAGE), MAX_PAGES)}
+  />
+</TvLayout>

@@ -16,6 +16,7 @@ import { PLAYER_DE } from './player'
 import { SEARCH_DE } from './search'
 import { SHELL_DE } from './shell'
 import { TV_DE } from './tv.de'
+import { TV_MORE_DE } from './tv-more.de'
 import { TV_SIGN_IN_DE } from './tv-sign-in.de'
 
 /** English text → German. */
@@ -36,4 +37,5 @@ export const germanTexts: Record<string, string> = {
   ...SHELL_DE,
   ...TV_DE,
   ...TV_SIGN_IN_DE,
+  ...TV_MORE_DE,
 }

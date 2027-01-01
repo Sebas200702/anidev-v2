@@ -13,6 +13,7 @@ Branch: claude/kind-volta-tqqhaz. Delivery: Part A implemented; Part B in progre
 - S6: "tambien el color de acento y las preferencias [...] se le pueden pasar directamente sin que el usuario las cambie": on connect the sender sends theme and accent, audio and subtitle language, subtitle style, quality, skip opening/ending and next episode. Volume is not sent. What is changed under "TV screen" (accent, info, clock, progress bar, cards) applies to the TV only; the rest is saved to the preferences.
 - S7: the TV has no menus. Remote: OK or play/pause toggles, left/right ±10 s, up shows the info, down hides it, OK on the ticket skips, OK on the card plays next, Back closes the top layer. Without the phone the video goes on. With two senders the last change wins and both receive `state`.
 - S8 (L30): "en el sing hay que poder autentica por qr o codigo, solo veo busqueda de anime pero esta ignorando las de anime musica y mangas": sign a TV in with a QR or a short code approved on the phone; search, home and pages for manga and music, usable with the remote.
+- S9 (L32): the functions of the site that a TV lacked, as they are or trimmed for a remote.
 
 Out of scope (S3, "ya nada más"): install button / PWA manifest, native Android TV app, Samsung / LG / Roku / Fire TV SDKs, AirPlay changes, hand-off to external apps.
 
@@ -104,3 +105,11 @@ Order: A2 → A3 → A4 → A5 → A7 → A8 → A9. B1–B2 do not depend on Pa
   - Found on the way: pressing Back right after opening the settings of the player left the page; fixed.
 - L31 (2027-01-01): "en los capitulos de tv no se ven las imagenes ni tumbnails, porque?". The list of chapters of a manga dropped the cover the service returns; it now shows the cover of the volume, or of the work. The cards of anime episodes draw the image they are given in the browser check; the catalog used for it has no artwork, so real images were not seen.
   - Not checked: anything on a real TV.
+- L32 (2027-01-01): "la version de tv permite hacer las mismas funciones que la para otros dispositivos que funciones que falta podrian adaptarse tal cual, cuales hay que recortar y cules serian muy complejas para untv" and, after the answer, "no puedo probar ahora crea las funciones la depuracion despues" (S9):
+  - As they are: my list, watch order, related works, adaptations, calendar, trailer, songs of an anime, pages of characters, people, studios and artists.
+  - Trimmed: catalog filters as rows of buttons; ten preferences; queue of a song to see and jump, with no reordering; news as headline, picture and text.
+  - AniParty was built for watching and then removed, never published: "yo quitaria las anime parties".
+  - Left out: AniParty, real-time image enhancement, writing in the chat, search by image, sign-up, review of news, account security, legal pages.
+  - The navigation shows icons; the page on screen and the entry with the focus write their name.
+  - Found on the way, in code already pushed: the guard of the "Full screen" button used the same attribute as the button on `<html>`, so any press asked for full screen and then hid the whole page. Fixed and covered by a test.
+  - Not checked: anything on a real TV, and real artwork (the local catalog has none).

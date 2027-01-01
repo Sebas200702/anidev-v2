@@ -8,8 +8,10 @@
  * is on and where the browser does not offer it.
  */
 
+const BUTTON = 'button[data-tv-fullscreen]'
+
 const sync = (): void => {
-  const button = document.querySelector<HTMLElement>('[data-tv-fullscreen]')
+  const button = document.querySelector<HTMLElement>(BUTTON)
   if (button)
     button.hidden =
       !document.fullscreenEnabled || document.fullscreenElement !== null
@@ -18,11 +20,11 @@ const sync = (): void => {
 /** Binds the button once; later pages only refresh it. */
 export const bindFullscreen = (): void => {
   const root = document.documentElement
-  if (root.dataset.tvFullscreen !== undefined) return
-  root.dataset.tvFullscreen = ''
+  if (root.dataset.tvNavBound !== undefined) return
+  root.dataset.tvNavBound = ''
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null
-    if (!target?.closest('[data-tv-fullscreen]')) return
+    if (!target?.closest(BUTTON)) return
     document.documentElement.requestFullscreen().catch(() => undefined)
   })
   document.addEventListener('fullscreenchange', sync)

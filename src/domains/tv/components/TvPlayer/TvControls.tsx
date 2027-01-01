@@ -25,7 +25,8 @@ export interface TvControlsProps {
   /** Missing when there is no such episode. */
   onPrevious?: () => void
   onNext?: () => void
-  onSettings: () => void
+  /** Missing when there is nothing to choose. */
+  onSettings?: () => void
 }
 
 export function TvControls({
@@ -72,13 +73,15 @@ export function TvControls({
             />
           ) : null}
           <span className="flex-1" />
-          <TvControl
-            name="settings"
-            label={clientText('Audio and subtitles')}
-            icon={IconAdjustmentsHorizontal}
-            onPress={onSettings}
-            hasText
-          />
+          {onSettings ? (
+            <TvControl
+              name="settings"
+              label={clientText('Audio and subtitles')}
+              icon={IconAdjustmentsHorizontal}
+              onPress={onSettings}
+              hasText
+            />
+          ) : null}
         </div>
       </div>
     </>

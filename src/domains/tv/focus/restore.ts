@@ -60,3 +60,31 @@ export const restoreSpot = (path: string): boolean => {
   reveal(found.element, true)
   return true
 }
+
+/** Row of filters that was pressed, by its name; empty when it was not one. */
+let pressedRow = ''
+
+/** Keeps the row of a link that only changes what the page shows. */
+export const saveRow = (element: Element | null): void => {
+  const link = element?.closest('a[data-astro-history="replace"]')
+  pressedRow = link?.closest('[data-tv-zone]')?.getAttribute('aria-label') ?? ''
+}
+
+/**
+ * Focuses the current choice of the row that was pressed: the page is another
+ * one, but for the viewer only its list changed.
+ *
+ * @returns Whether that row is on the page
+ */
+export const restoreRow = (): boolean => {
+  const row = [...document.querySelectorAll('[data-tv-zone]')].find(
+    (zone) => zone.getAttribute('aria-label') === pressedRow
+  )
+  const isFilter = pressedRow !== ''
+  pressedRow = ''
+  const current = row?.querySelector<HTMLElement>('[aria-current]')
+  if (!isFilter || !current) return false
+  current.focus({ preventScroll: true })
+  reveal(current, true, 'nearest')
+  return true
+}
