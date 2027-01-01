@@ -15,6 +15,8 @@ export interface TvChapter {
   id: string
   number: number
   title: string | null
+  /** Cover of its volume, or of the work. */
+  thumbnailUrl?: string
 }
 
 export type TvMangaResult =
@@ -45,7 +47,12 @@ const loadChapters = async (
     ? [...chapters, ...missing]
     : await mangaChaptersService.listCatalog(malId)
   return known
-    .map(({ id, number, title }) => ({ id: String(id), number, title }))
+    .map(({ id, number, title, thumbnailUrl }) => ({
+      id: String(id),
+      number,
+      title,
+      thumbnailUrl,
+    }))
     .toSorted((a, b) => a.number - b.number)
 }
 

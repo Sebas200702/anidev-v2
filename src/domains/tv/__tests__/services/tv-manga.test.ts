@@ -19,6 +19,7 @@ const chapter = (number: number, id: number | string = number) => ({
   id,
   number,
   title: null,
+  thumbnailUrl: `/media/${id}`,
 })
 const load = async (page?: number) => {
   const result = await tvMangaService.getManga(1, page, 'es')
@@ -40,6 +41,7 @@ describe('tvMangaService.getManga', () => {
     const { chapters, first } = await load()
     expect(chapters.map(({ id }) => id)).toEqual(['1', 'n2', '3'])
     expect(first?.id).toBe('1')
+    expect(chapters[1].thumbnailUrl).toBe('/media/n2')
     expect(list).toHaveBeenCalledWith(1, 'es')
   })
 

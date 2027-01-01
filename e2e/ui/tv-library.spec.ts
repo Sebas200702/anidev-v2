@@ -101,6 +101,12 @@ test.describe('manga and music on a TV', () => {
     await expect(page.getByText('End of chapter 1')).toBeVisible()
     await page.keyboard.press('Escape')
     await page.waitForURL(`**${MANGA}`)
+    await expect(
+      page
+        .getByRole('region', { name: 'Chapters', exact: true })
+        .locator(`a[href^="${MANGA}/chapter/"] img`)
+        .first()
+    ).toHaveAttribute('src', /^\/media\/manga\//)
   })
 
   test('a song opens with the focus on its buttons', async ({ page }) => {

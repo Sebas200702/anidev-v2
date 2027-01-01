@@ -7,6 +7,7 @@
  */
 import { Icon } from '@components/icon'
 import { IconBook } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
 import TvLayout from '@layouts/tv-layout.astro'
 import {
   MANGA_LANGUAGE_COOKIE,
@@ -18,6 +19,7 @@ import { TvRanges } from '@tv/components/tv-ranges'
 import { TV_CHAPTERS_PAGE, tvMangaService } from '@tv/services/tv-manga'
 import { getAnimeFacts } from '@tv/utils/anime-facts'
 import { TV_HOME, tvChapterHref, tvMangaHref } from '@tv/utils/tv-href'
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 import { parsePageParam } from '@utils/page-param'
 
 const malId = Number(Astro.params.malId)
@@ -87,19 +89,34 @@ Astro.response.headers.set('Cache-Control', 'private, no-cache')
         pageCount={pageCount}
       />
       <div class="grid grid-cols-4 gap-3 px-(--tv-safe-x) pt-3">
-        {chapters.map(({ id, number, title }) => (
+        {chapters.map(({ id, number, title, thumbnailUrl }) => (
           <a
             href={tvChapterHref(malId, id)}
-            class="bg-surface-raised rounded-editorial flex h-14 min-w-0 flex-col justify-center px-3"
+            class="bg-surface-raised rounded-editorial flex h-18 min-w-0 items-center gap-3 overflow-hidden"
           >
-            <span class="font-heading text-15 font-bold">
-              {t('Chapter {number}', { number })}
-            </span>
-            {title && (
-              <span class="text-on-surface-muted text-13 truncate">
-                {title}
+            {thumbnailUrl && (
+              <span class="block aspect-2/3 h-full shrink-0">
+                <Picture
+                  imageUrl={thumbnailUrl}
+                  sizes="6vw"
+                  widths={MEDIA_THUMB_WIDTHS}
+                  alt=""
+                  imageStyles="size-full"
+                  width={96}
+                  height={144}
+                />
               </span>
             )}
+            <span class="flex min-w-0 flex-col py-1 pr-3 first:pl-3">
+              <span class="font-heading text-15 font-bold">
+                {t('Chapter {number}', { number })}
+              </span>
+              {title && (
+                <span class="text-on-surface-muted text-13 truncate">
+                  {title}
+                </span>
+              )}
+            </span>
           </a>
         ))}
       </div>
