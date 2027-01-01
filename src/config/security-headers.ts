@@ -104,6 +104,25 @@ export const buildReportOnlyContentSecurityPolicy = (
   ].join('; ')
 }
 
+/** Page the Cast devices load; its SDK talks to the device over a socket. */
+export const CAST_RECEIVER_PATH = '/cast/receiver'
+
+/** The SDK's local platform socket and the host it loads Shaka Player from. */
+const RECEIVER_SOURCES: Record<string, string> = {
+  'connect-src': 'ws://localhost:8008',
+  'script-src': 'https://ajax.googleapis.com',
+}
+
+/** `policy` plus what the Cast receiver SDK needs. */
+export const receiverPolicy = (policy: string) =>
+  policy
+    .split('; ')
+    .map((directive) => {
+      const extra = RECEIVER_SOURCES[directive.split(' ')[0] ?? '']
+      return extra ? `${directive} ${extra}` : directive
+    })
+    .join('; ')
+
 /** Header policy for HTML responses. */
 export const CONTENT_SECURITY_POLICY = buildContentSecurityPolicy(
   env.S3_PUBLIC_URL,

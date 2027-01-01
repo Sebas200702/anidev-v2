@@ -26,7 +26,7 @@ describe('castTargetOf', () => {
         title: 'Episode 4',
         subtitle: 'Frieren',
         artworkUrl: '/a.jpg',
-        payload: { number: 4, posterUrl: '/poster.jpg' },
+        payload: { malId: 9, number: 4, posterUrl: '/poster.jpg' },
       },
       playing: { url: '/api/stream/9/1/abc', format: 'hls' },
     } as unknown as EpisodeContext)
@@ -45,6 +45,7 @@ describe('castTargetOf', () => {
         images: ['/poster.jpg', '/a.jpg'],
       },
       position: 61,
+      tv: { malId: 9, number: 4 },
       watchTextTrack: expect.any(Function),
     })
   })

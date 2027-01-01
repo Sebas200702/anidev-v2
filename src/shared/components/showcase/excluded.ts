@@ -25,6 +25,11 @@ const EDITOR = 'Private editor UI of the news review queue'
 /** Every excluded folder, with its reason. */
 export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   {
+    folder: 'player/cast-tv',
+    reason:
+      'Full screens of the Cast receiver, filled and shown by its runtime on a TV',
+  },
+  {
     folder: 'shared/messages-data',
     reason: 'Invisible JSON data block that carries text to client scripts',
   },

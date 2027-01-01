@@ -42,6 +42,14 @@ export interface CastSessionLike {
   loadMedia(request: unknown): Promise<string | undefined>
   /** Sends a raw message on a cast namespace. */
   sendMessage(namespace: string, message: object): Promise<unknown>
+  addMessageListener(
+    namespace: string,
+    listener: (namespace: string, data: string) => void
+  ): void
+  removeMessageListener(
+    namespace: string,
+    listener: (namespace: string, data: string) => void
+  ): void
   endSession(stopCasting: boolean): void
 }
 

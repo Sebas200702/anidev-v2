@@ -102,7 +102,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
       cookieHeader,
     })
     const timed = applyServerTiming(cached, pathname)
-    const secured = applySecurityHeaders(timed, requestId)
+    const secured = applySecurityHeaders(timed, requestId, pathname)
     return localizeResponse(secured, locale, config.baseUrl)
   }
 

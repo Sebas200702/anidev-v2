@@ -21,11 +21,14 @@ ARG BETTER_AUTH_SECRET=build-time-placeholder-at-least-32-chars
 # default (no browser reporting); pass `--build-arg PUBLIC_SENTRY_DSN=…` to
 # enable it — see docs/monitoring.md.
 ARG PUBLIC_SENTRY_DSN=
+# Optional: id of the AniDev Cast receiver; empty keeps the default receiver.
+ARG PUBLIC_CAST_APP_ID=
 ENV DATABASE_URL=$DATABASE_URL \
     REDIS_URL=$REDIS_URL \
     APP_BASE_URL=$APP_BASE_URL \
     BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET \
-    PUBLIC_SENTRY_DSN=$PUBLIC_SENTRY_DSN
+    PUBLIC_SENTRY_DSN=$PUBLIC_SENTRY_DSN \
+    PUBLIC_CAST_APP_ID=$PUBLIC_CAST_APP_ID
 RUN bun run build
 
 FROM base AS runtime

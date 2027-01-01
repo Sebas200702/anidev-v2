@@ -63,6 +63,14 @@ export const castTargetOf = (ctx: EpisodeContext): CastTarget | undefined => {
       ),
     },
     position: video.currentTime,
+    tv: {
+      malId: item.payload.malId,
+      number: item.payload.number,
+      ...(Number.isFinite(video.duration) && {
+        durationSeconds: video.duration,
+      }),
+      ...(playing.thumbnailsUrl && { storyboardUrl: playing.thumbnailsUrl }),
+    },
     ...subtitlesOfSession(),
   }
 }

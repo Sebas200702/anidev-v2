@@ -29,3 +29,12 @@ export type CastMetadata =
       subtitle?: string
       images: string[]
     }
+
+/** The episode behind a cast, for the facts the TV screen shows. */
+export interface CastTvRef {
+  malId: number
+  number: number
+  durationSeconds?: number
+  /** WebVTT storyboard of the playing source, for the seek preview. */
+  storyboardUrl?: string
+}

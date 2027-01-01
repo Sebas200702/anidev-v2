@@ -1,0 +1,70 @@
+---
+/**
+ * Custom Cast receiver: the page a Cast device opens. No site shell.
+ *
+ * @module pages/cast/receiver
+ * @remarks The TV draws it at 1280x720, so the root size is doubled.
+ */
+import '@styles/global.css'
+import { Font } from 'astro:assets'
+import { AuthArtwork } from '@auth/components/auth-artwork'
+import { authArtworkService } from '@auth/services/auth-artwork'
+import {
+  CastTvEnd,
+  CastTvInfo,
+  CastTvLoading,
+  CastTvOverlay,
+  CastTvPaused,
+  CastTvSplash,
+} from '@player/components/cast-tv'
+import { IconSprite } from '@components/icon'
+
+const slides = (await authArtworkService.getSlides()).slice(0, 6)
+---
+
+<!doctype html>
+<html lang="en" class="text-[2.5vw]">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>AniDev on TV</title>
+    <Font cssVariable="--font-nunito-sans" preload />
+    <Font cssVariable="--font-kode-mono" preload />
+  </head>
+  <body class="bg-surface font-body text-on-surface h-screen overflow-hidden">
+    <video
+      class="castMediaElement absolute inset-0 size-full object-contain"
+      crossorigin="anonymous"
+    ></video>
+    <div
+      data-tv-idle
+      class="bg-surface absolute inset-0 z-2 [&_[data-auth-artwork]]:left-[31.25%]!"
+    >
+      <AuthArtwork slides={slides} />
+    </div>
+    <CastTvSplash />
+    <div
+      data-tv-subtitles
+      class="pointer-events-none absolute inset-0 z-2"
+    ></div>
+    <CastTvPaused />
+    <CastTvInfo />
+    <CastTvOverlay />
+    <CastTvEnd />
+    <CastTvLoading />
+    <IconSprite />
+
+    <script
+      is:inline
+      src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"
+    ></script>
+    <script>
+      import { startCastTv } from '@player/components/cast-tv/runtime'
+      import type { CastReceiver } from '@player/components/cast-tv/sdk-types'
+
+      const sdk = (window as unknown as { cast?: CastReceiver }).cast
+      if (sdk?.framework) startCastTv(sdk)
+    </script>
+  </body>
+</html>

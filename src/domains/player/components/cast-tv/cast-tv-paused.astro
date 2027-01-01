@@ -1,0 +1,52 @@
+---
+/**
+ * CastTvPaused — the information centred while paused.
+ *
+ * @module domains/player/components/cast-tv/paused
+ * @remarks Text and artwork are filled in by the receiver runtime.
+ */
+import { Icon } from '@components/icon'
+import { IconStarFilled } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+---
+
+<div data-tv-paused hidden class="bg-surface/82 absolute inset-0 z-2">
+  <div class="absolute inset-x-0 top-0 bottom-16 flex items-center justify-center gap-6 px-8">
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="h-47 w-33 shrink-0 rounded-lg shadow-2xl"
+      fit="object-cover"
+      imgAttrs={{ 'data-tv-poster': true }}
+    />
+    <div class="flex w-85 min-w-0 flex-col items-start gap-2">
+      <p class="kicker">Paused</p>
+      <Picture
+        imageUrl=""
+        alt=""
+        loading="eager"
+        placeholder={false}
+        imageStyles="h-13 w-full"
+        fit="object-contain object-left"
+        imgAttrs={{ 'data-tv-logo': true }}
+      />
+      <h2
+        class="font-heading text-18 font-bold uppercase"
+        data-tv-numbered
+      ></h2>
+      <span class="text-11 flex items-center gap-1.5 text-neutral-200">
+        <span class="text-warning flex items-center gap-1" data-tv-score-box>
+          <Icon icon={IconStarFilled} class="size-3" aria-hidden="true" />
+          <span data-tv-score></span>
+        </span>
+        <span data-tv-facts></span>
+      </span>
+      <p
+        class="line-clamp-3 text-xs leading-relaxed text-neutral-200"
+        data-tv-synopsis
+      ></p>
+    </div>
+  </div>
+</div>
