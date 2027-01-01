@@ -47,6 +47,7 @@ describe('castTargetOf', () => {
       position: 61,
       tv: { malId: 9, number: 4 },
       watchTextTrack: expect.any(Function),
+      watchQuality: expect.any(Function),
     })
   })
 
@@ -59,6 +60,46 @@ describe('castTargetOf', () => {
     expect(target?.metadata).toMatchObject({
       seriesTitle: 'Episode 4',
       images: [],
+    })
+  })
+
+  describe('quality and audio', () => {
+    afterEach(() => resetSession())
+    const ctxOf = (playing: object) =>
+      ({
+        video,
+        item: { title: 'Episode 4', payload: { number: 4 } },
+        playing: { url: '/api/stream/9/1/abc', format: 'hls', ...playing },
+      }) as unknown as EpisodeContext
+
+    it('asks the stream for the picked height and the source audio', () => {
+      patchSession({ quality: 720 })
+      expect(castTargetOf(ctxOf({ audioLanguage: 'es-419' }))?.url).toBe(
+        '/api/stream/9/1/abc?height=720&audio=es-419'
+      )
+    })
+
+    it('keeps the url of a file, which has one quality and one audio', () => {
+      patchSession({ quality: 720 })
+      const ctx = ctxOf({ format: 'mp4', audioLanguage: 'ja' })
+      expect(castTargetOf(ctx)?.url).toBe('/api/stream/9/1/abc')
+    })
+
+    it('tells the listener a quality pick, not one that switches source', async () => {
+      let calls = 0
+      const stop = castTargetOf(ctxOf({}))?.watchQuality?.(() => {
+        calls += 1
+      })
+      patchSession({ quality: 720 })
+      await Promise.resolve()
+      expect(calls).toBe(1)
+      patchSession({ quality: 480 })
+      patchSession({ isSwitching: true })
+      await Promise.resolve()
+      stop?.()
+      patchSession({ quality: 360, isSwitching: false })
+      await Promise.resolve()
+      expect(calls).toBe(1)
     })
   })
 

@@ -67,6 +67,8 @@ const markManifestFailure = (error: unknown, path: string): void => {
  * | Source | Field | Type | Required | Description |
  * |--------|-------|------|----------|-------------|
  * | Params | `path` | `string` | Yes | Catch-all segments (see shapes above) |
+ * | Query | `height` | `number` | No | Master playlist only: keep the variants of this height |
+ * | Query | `audio` | `string` | No | Master playlist only: keep the audio of this language tag |
  * | Header | `Range` | `string` | No | Forwarded upstream for byte-range serving |
  *
  * **Success response** — NOT a JSON envelope: a raw media response
@@ -101,7 +103,8 @@ const handleGet: APIRoute = withZodValidation(streamRequestSchema)(async ({
   try {
     return await streamingService.handleStreamRequest(
       request,
-      validated.params.path
+      validated.params.path,
+      validated.query
     )
   } catch (error) {
     markManifestFailure(error, validated.params.path)

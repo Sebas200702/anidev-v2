@@ -21,7 +21,7 @@
 import { env } from '@config/env'
 import { streamNotConfigured, streamSourceNotFound } from '@streaming/errors'
 import { assertUpstreamHostAllowed, mergeRowHeaders } from '@streaming/hosts'
-import { classifyStreamKind } from '@streaming/playlist'
+import { classifyStreamKind, type RenditionChoice } from '@streaming/playlist'
 import { resolveProviderStrategy, resolveSealedUrl } from '@streaming/providers'
 import {
   type EpisodeSourceRow,
@@ -54,6 +54,7 @@ export const streamingService = {
    *
    * @param request - Incoming request (the `Range` header is passed through)
    * @param path - The catch-all path param
+   * @param choice - Quality and audio a master playlist is narrowed to
    * @returns The player-facing response (raw stream, rewritten playlist, or
    * normalized VTT)
    * @throws {DomainError} `STREAM_NOT_CONFIGURED`, `SIGNATURE_INVALID`,
@@ -61,7 +62,11 @@ export const streamingService = {
    * `STREAM_HOST_NOT_ALLOWED`
    * @throws {InfraError} `STREAM_UPSTREAM_ERROR`, `DB_ERROR`
    */
-  async handleStreamRequest(request: Request, path: string): Promise<Response> {
+  async handleStreamRequest(
+    request: Request,
+    path: string,
+    choice: RenditionChoice = {}
+  ): Promise<Response> {
     if (!env.STREAM_SIGNING_SECRET) throw streamNotConfigured()
 
     const parts = parseStreamPath(path)
@@ -102,7 +107,13 @@ export const streamingService = {
           ? {}
           : { direct: true }),
       })
-      const normalize = normalizerFor(parts, upstreamUrl, source, headers)
+      const normalize = normalizerFor(
+        parts,
+        upstreamUrl,
+        source,
+        headers,
+        choice
+      )
       return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 

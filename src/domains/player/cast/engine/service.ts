@@ -21,7 +21,7 @@ import type {
 import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
 import { createEngineSlot } from './slot'
-import { createSubtitleFollower } from './follow-subtitles'
+import { createTargetFollower } from './follow-target'
 import { routeCommands } from './commands'
 import { CHANGE_EVENTS } from './remote-state'
 import * as castSettings from './settings'
@@ -52,6 +52,8 @@ export const withCast = (
   let castUrl: string | undefined
   /** A destroyed engine never touches the session another engine adopted. */
   let isDestroyed = false
+  /** While an item loads, the hand-off after it already carries the choices. */
+  let isLoading = false
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
     else if (event.type === 'switching' && !event.isSwitching && owns())
@@ -61,12 +63,12 @@ export const withCast = (
     if (!owns()) return
     if (event.type === 'start') {
       castUrl = source()?.url
-      followSubtitles(source())
+      followTarget(source())
       engine.pause()
       return emit({ type: 'statuschange' })
     }
     if (event.type !== 'end') return emit(CHANGE_EVENTS[event.type])
-    followSubtitles(undefined)
+    followTarget(undefined)
     engine.seek(event.position)
     if (event.wasPlaying) resumeLocal()
     emit({ type: 'statuschange' })
@@ -78,11 +80,10 @@ export const withCast = (
     // click; a sync throw or a rejection both settle as a swallowed rejection.
     new Promise((resolve) => resolve(engine.play())).catch(() => undefined)
   }
-  const followSubtitles = createSubtitleFollower(
-    controller,
-    source,
-    (position) => void handOff(position)
-  )
+  const followTarget = createTargetFollower(controller, source, {
+    reload: (position) => void handOff(position),
+    resync: () => void resync(),
+  })
   const handOff = async (startAt?: number) => {
     const target = engine.castTarget?.()
     const built = target && buildReceiverMedia(target, origin())
@@ -93,14 +94,14 @@ export const withCast = (
       )
     if (isDestroyed) return
     castUrl = target?.url
-    followSubtitles(target)
+    followTarget(target)
     engine.pause()
   }
   /** Loads a switched stream on the same session where the TV is now. */
   const resync = async () => {
     const url = engine.castTarget?.()?.url
     const remote = controller.control?.getSnapshot()
-    if (!url || !remote || url === castUrl) return
+    if (isLoading || !url || !remote || url === castUrl) return
     await handOff(remote.position)
   }
   return {
@@ -108,7 +109,10 @@ export const withCast = (
     capabilities: { ...engine.capabilities, cast: true },
     async load(item: MediaItem, options: EngineLoadOptions) {
       if (!slot.isHeld) slot.claim()
-      await engine.load(item, options)
+      isLoading = true
+      await engine.load(item, options).finally(() => {
+        isLoading = false
+      })
       if (isDestroyed) return
       controller.refresh()
       if (controller.control && !slot.isHeld) await handOff()
@@ -133,7 +137,7 @@ export const withCast = (
       isDestroyed = true
       stopController()
       stopSettings()
-      followSubtitles(undefined)
+      followTarget(undefined)
       // Detach only: the session is the app's, the next engine adopts it.
       controller.unbind(engine.kind, source)
       stopEngine()

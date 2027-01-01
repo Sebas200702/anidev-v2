@@ -112,6 +112,11 @@ export interface CastTarget {
    * when the track list changes, until the returned cleanup runs.
    */
   watchTextTrack?(listener: (language: string | null) => void): () => void
+  /**
+   * Tells `listener` the viewer picked another quality of the same source
+   * (`url` already carries it), until the returned cleanup runs.
+   */
+  watchQuality?(listener: () => void): () => void
 }
 
 /**
