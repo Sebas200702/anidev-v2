@@ -1,7 +1,7 @@
 # Custom Cast receiver + TV mode
 
 Two deliverables: a custom Google Cast receiver whose UI and subtitles are driven from the casting device, and a TV-optimized section of the web that a TV remote can navigate.
-Branch: claude/kind-volta-tqqhaz. Delivery: Part A in progress on `feat/cast-receiver-spike`; Part B not started. Runner: bun test (`vitest` imports) + Playwright.
+Branch: claude/kind-volta-tqqhaz. Delivery: Part A implemented; Part B in progress. Runner: bun test (`vitest` imports) + Playwright.
 
 ## Specs
 
@@ -90,3 +90,10 @@ Order: A2 → A3 → A4 → A5 → A7 → A8 → A9. B1–B2 do not depend on Pa
   - Also found: the episode arrived after the loading screen, every reload announced a change, and it reopened a closed up next card.
   - Decided here: no list of TVs under "Playing on" (the browser owns it); the skip ticket and the up next card sit above the progress bar when both show.
   - Not checked: anything on the TV; a real multi-audio episode end to end; the panel next to a live Cast session. `color-mix` needs Chrome 111, the floor L25 already accepts.
+- L29 (2027-01-01): "ahora  vamos a hacer la version optimizada para tv y control". Part B starts. The two open questions take their default so the work is not blocked; both are easy to widen later:
+  - Q2: anime only (home, search, detail, player), as in L6.
+  - Q3: the normal account form, drawn inside the TV layout at `/tv/login` and reachable with the remote. No pairing by code (S3).
+  - B0: the floor stays at Chrome 111 (L25). The user's TV reports Chrome 140.
+  - Navigation uses Astro's client router, so pressing an episode still counts as the user's gesture and it starts with sound.
+  - TV browsers often turn Back into "history back" instead of a key. The settings panel of the player is therefore a history entry (`#settings`), closed by either one.
+  - The player page mounts its own light shell instead of `MediaShell`: same engine, media layer and subtitles, no mini player, queue or desktop bars.

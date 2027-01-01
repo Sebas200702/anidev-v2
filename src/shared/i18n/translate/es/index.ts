@@ -13,6 +13,7 @@ import { PARTY_CLIENT, PARTY_ES } from './party'
 import { PLAYER_CLIENT, PLAYER_ES } from './player'
 import { SEARCH_CLIENT, SEARCH_ES } from './search'
 import { SHELL_CLIENT, SHELL_ES } from './shell'
+import { TV_CLIENT, TV_ES } from './tv.es'
 
 /** English text → es-419. */
 export const spanishTexts: Record<string, string> = {
@@ -30,6 +31,7 @@ export const spanishTexts: Record<string, string> = {
   ...NEWS_ES,
   ...PAGES_ES,
   ...SHELL_ES,
+  ...TV_ES,
 }
 
 /** The texts browser code draws. */
@@ -45,4 +47,5 @@ export const CLIENT_TEXTS: string[] = [
   NEWS_CLIENT,
   PAGES_CLIENT,
   SHELL_CLIENT,
+  TV_CLIENT,
 ].flat()

@@ -20,6 +20,8 @@ export interface ShowcaseExclusion {
 const PAGE =
   'Page composite: needs a full service payload; its parts are showcased on their own'
 const PENDING = 'pending T15'
+const TV =
+  'Sized and focused by the root of TV mode (`:root.tv`), absent here: /tv is its playground'
 const EDITOR = 'Private editor UI of the news review queue'
 
 /** Every excluded folder, with its reason. */
@@ -101,4 +103,13 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   { folder: 'user/onboarding-closing', reason: PENDING },
   { folder: 'user/onboarding-done', reason: PENDING },
   { folder: 'user/onboarding-verify-email', reason: PENDING },
+  { folder: 'tv/tv-card', reason: TV },
+  { folder: 'tv/tv-episode-card', reason: TV },
+  { folder: 'tv/tv-hero', reason: TV },
+  { folder: 'tv/tv-nav', reason: TV },
+  { folder: 'tv/tv-rail', reason: TV },
+  {
+    folder: 'tv/tv-suggestion',
+    reason: 'Offer that only its script shows, and only on a television',
+  },
 ]

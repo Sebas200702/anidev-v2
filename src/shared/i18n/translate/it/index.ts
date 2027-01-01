@@ -15,6 +15,7 @@ import { PARTY_IT } from './party'
 import { PLAYER_IT } from './player'
 import { SEARCH_IT } from './search'
 import { SHELL_IT } from './shell'
+import { TV_IT } from './tv.it'
 
 /** English text → Italian. */
 export const italianTexts: Record<string, string> = {
@@ -32,4 +33,5 @@ export const italianTexts: Record<string, string> = {
   ...NEWS_IT,
   ...PAGES_IT,
   ...SHELL_IT,
+  ...TV_IT,
 }

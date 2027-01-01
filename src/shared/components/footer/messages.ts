@@ -21,6 +21,7 @@ export const footerMessages = defineMessages(
     Contact: 'Contact',
     Privacy: 'Privacy',
     Terms: 'Terms',
+    'TV mode': 'TV mode',
     home: 'AniDev — home',
     tagline: 'Animanga Web Streaming',
     pitch:
@@ -49,6 +50,7 @@ export const footerMessages = defineMessages(
       Contact: 'Contacto',
       Privacy: 'Privacidad',
       Terms: 'Términos',
+      'TV mode': 'Modo TV',
       home: 'AniDev — inicio',
       tagline: 'Streaming web de animanga',
       pitch:
@@ -76,6 +78,7 @@ export const footerMessages = defineMessages(
       Contact: 'Contato',
       Privacy: 'Privacidade',
       Terms: 'Termos',
+      'TV mode': 'Modo TV',
       home: 'AniDev — início',
       tagline: 'Streaming web de animanga',
       pitch:
@@ -103,6 +106,7 @@ export const footerMessages = defineMessages(
       Contact: 'Contact',
       Privacy: 'Confidentialité',
       Terms: 'Conditions',
+      'TV mode': 'Mode TV',
       home: 'AniDev — accueil',
       tagline: 'Streaming web d’animanga',
       pitch:
@@ -130,6 +134,7 @@ export const footerMessages = defineMessages(
       Contact: 'Kontak',
       Privacy: 'Privasi',
       Terms: 'Ketentuan',
+      'TV mode': 'Mode TV',
       home: 'AniDev — beranda',
       tagline: 'Streaming Web Animanga',
       pitch:

@@ -15,6 +15,7 @@ import { PARTY_JA } from './party'
 import { PLAYER_JA } from './player'
 import { SEARCH_JA } from './search'
 import { SHELL_JA } from './shell'
+import { TV_JA } from './tv.ja'
 
 /** English text → Japanese. */
 export const japaneseTexts: Record<string, string> = {
@@ -32,4 +33,5 @@ export const japaneseTexts: Record<string, string> = {
   ...NEWS_JA,
   ...PAGES_JA,
   ...SHELL_JA,
+  ...TV_JA,
 }

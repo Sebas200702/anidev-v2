@@ -15,6 +15,7 @@ export const footerJapanese = {
   Contact: 'お問い合わせ',
   Privacy: 'プライバシー',
   Terms: '利用規約',
+  'TV mode': 'テレビモード',
   home: 'AniDev — ホーム',
   tagline: 'アニメ・漫画のWebストリーミング',
   pitch: 'アニメ、漫画、そして関連する音楽と出会えるオープンなカタログ。',
