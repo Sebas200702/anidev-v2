@@ -12,6 +12,7 @@ import {
   turnOffEnhance,
   useEnhanceRuntime,
 } from '@player/services/enhance'
+import { useIsPictureAway } from '@player/components/PictureAway'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { createPortal } from 'react-dom'
 import { EnhanceOverlays } from './EnhanceOverlays'
@@ -34,7 +35,9 @@ export function EnhanceHost({ surface, overlay }: EnhanceHostProps) {
   const showFrameTime = usePlayerStore((s) => s.prefs.enhance.showFrameTime)
   const stats = useEnhanceRuntime((state) => state.stats)
   const notice = useEnhanceRuntime((state) => state.notice)
-  if (!overlay) return null
+  // The filters are off while the video plays elsewhere: nothing to report.
+  const isPictureAway = useIsPictureAway()
+  if (!overlay || isPictureAway) return null
   return createPortal(
     <EnhanceOverlays
       stats={showFrameTime ? stats : null}

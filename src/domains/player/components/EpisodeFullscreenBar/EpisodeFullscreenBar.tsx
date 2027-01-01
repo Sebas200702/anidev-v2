@@ -15,6 +15,7 @@ import {
   useBarModel,
 } from '@player/components/EpisodeDockBar'
 import { useControlsIdle } from '@player/components/MusicFullscreenBar/use-idle'
+import { useIsPictureAway } from '@player/components/PictureAway'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { TouchControls, useIsTouch } from '@player/components/TouchControls'
 import { useEpisodeSession } from '@player/engines/episode/session'
@@ -40,6 +41,7 @@ export function EpisodeFullscreenBar({
   const isTouch = useIsTouch()
   const isAsking = useEpisodeSession((state) => state.resume.prompt === 'ask')
   const [isQueueOpen, setIsQueueOpen] = useState(false)
+  const isPictureAway = useIsPictureAway()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
 
   if (!model) return null
@@ -57,9 +59,12 @@ export function EpisodeFullscreenBar({
         {...model}
         title={model.headline}
         actions={<CastButton />}
-        isHeld={isSettingsOpen}
+        isHeld={isSettingsOpen || isPictureAway}
         hasOwnCenter={
-          isAsking || model.status === 'loading' || model.status === 'error'
+          isPictureAway ||
+          isAsking ||
+          model.status === 'loading' ||
+          model.status === 'error'
         }
         isQueueOpen={isQueueOpen}
         onQueue={toggleQueue}

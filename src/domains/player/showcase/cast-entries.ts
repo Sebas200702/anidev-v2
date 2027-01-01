@@ -5,6 +5,7 @@
  */
 import CastButtonShowcase from '@player/components/CastButton/cast-button-showcase.astro'
 import CastStageShowcase from '@player/components/CastStage/cast-stage-showcase.astro'
+import PipStageShowcase from '@player/components/PipStage/pip-stage-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { episodeItemFixture } from '@player/fixtures'
 import { textControl, selectControl } from './controls'
@@ -42,6 +43,17 @@ export const castShowcaseEntries: readonly ShowcaseEntry[] = [
       artworkUrl: episodeItemFixture.artworkUrl,
     },
     controls: [textControl('label', 'Label')],
+    stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'pip-stage',
+    title: 'PipStage',
+    owner: 'player',
+    summary:
+      'What the picture area shows while the video plays in a floating window: the artwork behind a dark scrim and the way back to the page.',
+    component: PipStageShowcase,
+    fixture: { artworkUrl: episodeItemFixture.artworkUrl },
+    controls: [],
     stageClass: 'max-w-3xl',
   },
 ]

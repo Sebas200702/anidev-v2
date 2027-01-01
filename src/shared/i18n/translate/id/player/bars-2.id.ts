@@ -54,6 +54,7 @@ export const BARS_2_ID: Record<string, string> = {
   'YouTube video': 'Video YouTube',
   'Rewind 10 seconds': 'Mundur 10 detik',
   'Forward 10 seconds': 'Maju 10 detik',
+  'The video is in a floating window.': 'Video ada di jendela mengambang.',
   'Back to the page': 'Kembali ke halaman',
   'Next episode': 'Episode berikutnya',
   'Skip {segment}': 'Lewati {segment}',
