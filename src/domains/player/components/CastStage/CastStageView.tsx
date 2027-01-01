@@ -34,7 +34,7 @@ export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
         </output>
         <p className="text-sm text-neutral-300 group-data-[mode=mini]/layer:hidden">
           {clientText(
-            'Image filters are off while you cast. The device decides the quality.'
+            'Change audio, subtitles and quality in Settings. Image filters are off while you cast.'
           )}
         </p>
         <button

@@ -7,6 +7,7 @@
  * floating card takes over). Swipe down closes the player, swipe up opens the
  * item's page.
  */
+import { useCastLabel } from '@player/cast/state'
 import { clientText } from '@shared/i18n/translate/client'
 import { useIsMusicBusy } from '@player/components/music-mode-toggle'
 import { useMusicSession } from '@player/engines/audio/session'
@@ -58,6 +59,7 @@ export function MobileBar() {
     mode === 'mini' && item?.kind === 'music',
     'bar'
   )
+  const castLabel = useCastLabel()
   if (mode !== 'mini' || !item) return null
 
   const route = roomHref ?? getItemRoute(item)
@@ -94,7 +96,7 @@ export function MobileBar() {
     <MobileBarView
       banner={<RoomStrip />}
       title={item.title}
-      subtitle={subtitle}
+      subtitle={castLabel ?? subtitle}
       lyricLine={lyricLine}
       artworkUrl={item.artworkUrl}
       thumb={getThumb(item, isVideoMode)}

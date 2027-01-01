@@ -44,6 +44,16 @@ export const useCastLabel = (): string | undefined =>
 export const useIsCasting = (): boolean =>
   useStore(castController.store, isCasting)
 
+/** `true` while the TV runs the AniDev receiver, which draws its own screen. */
+export const useHasTvScreen = (): boolean =>
+  useStore(
+    castController.store,
+    (state) =>
+      isCasting(state) &&
+      state.session?.backend === 'google' &&
+      Boolean(import.meta.env?.PUBLIC_CAST_APP_ID)
+  )
+
 /** Name of the TV, when the backend reports one. */
 export const useCastDevice = (): string | undefined =>
   useStore(castController.store, (state) => state.session?.device)

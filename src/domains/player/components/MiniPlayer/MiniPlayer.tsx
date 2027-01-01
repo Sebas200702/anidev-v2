@@ -9,6 +9,7 @@
  * bar replaces it.
  */
 import { shownSubtitle } from '@player/utils/shown-subtitle'
+import { useCastLabel } from '@player/cast/state'
 import { clientText } from '@shared/i18n/translate/client'
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { closePlayer, dispatch } from '@player/commands'
@@ -61,6 +62,7 @@ export function MiniPlayer() {
   const resize = useMiniResize(cardRef)
   useToolbarLift(cardRef, isVisible)
   const lyricLine = useLyricLine(isVisible && item?.kind === 'music', 'card')
+  const castLabel = useCastLabel()
   if (!isVisible || !item) return null
 
   const route = roomHref ?? getItemRoute(item)
@@ -109,7 +111,7 @@ export function MiniPlayer() {
       locked={locked}
       cardRef={cardRef}
       title={item.title}
-      subtitle={shownSubtitle(item)}
+      subtitle={castLabel ?? shownSubtitle(item)}
       lyricLine={lyricLine}
       artworkUrl={item.artworkUrl}
       width={width}

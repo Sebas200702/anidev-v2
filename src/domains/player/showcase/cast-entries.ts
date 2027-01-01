@@ -5,6 +5,7 @@
  */
 import CastButtonShowcase from '@player/components/CastButton/cast-button-showcase.astro'
 import CastStageShowcase from '@player/components/CastStage/cast-stage-showcase.astro'
+import TvScreenShowcase from '@player/components/SettingsAside/tv-screen-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { episodeItemFixture } from '@player/fixtures'
 import { textControl, selectControl } from './controls'
@@ -43,5 +44,23 @@ export const castShowcaseEntries: readonly ShowcaseEntry[] = [
     },
     controls: [textControl('label', 'Label')],
     stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'tv-screen-settings',
+    title: 'TV screen settings',
+    owner: 'player',
+    summary:
+      'View of the episode settings while the AniDev receiver plays: what the TV draws over the video and its accent. The choices change the TV only.',
+    component: TvScreenShowcase,
+    fixture: {
+      episodeTitle: true,
+      progressBar: true,
+      clock: false,
+      upNext: true,
+      skipTicket: true,
+      accent: undefined,
+    },
+    controls: [],
+    stageClass: 'max-w-sm',
   },
 ]

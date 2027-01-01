@@ -1,6 +1,7 @@
 /** Japanese texts of the player. */
 import { QUEUE_1_JA } from './queue-1.ja'
 import { QUEUE_2_JA } from './queue-2.ja'
+import { CAST_JA } from './cast.ja'
 import { BARS_1_JA } from './bars-1.ja'
 import { BARS_2_JA } from './bars-2.ja'
 import { BARS_3_JA } from './bars-3.ja'
@@ -19,6 +20,7 @@ import { SERVER_JA } from './server.ja'
 const BROWSER_JA: Record<string, string> = {
   ...QUEUE_1_JA,
   ...QUEUE_2_JA,
+  ...CAST_JA,
   ...BARS_1_JA,
   ...BARS_2_JA,
   ...BARS_3_JA,

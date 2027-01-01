@@ -21,6 +21,11 @@ import {
   IconSparkles,
 } from '@tabler/icons-react'
 import type { SettingsTree } from '@player/components/SettingsAside/types'
+import {
+  buildCastGroups,
+  buildCastViews,
+  type CastSettingsInput,
+} from '@player/components/SettingsAside/views/cast-views'
 import { buildEpisodeViews } from './episode-view-map'
 import { qualityValue, rateValue, row } from './labels'
 
@@ -28,15 +33,23 @@ export interface EpisodeSettingsInput {
   number: number
   tickets: EpisodeTicketsProps
   prefsProps: PrefsViewProps
+  /** Set while a TV plays the episode. */
+  cast?: CastSettingsInput
 }
 
 const checkedLabel = (entries: { label: string; isChecked: boolean }[]) =>
   entries.find(({ isChecked }) => isChecked)?.label
 
+const enhanceRow = ({ value, isActive }: EpisodeTicketsProps['enhance']) =>
+  row('enhance', IconSparkles, clientText('Image enhancement'), value, {
+    isActive,
+  })
+
 export const buildEpisodeSettingsTree = ({
   number,
   tickets,
   prefsProps,
+  cast,
 }: EpisodeSettingsInput): SettingsTree => {
   const { language, quality, rate, enhance } = tickets
   const matrix = buildLanguageChoices({
@@ -64,6 +77,7 @@ export const buildEpisodeSettingsTree = ({
       number: String(number).padStart(2, '0'),
     }),
     groups: [
+      ...buildCastGroups(cast),
       {
         title: clientText('This episode'),
         rows: [
@@ -79,15 +93,8 @@ export const buildEpisodeSettingsTree = ({
             clientText('Quality'),
             qualityValue(quality.quality)
           ),
-          row(
-            'enhance',
-            IconSparkles,
-            clientText('Image enhancement'),
-            enhance.value,
-            {
-              isActive: enhance.isActive,
-            }
-          ),
+          // The TV draws the video itself: the filters cannot reach it.
+          ...(cast ? [] : [enhanceRow(enhance)]),
           row('rate', IconGauge, clientText('Speed'), rateValue(rate.rate)),
         ],
       },
@@ -111,6 +118,9 @@ export const buildEpisodeSettingsTree = ({
         ],
       },
     ],
-    views: buildEpisodeViews({ tickets, matrix, styleValue, prefsProps }),
+    views: {
+      ...buildEpisodeViews({ tickets, matrix, styleValue, prefsProps }),
+      ...buildCastViews(cast),
+    },
   }
 }

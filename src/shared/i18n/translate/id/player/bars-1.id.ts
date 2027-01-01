@@ -9,8 +9,6 @@ export const BARS_1_ID: Record<string, string> = {
   'Casting to {device}': 'Cast ke {device}',
   'Connecting to your TV': 'Menghubungkan ke TV Anda',
   Cast: 'Cast',
-  'Image filters are off while you cast. The device decides the quality.':
-    'Filter gambar mati selama cast. Perangkat yang menentukan kualitasnya.',
   'Stop casting': 'Hentikan cast',
   Fullscreen: 'Layar penuh',
   'Exit fullscreen': 'Keluar dari layar penuh',

@@ -1,6 +1,7 @@
 /** Indonesian texts of the player. */
 import { QUEUE_1_ID } from './queue-1.id'
 import { QUEUE_2_ID } from './queue-2.id'
+import { CAST_ID } from './cast.id'
 import { BARS_1_ID } from './bars-1.id'
 import { BARS_2_ID } from './bars-2.id'
 import { BARS_3_ID } from './bars-3.id'
@@ -19,6 +20,7 @@ import { SERVER_ID } from './server.id'
 const BROWSER_ID: Record<string, string> = {
   ...QUEUE_1_ID,
   ...QUEUE_2_ID,
+  ...CAST_ID,
   ...BARS_1_ID,
   ...BARS_2_ID,
   ...BARS_3_ID,
