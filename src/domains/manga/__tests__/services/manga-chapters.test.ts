@@ -197,6 +197,29 @@ describe('mangaChaptersService.list', () => {
     ])
   })
 
+  it('gives a special the catalog does not list the volume of its chapter', async () => {
+    const info = {
+      title: null,
+      titleNative: null,
+      publishedAt: null,
+      publishedOfficial: false,
+    }
+    repo.getLanguageSummary.mockResolvedValue([{ language: 'en', count: 1 }])
+    repo.getChapters.mockResolvedValue([row(3, '53.60', 'mangadex', 'en')])
+    catalog.getChapters.mockResolvedValue([
+      { number: '53.00', volume: '6.00', ...info },
+      { number: '53.50', volume: null, ...info },
+      { number: '54.00', volume: '7.00', ...info },
+    ])
+    const { chapters } = await mangaChaptersService.list(13, 'en')
+    expect(chapters[0]).toMatchObject({
+      volume: 6,
+      thumbnailUrl: '/m/volume/6',
+    })
+    const listed = await mangaChaptersService.listCatalog(13)
+    expect(listed.map(({ volume }) => volume)).toEqual([7, 6, 6])
+  })
+
   it('reports the pending flag from the shared state', async () => {
     repo.getLanguageSummary.mockResolvedValue([])
     state.isMangaPending.mockResolvedValue(true)
