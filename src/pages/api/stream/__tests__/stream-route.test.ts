@@ -36,9 +36,9 @@ const { GET: streamRoute, OPTIONS: optionsRoute } =
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 
-const callRoute = (path = `42/1700086400/${'a'.repeat(64)}`) =>
+const callRoute = (path = `42/1700086400/${'a'.repeat(64)}`, query = '') =>
   (streamRoute as RouteFn)({
-    request: new Request(`http://localhost:4321/api/stream/${path}`),
+    request: new Request(`http://localhost:4321/api/stream/${path}${query}`),
     params: { path },
   })
 
@@ -56,8 +56,20 @@ describe('GET /api/stream/[...path]', () => {
     expect(res.status).toBe(206)
     expect(handleStreamRequest).toHaveBeenCalledWith(
       expect.any(Request),
-      `42/1700086400/${'a'.repeat(64)}`
+      `42/1700086400/${'a'.repeat(64)}`,
+      {}
     )
+  })
+
+  it('passes the picked quality and audio on', async () => {
+    handleStreamRequest.mockResolvedValue(new Response('playlist'))
+
+    await callRoute(undefined, '?height=720&audio=es-419')
+
+    expect(handleStreamRequest.mock.calls[0]?.[2]).toEqual({
+      height: 720,
+      audio: 'es-419',
+    })
   })
 
   it('returns 400 VALIDATION_ERROR for a malformed path', async () => {
