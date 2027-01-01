@@ -22,6 +22,7 @@ import {
   PENDING_MAX_RETRIES,
   PENDING_RETRY_DELAY_MS,
 } from './constants'
+import { toChapterList, toReadingOrder } from './chapter-list'
 import { parseMangaChaptersData, parseMangaPagesData } from './validators'
 
 /** Injectable collaborators, replaced in tests. */
@@ -64,19 +65,14 @@ export class ApiMangaSource implements MangaSource {
     mangaId: string,
     language: string
   ): Promise<MangaChapterInfo[]> {
-    const query = toLanguageQuery(language)
-    const state = await this.fetchChapters(
-      `/api/manga/${mangaId}/chapters${query}`
-    )
-    return (state?.chapters ?? [])
-      .map((chapter) => ({
-        chapterId: String(chapter.id),
-        number: chapter.number,
-        language: chapter.language,
-        title: chapter.title,
-        pageCount: chapter.pageCount,
-      }))
-      .toSorted((a, b) => a.number - b.number)
+    return toChapterList(await this.fetchList(mangaId, language))
+  }
+
+  async listReadingOrder(
+    mangaId: string,
+    language: string
+  ): Promise<MangaChapterInfo[]> {
+    return toReadingOrder(await this.fetchList(mangaId, language), language)
   }
 
   async getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]> {
@@ -89,7 +85,7 @@ export class ApiMangaSource implements MangaSource {
     const data = parseMangaPagesData(json)
     if (!data) return []
     const { chapter } = data
-    if (isNumbered && chapter) {
+    if (chapter) {
       this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
         mangaId: ref.mangaId,
         chapterId: String(chapter.id),
@@ -105,6 +101,12 @@ export class ApiMangaSource implements MangaSource {
 
   getStoredRef(ref: ChapterRef): ChapterRef | undefined {
     return this.storedRefs.get(`${ref.mangaId}:${ref.chapterId}`)
+  }
+
+  private fetchList(mangaId: string, language: string) {
+    return this.fetchChapters(
+      `/api/manga/${mangaId}/chapters${toLanguageQuery(language)}`
+    )
   }
 
   private async fetchChapters(url: string) {

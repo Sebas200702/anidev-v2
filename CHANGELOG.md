@@ -3,6 +3,31 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.97.0](https://github.com/Sebas200702/anidev-v2/compare/v0.96.4...v0.97.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** one list loading preference, chosen size and server-drawn titles ([d536442](https://github.com/Sebas200702/anidev-v2/commit/d536442da3383cc53e7c4a222f5facd88ffa0638))
+
+
+### Code Refactoring
+
+* **ui:** address static analysis findings on list loading ([10cf0e3](https://github.com/Sebas200702/anidev-v2/commit/10cf0e3bc099b1c98f5062b9a86bd2773a44f319))
+* **ui:** lower the complexity of the HTML cache decision ([3d655cb](https://github.com/Sebas200702/anidev-v2/commit/3d655cb46d4ac256551c9b85d0d2624b31448cd3))
+
+
+## [0.96.4](https://github.com/Sebas200702/anidev-v2/compare/v0.96.3...v0.96.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **manga:** group special chapters and provable gaps by volume ([7820618](https://github.com/Sebas200702/anidev-v2/commit/7820618d42813a0ed48323c1e5ec01c61a750f3e))
+* **manga:** let the catalog decide which chapters belong to a work ([d217a2d](https://github.com/Sebas200702/anidev-v2/commit/d217a2d45285ad86055e3c09f0f2dc72c8493608))
+* **manga:** never skip a chapter silently and show volume covers ([97932bc](https://github.com/Sebas200702/anidev-v2/commit/97932bc65de2c60921e102f6329ba76b3aee3500))
+* **manga:** place gap chapters only when the whole gap resolves ([66888fa](https://github.com/Sebas200702/anidev-v2/commit/66888fa6cc8250b38f6509071a1d151a6728ade3))
+
+
 ## [0.96.3](https://github.com/Sebas200702/anidev-v2/compare/v0.96.2...v0.96.3) (2026-12-31)
 
 

@@ -14,4 +14,6 @@ export interface HtmlCacheRequest {
   readonly hasAuthCookie: boolean
   /** Raw `Cookie` header, used to detect cookies a page varies by. */
   readonly cookieHeader?: string | null
+  /** `?_view=` the edge added, as the server entry passed it. */
+  edgeView?: string | null
 }

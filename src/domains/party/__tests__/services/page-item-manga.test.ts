@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   playable: vi.fn(),
   songItem: vi.fn(),
   chapterSources: vi.fn(),
+  volumes: vi.fn(),
   mangaFull: vi.fn(),
   parseChapter: vi.fn(),
   mangaItem: vi.fn(),
@@ -26,7 +27,10 @@ vi.mock('@anime/services/anime-episodes', () => ({
   animeEpisodesService: { getEpisodeForPage: m.episode },
 }))
 vi.mock('@manga/services/manga-chapters', () => ({
-  mangaChaptersService: { getChapterSources: m.chapterSources },
+  mangaChaptersService: {
+    getChapterSources: m.chapterSources,
+    resolveVolumes: m.volumes,
+  },
 }))
 vi.mock('@manga/services/manga-full', () => ({
   mangaFullService: { getMangaFullByMalId: m.mangaFull },
@@ -57,7 +61,10 @@ beforeEach(() => vi.resetAllMocks())
 
 describe('loadPageItem manga', () => {
   const page = { kind: 'manga', malId: 2, chapterId: 'c1' } as never
-  beforeEach(() => m.mangaItem.mockImplementation((arg) => arg))
+  beforeEach(() => {
+    m.mangaItem.mockImplementation((arg) => arg)
+    m.volumes.mockResolvedValue([3])
+  })
 
   it('is undefined for an unreadable chapter id', async () => {
     m.parseChapter.mockReturnValue(null)
@@ -75,6 +82,7 @@ describe('loadPageItem manga', () => {
         malId: 2,
         chapterId: 'c1',
         chapterNumber: 4,
+        volume: 3,
         language: 'en',
         title: 'Berserk',
         artworkUrl: '/b',

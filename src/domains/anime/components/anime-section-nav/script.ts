@@ -43,10 +43,13 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   let current = panel.dataset.tab as AnimeDetailTab
   let request = 0
   const indicator = bindTabIndicator(nav)
-  cachePanel(
-    buildAnimeTabPartialHref({ ...target, tab: current }),
-    panel.innerHTML
-  )
+  // A later page is not what the tab link opens: leave it out of the cache.
+  const query = new URLSearchParams(window.location.search)
+  if (!query.has('page') && query.get('order') !== 'newest')
+    cachePanel(
+      buildAnimeTabPartialHref({ ...target, tab: current }),
+      panel.innerHTML
+    )
 
   const markActive = (tab: AnimeDetailTab) => {
     for (const link of nav.querySelectorAll<HTMLElement>('[data-anime-tab]')) {

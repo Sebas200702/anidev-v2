@@ -33,16 +33,22 @@ const toList = <T>({
 const getRequest = (
   tab: ArtistTab,
   list: keyof typeof ARTIST_PAGE_SIZES,
-  page: number
+  page: number,
+  size?: number
 ) =>
   tab === list
-    ? { page, limit: ARTIST_PAGE_SIZES[list] }
+    ? { page, limit: size ?? ARTIST_PAGE_SIZES[list] }
     : { page: 1, limit: ARTIST_OVERVIEW_LIMITS[list] }
 
 /** Songs/anime tabs only show the voice-role count in the nav. */
-const voicesRequest = (tab: ArtistTab, page: number, isOverview: boolean) =>
+const voicesRequest = (
+  tab: ArtistTab,
+  page: number,
+  isOverview: boolean,
+  size?: number
+) =>
   isOverview || tab === 'voices'
-    ? getRequest(tab, 'voices', page)
+    ? getRequest(tab, 'voices', page, size)
     : { page: 1, limit: 1 }
 
 const skip = Promise.resolve(null)
@@ -64,23 +70,30 @@ const skip = Promise.resolve(null)
 export const loadArtistPage = async (
   artist: ArtistDetail,
   tab: ArtistTab,
-  page: number
+  page: number,
+  size?: number
 ): Promise<ArtistPageSections> => {
   const isOverview = tab === 'overview'
   const needsSongs = isOverview || tab === 'songs'
   const needsAnime = isOverview || tab === 'anime'
   const results = await Promise.allSettled([
     needsSongs
-      ? artistDetailService.getSongs(artist.id, getRequest(tab, 'songs', page))
+      ? artistDetailService.getSongs(
+          artist.id,
+          getRequest(tab, 'songs', page, size)
+        )
       : skip,
     needsAnime
-      ? artistDetailService.getAnime(artist.id, getRequest(tab, 'anime', page))
+      ? artistDetailService.getAnime(
+          artist.id,
+          getRequest(tab, 'anime', page, size)
+        )
       : skip,
     artist.malId === null
       ? skip
       : personService.getVoices(
           artist.malId,
-          voicesRequest(tab, page, isOverview)
+          voicesRequest(tab, page, isOverview, size)
         ),
     artistMediaService.getGallery(artist.id),
   ])

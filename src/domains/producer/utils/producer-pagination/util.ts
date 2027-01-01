@@ -7,16 +7,7 @@
 /** Query parameter holding the 1-based page. */
 export const PAGE_QUERY_PARAM = 'page'
 
-const PAGE_PATTERN = /^[1-9]\d{0,3}$/
-
-/**
- * Reads the page from the query string.
- *
- * @param raw - `searchParams.get('page')`
- * @returns A page between 1 and 9999; `1` for anything missing or malformed
- */
-export const parsePageParam = (raw: string | null): number =>
-  raw !== null && PAGE_PATTERN.test(raw) ? Number(raw) : 1
+export { parsePageParam } from '@utils/page-param'
 
 /**
  * URL of a list page; the first page is the bare tab URL.

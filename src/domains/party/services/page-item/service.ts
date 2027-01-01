@@ -64,10 +64,15 @@ const loadChapter = async ({ malId, chapterId }: PageOf<'manga'>) => {
     mangaFullService.getMangaFullByMalId(malId).catch(() => null),
   ])
   if (!chapter || (id.kind === 'numbered' && !full)) return undefined
+  const number = Number(chapter.number)
+  const [volume] = await mangaChaptersService
+    .resolveVolumes([{ malId, number }])
+    .catch(() => [undefined])
   return createMangaItem({
     malId,
     chapterId,
-    chapterNumber: Number(chapter.number),
+    chapterNumber: number,
+    volume,
     language: chapter.language,
     title: full?.value.title ?? 'Manga',
     artworkUrl: full?.value.imageUrl ?? undefined,

@@ -6,6 +6,14 @@
  * Mirrors `mangaChaptersResponseSchema` and `mangaPagesResponseSchema` without
  * importing Zod into the client bundle.
  */
+import {
+  isFiniteNumber,
+  isOptionalNullableNumber,
+  isOptionalNullableString,
+  isRecord,
+  isStringArray,
+  isMissingChapter,
+} from './guards'
 
 /** One chapter entry returned by `GET /api/manga/:malId/chapters`. */
 export interface MangaChapterItem {
@@ -25,6 +33,12 @@ export interface MangaChaptersState {
   chapters: MangaChapterItem[]
   languages: Array<{ language: string; count: number }>
   pending: boolean
+  missing?: Array<{
+    id: string
+    number: number
+    title: string | null
+    volume?: number | null
+  }>
 }
 
 /** Pages payload returned by `GET /api/manga/:malId/chapters/:chapterId/pages`. */
@@ -33,25 +47,6 @@ export interface MangaPagesState {
   provider: string | null
   pages: Array<{ index: number; url: string }>
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const isFiniteNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value)
-
-const isStringArray = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((entry) => typeof entry === 'string')
-
-const isOptionalNullableNumber = (
-  value: unknown
-): value is number | null | undefined =>
-  value === undefined || value === null || isFiniteNumber(value)
-
-const isOptionalNullableString = (
-  value: unknown
-): value is string | null | undefined =>
-  value === undefined || value === null || typeof value === 'string'
 
 const isEnvelopeValid = (value: unknown): value is Record<string, unknown> => {
   if (!isRecord(value)) return false
@@ -105,7 +100,10 @@ const isMangaChaptersState = (value: unknown): value is MangaChaptersState => {
   ) {
     return false
   }
-  return true
+  return (
+    value.missing === undefined ||
+    (Array.isArray(value.missing) && value.missing.every(isMissingChapter))
+  )
 }
 
 const isChapterSummary = (

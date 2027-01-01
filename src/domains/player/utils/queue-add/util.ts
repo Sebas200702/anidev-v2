@@ -30,6 +30,7 @@ export interface ChapterQueueInput {
   language: string
   artworkUrl?: string
   mangaType?: string
+  volume?: number | null
 }
 
 /** Builds the user queue item of one episode. */
@@ -63,6 +64,7 @@ export const createChapterQueueItem = (
     title: input.title,
     artworkUrl: input.artworkUrl,
     mangaType: input.mangaType,
+    volume: input.volume,
   }),
   origin: 'user',
 })

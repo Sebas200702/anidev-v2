@@ -70,7 +70,12 @@ const gridView = hasList ? 'grid' : undefined
   data-view-root={hasList ? (isSongs ? 'list' : 'grid') : undefined}
 >
   {anime.length > 0 && (
-    <ul data-view={gridView} aria-label={heading} class={POSTER_GRID}>
+    <ul
+      data-view={gridView}
+      aria-label={heading}
+      data-feed-list="results"
+      class={POSTER_GRID}
+    >
       {anime.map((card) => (
         <li class="flex min-w-0">
           <AnimeCard anime={card} />
@@ -79,7 +84,12 @@ const gridView = hasList ? 'grid' : undefined
     </ul>
   )}
   {characters.length > 0 && (
-    <ul data-view={gridView} aria-label={heading} class={PORTRAIT_GRID}>
+    <ul
+      data-view={gridView}
+      aria-label={heading}
+      data-feed-list="results"
+      class={PORTRAIT_GRID}
+    >
       {characters.map((card) => (
         <li class="flex min-w-0 flex-col">
           <SearchCharacterCard character={card} />
@@ -88,7 +98,12 @@ const gridView = hasList ? 'grid' : undefined
     </ul>
   )}
   {rows.length > 0 && (
-    <ul data-view={gridView} aria-label={heading} class={ROW_GRIDS[layout]}>
+    <ul
+      data-view={gridView}
+      aria-label={heading}
+      data-feed-list="results"
+      class={ROW_GRIDS[layout]}
+    >
       {rows.map((row, index) => (
         <li class="flex min-w-0 flex-col">
           <RowCard

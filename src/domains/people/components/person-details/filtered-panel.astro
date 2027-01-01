@@ -51,15 +51,16 @@ const { filter, list, total } = filtered
       clearHref={getFilterClearHref(profile, filter)}
     />
     {list.length > 0 ? (
-      <CreditList credits={list} />
+      <CreditList credits={list} feed="filtered" />
     ) : (
       <p class="text-on-surface-muted text-sm">{t('Nothing credited here.')}</p>
     )}
     <PageNav
+      feed="filtered"
       path={getFilterHref(profile, filter)}
       page={page}
       total={total}
-      pageSize={PEOPLE_PAGE_SIZE}
+      pageSize={Astro.locals.listSize ?? PEOPLE_PAGE_SIZE}
     />
   </div>
 </EntitySection>

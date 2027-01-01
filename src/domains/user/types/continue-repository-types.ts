@@ -40,5 +40,7 @@ export interface ContinueMangaRow {
   finished: boolean
   nextChapterId: number | null
   nextChapterNumber: number | null
+  /** Next chapter with no source in the language; it is never skipped. */
+  nextMissingNumber: number | null
   updatedAt: Date
 }

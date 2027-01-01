@@ -8,7 +8,6 @@ import { mangaChapter, mangaChapterSource } from '@db/schemas/manga-chapter'
 import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, count, desc, eq } from 'drizzle-orm'
 import { findByNumber } from './find-by-number'
-import { findNext } from './find-next'
 import type {
   MangaChapterSourceRow,
   MangaChapterSources,
@@ -78,8 +77,6 @@ export const mangaChapterRepository = {
   },
 
   findByNumber,
-
-  findNext,
 
   /**
    * Loads one chapter with the providers able to serve it.

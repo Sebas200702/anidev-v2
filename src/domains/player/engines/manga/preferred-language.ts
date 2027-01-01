@@ -40,6 +40,9 @@ export const applyPreferredLanguage = async (
   if (item.origin !== 'auto' && !numbered) return { item, unavailable: null }
   if (!preferred || preferred === language) return { item, unavailable: null }
   if (numbered) {
+    // Reading `es` with `es-419` preferred: the server tries both anyway.
+    if (sameBaseLanguage(preferred, language))
+      return { item, unavailable: null }
     // No source yet: the server looks for this language first.
     return {
       item: { ...item, payload: { ...item.payload, language: preferred } },

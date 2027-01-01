@@ -112,10 +112,7 @@ export const NEWS_HTML_CACHE_PROFILE: PublicCacheProfile = {
  * countdown are computed in the browser from Japan data, so it takes the same
  * short window as the anime landing.
  */
-export const CALENDAR_PATHS = [
-  '/calendar',
-  '/partials/calendar/season',
-] as const
+export const CALENDAR_PATHS = ['/calendar'] as const
 
 /**
  * `Cache-Control` for non-sensitive authenticated HTML responses.

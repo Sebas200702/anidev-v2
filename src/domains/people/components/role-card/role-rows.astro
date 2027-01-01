@@ -15,12 +15,14 @@ import { getRoleLine } from './helpers'
 interface Props {
   voices: PersonVoice[]
   showLanguage?: boolean
+  /** Set when the list grows with its pages. */
+  feed?: string
 }
 
-const { voices, showLanguage = false } = Astro.props as Props
+const { voices, showLanguage = false, feed } = Astro.props as Props
 ---
 
-<ul data-view="list" class={ENTITY_ROW_LIST}>
+<ul data-view="list" data-feed-list={feed} class={ENTITY_ROW_LIST}>
   {voices.map((voice) => (
     <li class="min-w-0">
       <MediaRow

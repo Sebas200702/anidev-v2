@@ -24,6 +24,10 @@ export interface AnimeEpisodesSection {
 export interface AnimeDetailSections {
   full: AnimeFullDetails
   episodes: AnimeEpisodesSection | null
+  /** Page `episodes` holds. */
+  episodesPage?: number
+  /** Set when `episodes` lists the newest first. */
+  episodesOrder?: 'newest'
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null

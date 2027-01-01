@@ -10,6 +10,7 @@
  */
 
 import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
+import { LIST_APPENDED_EVENT } from '@components/list-feed/controller'
 
 export type TitleLang = 'romaji' | 'en' | 'ja'
 
@@ -29,11 +30,29 @@ export const pickTitle = (
 }
 
 const MAIN = 'titleMain'
+const RELOADED = 'anidev:title-reload'
+
+/**
+ * The server wrote these titles, so the Romaji ones are not here to swap back:
+ * the page is asked for again, once.
+ */
+const isDrawnInAnotherLanguage = (lang: TitleLang) => {
+  const served = document.documentElement.dataset.servedTitle
+  if (!served || served === lang) {
+    sessionStorage.removeItem(RELOADED)
+    return false
+  }
+  if (sessionStorage.getItem(RELOADED) === lang) return false
+  sessionStorage.setItem(RELOADED, lang)
+  location.reload()
+  return true
+}
 
 /** Puts the chosen title on every marked element under `root`. */
 export const applyCardTitles = (root: ParentNode = document) => {
   const lang = (document.documentElement.dataset.titleLang ??
     'romaji') as TitleLang
+  if (isDrawnInAnotherLanguage(lang)) return
   for (const element of root.querySelectorAll<HTMLElement>(
     '[data-title-en], [data-title-ja]'
   )) {
@@ -56,4 +75,5 @@ export const watchCardTitles = () => {
   document.addEventListener('astro:page-load', () => applyCardTitles())
   document.addEventListener('settings:applied', () => applyCardTitles())
   document.addEventListener(ANIME_TAB_SWAPPED_EVENT, () => applyCardTitles())
+  document.addEventListener(LIST_APPENDED_EVENT, () => applyCardTitles())
 }

@@ -12,10 +12,11 @@ import { isReleased } from '@anime/utils/episode-release'
 import type { ContinueFetch } from './account'
 import { fetchEpisodeStill } from './episode-still'
 import { isFinishedPage, isFinishedPosition } from './finished'
-import { fetchNextChapter } from './next-chapter'
+import { chapterCoverUrl } from '@manga/utils/manga-chapter-cover'
+import { withMediaRevision } from '@utils/media-revision'
+import { fetchNextChapter, type NextChapter } from './next-chapter'
 import { fetchBasics } from './basics'
 import { hasAdultGenre } from './parental'
-import { getMangaCoverUrl } from './view-model'
 import type { ContinueItem, LocalAnimeEntry, LocalMangaEntry } from './types'
 
 /** Options of {@link resolveLocalItems}. */
@@ -67,6 +68,14 @@ const resolveAnime = async (
   }
 }
 
+/** Cover of the volume of the chapter shown, the manga cover when unknown. */
+const coverOf = (entry: LocalMangaEntry, next: NextChapter | null): string => {
+  if (next) return chapterCoverUrl(entry.mangaId, next.volume)
+  return entry.coverUrl
+    ? withMediaRevision(entry.coverUrl)
+    : chapterCoverUrl(entry.mangaId, null)
+}
+
 const resolveManga = async (
   entry: LocalMangaEntry,
   fetchImpl: ContinueFetch,
@@ -94,7 +103,7 @@ const resolveManga = async (
     title: basics.title,
     titleEnglish: basics.titleEnglish,
     titleJapanese: basics.titleJapanese,
-    coverUrl: getMangaCoverUrl(entry.mangaId),
+    coverUrl: coverOf(entry, next),
     source: entry.source,
     chapterId,
     chapterNumber: next ? next.number : entry.chapterNumber,

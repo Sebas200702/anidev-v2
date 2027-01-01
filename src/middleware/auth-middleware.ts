@@ -11,6 +11,7 @@
  * @see {@link module:config/public-routes} for routes without session enforcement
  * @see {@link module:lib/auth/server} for the Better Auth server instance
  */
+import { readView, VIEW_HEADER } from '@utils/list-size'
 import { defineMiddleware } from 'astro:middleware'
 import type { MiddlewareHandler } from 'astro'
 import { isPublicRoute } from '@config/public-routes'
@@ -18,13 +19,13 @@ import { resolveAuthActor } from '@auth/middleware'
 import { isRealUser } from '@auth/utils/is-real-user'
 import { createRateLimitedResponse } from '@middleware/rate-limit'
 import { isHidden } from '@news/middleware/editor-gate'
+import { applyTitleLanguage } from '@middleware/title-language'
 import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
 import { config } from '@config/index'
 import { localizeResponse, readLocale } from '@middleware/locale'
 import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
 import {
-  buildSessionHintCookie,
   clearSession,
   hasAuthCookie,
   hasSessionHintCookie,
@@ -36,11 +37,10 @@ import {
   anonymousGateResponse,
   applyUserLook,
   logRequest,
-  appendSetCookie,
   rateLimitDenial,
   resolveRequestId,
-  sessionHintToSet,
 } from './request-guards'
+import { applySessionHint } from './session-hint'
 
 // At load: `@sentry/astro` only covers page renders (no-op without SENTRY_DSN).
 initAstroSentry()
@@ -68,40 +68,39 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   context.locals.requestId = requestId
   const startedAt = Date.now()
   const cookieHeader = context.request.headers.get('cookie')
+  const view = readView(cookieHeader)
+  const edgeView = context.request.headers.get(VIEW_HEADER)
+  context.locals.listSize = view.size
   const hasCookie = hasAuthCookie(cookieHeader)
   const hasHint = hasSessionHintCookie(cookieHeader)
   const isCacheableHtml =
     context.request.method === 'GET' &&
-    isCacheableHtmlRequest(pathname, cookieHeader, search)
+    isCacheableHtmlRequest(pathname, cookieHeader, search, edgeView)
   const isSessionFree =
     SESSION_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
     isCacheableHtml
   let authChecked = false
 
-  const applySessionHint = <T>(response: T): T => {
-    if (!(response instanceof Response) || isCacheableHtml) return response
-    const hint = sessionHintToSet(response, pathname, context.locals.user, {
-      hasHint,
-      authChecked,
-      isSessionFree,
-    })
-    if (hint === null) return response
-    const secure = context.url.protocol === 'https:'
-    return appendSetCookie(response, buildSessionHintCookie(hint, secure))
-  }
-
   const finish = <T>(response: T): T => {
     logRequest(context, response, requestId, startedAt)
     if (isHidden(response)) return response
-    const hinted = applySessionHint(response)
+    const hinted = isCacheableHtml
+      ? response
+      : applySessionHint(response, pathname, context, {
+          hasHint,
+          authChecked,
+          isSessionFree,
+        })
     const cached = applyHtmlCache(hinted, {
       method: context.request.method,
       pathname,
       search,
       hasAuthCookie: hasCookie,
       cookieHeader,
+      edgeView,
     })
-    const timed = applyServerTiming(cached, pathname)
+    const titled = applyTitleLanguage(cached, view.titles)
+    const timed = applyServerTiming(titled, pathname)
     const secured = applySecurityHeaders(timed, requestId, pathname)
     return localizeResponse(secured, locale, config.baseUrl)
   }

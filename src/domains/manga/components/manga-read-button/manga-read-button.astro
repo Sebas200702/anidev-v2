@@ -46,10 +46,11 @@ const read = resolveReadState({
 })
 const active =
   state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
-const index = state.chapters.map(({ id, number, pageCount }) => [
+const index = state.chapters.map(({ id, number, pageCount, volume }) => [
   id,
   number,
   pageCount ?? 0,
+  volume ?? null,
 ])
 const href = read.kind === 'ready' ? read.href : chaptersHref
 const label = read.kind === 'ready' ? read.label : t('Start reading')

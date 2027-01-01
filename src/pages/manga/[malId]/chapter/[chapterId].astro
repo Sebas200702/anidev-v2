@@ -13,7 +13,7 @@
  * HTML carries no signed URLs (only ids and `/media` artwork; the reader
  * resolves signed page URLs client-side through `/api/manga`), so it sets no
  * `Cache-Control` of its own and the normal middleware policy applies. A
- * numbered id (`n12`) is a catalog chapter with no stored source yet: the page opens at once and the
+ * numbered id (`n12`) is a catalog chapter with no stored source yet: the
  * reader finds the source, or says there is none.
  */
 import { translator } from '@shared/i18n/translate'
@@ -67,7 +67,7 @@ const [chapters, full] = await Promise.all([
   isStored
     ? mangaChaptersService
         .list(malId, chapter.language)
-        .then((state) => state.chapters)
+        .then(({ chapters, missing = [] }) => [...chapters, ...missing])
         .catch(() => [])
     : mangaChaptersService.listCatalog(malId).catch(() => []),
   mangaFullService.getMangaFullByMalId(malId).catch(() => null),
@@ -76,7 +76,6 @@ if (!isStored && !full) {
   return Astro.rewrite('/404')
 }
 const title = full?.value.title ?? 'Manga'
-
 const item = createMangaItem({
   malId,
   chapterId: String(chapterId),
@@ -84,11 +83,12 @@ const item = createMangaItem({
   language: chapter.language,
   title,
   artworkUrl: full?.value.imageUrl ?? undefined,
+  volume: chapters.find(({ number }) => number === chapter.number)?.volume,
   mangaType: full?.value.type ?? undefined,
 })
 
-// The chapters after this one travel with the page: the queue column paints
-// them in the first HTML instead of waiting for the reader's chapter fetch.
+// The chapters after this one travel with the page (those without a source too):
+// the queue column paints them in the first HTML.
 const seed = buildChapterSeed(
   item,
   chapters.map((entry) => ({
@@ -97,6 +97,7 @@ const seed = buildChapterSeed(
     language: chapter.language,
     title: entry.title,
     pageCount: entry.pageCount,
+    volume: entry.volume,
   }))
 )
 const upcoming = serializeChapterSeed(seed)

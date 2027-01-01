@@ -40,11 +40,14 @@ export const searchPageService = {
    * @returns `{ ok: false }` when a facet slug is unknown (the route 404s)
    * @throws {InfraError} On failures of the catalog list itself
    */
-  async loadCatalog(state: CatalogState): Promise<CatalogPageView> {
+  async loadCatalog(
+    state: CatalogState,
+    size: number = SEARCH_PAGE_SIZE
+  ): Promise<CatalogPageView> {
     const facets = await searchFacetsService.resolve(state)
     if (!facets.ok) return { ok: false }
     const { value, isStale } = await catalogSearchService.searchRequest(
-      mapCatalogRequest(state, facets.filters, SEARCH_PAGE_SIZE)
+      mapCatalogRequest(state, facets.filters, size)
     )
     const featured =
       state.page === 1

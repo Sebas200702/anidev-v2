@@ -13,15 +13,27 @@ import {
   mangaChapterRepository,
   type MangaChapterSources,
 } from '@manga/repositories/manga-chapter'
+import { keepWorkChapters, lastChapterOf } from '@manga/utils/manga-work-length'
 import { groupChapters } from './group'
 import { toCatalogItems, withCatalog } from './catalog'
+import { findMissing } from './missing'
+import { resolveVolumes } from './volumes'
 import { orderLanguages, pickLanguage } from './language'
 import type {
   MangaCatalogItem,
   MangaChaptersState,
 } from '@manga/types/manga-chapters-service-types'
 
+/** Last chapter of a finished work; `undefined` when not certain. */
+const loadLastChapter = async (malId: number, catalogLast?: string) =>
+  lastChapterOf(
+    await mangaCatalogRepository.getWorkLength(malId),
+    Number(catalogLast ?? 0)
+  )
+
 export const mangaChaptersService = {
+  resolveVolumes,
+
   /**
    * Lists the chapters the metadata catalog knows, readable or not.
    *
@@ -50,20 +62,35 @@ export const mangaChaptersService = {
       mangaChapterRepository.getLanguageSummary(malId),
       isMangaPending(malId),
     ])
-    const pick = pickLanguage(summary, language)
-    if (!pick) return { chapters: [], languages: [], pending }
+    if (summary.length === 0) return { chapters: [], languages: [], pending }
 
-    const languages = orderLanguages(summary, pick.chosen)
-    const [rows, catalog] = await Promise.all([
-      mangaChapterRepository.getChapters(malId, pick.chosen),
-      mangaCatalogRepository.getChapters(malId),
-    ])
-    return {
-      chapters: withCatalog(malId, groupChapters(rows), catalog),
-      languages,
-      pending,
-      activeLanguage: pick.chosen,
-      ...(pick.missing ? { requestedLanguage: pick.missing } : {}),
+    const catalog = await mangaCatalogRepository.getChapters(malId)
+    const last = await loadLastChapter(malId, catalog.at(-1)?.number)
+    let known = summary
+    for (;;) {
+      const pick = pickLanguage(known, language)
+      if (!pick) return { chapters: [], languages: [], pending }
+      const { chosen, missing } = pick
+      const stored = await mangaChapterRepository.getChapters(malId, chosen)
+      const items = groupChapters(keepWorkChapters(stored, last))
+      // Every chapter was of another work: this language has none.
+      if (stored.length > 0 && items.length === 0) {
+        known = known.filter((entry) => entry.language !== chosen)
+        continue
+      }
+      const counted = known.map((entry) =>
+        entry.language === chosen && items.length > 0
+          ? { ...entry, count: items.length }
+          : entry
+      )
+      return {
+        chapters: withCatalog(malId, items, catalog),
+        languages: orderLanguages(counted, chosen),
+        pending,
+        missing: findMissing(malId, items, catalog, last),
+        activeLanguage: chosen,
+        ...(missing ? { requestedLanguage: missing } : {}),
+      }
     }
   },
   /**
@@ -83,7 +110,8 @@ export const mangaChaptersService = {
   },
 
   /**
-   * Finds the chapter after a stored one, in the same language.
+   * Finds the chapter after a stored one, in the same language. One with no
+   * source there is returned by number (`n12`), never skipped.
    *
    * @param malId - MyAnimeList id of the work
    * @param chapterId - `manga_chapter.id` of the chapter just read
@@ -93,8 +121,23 @@ export const mangaChaptersService = {
   async next(
     malId: number,
     chapterId: number
-  ): Promise<{ id: number; number: number } | null> {
-    const found = await mangaChapterRepository.findNext(malId, chapterId)
-    return found ? { id: found.id, number: Number(found.number) } : null
+  ): Promise<{
+    id: number | string
+    number: number
+    volume: number | null
+  } | null> {
+    const current = await mangaChapterRepository.getChapterSources(
+      malId,
+      chapterId
+    )
+    if (!current) return null
+    const after = Number(current.number)
+    const { chapters, missing } = await this.list(malId, current.language)
+    const [next] = [...chapters, ...(missing ?? [])]
+      .filter(({ number }) => number > after)
+      .sort((a, b) => a.number - b.number)
+    return next
+      ? { id: next.id, number: next.number, volume: next.volume ?? null }
+      : null
   },
 }

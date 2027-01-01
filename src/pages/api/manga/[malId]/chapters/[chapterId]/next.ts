@@ -7,8 +7,8 @@
  *
  * **Authentication:** Public — nested under the `/api/manga` public prefix.
  *
- * Answers the readable chapter that follows a stored one in the same
- * language (the home "continue" shelf uses it once a chapter is finished).
+ * Answers the chapter that follows a stored one in the same language, by
+ * number when it has no source there (the home "continue" shelf uses it once a chapter is finished).
  * A numbered id (`n12`) has no stored language, so it has no next chapter.
  *
  * @see {@link getMangaNextChapterSchema} — request validation schema

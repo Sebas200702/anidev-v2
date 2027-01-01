@@ -16,6 +16,8 @@ export interface VolumeGroup<T extends VolumedChapter> {
   key: string
   name: string
   chapters: T[]
+  /** Every chapter of the volume, on a part that holds only some. */
+  whole?: T[]
 }
 
 /** Reading direction of the list (`?order=`). */

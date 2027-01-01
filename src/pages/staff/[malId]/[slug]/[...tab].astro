@@ -72,7 +72,8 @@ const sections = ok
       ok.profile,
       ok.tab,
       page,
-      parsePersonFilter(ok.tab, Astro.url.searchParams)
+      parsePersonFilter(ok.tab, Astro.url.searchParams),
+      Astro.locals.listSize
     )
   : undefined
 if (ok && sections && !getPersonTabAvailability(ok.profile, sections)[ok.tab]) {

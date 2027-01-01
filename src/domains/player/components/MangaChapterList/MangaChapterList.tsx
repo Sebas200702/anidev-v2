@@ -104,7 +104,9 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
                 {row.title ?? ''}
               </span>
               <em className="text-11 tracking-[0.14em] text-neutral-400 uppercase not-italic">
-                {clientText(STATE_LABELS[row.state])}
+                {clientText(
+                  row.isMissing ? 'No source' : STATE_LABELS[row.state]
+                )}
               </em>
             </button>
           ))}

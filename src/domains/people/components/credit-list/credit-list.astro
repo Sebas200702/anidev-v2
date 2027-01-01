@@ -21,19 +21,22 @@ import type { PersonCredit } from '@people/types'
 
 interface Props {
   credits: PersonCredit[]
+  /** Set when the list grows with its pages. */
+  feed?: string
 }
 
-const { credits } = Astro.props as Props
+const { credits, feed } = Astro.props as Props
 ---
 
 <div class="@container">
-  <ul data-view="grid" class={ENTITY_CARD_GRID}>
+  <ul data-view="grid" data-feed-list={feed} class={ENTITY_CARD_GRID}>
     {credits.map((credit) => (
       <CreditCard credit={credit} />
     ))}
   </ul>
   <ul
     data-view="list"
+    data-feed-list={feed}
     class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2"
   >
     {credits.map((credit) => (

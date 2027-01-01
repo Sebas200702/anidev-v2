@@ -6,6 +6,7 @@
  * Used by the chapter route (server side), the chapter list launcher and the
  * reader's "next chapter". The item never carries page URLs.
  */
+import { chapterCoverUrl } from '@manga/utils/manga-chapter-cover'
 import type { MangaItem } from '@player/types'
 import { MANGA_TRANSITION } from '@player/engines/manga/constants'
 
@@ -17,7 +18,10 @@ export interface MangaItemInput {
   language: string
   /** Manga title. */
   title: string
+  /** Manga artwork, used only when `volume` is not known. */
   artworkUrl?: string
+  /** Volume of the chapter (`null`: in none yet): its cover is the artwork. */
+  volume?: number | null
   mangaType?: string
 }
 
@@ -37,7 +41,10 @@ export const createMangaItem = (input: MangaItemInput): MangaItem => ({
   resourceId: `manga:${input.chapterId}`,
   title: input.title,
   subtitle: `Ch. ${input.chapterNumber}`,
-  artworkUrl: input.artworkUrl,
+  artworkUrl:
+    input.volume === undefined
+      ? input.artworkUrl
+      : chapterCoverUrl(input.malId, input.volume),
   transition: MANGA_TRANSITION,
   payload: {
     sourceId: API_SOURCE_ID,

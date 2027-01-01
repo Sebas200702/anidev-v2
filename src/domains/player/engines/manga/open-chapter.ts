@@ -13,9 +13,11 @@ import type {
 import { clampPage, stepPosition } from './navigation'
 import { findReadableElsewhere } from './pageless-fallback'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
+import { sameBaseLanguage } from '@player/utils/manga-language'
 import { bufferedPages } from './preload'
 import { type ReadingSettings, buildSpreads } from './reading'
 import { parseChapterNumber } from './progress/chapter-number'
+import type { MangaProgressMeta } from './progress/types'
 import type { MangaEngineDeps } from './types'
 
 /** What a successful chapter open resolved. */
@@ -43,7 +45,12 @@ export const openChapter = async (
   if (options.signal.aborted) return null
   let ref = deps.source.getStoredRef?.(opened) ?? opened
   let fellBackFrom: string | null = null
-  if (pages.length === 0 && parseChapterId(chapterId)?.kind !== 'numbered') {
+  const isNumbered = parseChapterId(chapterId)?.kind === 'numbered'
+  if (isNumbered && language && !sameBaseLanguage(ref.language, language)) {
+    // The server found the chapter only in another language.
+    fellBackFrom = language
+  }
+  if (pages.length === 0 && !isNumbered) {
     // Listed but empty: the same number elsewhere, as on any other path.
     const preferred = deps.preferredLanguage?.(mangaId)
     const other = await findReadableElsewhere(
@@ -76,11 +83,10 @@ export const saveChapterProgress = (
   deps: MangaEngineDeps,
   ref: ChapterRef | null,
   page: number,
-  pageCount: number,
-  chapterNumber: number | null
+  meta: MangaProgressMeta
 ): void => {
   if (!ref) return
-  deps.progress?.save(deps.source.id, ref, page, { pageCount, chapterNumber })
+  deps.progress?.save(deps.source.id, ref, page, meta)
 }
 
 /** Engine snapshot of the current page, page count and status. */

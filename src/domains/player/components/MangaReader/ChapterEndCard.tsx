@@ -27,6 +27,8 @@ export interface ChapterEndCardProps {
   total?: number
   /** Label of the next chapter, when there is one. */
   nextLabel?: string
+  /** Says the next chapter has no source in the language being read. */
+  nextNotice?: string
   onNext: () => void
   onRestart: () => void
   /** Opens the chapter list; the pill is hidden without it. */
@@ -90,7 +92,9 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
               </button>
             ) : (
               <p className="text-on-surface-muted self-center text-sm">
-                {clientText('This is the last available chapter.')}
+                {chapterNumber === null
+                  ? clientText('The next chapter could not be checked.')
+                  : clientText('This is the last available chapter.')}
               </p>
             )}
             <button
@@ -112,6 +116,11 @@ export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
               </button>
             ) : null}
           </div>
+          {props.nextNotice ? (
+            <p role="status" className="text-warning text-13">
+              {props.nextNotice}
+            </p>
+          ) : null}
           <p className="text-xs text-neutral-400">
             {clientText(
               "It won't advance on its own: you decide when to start the next one."

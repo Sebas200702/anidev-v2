@@ -22,6 +22,8 @@ interface ChapterListInput {
   title?: string
   artworkUrl?: string
   mangaType?: string
+  /** Chapters per page. */
+  size?: number
 }
 
 /** Active language, paged volumes, pager links and reader queue data. */
@@ -34,6 +36,7 @@ export const buildChapterListView = ({
   title,
   artworkUrl,
   mangaType,
+  size,
 }: ChapterListInput) => {
   const active =
     state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
@@ -45,6 +48,7 @@ export const buildChapterListView = ({
   const paged = paginateVolumeGroups(groupChaptersByVolume(chapters), {
     page,
     order,
+    size,
   })
   const hrefs = buildChapterPageHrefs(
     basePath,

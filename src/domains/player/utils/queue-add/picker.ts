@@ -60,6 +60,7 @@ export const toChapterEntries = (
       language: chapter.language,
       artworkUrl: manga.artworkUrl,
       mangaType: manga.mangaType,
+      volume: chapter.volume,
     })
     return {
       key: item.resourceId,

@@ -1,0 +1,119 @@
+---
+/**
+ * Pagination — the one pager of every list that loads in parts.
+ *
+ * @module shared/components/pagination
+ * @remarks
+ * Numbered, server-rendered links (crawlable, no JavaScript). With the "Show
+ * more" or "Infinite scroll" preference `list-feed` hides them and appends
+ * the next page to every `[data-feed-list={feed}]`. Renders nothing for a
+ * single page.
+ *
+ * @example
+ * ```astro
+ * <ul data-feed-list="works">…</ul>
+ * <Pagination feed="works" page={2} pageCount={6} href={(n) => `?page=${n}`} />
+ * ```
+ */
+import { getPaginationItems } from '@utils/pagination-items'
+import { translator } from '@shared/i18n/translate'
+import { groupNumber } from '@shared/i18n/format/number'
+import type { PaginationProps as Props } from './types'
+
+const {
+  feed,
+  page,
+  pageCount,
+  href,
+  label,
+  total = 0,
+  pageSize = 24,
+} = Astro.props as Props
+const t = translator(Astro.locals.locale)
+const first = (page - 1) * pageSize + 1
+const last = Math.min(page * pageSize, total)
+const linkClass =
+  'font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus inline-flex min-h-11 min-w-11 items-center justify-center border px-3 text-xs transition-colors focus-visible:outline-2'
+---
+
+{pageCount > 1 && (
+  <list-feed data-feed={feed} class="block">
+    <div
+      data-feed-pages
+      class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+    >
+      {total > 0 && (
+        <p class="plate-label">
+          {t('Showing {first}–{last} of {total}', {
+            first,
+            last,
+            total: groupNumber(Astro.locals.locale, total),
+          })}
+        </p>
+      )}
+      <nav aria-label={label ?? t('Pages')} class="flex flex-wrap gap-2">
+        {page > 1 && (
+          <a href={href(page - 1)} rel="prev" class={linkClass}>
+            {t('← Previous')}
+          </a>
+        )}
+        {getPaginationItems(page, pageCount).map((item) =>
+          item === 'gap' ? (
+            <span aria-hidden="true" class="text-on-surface-subtle self-center">
+              …
+            </span>
+          ) : (
+            <a
+              href={href(item)}
+              aria-current={item === page ? 'page' : undefined}
+              aria-label={t('Page {page}', { page: item })}
+              class:list={[
+                linkClass,
+                item === page && 'border-brand-700 bg-brand-700 text-on-brand',
+              ]}
+            >
+              {item}
+            </a>
+          )
+        )}
+        {page < pageCount && (
+          <a href={href(page + 1)} rel="next" class={linkClass}>
+            {t('Next →')}
+          </a>
+        )}
+      </nav>
+    </div>
+    <div
+      data-feed-controls
+      hidden
+      class="flex flex-col items-center gap-3 pt-4"
+    >
+      <div
+        data-feed-skeleton
+        hidden
+        aria-hidden="true"
+        class="grid w-full grid-cols-2 gap-4 md:grid-cols-4 motion-safe:animate-pulse"
+      >
+        {Array.from({ length: 4 }, () => (
+          <span class="bg-surface-raised rounded-editorial block h-24" />
+        ))}
+      </div>
+      <p
+        data-feed-error
+        hidden
+        role="alert"
+        class="text-on-surface-muted text-sm"
+      >
+        {t('Could not load.')}
+      </p>
+      <button
+        type="button"
+        data-feed-more
+        data-retry={t('Try again')}
+        class="button-secondary min-h-11"
+      >
+        {t('Show more')}
+      </button>
+    </div>
+  </list-feed>
+)}

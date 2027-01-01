@@ -29,6 +29,10 @@ export interface AnimeDetailsProps {
   /** Expanded DTO: titles, score, taxonomy, synopsis, relations, music. */
   full: AnimeFullDetails
   episodes: AnimeEpisodesSection | null
+  /** Page of the Episodes tab shown. */
+  episodesPage?: number
+  /** Set when the Episodes tab lists the newest first. */
+  episodesOrder?: 'newest'
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null

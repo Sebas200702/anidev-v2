@@ -46,6 +46,7 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
  * @param malId - Validated MyAnimeList identifier
  * @param timelineOrder - Order of the timeline's main path (default `release`)
  * @param tab - Load only what this tab's panel renders (default: everything)
+ * @param episodesPage - 1-based page of the Episodes tab
  * @returns The sections, or `null` when the full aggregate is unavailable
  *
  * @remarks
@@ -67,7 +68,10 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 export const loadAnimeDetailSections = async (
   malId: number,
   timelineOrder: AnimeTimelineOrder = 'release',
-  tab?: AnimeDetailTab
+  tab?: AnimeDetailTab,
+  episodesPage = 1,
+  episodesOrder?: 'newest',
+  episodesSize: number = ANIME_DETAIL_EPISODES_LIMIT
 ): Promise<AnimeDetailSections | null> => {
   const wanted = tab ? new Set(TAB_SECTIONS[tab]) : null
   const load = <T>(
@@ -107,8 +111,9 @@ export const loadAnimeDetailSections = async (
     load('episodes', () =>
       animeEpisodesService.getEpisodes({
         malId,
-        page: 1,
-        limit: ANIME_DETAIL_EPISODES_LIMIT,
+        page: episodesPage,
+        limit: episodesSize,
+        ...(episodesOrder && { order: episodesOrder }),
         ...ANIME_KNOWN,
       })
     ),
@@ -126,10 +131,11 @@ export const loadAnimeDetailSections = async (
   if (!fullValue) return null
   // Stale or assembled without its music.
   if (fullValue.isStale) markLoadFailure(undefined)
-
   return {
     full: fullValue.value,
     episodes: settle(episodes, 'episodes')?.value ?? null,
+    ...(episodesPage > 1 && { episodesPage }),
+    ...(episodesOrder && { episodesOrder }),
     characters: settle(characters, 'characters')?.value ?? null,
     staff: settle(staff, 'staff')?.value ?? null,
     media: settle(media, 'media')?.value.list ?? null,

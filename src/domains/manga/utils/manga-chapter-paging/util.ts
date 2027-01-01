@@ -15,9 +15,8 @@ export const parseChapterPage = (
 
 /**
  * Link of every page (index 0 = page 1) under `basePath`, keeping the
- * language and the order. Newest-first omits the param of page 1;
- * oldest-first opens on the last page, so it always names it. Ends on
- * `#chapters`.
+ * language and the order. Page 1, the start of the order, has no page param.
+ * Ends on `#chapters`.
  */
 export const buildChapterPageHrefs = (
   basePath: string,
@@ -29,9 +28,7 @@ export const buildChapterPageHrefs = (
     const query = new URLSearchParams()
     if (language) query.set('lang', language)
     if (order === 'oldest') query.set('order', order)
-    if (index > 0 || order === 'oldest') {
-      query.set(CHAPTER_PAGE_PARAM, String(index + 1))
-    }
+    if (index > 0) query.set(CHAPTER_PAGE_PARAM, String(index + 1))
     const search = query.size > 0 ? `?${query}` : ''
     return `${basePath}${search}#chapters`
   })

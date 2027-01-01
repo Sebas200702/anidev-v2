@@ -17,6 +17,7 @@ import {
   mangaRefresher,
   type MangaRefreshTarget,
 } from '@manga/services/manga-refresh'
+import { sameBaseLanguage } from '@player/utils/manga-language'
 import {
   CHAPTER_RESOLVE_INTERVAL_MS,
   CHAPTER_RESOLVE_TIMEOUT_MS,
@@ -30,7 +31,11 @@ const findStored = async (
   language?: string
 ): Promise<number | undefined> => {
   const rows = await mangaChapterRepository.findByNumber(malId, number)
-  return (rows.find((row) => row.language === language) ?? rows[0])?.id
+  const sameLanguage = (row: { language: string }) =>
+    language !== undefined && sameBaseLanguage(row.language, language)
+  const found =
+    rows.find((row) => row.language === language) ?? rows.find(sameLanguage)
+  return (found ?? rows[0])?.id
 }
 
 /**

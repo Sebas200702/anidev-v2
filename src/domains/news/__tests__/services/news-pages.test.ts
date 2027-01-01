@@ -48,8 +48,8 @@ describe('newsPageService', () => {
       [2],
       [1],
     ])
-    expect(view.pageCount).toBe(3)
-    expect(m.list).toHaveBeenCalledWith({ page: 1, limit: 13, tab: undefined })
+    expect(view.pageCount).toBe(2)
+    expect(m.list).toHaveBeenCalledWith({ page: 1, limit: 25, tab: undefined })
   })
 
   it('has no lead after page one and asks the tab by name', async () => {
@@ -62,7 +62,7 @@ describe('newsPageService', () => {
     expect(view.days).toHaveLength(1)
     expect(m.list).toHaveBeenCalledWith({
       page: 2,
-      limit: 13,
+      limit: 25,
       tab: 'trailers',
     })
   })

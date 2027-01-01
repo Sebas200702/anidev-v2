@@ -117,6 +117,7 @@ interface ChaptersBody {
       number: number
       language: string
       title: string | null
+      volume?: number | null
     }[]
   }
 }
@@ -140,6 +141,7 @@ export const fetchMangaChapters = async (
       id: String(chapter.id),
       number: chapter.number,
       language: chapter.language,
+      volume: chapter.volume,
       ...(chapter.title ? { title: chapter.title } : {}),
     }))
 }
