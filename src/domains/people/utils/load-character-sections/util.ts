@@ -36,7 +36,8 @@ const settle = <T>(
 export const loadCharacterSections = async (
   malId: number,
   tab: string,
-  page: number
+  page: number,
+  pageSize: number = PEOPLE_PAGE_SIZE
 ): Promise<CharacterSections> => {
   const isTab = tab === 'appearances'
   // The first page of the appearances tab already carries the total and the
@@ -52,7 +53,7 @@ export const loadCharacterSections = async (
     isTab
       ? characterService.getAppearances(malId, {
           page,
-          limit: PEOPLE_PAGE_SIZE,
+          limit: pageSize,
         })
       : Promise.resolve(undefined),
     characterService.getAppearanceCounts(malId),

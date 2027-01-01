@@ -71,7 +71,12 @@ const descriptionLinksRequest =
 descriptionLinksRequest.catch(() => undefined)
 const sections =
   resolved.kind === 'ok' && page !== undefined
-    ? await loadArtistPage(resolved.artist, resolved.tab, page)
+    ? await loadArtistPage(
+        resolved.artist,
+        resolved.tab,
+        page,
+        Astro.locals.listSize
+      )
     : undefined
 if (resolved.kind === 'ok' && sections) {
   const { artist, slug, tab } = resolved
@@ -87,7 +92,9 @@ if (resolved.kind === 'ok' && sections) {
   }
   const isPaged = tab !== 'overview' && tab !== 'media'
   const total = isPaged ? (sections[tab]?.total ?? 0) : 0
-  const pageCount = isPaged ? getPageCount(total, ARTIST_PAGE_SIZES[tab]) : 1
+  const pageCount = isPaged
+    ? getPageCount(total, Astro.locals.listSize ?? ARTIST_PAGE_SIZES[tab])
+    : 1
   if (page && page > pageCount) {
     return Astro.redirect(buildArtistTabHref({ id: artist.id, slug, tab }), 302)
   }

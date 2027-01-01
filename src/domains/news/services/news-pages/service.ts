@@ -14,7 +14,7 @@ import type { NewsTabId } from '@news/utils/news-tabs'
 import { logger } from '@utils/logger-util'
 import type { NewsStory } from './types'
 
-export const NEWS_PAGE_SIZE = 13
+export const NEWS_PAGE_SIZE = 25
 const LATEST = 3
 const RELATED = 2
 
@@ -46,10 +46,12 @@ const readSections = async (
 }
 
 export const newsPageService = {
-  async getLanding(tab: NewsTabId, page: number) {
+  async getLanding(tab: NewsTabId, page: number, size = NEWS_PAGE_SIZE - 1) {
+    // The lead comes on top of the chosen size.
+    const limit = size + 1
     const { items, total } = await newsService.list({
       page,
-      limit: NEWS_PAGE_SIZE,
+      limit,
       tab: tab === 'all' ? undefined : tab,
     })
     const stories = await withSubjects(items)
@@ -64,7 +66,7 @@ export const newsPageService = {
       lead,
       days,
       total,
-      pageCount: Math.ceil(total / NEWS_PAGE_SIZE),
+      pageCount: Math.ceil(total / limit),
     }
   },
 

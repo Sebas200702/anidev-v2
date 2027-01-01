@@ -63,7 +63,12 @@ const descriptionLinksRequest =
     : Promise.resolve({})
 descriptionLinksRequest.catch(() => undefined)
 const sections = ok
-  ? await loadCharacterSections(ok.profile.malId, ok.tab, page)
+  ? await loadCharacterSections(
+      ok.profile.malId,
+      ok.tab,
+      page,
+      Astro.locals.listSize
+    )
   : undefined
 if (ok && sections) {
   const available = getCharacterTabAvailability(ok.profile, sections)

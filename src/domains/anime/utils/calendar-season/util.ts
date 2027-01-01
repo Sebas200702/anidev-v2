@@ -40,25 +40,22 @@ const SORTS: Record<SeasonSort, Compare> = {
 }
 
 /**
- * @returns The most followed title as `lead`, the cards under it up to the
- * requested page (`shown`), that page alone (`pageItems`), how many titles are
- * on screen (`count`) and the filtered `total`
+ * @returns The most followed title as `lead`, the cards of the requested page
+ * (`shown`), how many pages there are and the filtered `total`
  */
 export const selectSeason = (
   items: readonly CalendarSeasonAnime[],
-  filters: SeasonFilters
+  filters: SeasonFilters,
+  size: number = SEASON_PAGE_SIZE
 ) => {
   const found = items.filter((anime) => matches(anime, filters))
   const lead = [...found].sort(byMembers)[0] ?? null
   const rest = found.filter((anime) => anime !== lead).sort(SORTS[filters.sort])
-  const end = filters.page * SEASON_PAGE_SIZE
-  const shown = rest.slice(0, end)
+  const end = filters.page * size
   return {
     lead,
-    shown,
-    pageItems: rest.slice(end - SEASON_PAGE_SIZE, end),
-    count: shown.length + (lead ? 1 : 0),
+    shown: rest.slice(end - size, end),
+    pageCount: Math.ceil(rest.length / size),
     total: found.length,
-    hasMore: rest.length > end,
   }
 }

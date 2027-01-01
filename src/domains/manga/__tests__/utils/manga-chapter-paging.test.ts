@@ -30,11 +30,11 @@ describe('buildChapterPageHrefs', () => {
     ])
   })
 
-  it('names every page, the first included, when oldest-first', () => {
+  it('keeps the order, page 1 without the param, when oldest-first', () => {
     expect(
       buildChapterPageHrefs('/manga/2/x/chapters', 2, undefined, 'oldest')
     ).toEqual([
-      '/manga/2/x/chapters?order=oldest&chapters=1#chapters',
+      '/manga/2/x/chapters?order=oldest#chapters',
       '/manga/2/x/chapters?order=oldest&chapters=2#chapters',
     ])
   })

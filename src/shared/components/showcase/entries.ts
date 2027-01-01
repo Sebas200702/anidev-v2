@@ -32,6 +32,7 @@ import { cardPatternShowcaseEntries } from './entries-card-patterns'
 import { cardShowcaseEntries } from './entries-cards'
 import { textFieldShowcaseEntries } from './entries-text-field'
 import { viewSwitchShowcaseEntries } from './entries-view-switch'
+import { paginationShowcaseEntries } from './entries-pagination'
 import type { ShowcaseEntry } from './types'
 
 /**
@@ -65,6 +66,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...genreShowcaseEntries,
   ...infoCardShowcaseEntries,
   ...viewSwitchShowcaseEntries,
+  ...paginationShowcaseEntries,
   ...headingShowcaseEntries,
   ...pixelArtShowcaseEntries,
   ...iconShowcaseEntries,

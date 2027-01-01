@@ -4,27 +4,28 @@
  *
  * @module domains/anime/components/calendar-season
  * @remarks Filters are links, so they work without scripts; `client` writes
- * the viewer's hours and loads the next page on scroll.
+ * the viewer's hours.
  */
 import { translator } from '@shared/i18n/translate'
 import { CalendarZone } from '@anime/components/calendar-zone'
-import { selectSeason } from '@anime/utils/calendar-season'
+import { SEASON_PAGE_SIZE, selectSeason } from '@anime/utils/calendar-season'
+import { Pagination } from '@components/pagination'
+import { seasonHref } from '@anime/utils/calendar-url'
 import { SectionHeading } from '@components/section-heading'
 import { buildFilterMenus } from './filter-menus'
 import { SEASON_TILES } from './helpers'
 import Premiere from './premiere.astro'
 import SeasonCards from './season-cards.astro'
 import SeasonFilters from './season-filters.astro'
-import SeasonMore from './season-more.astro'
-import Skeletons from './skeletons.astro'
 import type { CalendarSeasonProps as Props } from './types'
 import YearTiles from './year-tiles.astro'
 
 const { state, counts, items } = Astro.props as Props
 const t = translator(Astro.locals.locale)
-const { lead, shown, count, total, hasMore } = selectSeason(
+const { lead, shown, total, pageCount } = selectSeason(
   items,
-  state.filters
+  state.filters,
+  Astro.locals.listSize
 )
 const tile =
   SEASON_TILES.find(({ id }) => id === state.season) ?? SEASON_TILES[0]
@@ -54,19 +55,24 @@ const tile =
           {t('No title of this season matches these filters.')}
         </p>
       )}
-      <ul data-season-list class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <ul
+        data-season-list
+        data-feed-list="season"
+        class="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+      >
         <SeasonCards items={shown} />
       </ul>
-      {lead && (
-        <SeasonMore
-          state={state}
-          count={count}
-          total={total}
-          hasMore={hasMore}
+      <div data-scroll-keep>
+        <Pagination
+          feed="season"
+          page={state.filters.page}
+          pageCount={pageCount}
+          href={(page) => seasonHref(state, { page })}
+          total={lead ? total - 1 : 0}
+          pageSize={Astro.locals.listSize ?? SEASON_PAGE_SIZE}
         />
-      )}
+      </div>
     </div>
-    <Skeletons />
   </section>
 </div>
 

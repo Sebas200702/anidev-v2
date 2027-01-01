@@ -20,50 +20,22 @@ import { applyPublicCache } from '@http/public-cache'
 import { hasLoadFailure } from '@lib/observability/load-failure'
 import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cookies'
 import {
-  HTML_CACHE_TAG,
   MANGA_DETAIL_PATH,
   MANGA_VARY_COOKIE,
   PARTY_LOBBY_PATH,
-  PRIVATE_HTML_CACHE_CONTROL,
 } from './constants'
 import { shortenForLoadFailure } from './degraded'
 import { DEGRADED_HTML_CACHE_PROFILE } from './entity'
+import {
+  applyPrivateNoCache,
+  applyUnshared,
+  hasCookie,
+  isSearchPath,
+  isSharedView,
+  withHtmlCacheTag,
+} from './helpers'
 import { resolveHtmlCacheProfile } from './profile'
 import type { HtmlCacheRequest } from './types'
-
-const isSearchPath = (pathname: string) =>
-  pathname === '/search' || pathname.startsWith('/search/')
-
-const hasCookie = (cookieHeader: string | null | undefined, name: string) =>
-  cookieHeader
-    ?.split(';')
-    .some((pair) => pair.split('=', 1)[0].trim() === name) ?? false
-
-const applyPrivateNoCache = (response: Response): Response => {
-  const headers = new Headers(response.headers)
-  headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  })
-}
-
-const withHtmlCacheTag = (response: Response): Response => {
-  const existing = response.headers.get('Cache-Tag')
-  const tags = existing?.split(',').map((tag) => tag.trim()) ?? []
-  if (tags.includes(HTML_CACHE_TAG)) return response
-  const headers = new Headers(response.headers)
-  headers.set(
-    'Cache-Tag',
-    existing ? `${existing},${HTML_CACHE_TAG}` : HTML_CACHE_TAG
-  )
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  })
-}
 
 /**
  * Checks whether a request targets edge-cacheable catalog HTML.
@@ -76,9 +48,11 @@ const withHtmlCacheTag = (response: Response): Response => {
 export const isCacheableHtmlRequest = (
   pathname: string,
   cookieHeader?: string | null,
-  search = ''
+  search = '',
+  edgeView: string | null = null
 ): boolean => {
   if (!resolveHtmlCacheProfile(pathname)) return false
+  if (!isSharedView(cookieHeader, edgeView)) return false
   if (
     pathname === PARTY_LOBBY_PATH &&
     new URLSearchParams(search).has('code')
@@ -109,9 +83,24 @@ export const isCacheableHtmlRequest = (
  */
 export const applyHtmlCache = <T>(
   response: T,
-  { method, pathname, search, hasAuthCookie, cookieHeader }: HtmlCacheRequest
+  {
+    method,
+    pathname,
+    search,
+    hasAuthCookie,
+    cookieHeader,
+    edgeView = null,
+  }: HtmlCacheRequest
 ): T => {
   if (!(response instanceof Response)) return response
+  // Drawn for a view the URL does not name (or the other way round): no shared
+  // cache may keep it, whatever the route asked for.
+  if (
+    !isSharedView(cookieHeader, edgeView) &&
+    response.headers.get('content-type')?.includes('text/html')
+  ) {
+    return applyUnshared(response) as T
+  }
   if (response.headers.has('Cache-Control')) {
     const shortened = shortenForLoadFailure(response, method)
     return (shortened ? withHtmlCacheTag(shortened) : response) as T
@@ -124,7 +113,7 @@ export const applyHtmlCache = <T>(
     if (
       profile &&
       !(hasAuthCookie && isSearchPath(pathname)) &&
-      isCacheableHtmlRequest(pathname, cookieHeader, search)
+      isCacheableHtmlRequest(pathname, cookieHeader, search, edgeView)
     ) {
       const window = hasLoadFailure() ? DEGRADED_HTML_CACHE_PROFILE : profile
       return withHtmlCacheTag(applyPublicCache(response, window)) as T

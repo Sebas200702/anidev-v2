@@ -55,16 +55,12 @@ test.describe('calendar', () => {
     await expect(page.getByRole('heading', { name: /Fall 1998/ })).toBeVisible()
   })
 
-  test('serves the season partial without a document', async ({ request }) => {
-    const response = await request.get(
-      '/partials/calendar/season?view=season&page=2'
-    )
+  // The seeded season fits in one part, so there is no pager to assert.
+  test('serves any page of the season as a document', async ({ request }) => {
+    const response = await request.get('/calendar?view=season&page=2')
 
     expect(response.status()).toBe(200)
-    expect(response.headers()['cache-control']).toContain('s-maxage=3600')
-    const body = await response.text()
-    expect(body).toContain('data-season-more')
-    expect(body).not.toContain('<head')
+    expect(await response.text()).toContain('data-feed-list="season"')
   })
 
   test('is listed in the static sitemap', async ({ request }) => {

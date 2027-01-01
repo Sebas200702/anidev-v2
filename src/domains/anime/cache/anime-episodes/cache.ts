@@ -10,14 +10,14 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import type { AnimeEpisodeDetail } from '@anime/types'
 import type { AnimeEpisodesPage } from './types'
 
-/** Page of episodes, key `anime:episodes:v{n}:{malId}:{page}:{limit}`, and one episode, key `anime:episode:v{n}:{malId}:{number}`. */
+/** Page of episodes, key `anime:episodes:v{n}:{malId}:{page}:{limit}[:newest]`, and one episode, key `anime:episode:v{n}:{malId}:{number}`. */
 export const animeEpisodesCache = {
   page: defineCache<
     AnimeEpisodesPage,
-    [malId: number, page: number, limit: number]
+    [malId: number, page: number, limit: number, order?: 'newest']
   >({
-    key: (malId, page, limit) =>
-      `${CacheKeyPrefix.AnimeEpisodes}:v${CACHE_VERSIONS.animeEpisodes}:${malId}:${page}:${limit}`,
+    key: (malId, page, limit, order) =>
+      `${CacheKeyPrefix.AnimeEpisodes}:v${CACHE_VERSIONS.animeEpisodes}:${malId}:${page}:${limit}${order ? `:${order}` : ''}`,
     ttl: CacheTtl.Long,
   }),
   episode: defineCache<AnimeEpisodeDetail, [malId: number, number: number]>({

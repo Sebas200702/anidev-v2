@@ -14,4 +14,6 @@ export interface EpisodesPageInput {
   page: number
   /** Rows per page */
   limit: number
+  /** `newest` lists the highest number first; ascending without it. */
+  order?: 'newest'
 }

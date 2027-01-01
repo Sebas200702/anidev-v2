@@ -23,6 +23,7 @@ import {
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+import { parsePageParam } from '@utils/page-param'
 import { releaseCacheControl } from '@anime/utils/episode-release'
 import { HTML_CACHE_TAG } from '@middleware/html-cache'
 import { hasAuthCookie } from '@middleware/session-cookies'
@@ -37,12 +38,16 @@ const resolution = tab
       tab: tab === 'overview' ? undefined : tab,
     })
   : ({ kind: 'not-found' } as const)
+const episodesPage = parsePageParam(Astro.url.searchParams.get('page'))
 const sections =
   resolution.kind === 'ok'
     ? await loadAnimeDetailSections(
         resolution.anime.malId,
         parseAnimeTimelineOrder(Astro.url.searchParams.get('order')),
-        resolution.tab
+        resolution.tab,
+        episodesPage,
+        Astro.url.searchParams.get('order') === 'newest' ? 'newest' : undefined,
+        Astro.locals.listSize
       )
     : null
 const panel =
@@ -75,6 +80,8 @@ if (cacheControl) {
   full={panel.sections.full}
   timeline={panel.sections.timeline}
   episodes={panel.sections.episodes}
+  episodesPage={episodesPage}
+  episodesOrder={panel.sections.episodesOrder}
   characters={panel.sections.characters}
   staff={panel.sections.staff}
   media={panel.sections.media}

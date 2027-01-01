@@ -69,6 +69,11 @@ export const CATALOG_GENERAL_JA: Record<string, string> = {
   'They show': '表示内容',
   'Format and season': '形式とシーズン',
   'Rank badge': '順位バッジ',
+  'Long lists load with': '長いリストの読み込み方',
+  'Show more': 'もっと見る',
+  'Infinite scroll': '無限スクロール',
+  'Could not load.': '読み込めませんでした。',
+  'Items per page': '1ページの件数',
   'Show lists as': 'リストの表示形式',
   'Default keeps the layout of each list. The switch on a list changes this too.':
     '既定では各リストのレイアウトを保ちます。リスト上の切り替えでもこの設定が変わります。',

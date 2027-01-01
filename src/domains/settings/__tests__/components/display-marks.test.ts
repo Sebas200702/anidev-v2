@@ -145,3 +145,10 @@ it('forgets a stored language the page no longer offers', () => {
   })
   expect(root.dataset.titleLang).toBe('en')
 })
+
+it('tells the server the list size and title language in a cookie', () => {
+  apply({ lists: { size: '48' }, language: { titles: 'en' } })
+  expect(document.cookie).toContain('anidev-view=48.en')
+  apply({ lists: { size: '24' }, language: { titles: 'romaji' } })
+  expect(document.cookie).not.toContain('48.en')
+})

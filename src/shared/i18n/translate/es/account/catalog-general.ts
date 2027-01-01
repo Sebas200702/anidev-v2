@@ -71,6 +71,11 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
   'They show': 'Muestran',
   'Format and season': 'Formato y temporada',
   'Rank badge': 'Puesto en el ranking',
+  'Long lists load with': 'Las listas largas cargan con',
+  'Show more': 'Mostrar más',
+  'Infinite scroll': 'Scroll infinito',
+  'Could not load.': 'No se pudo cargar.',
+  'Items per page': 'Elementos por página',
   'Show lists as': 'Mostrar listas como',
   'Default keeps the layout of each list. The switch on a list changes this too.':
     'Predeterminado mantiene el diseño de cada lista. El selector de una lista también lo cambia.',

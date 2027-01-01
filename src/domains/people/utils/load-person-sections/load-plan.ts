@@ -13,22 +13,13 @@ import type { PersonSections } from './types'
 export const loadFiltered = (
   malId: number,
   filter: PersonFilter,
-  page: number
+  page: number,
+  pageSize: number = PEOPLE_PAGE_SIZE
 ) => {
-  const offset = (page - 1) * PEOPLE_PAGE_SIZE
+  const offset = (page - 1) * pageSize
   return filter.kind === 'decade'
-    ? personDecadeService.getAnime(
-        malId,
-        filter.decade,
-        PEOPLE_PAGE_SIZE,
-        offset
-      )
-    : personPositionService.getCredits(
-        malId,
-        filter.position,
-        PEOPLE_PAGE_SIZE,
-        offset
-      )
+    ? personDecadeService.getAnime(malId, filter.decade, pageSize, offset)
+    : personPositionService.getCredits(malId, filter.position, pageSize, offset)
 }
 
 /** Size of the whole filtered list, from the aggregates the chart counted. */

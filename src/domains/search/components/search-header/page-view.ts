@@ -109,6 +109,7 @@ export interface SearchPageViewInput {
   labels: Parameters<typeof buildSearchChips>[1]
   total: number
   locale?: Locale
+  size?: number
 }
 
 /** Everything the search page derives from its loaded data, in one place. */
@@ -120,12 +121,10 @@ export const buildSearchPageView = ({
   labels,
   total,
   locale,
+  size = SEARCH_PAGE_SIZE,
 }: SearchPageViewInput) => {
   const chips = state ? buildSearchChips(state, labels, locale) : []
-  const pageCount = Math.max(
-    1,
-    Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE)
-  )
+  const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / size))
   return {
     chips,
     pageCount,

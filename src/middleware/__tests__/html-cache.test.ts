@@ -291,13 +291,11 @@ describe('landing cache profiles', () => {
   })
 
   it('keeps the calendar and its season pages short lived', () => {
-    for (const path of ['/calendar', '/partials/calendar/season']) {
-      expect(resolveHtmlCacheProfile(path)).toEqual({
-        browser: 60,
-        edge: 3600,
-        swr: 300,
-      })
-    }
+    expect(resolveHtmlCacheProfile('/calendar')).toEqual({
+      browser: 60,
+      edge: 3600,
+      swr: 300,
+    })
   })
 
   it('caches the manga and music landings as catalog pages', () => {
@@ -566,5 +564,40 @@ describe('a page with a section that failed to load', () => {
     )
 
     expect(cacheControl(res)).toContain('s-maxage=86400')
+  })
+})
+
+describe('chosen view', () => {
+  const cookie = 'anidev-view=48.en'
+  const request = (cookieHeader?: string, edgeView: string | null = null) => {
+    const response = applyHtmlCache(
+      new Response('<html></html>', {
+        headers: {
+          'content-type': 'text/html',
+          'Cache-Control': 'public, s-maxage=3600',
+        },
+      }),
+      {
+        method: 'GET',
+        pathname: '/news',
+        search: '',
+        hasAuthCookie: false,
+        cookieHeader,
+        edgeView,
+      }
+    )
+    return response.headers.get('Cache-Control')
+  }
+
+  it('shares a page only when the URL names the view drawn', () => {
+    expect(isCacheableHtmlRequest('/news', cookie, '', '48.en')).toBe(true)
+    expect(isCacheableHtmlRequest('/news', cookie)).toBe(false)
+    expect(isCacheableHtmlRequest('/news', '', '', '48.en')).toBe(false)
+  })
+
+  it('unshares a mismatch even over a header the route set', () => {
+    expect(request(cookie, '48.en')).toBe('public, s-maxage=3600')
+    expect(request(cookie)).toBe('private, no-store')
+    expect(request(undefined, '48.en')).toBe('private, no-store')
   })
 })

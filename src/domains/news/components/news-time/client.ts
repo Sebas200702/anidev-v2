@@ -14,6 +14,7 @@ import {
   weekdayName,
   zonedDay,
 } from '@news/utils/news-dates'
+import { LIST_APPENDED_EVENT } from '@components/list-feed/controller'
 import { regroupDays } from './days'
 
 const write = (selector: string, text: string, root: ParentNode) => {
@@ -81,3 +82,4 @@ const paint = () => {
 paint()
 document.addEventListener('astro:after-swap', paint)
 document.addEventListener('astro:page-load', paint)
+document.addEventListener(LIST_APPENDED_EVENT, paint)

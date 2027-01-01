@@ -71,6 +71,11 @@ export const CATALOG_GENERAL_ID: Record<string, string> = {
   'They show': 'Yang ditampilkan',
   'Format and season': 'Format dan musim',
   'Rank badge': 'Lencana peringkat',
+  'Long lists load with': 'Daftar panjang dimuat dengan',
+  'Show more': 'Tampilkan lagi',
+  'Infinite scroll': 'Gulir tanpa batas',
+  'Could not load.': 'Gagal memuat.',
+  'Items per page': 'Item per halaman',
   'Show lists as': 'Tampilkan daftar sebagai',
   'Default keeps the layout of each list. The switch on a list changes this too.':
     'Bawaan mempertahankan tata letak tiap daftar. Tombol alih pada daftar juga mengubah ini.',

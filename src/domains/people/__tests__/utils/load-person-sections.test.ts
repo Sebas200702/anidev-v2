@@ -67,11 +67,11 @@ describe('loadPersonSections', () => {
 
   it('without a filter the tabs load their usual pages', async () => {
     await loadPersonSections(profile, 'roles', 2)
-    expect(m.getVoices).toHaveBeenCalledWith(65, { page: 2, limit: 48 })
+    expect(m.getVoices).toHaveBeenCalledWith(65, { page: 2, limit: 24 })
     await loadPersonSections(profile, 'credits', 1)
     expect(m.getCredits).toHaveBeenCalledWith(
       65,
-      expect.objectContaining({ medium: 'anime', limit: 48 })
+      expect.objectContaining({ medium: 'anime', limit: 24 })
     )
     expect(m.getDecade).not.toHaveBeenCalled()
     expect(m.getPosition).not.toHaveBeenCalled()
@@ -82,7 +82,7 @@ describe('loadPersonSections', () => {
       kind: 'decade',
       decade: 2010,
     })
-    expect(m.getDecade).toHaveBeenCalledWith(65, 2010, 48, 48)
+    expect(m.getDecade).toHaveBeenCalledWith(65, 2010, 24, 24)
     expect(m.getVoices).not.toHaveBeenCalled()
     expect(sections.filtered).toMatchObject({ total: 100, list: [work] })
   })
@@ -92,7 +92,7 @@ describe('loadPersonSections', () => {
       kind: 'position',
       position: 'Director',
     })
-    expect(m.getPosition).toHaveBeenCalledWith(65, 'Director', 48, 0)
+    expect(m.getPosition).toHaveBeenCalledWith(65, 'Director', 24, 0)
     expect(m.getCredits).not.toHaveBeenCalled()
     expect(sections.filtered).toMatchObject({ total: 7 })
   })

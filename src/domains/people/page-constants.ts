@@ -35,7 +35,7 @@ export const PEOPLE_TAB_LABELS = {
 } as const
 
 /** Works or roles listed per page on the full tabs. */
-export const PEOPLE_PAGE_SIZE = 48
+export const PEOPLE_PAGE_SIZE = 24
 
 /** Items each overview section shows before linking to its tab. */
 export const PEOPLE_OVERVIEW_LIMITS = {

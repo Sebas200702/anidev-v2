@@ -115,10 +115,14 @@ export const producerStudioService = {
    * @returns The page, its total and the number of pages
    * @throws {InfraError} On database failure with no cached copy
    */
-  async getAnimePage(malId: number, page: number): Promise<StudioAnimePage> {
+  async getAnimePage(
+    malId: number,
+    page: number,
+    size: number = PRODUCER_WORKS_PAGE_SIZE
+  ): Promise<StudioAnimePage> {
     const { value } = await animeListService.getAnimeList({
       page,
-      limit: PRODUCER_WORKS_PAGE_SIZE,
+      limit: size,
       sort: 'year',
       order: 'desc',
       ...studioAnimeQuery(malId),
@@ -126,7 +130,7 @@ export const producerStudioService = {
     return {
       ...value,
       page,
-      pageCount: Math.ceil(value.total / PRODUCER_WORKS_PAGE_SIZE),
+      pageCount: Math.ceil(value.total / size),
     }
   },
 }
