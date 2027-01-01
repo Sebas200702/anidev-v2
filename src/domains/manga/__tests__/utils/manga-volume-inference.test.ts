@@ -84,7 +84,7 @@ describe('createVolumeResolver', () => {
       ])
     })
 
-    it('leaves out chapters that could belong to two volumes', () => {
+    it('leaves no loose volumes inside a gap it cannot fill whole', () => {
       const catalog = [
         ...span(1, 8, 1),
         ...span(9, 17, 2),
@@ -93,10 +93,26 @@ describe('createVolumeResolver', () => {
         ...span(55, 63, 7),
         ...span(64, 72, 8),
       ]
-      const sure = [38, 43, 48, 53]
-      const unsure = [37, 44, 47, 54]
-      expect(resolveAll(catalog, sure)).toEqual([5, 5, 6, 6])
-      expect(resolveAll(catalog, unsure)).toEqual([null, null, null, null])
+      const chapters = [37, 38, 43, 44, 47, 48, 53, 54]
+      expect(resolveAll(catalog, chapters)).toEqual(chapters.map(() => null))
+    })
+
+    it('still extends the volumes next to a gap it cannot fill whole', () => {
+      const catalog = [
+        ...span(1, 8, 1),
+        ...span(9, 17, 2),
+        ...span(18, 27, 3),
+        ...span(28, 30, 4),
+        ...span(55, 63, 7),
+        ...span(64, 72, 8),
+      ]
+      expect(resolveAll(catalog, [31, 35, 40, 45, 54])).toEqual([
+        4,
+        4,
+        null,
+        null,
+        null,
+      ])
     })
 
     it('fills a gap that touches the newest volume', () => {
