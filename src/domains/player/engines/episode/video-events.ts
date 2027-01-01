@@ -8,6 +8,7 @@ import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
 import type { EpisodeContext } from './context'
 import { swapSubtitleMode } from './languages'
+import { PIP_ENTER_EVENT, PIP_LEAVE_EVENT, pipStore } from './pip'
 import { episodeSessionStore, patchSession } from './session'
 
 /**
@@ -50,13 +51,17 @@ export const bindVideoEvents = (
       if (!video.ended) settleSync(ctx.recorder?.onPause(...dims()))
     },
     enterpictureinpicture() {
+      pipStore.setState({ isOpen: true })
       swapSubtitleMode(video.textTracks, 'hidden', 'showing')
       ctx.watchCues?.()
     },
     leavepictureinpicture() {
+      pipStore.setState({ isOpen: false })
       swapSubtitleMode(video.textTracks, 'showing', 'hidden')
       ctx.watchCues?.()
     },
+    [PIP_ENTER_EVENT]: () => pipStore.setState({ isOpen: true }),
+    [PIP_LEAVE_EVENT]: () => pipStore.setState({ isOpen: false }),
     waiting: () => patchSession({ isBuffering: true }),
     canplay: () => patchSession({ isBuffering: false }),
     ratechange() {
@@ -75,6 +80,7 @@ export const bindVideoEvents = (
   return () => {
     for (const [type, handler] of Object.entries(handlers))
       video.removeEventListener(type, handler)
+    pipStore.setState({ isOpen: false })
     if (typeof window !== 'undefined')
       window.removeEventListener('pagehide', onPageHide)
   }

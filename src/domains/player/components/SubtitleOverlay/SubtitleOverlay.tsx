@@ -6,9 +6,11 @@
  * Portaled into the media layer's overlay slot, so it follows the video
  * docked, in the mini-player and in fullscreen. It draws the active cues of
  * the episode session with the viewer's style; while the style panel is open
- * it shows a sample line instead, so every change is visible live.
+ * it shows a sample line instead, so every change is visible live. While the
+ * video plays on a TV or in a floating window the page draws no cue.
  */
 import { clientText } from '@shared/i18n/translate/client'
+import { useIsPictureAway } from '@player/components/PictureAway'
 import { useEpisodeSession } from '@player/engines/episode/session'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
@@ -32,16 +34,16 @@ export function SubtitleOverlay({ target }: SubtitleOverlayProps) {
   const isPreview = useSettingsAside(
     (state) => state.isOpen && state.stack.at(-1) === 'subtitle-style'
   )
-  const laidOut = useMemo(
-    () =>
-      layoutCues(
-        isPreview
-          ? [{ ...SAMPLE_CUE, text: clientText(SAMPLE_CUE.text) }]
-          : cues,
-        style
-      ),
-    [cues, isPreview, style]
-  )
+  const isPictureAway = useIsPictureAway()
+  const laidOut = useMemo(() => {
+    const shown = isPictureAway ? [] : cues
+    return layoutCues(
+      isPreview
+        ? [{ ...SAMPLE_CUE, text: clientText(SAMPLE_CUE.text) }]
+        : shown,
+      style
+    )
+  }, [cues, isPictureAway, isPreview, style])
   useEffect(() => {
     if (hostRef.current) renderCues(hostRef.current, laidOut, style)
   }, [laidOut, style])

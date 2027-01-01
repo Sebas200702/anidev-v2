@@ -10,6 +10,11 @@ import {
   resetSession,
 } from '@player/engines/episode/session'
 import { bindVideoEvents } from '@player/engines/episode/video-events'
+import {
+  PIP_ENTER_EVENT,
+  PIP_LEAVE_EVENT,
+  pipStore,
+} from '@player/engines/episode/pip'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeVideo } from '@player/__tests__/helpers/video'
@@ -98,6 +103,23 @@ describe('bindVideoEvents', () => {
     fire('leavepictureinpicture')
     expect(track.mode).toBe('hidden')
     expect(watchCues).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ['enterpictureinpicture', 'leavepictureinpicture'],
+    [PIP_ENTER_EVENT, PIP_LEAVE_EVENT],
+  ])('says the video floats between %s and %s', (enter, leave) => {
+    const { fire, unbind } = setup()
+    fire(enter)
+    expect(pipStore.getState().isOpen).toBe(true)
+    // A new episode resets the session while the window stays open.
+    resetSession()
+    expect(pipStore.getState().isOpen).toBe(true)
+    fire(leave)
+    expect(pipStore.getState().isOpen).toBe(false)
+    fire(enter)
+    unbind()
+    expect(pipStore.getState().isOpen).toBe(false)
   })
 
   it('mirrors the playback rate into the player store', () => {

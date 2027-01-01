@@ -50,6 +50,8 @@ export const BARS_2_JA: Record<string, string> = {
   'YouTube video': 'YouTube動画',
   'Rewind 10 seconds': '10秒戻る',
   'Forward 10 seconds': '10秒進む',
+  'The video is in a floating window.':
+    '動画はフローティングウィンドウに表示されています。',
   'Back to the page': 'ページに戻る',
   'Next episode': '次のエピソード',
   'Skip {segment}': '{segment}をスキップ',
