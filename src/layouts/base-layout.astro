@@ -33,6 +33,7 @@ import { catalogDictionary } from '@shared/i18n/catalog'
 import { clientDictionary, localizeTitle } from '@shared/i18n/translate'
 import { MediaShell } from '@player/components/MediaShell'
 import { SettingsBoot } from '@settings/components/settings-boot'
+import { TvSuggestion } from '@tv/components/tv-suggestion'
 import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
 
 interface Props extends DocumentHeadProps {
@@ -131,6 +132,7 @@ const language = localeInfo(Astro.locals.locale)
       {!isBare && <Footer />}
     </div>
     {!isBare && <MediaShell client:idle transition:persist="media-shell" />}
+    {!isBare && <TvSuggestion />}
     <Toaster />
     <Confirm />
     <ShellScript />

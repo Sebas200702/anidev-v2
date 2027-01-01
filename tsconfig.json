@@ -28,6 +28,7 @@
       "@search/*": ["./src/domains/search/*"],
       "@producer/*": ["./src/domains/producer/*"],
       "@seo/*": ["./src/domains/seo/*"],
+      "@tv/*": ["./src/domains/tv/*"],
       "@people/*": ["./src/domains/people/*"],
       "@news/*": ["./src/domains/news/*"],
       "@shared/*": ["./src/shared/*"],

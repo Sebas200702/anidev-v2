@@ -36,6 +36,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Music', href: '/music' },
       { label: 'Calendar', href: '/calendar' },
       { label: 'News', href: '/news' },
+      { label: 'TV mode', href: '/tv' },
     ],
   },
   {

@@ -9,8 +9,6 @@ export const BARS_1_JA: Record<string, string> = {
   'Casting to {device}': '{device}にキャスト中',
   'Connecting to your TV': 'テレビに接続中',
   Cast: 'キャスト',
-  'Image filters are off while you cast. The device decides the quality.':
-    'キャスト中は画質フィルターがオフになります。画質はデバイス側で決まります。',
   'Stop casting': 'キャストを停止',
   Fullscreen: '全画面表示',
   'Exit fullscreen': '全画面表示を終了',

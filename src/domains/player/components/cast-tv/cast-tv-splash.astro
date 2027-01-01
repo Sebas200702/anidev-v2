@@ -1,0 +1,30 @@
+---
+/**
+ * CastTvSplash — what the TV shows while nothing plays.
+ *
+ * @module domains/player/components/cast-tv/splash
+ * @remarks Fills the left of the screen; the artwork sits beside it.
+ */
+import { Isotipo } from '@components/logos'
+import { PixelScene } from '@components/pixel-scene'
+---
+
+<section
+  data-tv-idle
+  class="absolute inset-y-0 left-0 z-3 flex w-68 flex-col items-center justify-center gap-2 text-center"
+>
+  <PixelScene name="cast" class="w-44" />
+  <div class="flex flex-col items-center gap-2">
+    <Isotipo className="h-11 w-auto" />
+    <span class="font-heading text-28 leading-none font-bold tracking-tight">
+      AniDev
+    </span>
+  </div>
+  <p class="kicker">Ready to cast</p>
+  <p class="text-xs leading-relaxed text-neutral-300">
+    Pick an episode on your phone
+    <br />
+    or computer and press Cast.
+  </p>
+  <span class="plate-label" data-tv-device></span>
+</section>

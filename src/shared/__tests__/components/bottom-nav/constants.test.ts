@@ -24,6 +24,7 @@ describe('navigation links', () => {
       ['Music', '/music'],
       ['Calendar', '/calendar'],
       ['News', '/news'],
+      ['TV mode', '/tv'],
     ])
   })
 })

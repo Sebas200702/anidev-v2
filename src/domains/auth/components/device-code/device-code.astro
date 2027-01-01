@@ -1,0 +1,69 @@
+---
+/**
+ * DeviceCode — the QR and the code a TV shows to be signed in from a phone.
+ *
+ * @module domains/auth/components/device-code
+ * @remarks
+ * Empty in the HTML: the script asks for a code when somebody is looking, so
+ * crawlers and prefetches create none. It asks for another when it expires.
+ */
+import { config } from '@config/index'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  /** Where the TV goes once it is signed in. */
+  nextHref: string
+}
+
+const { nextHref } = Astro.props
+const t = translator(Astro.locals.locale)
+const address = `${new URL(config.baseUrl).host}/link`
+---
+
+<section
+  data-device-code
+  data-next-href={nextHref}
+  aria-label={t('Sign in with your phone')}
+  class="flex items-center gap-8"
+>
+  <svg
+    data-device-qr
+    role="img"
+    aria-label={t('QR code to sign in')}
+    viewBox="0 0 1 1"
+    shape-rendering="crispEdges"
+    class="rounded-editorial size-52 shrink-0 bg-neutral-50 text-neutral-950"
+  >
+    <path fill="currentColor"></path>
+  </svg>
+  <div class="flex flex-col gap-3">
+    <p class="text-15">
+      {t('Scan the QR with your phone, or open this address:')}
+    </p>
+    <p class="font-heading text-18 font-bold">{address}</p>
+    <p class="text-15">{t('and type this code:')}</p>
+    <output
+      data-device-user-code
+      class="font-heading text-32 min-h-10 font-bold tracking-[0.12em]"
+    ></output>
+    <p
+      data-device-status
+      role="status"
+      class="text-on-surface-muted text-13 min-h-5"
+    ></p>
+    <button
+      type="button"
+      data-device-renew
+      data-tv-prefer
+      class="button-secondary self-start"
+    >
+      {t('New code')}
+    </button>
+  </div>
+</section>
+
+<script>
+  import { initDeviceCode } from './script'
+
+  document.addEventListener('astro:page-load', initDeviceCode)
+</script>

@@ -101,7 +101,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     })
     const titled = applyTitleLanguage(cached, view.titles)
     const timed = applyServerTiming(titled, pathname)
-    const secured = applySecurityHeaders(timed, requestId)
+    const secured = applySecurityHeaders(timed, requestId, pathname)
     return localizeResponse(secured, locale, config.baseUrl)
   }
 

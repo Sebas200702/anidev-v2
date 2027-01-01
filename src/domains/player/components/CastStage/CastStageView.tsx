@@ -22,7 +22,7 @@ export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
       icon={IconCast}
       label={label}
       hint={clientText(
-        'Image filters are off while you cast. The device decides the quality.'
+        'Change audio, subtitles and quality in Settings. Image filters are off while you cast.'
       )}
       actionLabel={clientText('Stop casting')}
       onAction={onStop}

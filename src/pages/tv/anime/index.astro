@@ -1,0 +1,85 @@
+---
+/**
+ * TV landing of the anime: the season, the top and the ways into the catalog.
+ *
+ * @module pages/tv/anime
+ */
+import { AnimeCta } from '@anime/components/anime-cta'
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { getAnimeSeason } from '@layouts/components/header/season'
+import TvLayout from '@layouts/tv-layout.astro'
+import { localizeValue } from '@shared/i18n/format'
+import { translator } from '@shared/i18n/translate'
+import { TvBlocks } from '@tv/components/tv-blocks'
+import { TvHero } from '@tv/components/tv-hero'
+import { loadTvAnimeLanding } from '@tv/services/tv-landing'
+import {
+  TV_ANIME,
+  TV_HOME,
+  tvAnimeHref,
+  tvEpisodeHref,
+} from '@tv/utils/tv-href'
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const now = new Date()
+const { hero, pool, blocks } = await loadTvAnimeLanding(
+  {
+    now,
+    season: getAnimeSeason(now),
+    seasonParam: Astro.url.searchParams.get('season'),
+  },
+  locale
+)
+const { feature } = hero
+const facts = [
+  localizeValue(locale, `${hero.season} ${hero.year}`),
+  feature?.episodes && t('{count} episodes', { count: feature.episodes }),
+  feature?.studio,
+].filter((fact): fact is string => Boolean(fact))
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('Anime') })}
+  description={t('Anime, manga and music on your TV, with the remote.')}
+  url={TV_ANIME}
+  parentHref={TV_HOME}
+>
+  {feature ? (
+    <TvHero
+      title={feature.title}
+      imageUrl={feature.bannerUrl}
+      facts={facts}
+      synopsis={
+        feature.picks?.find(({ malId }) => malId === feature.malId)?.synopsis
+      }
+    >
+      <a
+        class="button-primary"
+        href={tvEpisodeHref(feature.malId, 1)}
+        data-tv-prefer
+      >
+        <Icon icon={IconPlayerPlayFilled} class="size-4" aria-hidden="true" />
+        {t('Watch')}
+      </a>
+      <a class="button-secondary" href={tvAnimeHref(feature.malId)}>
+        {t('More information')}
+      </a>
+    </TvHero>
+  ) : (
+    <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">
+      {t('Anime')}
+    </h1>
+  )}
+  <TvBlocks blocks={blocks} />
+  <div class="pt-8">
+    <AnimeCta items={pool} facts={feature?.picks} />
+  </div>
+</TvLayout>
+
+<script>
+  import { localizeAirTimes } from '@tv/calendar/air-time'
+
+  document.addEventListener('astro:page-load', () => localizeAirTimes())
+</script>

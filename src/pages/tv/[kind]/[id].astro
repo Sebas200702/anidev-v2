@@ -1,0 +1,38 @@
+---
+/**
+ * TV page of a character, a person, a studio or an artist.
+ *
+ * @module pages/tv/[kind]/[id]
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { translator } from '@shared/i18n/translate'
+import { TvHero } from '@tv/components/tv-hero'
+import { TvRails } from '@tv/components/tv-rails'
+import { tvEntityService } from '@tv/services/tv-entity'
+import { isTvEntityKind, TV_HOME, tvEntityHref } from '@tv/utils/tv-href'
+
+const { kind } = Astro.params
+const id = Number(Astro.params.id)
+if (!isTvEntityKind(kind) || !Number.isSafeInteger(id) || id <= 0)
+  return Astro.rewrite('/404')
+const entity = await tvEntityService.get(kind, id, Astro.locals.locale)
+if (!entity) return Astro.rewrite('/404')
+const { name, imageUrl, backdropUrl, about, facts, rails } = entity
+const t = translator(Astro.locals.locale)
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: name })}
+  description={about ?? ''}
+  url={tvEntityHref(kind, id)}
+  parentHref={TV_HOME}
+>
+  <TvHero
+    title={name}
+    imageUrl={backdropUrl}
+    coverUrl={imageUrl}
+    synopsis={about}
+    facts={facts}
+  />
+  <TvRails rails={rails} isFirstEager />
+</TvLayout>

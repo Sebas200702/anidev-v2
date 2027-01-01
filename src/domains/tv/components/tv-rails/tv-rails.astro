@@ -1,0 +1,30 @@
+---
+/**
+ * TvRails — several rows of cards, one under the other.
+ *
+ * @module domains/tv/components/tv-rails
+ * @remarks Headings come already in the language of the page.
+ */
+import { TvCard } from '@tv/components/tv-card'
+import { TvRail } from '@tv/components/tv-rail'
+import type { TvRailData } from '@tv/utils/card-data'
+
+interface Props {
+  rails: TvRailData[]
+  /** The first row is on screen when the page opens. */
+  isFirstEager?: boolean
+}
+
+/** Posters that fit across the screen. */
+const ACROSS = 7
+
+const { rails, isFirstEager = false } = Astro.props
+---
+
+{rails.map(({ title, items }, row) => (
+  <TvRail title={title}>
+    {items.map((card, index) => (
+      <TvCard {...card} isEager={isFirstEager && row === 0 && index < ACROSS} />
+    ))}
+  </TvRail>
+))}

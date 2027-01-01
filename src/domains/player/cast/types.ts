@@ -3,7 +3,12 @@
  *
  * @module domains/player/cast/types
  */
-import type { CastMetadata, CastTarget, CastTextTrack } from '@player/types'
+import type {
+  CastMetadata,
+  CastTarget,
+  CastTextTrack,
+  CastTvRef,
+} from '@player/types'
 
 /** The three ways to send playback to a TV. */
 export type CastBackendId = 'remote' | 'airplay' | 'google'
@@ -61,6 +66,8 @@ export interface RemoteSnapshot {
   position: number
   duration: number
   isPlaying: boolean
+  /** Paused on purpose, unlike a receiver that loads or went idle. */
+  isPaused?: boolean
   hasEnded: boolean
   /** The receiver went idle because it could not play the media. */
   hasFailed?: boolean
@@ -124,6 +131,9 @@ export interface ReceiverMedia {
   /** Typed metadata with image URLs on the receiver origin. */
   metadata?: CastMetadata
   startAt: number
+  /** Load without playing: the TV was paused when the stream changed. */
+  isPaused?: boolean
+  tv?: CastTvRef
   /** WebVTT subtitles, with URLs on the receiver origin. */
   textTracks?: CastTextTrack[]
   /** Language of the subtitle track to show; `undefined` when off. */

@@ -196,6 +196,7 @@ export default defineConfig({
         '@anime': srcPath('domains/anime'),
         '@manga': srcPath('domains/manga'),
         '@auth': srcPath('domains/auth'),
+        '@tv': srcPath('domains/tv'),
         '@media': srcPath('domains/media'),
         '@music': srcPath('domains/music'),
         '@player': srcPath('domains/player'),

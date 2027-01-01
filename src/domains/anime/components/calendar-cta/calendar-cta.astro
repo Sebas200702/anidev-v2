@@ -45,7 +45,11 @@ const shows = pickWeekShows(await episodes, monday)
         </p>
       </div>
       <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <ul class="-mr-[var(--page-gutter)] flex gap-4 overflow-x-auto pr-[var(--page-gutter)] pb-1">
+        <ul
+          data-tv-zone="row"
+          data-tv-track
+          class="-mr-[var(--page-gutter)] flex gap-4 overflow-x-auto pr-[var(--page-gutter)] pb-1"
+        >
           {shows.map((show) => (
             <WeekPick {...show} />
           ))}

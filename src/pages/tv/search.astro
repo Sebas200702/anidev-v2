@@ -1,0 +1,96 @@
+---
+/**
+ * TV search: a field that opens the keyboard of the TV, and a rail per
+ * catalog.
+ *
+ * @module pages/tv/search
+ * @remarks `?q=` draws its results on the server, so Back finds them again.
+ */
+import { Icon } from '@components/icon'
+import { IconSearch } from '@components/icon/icons'
+import TvLayout from '@layouts/tv-layout.astro'
+import { SEARCH_QUERY_MIN_LENGTH } from '@search/constants'
+import { translator } from '@shared/i18n/translate'
+import { TvCard } from '@tv/components/tv-card'
+import { TvRail } from '@tv/components/tv-rail'
+import { tvSearchService } from '@tv/services/tv-search'
+import { TV_HOME, TV_SEARCH } from '@tv/utils/tv-href'
+
+const t = translator(Astro.locals.locale)
+const term = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100)
+const rails = await tvSearchService.getRails(term, Astro.locals.locale)
+const TITLES = { anime: 'Anime', manga: 'Manga', music: 'Music' }
+const isEmpty = rails.every(({ items }) => items.length === 0)
+const isSearch = term.length >= SEARCH_QUERY_MIN_LENGTH
+const heading = isSearch
+  ? t(isEmpty ? 'Nothing found for “{term}”' : 'Results for “{term}”', {
+      term,
+    })
+  : t('Popular right now')
+---
+
+<TvLayout
+  title={t('Search on TV')}
+  description={t('Find anime, manga and music for your TV.')}
+  url={TV_SEARCH}
+  parentHref={TV_HOME}
+>
+  <form
+    role="search"
+    action={TV_SEARCH}
+    data-tv-row
+    class="px-(--tv-safe-x) pt-4"
+  >
+    <label class="border-border bg-surface-raised rounded-editorial flex items-center gap-3 border px-4">
+      <Icon
+        icon={IconSearch}
+        class="text-on-surface-muted size-5"
+        aria-hidden="true"
+      />
+      <span class="sr-only">{t('Search anime, manga or music')}</span>
+      <input
+        type="text"
+        name="q"
+        value={term}
+        placeholder={t('Search anime, manga or music')}
+        enterkeyhint="search"
+        autocomplete="off"
+        data-tv-search
+        data-tv-prefer={term ? undefined : ''}
+        class="text-18 h-12 w-full bg-transparent"
+      />
+    </label>
+  </form>
+  <p
+    role="status"
+    data-tv-search-status
+    class="font-heading text-18 px-(--tv-safe-x) pt-5 font-bold"
+  >
+    {heading}
+  </p>
+  <div data-tv-results>
+    {rails.map(({ catalog, items }, row) => (
+      <TvRail
+        title={t(TITLES[catalog])}
+        name={catalog}
+        hidden={items.length === 0}
+      >
+        {items.map((card, index) => (
+          <TvCard {...card} isEager={row === 0 && index < 7} />
+        ))}
+      </TvRail>
+    ))}
+  </div>
+  <template data-tv-result="poster">
+    <TvCard href="/tv" title="" imageUrl="" />
+  </template>
+  <template data-tv-result="square">
+    <TvCard href="/tv" title="" imageUrl="" shape="square" />
+  </template>
+</TvLayout>
+
+<script>
+  import { initTvSearch } from '@tv/search'
+
+  document.addEventListener('astro:page-load', initTvSearch)
+</script>

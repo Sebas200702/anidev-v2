@@ -1,0 +1,45 @@
+---
+/**
+ * TV page of the trailer of an anime, over the whole screen.
+ *
+ * @module pages/tv/anime/[malId]/trailer
+ */
+import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
+import { animeFullService } from '@anime/services/anime-full'
+import TvLayout from '@layouts/tv-layout.astro'
+import { serializeDockItem } from '@player/utils/dock-item'
+import { translator } from '@shared/i18n/translate'
+import { TvPlayer } from '@tv/components/TvPlayer'
+import { tvAnimeService } from '@tv/services/tv-anime'
+import { tvAnimeHref, tvTrailerHref } from '@tv/utils/tv-href'
+
+const malId = Number(Astro.params.malId)
+if (!Number.isSafeInteger(malId) || malId <= 0) return Astro.rewrite('/404')
+const found = await tvAnimeService.getAnime(malId)
+if (found.kind === 'not-found') return Astro.rewrite('/404')
+const { anime, backdropUrl } = found
+const { value: full } = await animeFullService.getAnimeFullByMalId(malId)
+const item = mapAnimeTrailerToMediaItem({
+  animeTitle: anime.title,
+  artworkUrl: backdropUrl ?? anime.bannerImageUrl,
+  youtubeId: full.trailer?.youtubeId ?? full.trailerYoutubeId,
+})
+if (!item) return Astro.redirect(tvAnimeHref(malId))
+const t = translator(Astro.locals.locale)
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: item.title })}
+  description={anime.synopsis}
+  url={tvTrailerHref(malId)}
+  parentHref={tvAnimeHref(malId)}
+  isFullScreen
+>
+  <div
+    data-player-dock
+    data-item={serializeDockItem(item)}
+    data-state="none"
+    class="bg-shade fixed inset-0"
+  ></div>
+  <TvPlayer client:load transition:persist="tv-player" />
+</TvLayout>

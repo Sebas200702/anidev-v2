@@ -1,6 +1,7 @@
 /** Brazilian Portuguese texts of the player. */
 import { QUEUE_1_PT } from './queue-1.pt'
 import { QUEUE_2_PT } from './queue-2.pt'
+import { CAST_PT } from './cast.pt'
 import { BARS_1_PT } from './bars-1.pt'
 import { BARS_2_PT } from './bars-2.pt'
 import { BARS_3_PT } from './bars-3.pt'
@@ -19,6 +20,7 @@ import { SERVER_PT } from './server.pt'
 const BROWSER_PT: Record<string, string> = {
   ...QUEUE_1_PT,
   ...QUEUE_2_PT,
+  ...CAST_PT,
   ...BARS_1_PT,
   ...BARS_2_PT,
   ...BARS_3_PT,

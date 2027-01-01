@@ -956,3 +956,30 @@ describe('streamingService.handleStreamRequest — edge cache headers', () => {
     expect(response.headers.get('x-content-type-options')).toBe('nosniff')
   })
 })
+
+describe('streamingService.handleStreamRequest — rendition choice', () => {
+  it('serves only the chosen quality, with signed URIs', async () => {
+    fetchUpstreamStream.mockResolvedValue(
+      new Response(
+        [
+          '#EXTM3U',
+          '#EXT-X-STREAM-INF:BANDWIDTH=5,RESOLUTION=1920x1080',
+          '1080.m3u8',
+          '#EXT-X-STREAM-INF:BANDWIDTH=2,RESOLUTION=1280x720',
+          '720.m3u8',
+        ].join('\n'),
+        { headers: { 'Content-Type': 'application/vnd.apple.mpegurl' } }
+      )
+    )
+    const { manifest } = signedPath()
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(manifest),
+      manifest,
+      { height: 720 }
+    )
+    const text = await response.text()
+    expect(text).toContain('1280x720')
+    expect(text).not.toContain('1920x1080')
+    expect(text.match(/\/api\/stream\//g)).toHaveLength(1)
+  })
+})

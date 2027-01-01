@@ -1,7 +1,7 @@
 /**
  * Picks the HLS audio rendition that matches a source's audio language.
  *
- * @module domains/player/engines/episode/languages/audio-rendition
+ * @module domains/streaming/languages/audio-rendition
  * @remarks
  * hls.js plays the manifest `DEFAULT=YES` rendition, which on some servers is
  * the Japanese one even for a dub. The source says which language it carries

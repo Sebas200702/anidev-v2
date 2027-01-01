@@ -5,12 +5,11 @@
  * @remarks
  * While a page-driven session (Google Cast) runs, commands, the snapshot and
  * the events come from the receiver and the local video stays paused; for
- * browser-driven ones (Remote Playback, AirPlay) the decorator is transparent.
+ * browser-driven ones (Remote Playback, AirPlay) it is transparent.
  * The next media, a source, language or quality switch (at the TV's position)
  * and the viewer's speed and subtitle style follow into the same session.
  * When it ends the local video resumes where the receiver stopped. Destroying
- * the decorator only detaches: the session belongs to the controller, so the
- * next engine adopts it and the TV keeps playing until the viewer stops it.
+ * it only detaches: the next engine adopts the session of the controller.
  */
 import type {
   EngineEvent,
@@ -20,8 +19,9 @@ import type {
 } from '@player/types'
 import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
+import type { RemoteSnapshot } from '@player/cast/types'
 import { createEngineSlot } from './slot'
-import { createSubtitleFollower } from './follow-subtitles'
+import { createTargetFollower } from './follow-target'
 import { routeCommands } from './commands'
 import { CHANGE_EVENTS } from './remote-state'
 import * as castSettings from './settings'
@@ -48,10 +48,12 @@ export const withCast = (
   const stopSettings = castSettings.followSettings(controller, settings)
   const slot = createEngineSlot(engine, controller, source)
   const { owns } = slot
-  /** URL the receiver plays, to reload only when a switch changed it. */
+  /** URL the receiver plays: only a changed one is loaded again. */
   let castUrl: string | undefined
   /** A destroyed engine never touches the session another engine adopted. */
   let isDestroyed = false
+  /** While an item loads, the hand-off after it already carries the choices. */
+  let isLoading = false
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
     else if (event.type === 'switching' && !event.isSwitching && owns())
@@ -61,12 +63,12 @@ export const withCast = (
     if (!owns()) return
     if (event.type === 'start') {
       castUrl = source()?.url
-      followSubtitles(source())
+      followTarget(source())
       engine.pause()
       return emit({ type: 'statuschange' })
     }
     if (event.type !== 'end') return emit(CHANGE_EVENTS[event.type])
-    followSubtitles(undefined)
+    followTarget(undefined)
     engine.seek(event.position)
     if (event.wasPlaying) resumeLocal()
     emit({ type: 'statuschange' })
@@ -74,41 +76,44 @@ export const withCast = (
 
   /** Plays on from the TV's position; a refused autoplay stays paused. */
   const resumeLocal = () => {
-    // The executor runs synchronously, so play() still happens inside the
-    // click; a sync throw or a rejection both settle as a swallowed rejection.
+    // Runs synchronously, inside the click; a throw or a rejection is dropped.
     new Promise((resolve) => resolve(engine.play())).catch(() => undefined)
   }
-  const followSubtitles = createSubtitleFollower(
-    controller,
-    source,
-    (position) => void handOff(position)
-  )
-  const handOff = async (startAt?: number) => {
+  const followTarget = createTargetFollower(controller, source, {
+    reload: () => void handOff(controller.control?.getSnapshot()),
+    resync: () => void resync(),
+  })
+  const handOff = async (remote?: RemoteSnapshot) => {
     const target = engine.castTarget?.()
     const built = target && buildReceiverMedia(target, origin())
     const media = built && castSettings.withSettings(built, settings)
     if (media)
       await controller.control?.load(
-        startAt === undefined ? media : { ...media, startAt }
+        remote
+          ? { ...media, startAt: remote.position, isPaused: remote.isPaused }
+          : media
       )
     if (isDestroyed) return
     castUrl = target?.url
-    followSubtitles(target)
+    followTarget(target)
     engine.pause()
   }
   /** Loads a switched stream on the same session where the TV is now. */
   const resync = async () => {
     const url = engine.castTarget?.()?.url
     const remote = controller.control?.getSnapshot()
-    if (!url || !remote || url === castUrl) return
-    await handOff(remote.position)
+    if (isLoading || !url || !remote || url === castUrl) return
+    await handOff(remote)
   }
   return {
     kind: engine.kind,
     capabilities: { ...engine.capabilities, cast: true },
     async load(item: MediaItem, options: EngineLoadOptions) {
       if (!slot.isHeld) slot.claim()
-      await engine.load(item, options)
+      isLoading = true
+      await engine.load(item, options).finally(() => {
+        isLoading = false
+      })
       if (isDestroyed) return
       controller.refresh()
       if (controller.control && !slot.isHeld) await handOff()
@@ -133,7 +138,7 @@ export const withCast = (
       isDestroyed = true
       stopController()
       stopSettings()
-      followSubtitles(undefined)
+      followTarget(undefined)
       // Detach only: the session is the app's, the next engine adopts it.
       controller.unbind(engine.kind, source)
       stopEngine()

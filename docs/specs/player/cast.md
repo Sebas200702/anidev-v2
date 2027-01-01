@@ -13,8 +13,27 @@ Code: `src/domains/player/cast/**`.
 - Destroying an engine only detaches it from the controller. The session belongs to the controller, so the next engine adopts it and loads its content on the same TV. A destroyed engine makes no further calls on the session or its own video.
 - Leaving the player area entirely keeps the session (the TV keeps playing, like a YouTube cast). It ends only through an explicit stop (cast button, "Stop casting") or when the TV or the viewer disconnects.
 - Local playback resumes at the TV position (and keeps playing if the TV was playing) however the session ends: the release uses the state taken before `end()` for "Stop casting", and the last state the receiver reported for a TV-side disconnect, whatever order the SDK fires its disconnect in.
-- A source, language or quality switch that changes the cast URL reloads the receiver at the TV's current position. An hls.js level change of the same master keeps the URL and reloads nothing.
+- A source, language or quality switch that changes the cast URL reloads the receiver at the TV's current position. A receiver paused at that moment stays paused.
 - A receiver playback error (idle reason `ERROR`) keeps the session, is reported as an `error` change, flags `session.hasError` and shows "The TV could not play this video". It is never reported as the end of the episode.
+
+- The quality and the audio language are part of an HLS cast URL (`?height=`, `?audio=`): `/api/stream` narrows the master playlist to that variant and that audio rendition, because the receiver cannot be told to pick one. "Auto" sends no height. A level hls.js changes by itself reloads nothing. Parameters that match nothing leave the playlist whole.
+
+## AniDev receiver (TV screen)
+
+Used when `PUBLIC_CAST_APP_ID` is set; otherwise the stock receiver plays and none of this applies. The page is `/cast/receiver`; the sender talks to it over `urn:x-cast:app.anidev.player`.
+
+- Before each load the sender sends the screen settings, the subtitle style and the episode as the page knows it; the catalog facts follow when they arrive. Reloading the same episode (quality, audio, source) shows the buffering mark, not the loading screen, and keeps the facts on the TV.
+- Pausing shows the progress bar at once. The artwork and the facts cover the picture only after six seconds without activity; a remote key or a changed setting restarts the wait.
+- A notice says what changed only when a setting really changed.
+- Subtitles rise over the progress bar and the skip ticket, and hide under the paused facts.
+- The clock is off unless the viewer turns it on.
+- The sender sends one accent colour; the receiver mixes the lighter and darker steps.
+
+## Settings while casting
+
+- The episode settings start with "Playing on" (the TV, "Stop casting") and, on the AniDev receiver, "TV screen": episode title, progress bar, clock, up next card, skip ticket and accent. Those choices change the TV only and are kept in this browser (`@player/cast/tv-ui`); everything else is the viewer's own preference.
+- "Image enhancement" is not offered while casting.
+- The mini player and the mobile bar name the TV instead of the series.
 
 ## Handover and resync (T1)
 

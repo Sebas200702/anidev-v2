@@ -1,0 +1,95 @@
+---
+/**
+ * TvCard — a title on a TV rail or grid: art, title and one line.
+ *
+ * @module domains/tv/components/tv-card
+ * @remarks
+ * The whole card is one link, the only thing the remote has to reach. The
+ * `data-tv-*` hooks let a script fill a copy of it from a `<template>`.
+ */
+import Picture from '@components/picture/picture.astro'
+import { ProgressBar } from '@components/progress-bar'
+import { translator } from '@shared/i18n/translate'
+import type { TvCardProps as Props } from './types'
+
+const {
+  href,
+  title,
+  titleEnglish,
+  titleJapanese,
+  imageUrl,
+  meta,
+  shape = 'poster',
+  percent,
+  isEager = false,
+  isFluid = false,
+  isCurrent = false,
+  rank,
+  attrs,
+} = Astro.props as Props
+const isWide = shape === 'wide'
+const ASPECT = {
+  poster: 'aspect-2/3',
+  square: 'aspect-square',
+  wide: 'aspect-video',
+}
+const HEIGHT = { poster: 384, square: 256, wide: 234 }
+const t = translator(Astro.locals.locale)
+---
+
+<a
+  href={href}
+  data-tv-card
+  {...attrs}
+  aria-current={isCurrent ? 'page' : undefined}
+  class:list={[
+    'tv-card flex shrink-0 cursor-pointer flex-col gap-2',
+    isFluid ? 'w-full' : isWide ? 'w-52' : 'w-32',
+  ]}
+>
+  <span
+    data-tv-art
+    class:list={[
+      'bg-surface-raised rounded-editorial relative block overflow-hidden',
+      ASPECT[shape],
+    ]}
+  >
+    <Picture
+      imageUrl={imageUrl}
+      alt=""
+      imageStyles="size-full"
+      width={isWide ? 416 : 256}
+      height={HEIGHT[shape]}
+      sizes={isWide ? '22vw' : '14vw'}
+      loading={isEager ? 'eager' : 'lazy'}
+    />
+    {rank !== undefined && (
+      <span class="font-heading bg-brand-700 text-on-brand text-18 absolute bottom-0 left-0 grid size-8 place-items-center font-bold">
+        {rank}
+      </span>
+    )}
+    {percent !== undefined && (
+      <ProgressBar
+        percent={percent}
+        label={t('{title} progress', { title })}
+        class="absolute inset-x-0 bottom-0 h-1!"
+      />
+    )}
+  </span>
+  <span class="flex min-w-0 flex-col gap-0.5">
+    <span
+      data-tv-title
+      data-title-en={titleEnglish || undefined}
+      data-title-ja={titleJapanese || undefined}
+      class="font-heading text-13 line-clamp-2 leading-tight font-bold text-neutral-200"
+    >
+      {title}
+    </span>
+    <span
+      data-tv-meta
+      class="font-label text-on-surface-muted truncate text-11"
+    >
+      {meta}
+    </span>
+  </span>
+</a>

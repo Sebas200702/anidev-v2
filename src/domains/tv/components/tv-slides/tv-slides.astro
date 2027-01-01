@@ -1,0 +1,99 @@
+---
+/**
+ * TvSlides — the featured anime of the home, one at a time.
+ *
+ * @module domains/tv/components/tv-slides
+ * @remarks
+ * Right on the last button shows the next one and left on the first the one
+ * before. Nothing moves on its own: it would take the button from under the
+ * remote.
+ */
+import { ComingSoon } from '@anime/components/coming-soon'
+import type { CarouselItem } from '@anime/types'
+import { isReleased } from '@anime/utils/episode-release'
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { translator } from '@shared/i18n/translate'
+import { TvHero } from '@tv/components/tv-hero'
+import { getAnimeFacts } from '@tv/utils/anime-facts'
+import { tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
+
+interface Props {
+  items: CarouselItem[]
+}
+
+const { items } = Astro.props
+const t = translator(Astro.locals.locale)
+---
+
+<section
+  aria-label={t('Featured anime')}
+  data-tv-slides
+  data-tv-row
+  class="relative"
+>
+  {items.map((item, index) => (
+    <div
+      role="group"
+      aria-label={item.title}
+      data-tv-slide
+      hidden={index > 0}
+      class="min-h-64"
+    >
+      <TvHero
+        title={item.title}
+        titleEnglish={item.titleEnglish}
+        titleJapanese={item.titleJapanese}
+        imageUrl={item.bannerImage}
+        synopsis={item.description}
+        isFirst={false}
+        isEager={index === 0}
+        facts={getAnimeFacts(
+          { ...item, genres: item.genres.map(({ name }) => name) },
+          Astro.locals.locale
+        )}
+      >
+        {isReleased(item.release ?? null, Date.now()) ? (
+          <a
+            class="button-primary"
+            href={tvEpisodeHref(item.malId, 1)}
+            data-tv-prefer={index === 0 ? '' : undefined}
+          >
+            <Icon
+              icon={IconPlayerPlayFilled}
+              class="size-4"
+              aria-hidden="true"
+            />
+            {t('Watch')}
+          </a>
+        ) : (
+          <ComingSoon release={item.release ?? null} />
+        )}
+        <a class="button-secondary" href={tvAnimeHref(item.malId)}>
+          {t('More information')}
+        </a>
+      </TvHero>
+    </div>
+  ))}
+  {items.length > 1 && (
+    <div
+      aria-hidden="true"
+      class="absolute right-(--tv-safe-x) bottom-6 flex gap-2"
+    >
+      {items.map((_, index) => (
+        <span
+          data-tv-dot
+          data-on={index === 0 ? '' : undefined}
+          class="data-on:bg-on-surface h-1 w-6 bg-neutral-600"
+        />
+      ))}
+    </div>
+  )}
+</section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { bindTvSlides } from './script'
+
+  mountOnPage('[data-tv-slides]', bindTvSlides)
+</script>

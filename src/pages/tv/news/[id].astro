@@ -1,0 +1,97 @@
+---
+/**
+ * TV page of one story, in letters that read from the sofa.
+ *
+ * @module pages/tv/news/[id]
+ * @remarks
+ * Only the text and the picture: the sources and the lists of the catalog
+ * are on the site. Every block takes the focus, which is how a page scrolls
+ * with a remote.
+ */
+import Picture from '@components/picture/picture.astro'
+import TvLayout from '@layouts/tv-layout.astro'
+import { newsPageService } from '@news/services/news-pages'
+import { longDate } from '@news/utils/news-dates'
+import { translator } from '@shared/i18n/translate'
+import { TvCard } from '@tv/components/tv-card'
+import { TvRail } from '@tv/components/tv-rail'
+import { TV_NEWS, toTvHref, tvNewsHref } from '@tv/utils/tv-href'
+
+const id = Number(Astro.params.id)
+if (!Number.isSafeInteger(id) || id <= 0) return Astro.rewrite('/404')
+const found = await newsPageService.getArticlePage(id)
+if (!found) return Astro.rewrite('/404')
+const { article, subject, artwork, related } = found
+const t = translator(Astro.locals.locale)
+const workHref = subject ? toTvHref(subject.href) : undefined
+const image = artwork.hero ?? subject?.artUrl ?? subject?.coverUrl
+const date = longDate(article.publishedAt, Astro.locals.locale)
+const BLOCK = 'text-18 rounded-editorial leading-relaxed'
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: article.title })}
+  description={article.standfirst}
+  url={tvNewsHref(id)}
+  parentHref={TV_NEWS}
+>
+  <article lang="en" class="mx-auto flex max-w-176 flex-col gap-4 pt-2">
+    <header
+      tabindex="0"
+      data-tv-prefer
+      class="rounded-editorial flex flex-col gap-3"
+    >
+      <h1 class="font-heading text-32 leading-tight font-bold text-balance">
+        {article.title}
+      </h1>
+      <p class="font-label text-on-surface-muted text-xs">{date}</p>
+      {image && (
+        <Picture
+          imageUrl={image}
+          alt=""
+          imageStyles="rounded-editorial aspect-video max-h-60 w-full object-cover"
+          width={960}
+          height={540}
+          sizes="75vw"
+          loading="eager"
+        />
+      )}
+      <p class="text-18 leading-relaxed font-semibold">{article.standfirst}</p>
+    </header>
+    {article.body.map((block) => {
+      if (block.type === 'heading')
+        return <h2 class="font-heading text-22 pt-2 font-bold">{block.text}</h2>
+      if (block.type === 'paragraph' || block.type === 'note')
+        return (
+          <p tabindex="0" class={BLOCK}>
+            {block.text}
+          </p>
+        )
+      if (block.type !== 'list') return null
+      return (
+        <ul tabindex="0" class:list={[BLOCK, 'list-disc pl-6']}>
+          {block.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      )
+    })}
+    {subject && workHref && (
+      <a href={workHref} class="button-primary self-start">
+        {subject.name}
+      </a>
+    )}
+  </article>
+  {related.length > 0 && (
+    <TvRail title={t('More news')}>
+      {related.map((story) => (
+        <TvCard
+          href={tvNewsHref(story.card.id)}
+          title={story.card.title}
+          imageUrl={story.subject?.artUrl ?? story.subject?.coverUrl ?? ''}
+          shape="wide"
+        />
+      ))}
+    </TvRail>
+  )}
+</TvLayout>

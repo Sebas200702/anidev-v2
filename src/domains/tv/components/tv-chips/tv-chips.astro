@@ -1,0 +1,43 @@
+---
+/**
+ * TvChips — a named row of short links, one of them current.
+ *
+ * @module domains/tv/components/tv-chips
+ * @remarks
+ * A filter of a TV page. Each one is an address, so Back and a reload keep
+ * the choice, and it takes the place of the last one in the history.
+ */
+interface Props {
+  label: string
+  /** Names already in the language of the page. */
+  chips: { label: string; href: string; isCurrent: boolean }[]
+}
+
+const { label, chips } = Astro.props
+---
+
+<div data-tv-row class="flex items-center">
+  <span
+    aria-hidden="true"
+    class="font-label text-on-surface-muted w-32 shrink-0 pl-(--tv-safe-x) text-xs"
+  >
+    {label}
+  </span>
+  <nav
+    aria-label={label}
+    data-tv-zone="row"
+    data-tv-track
+    class="tv-track min-w-0 gap-2! pl-2!"
+  >
+    {chips.map((chip) => (
+      <a
+        href={chip.href}
+        data-astro-history="replace"
+        class="font-label rounded-editorial border-border text-on-surface-muted aria-[current]:bg-on-surface aria-[current]:text-surface shrink-0 border px-3 py-1.5 text-xs"
+        aria-current={chip.isCurrent ? 'true' : undefined}
+      >
+        {chip.label}
+      </a>
+    ))}
+  </nav>
+</div>

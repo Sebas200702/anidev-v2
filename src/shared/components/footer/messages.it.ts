@@ -15,6 +15,7 @@ export const footerItalian = {
   Contact: 'Contatti',
   Privacy: 'Privacy',
   Terms: 'Termini',
+  'TV mode': 'Modalità TV',
   home: 'AniDev — home',
   tagline: 'Streaming web di animanga',
   pitch:

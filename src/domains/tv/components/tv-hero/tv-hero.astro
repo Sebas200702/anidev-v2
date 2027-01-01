@@ -1,0 +1,105 @@
+---
+/**
+ * TvHero — a title over its backdrop: title, facts, synopsis and actions.
+ *
+ * @module domains/tv/components/tv-hero
+ * @remarks
+ * The default slot holds the actions and `more` a second row of them. The backdrop is one image under two flat
+ * gradients: no blur and no parallax, which weak TVs cannot keep up with.
+ */
+import Picture from '@components/picture/picture.astro'
+import { SYNOPSIS_CREDIT_PATTERN } from '@anime/utils/anime-feature-view'
+
+interface Props {
+  title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
+  /** Short facts, already in the language of the page. */
+  facts: string[]
+  synopsis?: string | null
+  imageUrl?: string
+  /** Cover drawn upright at the side, for a work with no backdrop. */
+  coverUrl?: string
+  /** The cover is square, as the one of a song. */
+  isSquare?: boolean
+  /** `false` when the page has its main heading somewhere else. */
+  isFirst?: boolean
+  /** `false` for a hero that is not on screen yet. */
+  isEager?: boolean
+}
+
+const {
+  title,
+  titleEnglish,
+  titleJapanese,
+  facts,
+  synopsis,
+  imageUrl,
+  coverUrl,
+  isSquare = false,
+  isFirst = true,
+  isEager = true,
+} = Astro.props
+const Heading = isFirst ? 'h1' : 'h2'
+const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
+---
+
+<section data-tv-row class="relative px-(--tv-safe-x) pt-4 pb-5">
+  {imageUrl && (
+    <div aria-hidden="true" class="absolute -top-20 right-0 -z-1 h-90 w-3/4">
+      <Picture
+        imageUrl={imageUrl}
+        alt=""
+        imageStyles="size-full object-cover opacity-60"
+        width={1280}
+        height={720}
+        sizes="75vw"
+        loading={isEager ? 'eager' : 'lazy'}
+        fetchPriority={isEager ? 'high' : 'auto'}
+      />
+      <span class="from-surface absolute inset-0 bg-linear-to-r to-transparent"></span>
+      <span class="from-surface absolute inset-0 bg-linear-to-t to-transparent"></span>
+    </div>
+  )}
+  {coverUrl && (
+    <Picture
+      imageUrl={coverUrl}
+      alt=""
+      imageStyles={`rounded-editorial absolute top-4 right-(--tv-safe-x) h-60 object-cover ${isSquare ? 'w-60' : 'w-40'}`}
+      width={320}
+      height={480}
+      sizes="20vw"
+      loading="eager"
+      fetchPriority="high"
+    />
+  )}
+  <div class:list={['flex max-w-120 flex-col gap-3', coverUrl && 'min-h-60']}>
+    <Heading
+      class="font-heading text-32 line-clamp-2 leading-tight font-bold text-balance"
+      data-title-en={titleEnglish || undefined}
+      data-title-ja={titleJapanese || undefined}
+    >
+      {title}
+    </Heading>
+    <p class="font-label text-on-surface-muted text-xs">{facts.join(' · ')}</p>
+    {text && (
+      <p class="text-on-surface-muted text-15 line-clamp-3 leading-snug">
+        {text}
+      </p>
+    )}
+    <div
+      data-tv-zone="row"
+      class="mt-1 flex w-max items-center gap-3 whitespace-nowrap"
+    >
+      <slot />
+    </div>
+    {Astro.slots.has('more') && (
+      <div
+        data-tv-zone="row"
+        class="flex min-h-9 w-max items-center gap-3 whitespace-nowrap"
+      >
+        <slot name="more" />
+      </div>
+    )}
+  </div>
+</section>

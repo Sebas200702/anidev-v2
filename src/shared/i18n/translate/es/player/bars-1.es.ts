@@ -9,8 +9,6 @@ export const BARS_1_ES: Record<string, string> = {
   'Casting to {device}': 'Transmitiendo a {device}',
   'Connecting to your TV': 'Conectando con tu TV',
   Cast: 'Transmitir',
-  'Image filters are off while you cast. The device decides the quality.':
-    'Filtros de imagen desactivados mientras transmites. La calidad la decide el dispositivo.',
   'Stop casting': 'Dejar de transmitir',
   Fullscreen: 'Pantalla completa',
   'Exit fullscreen': 'Salir de pantalla completa',

@@ -1,0 +1,77 @@
+---
+/**
+ * TV page of the news: a picture and a headline each.
+ *
+ * @module pages/tv/news
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { NewsCta } from '@news/components/news-cta'
+import { newsPageService } from '@news/services/news-pages'
+import { longDate } from '@news/utils/news-dates'
+import { NEWS_TABS, parseNewsTab } from '@news/utils/news-tabs'
+import { translator } from '@shared/i18n/translate'
+import { TvCard } from '@tv/components/tv-card'
+import { TvChips } from '@tv/components/tv-chips'
+import { TvRanges } from '@tv/components/tv-ranges'
+import { loadTvNewsPicks } from '@tv/services/tv-news-picks'
+import { TV_HOME, TV_NEWS, tvNewsHref } from '@tv/utils/tv-href'
+import { parsePageParam } from '@utils/page-param'
+
+/** Three rows of four; the service adds the lead on top. */
+const PAGE = 12
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const tab = parseNewsTab(Astro.url.searchParams.get('tab')) ?? 'all'
+const page = parsePageParam(Astro.url.searchParams.get('page'))
+const landing = await newsPageService.getLanding(tab, page, PAGE - 1)
+const stories = [
+  ...(landing.lead ? [landing.lead] : []),
+  ...landing.days.flatMap(({ items }) => items),
+]
+const tabHref = (id: string) =>
+  id === 'all' ? TV_NEWS : `${TV_NEWS}?tab=${id}`
+const tabs = NEWS_TABS.map(({ id, label }) => ({
+  label: t(label),
+  href: tabHref(id),
+  isCurrent: id === tab,
+}))
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('News') })}
+  description={t('The news of anime and manga, on your TV.')}
+  url={TV_NEWS}
+  parentHref={TV_HOME}
+>
+  <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">{t('News')}</h1>
+  <TvChips label={t('Topic')} chips={tabs} />
+  {stories.length > 0 ? (
+    <div class="grid grid-cols-4 gap-x-4 gap-y-5 px-(--tv-safe-x) pt-4 pb-3">
+      {stories.map(({ card, subject }, index) => (
+        <TvCard
+          href={tvNewsHref(card.id)}
+          title={card.title}
+          imageUrl={subject?.artUrl ?? subject?.coverUrl ?? ''}
+          meta={longDate(card.publishedAt, locale)}
+          shape="wide"
+          isFluid
+          isEager={index < 4}
+        />
+      ))}
+    </div>
+  ) : (
+    <p class="text-18 px-(--tv-safe-x) pt-8">{t('There is no news yet.')}</p>
+  )}
+  <TvRanges
+    label={t('Pages')}
+    href={tabHref(tab)}
+    total={landing.total}
+    size={PAGE}
+    page={page}
+    pageCount={landing.pageCount}
+  />
+  <div class="pt-8">
+    <NewsCta picks={loadTvNewsPicks(Date.now(), locale)} />
+  </div>
+</TvLayout>

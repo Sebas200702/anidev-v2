@@ -1,0 +1,23 @@
+/* The Cast receiver draws a 640x360 design over the whole screen.
+
+   Accent: the sender chooses one colour (`--tv-accent`) and every other step
+   is mixed from it. */
+@import "./tv-scale.css";
+
+:root.cast-tv {
+  --tv-accent: #4a89ff;
+  --brand-300: color-mix(in srgb, var(--tv-accent) 60%, #fff);
+  --brand-400: var(--tv-accent);
+  --brand-500: var(--tv-accent);
+  --brand-600: var(--tv-accent);
+  --brand-700: color-mix(in srgb, var(--tv-accent) 78%, #000);
+  --brand-950: color-mix(in srgb, var(--tv-accent) 18%, #121212);
+
+  & [data-auth-artwork] {
+    left: 31.25%;
+
+    & > section {
+      inset: auto 1rem 1rem auto;
+    }
+  }
+}

@@ -21,7 +21,12 @@ test.describe('shell navigation', () => {
     }
     await expect(header.getByRole('link').nth(4)).toHaveText('News')
     const browse = page.getByRole('navigation', { name: 'Browse' })
-    await expect(browse.getByRole('link')).toHaveCount(LANDINGS.length)
+    for (const [index, href] of [...LANDINGS, '/tv'].entries())
+      await expect(browse.getByRole('link').nth(index)).toHaveAttribute(
+        'href',
+        href
+      )
+    await expect(browse.getByRole('link')).toHaveCount(LANDINGS.length + 1)
 
     await header.getByRole('link', { name: 'Calendar' }).click()
     await expect(page).toHaveURL(/\/calendar$/)

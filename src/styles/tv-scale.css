@@ -1,0 +1,26 @@
+/* Sizes of the pages a TV draws (the Cast receiver and `/tv`).
+
+   Their root size follows the width of the screen, so the design looks the
+   same at 720p, 1080p and 4K. Tokens in px would stay small there: here they
+   follow the root size. Imported by cast-tv.css and tv.css. */
+:root:is(.cast-tv, .tv) {
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-18: 1.125rem;
+  --text-28: 1.75rem;
+  --radius-editorial: 0.125rem;
+  --shadow-hard-sm: 0.125rem 0.125rem 0 0 var(--color-brand-700);
+  --shadow-hard: 0.25rem 0.25rem 0 0 var(--color-brand-700);
+
+  & .border {
+    border-width: 0.0625rem;
+  }
+  & .border-2 {
+    border-width: 0.125rem;
+  }
+  & .border-l-2 {
+    border-left-width: 0.125rem;
+  }
+}

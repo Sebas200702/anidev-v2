@@ -7,7 +7,7 @@
  * before the first frame as an `error` event on the element (which rejects the
  * attach), after it through `onFatal`.
  */
-import { pickAudioRendition } from '@player/engines/episode/languages/audio-rendition'
+import { pickAudioRendition } from '@streaming/languages/audio-rendition'
 import type { HlsConstructorLike, HlsInstanceLike } from './types'
 
 const MAX_MEDIA_RECOVERIES = 1
