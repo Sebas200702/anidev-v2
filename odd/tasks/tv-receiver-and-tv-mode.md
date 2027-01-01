@@ -12,8 +12,9 @@ Branch: claude/kind-volta-tqqhaz. Delivery: Part A implemented; Part B in progre
 - S5: the receiver looks and behaves as the approved mockups (L7). Splash "Ready to cast" / "Pick an episode on your phone or computer and press Cast.", with the device name, the time and a rotating banner of six anime with its indicator and a cast pixel-art illustration. Loading shows the series art, "Up now · Episode N", score, year, duration, genres and the chips of audio, subtitles, quality and skip taken "From your preferences". Watching; info bar over the bottom that hides after 5 s; paused with the information centred and the bar at the bottom; seeking; buffering; "Skip opening" ticket with the time left; up-next card ("Next · Ep. 8", "Play now · 8 s", "Cancel"); error "This source did not load". Real artwork and real app components, app palette and fonts.
 - S6: "tambien el color de acento y las preferencias [...] se le pueden pasar directamente sin que el usuario las cambie": on connect the sender sends theme and accent, audio and subtitle language, subtitle style, quality, skip opening/ending and next episode. Volume is not sent. What is changed under "TV screen" (accent, info, clock, progress bar, cards) applies to the TV only; the rest is saved to the preferences.
 - S7: the TV has no menus. Remote: OK or play/pause toggles, left/right ±10 s, up shows the info, down hides it, OK on the ticket skips, OK on the card plays next, Back closes the top layer. Without the phone the video goes on. With two senders the last change wins and both receive `state`.
+- S8 (L30): "en el sing hay que poder autentica por qr o codigo, solo veo busqueda de anime pero esta ignorando las de anime musica y mangas": sign a TV in with a QR or a short code approved on the phone; search, home and pages for manga and music, usable with the remote.
 
-Out of scope (S3, "ya nada más"): install button / PWA manifest, native Android TV app, pairing by code, Samsung / LG / Roku / Fire TV SDKs, AirPlay changes, hand-off to external apps.
+Out of scope (S3, "ya nada más"): install button / PWA manifest, native Android TV app, Samsung / LG / Roku / Fire TV SDKs, AirPlay changes, hand-off to external apps.
 
 ## Tasks
 
@@ -97,3 +98,9 @@ Order: A2 → A3 → A4 → A5 → A7 → A8 → A9. B1–B2 do not depend on Pa
   - Navigation uses Astro's client router, so pressing an episode still counts as the user's gesture and it starts with sound.
   - TV browsers often turn Back into "history back" instead of a key. The settings panel of the player is therefore a history entry (`#settings`), closed by either one.
   - The player page mounts its own light shell instead of `MediaShell`: same engine, media layer and subtitles, no mini player, queue or desktop bars.
+- L30 (2027-01-01): "en el sing hay que poder autentica por qr o codigo, solo veo busqueda de anime pero esta ignorando las de anime musica y mangas". Q2 and Q3 of L29 are reversed (S8):
+  - Sign-in: `/tv/login` shows a QR and a code; `/link` on the phone shows the device and asks. Built on the device authorization plugin of Better Auth, with the session handed over in a cookie, never in the page. New table `device_code` (migration 0068). Providers are left out of the TV: their pages cannot be used with a remote. The password form stays.
+  - Manga and music: rails on the home and the search, `/tv/manga/<id>`, a reader and a song page, on the same engines as the web.
+  - Found on the way: pressing Back right after opening the settings of the player left the page; fixed.
+- L31 (2027-01-01): "en los capitulos de tv no se ven las imagenes ni tumbnails, porque?". The list of chapters of a manga dropped the cover the service returns; it now shows the cover of the volume, or of the work. The cards of anime episodes draw the image they are given in the browser check; the catalog used for it has no artwork, so real images were not seen.
+  - Not checked: anything on a real TV.
