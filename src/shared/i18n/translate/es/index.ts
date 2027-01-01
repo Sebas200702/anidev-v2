@@ -14,6 +14,7 @@ import { PLAYER_CLIENT, PLAYER_ES } from './player'
 import { SEARCH_CLIENT, SEARCH_ES } from './search'
 import { SHELL_CLIENT, SHELL_ES } from './shell'
 import { TV_CLIENT, TV_ES } from './tv.es'
+import { TV_SIGN_IN_CLIENT, TV_SIGN_IN_ES } from './tv-sign-in.es'
 
 /** English text → es-419. */
 export const spanishTexts: Record<string, string> = {
@@ -32,6 +33,7 @@ export const spanishTexts: Record<string, string> = {
   ...PAGES_ES,
   ...SHELL_ES,
   ...TV_ES,
+  ...TV_SIGN_IN_ES,
 }
 
 /** The texts browser code draws. */
@@ -48,4 +50,5 @@ export const CLIENT_TEXTS: string[] = [
   PAGES_CLIENT,
   SHELL_CLIENT,
   TV_CLIENT,
+  TV_SIGN_IN_CLIENT,
 ].flat()

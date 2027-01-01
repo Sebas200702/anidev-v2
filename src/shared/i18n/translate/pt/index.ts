@@ -16,6 +16,7 @@ import { PLAYER_PT } from './player'
 import { SEARCH_PT } from './search'
 import { SHELL_PT } from './shell'
 import { TV_PT } from './tv.pt'
+import { TV_SIGN_IN_PT } from './tv-sign-in.pt'
 
 /** English text → pt-BR. */
 export const portugueseTexts: Record<string, string> = {
@@ -34,4 +35,5 @@ export const portugueseTexts: Record<string, string> = {
   ...PAGES_PT,
   ...SHELL_PT,
   ...TV_PT,
+  ...TV_SIGN_IN_PT,
 }

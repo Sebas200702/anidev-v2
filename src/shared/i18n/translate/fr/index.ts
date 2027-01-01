@@ -16,6 +16,7 @@ import { PLAYER_FR } from './player'
 import { SEARCH_FR } from './search'
 import { SHELL_FR } from './shell'
 import { TV_FR } from './tv.fr'
+import { TV_SIGN_IN_FR } from './tv-sign-in.fr'
 
 /** English text → French. */
 export const frenchTexts: Record<string, string> = {
@@ -34,4 +35,5 @@ export const frenchTexts: Record<string, string> = {
   ...PAGES_FR,
   ...SHELL_FR,
   ...TV_FR,
+  ...TV_SIGN_IN_FR,
 }

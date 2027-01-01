@@ -14,11 +14,11 @@ export const TV_DE: Record<string, string> = {
   Fantasy: 'Fantasy',
   'Popular right now': 'Gerade beliebt',
   'Search on TV': 'Auf dem TV suchen',
-  'Find an anime to watch on your TV.':
-    'Finde einen Anime für deinen Fernseher.',
+  'Find anime, manga and music for your TV.':
+    'Finde Anime, Manga und Musik für deinen Fernseher.',
   'AniDev on TV': 'AniDev auf dem TV',
-  'Anime on your TV, with the remote.':
-    'Anime auf deinem Fernseher, mit der Fernbedienung.',
+  'Anime, manga and music on your TV, with the remote.':
+    'Anime, Manga und Musik auf deinem Fernseher, mit der Fernbedienung.',
   'More information': 'Mehr Informationen',
   'The catalog is not available right now. Try again in a while.':
     'Der Katalog ist gerade nicht verfügbar. Versuche es später noch einmal.',
@@ -43,4 +43,19 @@ export const TV_DE: Record<string, string> = {
   'The search did not answer. Try again.':
     'Die Suche hat nicht geantwortet. Versuche es noch einmal.',
   'Continue episode {number}': 'Folge {number} fortsetzen',
+  'Chapter ranges': 'Kapitelbereiche',
+  'Continue chapter {number}': 'Kapitel {number} fortsetzen',
+  'Keep reading': 'Weiterlesen',
+  'Next chapter': 'Nächstes Kapitel',
+  'Previous chapter': 'Vorheriges Kapitel',
+  'Next song': 'Nächster Song',
+  'One page': 'Eine Seite',
+  'Two pages': 'Zwei Seiten',
+  'Strip, larger': 'Streifen, größer',
+  'Popular manga': 'Beliebte Manga',
+  'Popular music': 'Beliebte Musik',
+  'Search anime, manga or music': 'Anime, Manga oder Musik suchen',
+  'There are no chapters yet.': 'Noch keine Kapitel.',
+  'There are no similar songs.': 'Keine ähnlichen Songs.',
+  'Type at least {count} letters': 'Gib mindestens {count} Buchstaben ein',
 }

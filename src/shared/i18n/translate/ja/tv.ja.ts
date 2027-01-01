@@ -14,9 +14,11 @@ export const TV_JA: Record<string, string> = {
   Fantasy: 'ファンタジー',
   'Popular right now': '今人気の作品',
   'Search on TV': 'テレビで検索',
-  'Find an anime to watch on your TV.': 'テレビで見るアニメを探しましょう。',
+  'Find anime, manga and music for your TV.':
+    'テレビで楽しむアニメ・マンガ・音楽を探しましょう。',
   'AniDev on TV': 'テレビで AniDev',
-  'Anime on your TV, with the remote.': 'アニメをテレビで、リモコンで。',
+  'Anime, manga and music on your TV, with the remote.':
+    'リモコンで、テレビのアニメ・マンガ・音楽を。',
   'More information': '詳細情報',
   'The catalog is not available right now. Try again in a while.':
     '現在カタログを利用できません。しばらくしてからもう一度お試しください。',
@@ -41,4 +43,19 @@ export const TV_JA: Record<string, string> = {
   'The search did not answer. Try again.':
     '検索が応答しませんでした。もう一度お試しください。',
   'Continue episode {number}': '第{number}話の続きを見る',
+  'Chapter ranges': '話の範囲',
+  'Continue chapter {number}': '第{number}話の続きを読む',
+  'Keep reading': '続きを読む',
+  'Next chapter': '次の話',
+  'Previous chapter': '前の話',
+  'Next song': '次の曲',
+  'One page': '1ページ',
+  'Two pages': '2ページ',
+  'Strip, larger': '縦スクロール（大きめ）',
+  'Popular manga': '人気のマンガ',
+  'Popular music': '人気の音楽',
+  'Search anime, manga or music': 'アニメ・マンガ・音楽を検索',
+  'There are no chapters yet.': 'まだ話がありません。',
+  'There are no similar songs.': '似た曲はありません。',
+  'Type at least {count} letters': '{count}文字以上入力してください',
 }

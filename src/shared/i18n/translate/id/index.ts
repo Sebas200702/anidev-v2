@@ -16,6 +16,7 @@ import { PLAYER_ID } from './player'
 import { SEARCH_ID } from './search'
 import { SHELL_ID } from './shell'
 import { TV_ID } from './tv.id'
+import { TV_SIGN_IN_ID } from './tv-sign-in.id'
 
 /** English text → Indonesian. */
 export const indonesianTexts: Record<string, string> = {
@@ -34,4 +35,5 @@ export const indonesianTexts: Record<string, string> = {
   ...PAGES_ID,
   ...SHELL_ID,
   ...TV_ID,
+  ...TV_SIGN_IN_ID,
 }

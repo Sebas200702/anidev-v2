@@ -61,6 +61,15 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   },
   { folder: 'settings/settings-page', reason: PAGE },
   {
+    folder: 'auth/device-code',
+    reason:
+      'Asks the server for a real sign-in code as soon as it is on a page',
+  },
+  {
+    folder: 'auth/device-approval',
+    reason: 'Answers a real sign-in code of a TV: /link is where it is seen',
+  },
+  {
     folder: 'auth/auth-screen',
     reason: `${PAGE}; it owns the login and register forms`,
   },
@@ -108,6 +117,7 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   { folder: 'tv/tv-hero', reason: TV },
   { folder: 'tv/tv-nav', reason: TV },
   { folder: 'tv/tv-rail', reason: TV },
+  { folder: 'tv/tv-ranges', reason: TV },
   {
     folder: 'tv/tv-suggestion',
     reason: 'Offer that only its script shows, and only on a television',

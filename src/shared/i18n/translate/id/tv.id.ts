@@ -14,10 +14,11 @@ export const TV_ID: Record<string, string> = {
   Fantasy: 'Fantasi',
   'Popular right now': 'Populer saat ini',
   'Search on TV': 'Cari di TV',
-  'Find an anime to watch on your TV.':
-    'Temukan anime untuk ditonton di TV-mu.',
+  'Find anime, manga and music for your TV.':
+    'Temukan anime, manga, dan musik untuk TV-mu.',
   'AniDev on TV': 'AniDev di TV',
-  'Anime on your TV, with the remote.': 'Anime di TV-mu, dengan remote.',
+  'Anime, manga and music on your TV, with the remote.':
+    'Anime, manga, dan musik di TV-mu, dengan remote.',
   'More information': 'Info selengkapnya',
   'The catalog is not available right now. Try again in a while.':
     'Katalog sedang tidak tersedia. Coba lagi nanti.',
@@ -42,4 +43,19 @@ export const TV_ID: Record<string, string> = {
   'The search did not answer. Try again.':
     'Pencarian tidak merespons. Coba lagi.',
   'Continue episode {number}': 'Lanjutkan episode {number}',
+  'Chapter ranges': 'Rentang bab',
+  'Continue chapter {number}': 'Lanjutkan bab {number}',
+  'Keep reading': 'Lanjut membaca',
+  'Next chapter': 'Bab berikutnya',
+  'Previous chapter': 'Bab sebelumnya',
+  'Next song': 'Lagu berikutnya',
+  'One page': 'Satu halaman',
+  'Two pages': 'Dua halaman',
+  'Strip, larger': 'Strip, lebih besar',
+  'Popular manga': 'Manga populer',
+  'Popular music': 'Musik populer',
+  'Search anime, manga or music': 'Cari anime, manga, atau musik',
+  'There are no chapters yet.': 'Belum ada bab.',
+  'There are no similar songs.': 'Tidak ada lagu serupa.',
+  'Type at least {count} letters': 'Ketik minimal {count} huruf',
 }

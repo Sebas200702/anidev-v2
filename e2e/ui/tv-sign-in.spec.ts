@@ -42,7 +42,9 @@ test.describe('signing a TV in from a phone', () => {
     const phone = await openPhone(browser, baseURL, authedUser)
     await phone.goto(`/link?code=${code}`)
     await expect(phone.getByText(code)).toBeVisible()
-    await expect(phone.getByRole('definition').getByText(authedUser.email)).toBeVisible()
+    await expect(
+      phone.getByRole('definition').getByText(authedUser.email)
+    ).toBeVisible()
     await phone.getByRole('button', { name: 'Approve' }).click()
     await expect(phone.getByText('Your TV is signing in')).toBeVisible()
     await page.waitForURL(/\/tv$/, { timeout: 15_000 })
