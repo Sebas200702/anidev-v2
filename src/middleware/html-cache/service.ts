@@ -24,7 +24,6 @@ import {
   MANGA_VARY_COOKIE,
   PARTY_LOBBY_PATH,
 } from './constants'
-import { shortenForLoadFailure } from './degraded'
 import { DEGRADED_HTML_CACHE_PROFILE } from './entity'
 import {
   applyPrivateNoCache,
@@ -33,6 +32,7 @@ import {
   isSearchPath,
   isSharedView,
   isViewMismatch,
+  keepRouteHeader,
   withHtmlCacheTag,
 } from './helpers'
 import { resolveHtmlCacheProfile } from './profile'
@@ -99,8 +99,7 @@ export const applyHtmlCache = <T>(
     return applyUnshared(response) as T
   }
   if (response.headers.has('Cache-Control')) {
-    const shortened = shortenForLoadFailure(response, method)
-    return (shortened ? withHtmlCacheTag(shortened) : response) as T
+    return keepRouteHeader(response, method) as T
   }
   if (!response.headers.get('content-type')?.includes('text/html')) {
     return response

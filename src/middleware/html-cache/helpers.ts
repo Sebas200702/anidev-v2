@@ -4,6 +4,7 @@
  * @module middleware/html-cache/helpers
  */
 import { readView } from '@utils/list-size'
+import { shortenForLoadFailure } from './degraded'
 import { HTML_CACHE_TAG, PRIVATE_HTML_CACHE_CONTROL } from './constants'
 
 export const isSearchPath = (pathname: string) =>
@@ -68,3 +69,12 @@ export const isViewMismatch = (
 ) =>
   !isSharedView(cookieHeader, edgeView) &&
   Boolean(response.headers.get('content-type')?.includes('text/html'))
+
+/** The route's own header wins, cut short when the page lost a section. */
+export const keepRouteHeader = (
+  response: Response,
+  method: string
+): Response => {
+  const shortened = shortenForLoadFailure(response, method)
+  return shortened ? withHtmlCacheTag(shortened) : response
+}
