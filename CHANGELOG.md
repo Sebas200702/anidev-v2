@@ -3,6 +3,19 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.96.3](https://github.com/Sebas200702/anidev-v2/compare/v0.96.2...v0.96.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ui:** keep the scroll position when a filter reloads the page ([308718e](https://github.com/Sebas200702/anidev-v2/commit/308718e6d169ab31269f68d494dea5d3e8a95ada))
+
+
+### Documentation
+
+* **odd:** plan the custom Cast receiver and TV mode ([#386](https://github.com/Sebas200702/anidev-v2/issues/386)) ([7a22304](https://github.com/Sebas200702/anidev-v2/commit/7a22304282e3bc75ceb938d9331240e3328573d0))
+
+
 ## [0.96.2](https://github.com/Sebas200702/anidev-v2/compare/v0.96.1...v0.96.2) (2026-12-31)
 
 

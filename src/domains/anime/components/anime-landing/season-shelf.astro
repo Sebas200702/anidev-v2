@@ -26,6 +26,7 @@ const t = translator(Astro.locals.locale)
     <nav
       slot="lead"
       aria-label={t('Season')}
+      data-scroll-keep
       class="border-border-strong rounded-editorial flex self-stretch overflow-hidden border-2 sm:self-start"
     >
       {tabs.map((tab) => (

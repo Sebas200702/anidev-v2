@@ -16,6 +16,13 @@ export const tabKey = (url: URL | Location): string =>
 export const isTabLink = (element?: Element): boolean =>
   !!element?.closest('[data-scroll-tabs]')
 
+/**
+ * A link inside a `[data-scroll-keep]` element filters the page on screen:
+ * same path, so the visitor stays where they are.
+ */
+export const isFilterLink = (to: URL, element?: Element): boolean =>
+  !!element?.closest('[data-scroll-keep]') && to.pathname === location.pathname
+
 /** Jumps `#app` to a position, header already condensed if it has to be. */
 export const jumpTo = (top: number): void => {
   const app = document.getElementById('app')

@@ -22,6 +22,7 @@ const change = { page: state.filters.page + 1 }
 ---
 
 <div
+  data-scroll-keep
   data-season-more
   data-next={
     hasMore ? seasonHref(state, change, '/partials/calendar/season') : ''
