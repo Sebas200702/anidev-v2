@@ -1,0 +1,116 @@
+---
+/**
+ * TV search: a field that opens the keyboard of the TV, and a grid.
+ *
+ * @module pages/tv/search
+ * @remarks `?q=` draws its results on the server, so Back finds them again.
+ */
+import { animeListService } from '@anime/services/anime-list'
+import type { AnimeCard } from '@anime/types'
+import { Icon } from '@components/icon'
+import { IconSearch } from '@components/icon/icons'
+import TvLayout from '@layouts/tv-layout.astro'
+import { catalogSearchService } from '@search/services/catalog-search'
+import { translator } from '@shared/i18n/translate'
+import { TvCard } from '@tv/components/tv-card'
+import { TV_SEARCH_LIMIT } from '@tv/search'
+import { getAnimeFacts } from '@tv/utils/anime-facts'
+import { TV_HOME, TV_SEARCH, tvAnimeHref } from '@tv/utils/tv-href'
+
+const t = translator(Astro.locals.locale)
+const term = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100)
+
+const load = async (): Promise<AnimeCard[]> => {
+  if (!term) {
+    const popular = await animeListService.getAnimeList({
+      page: 1,
+      limit: TV_SEARCH_LIMIT,
+      sort: 'popularity',
+    })
+    return popular.value.list
+  }
+  const found = await catalogSearchService.search({
+    q: term,
+    type: 'anime',
+    page: 1,
+    limit: TV_SEARCH_LIMIT,
+  })
+  return found.value.type === 'anime' ? found.value.list : []
+}
+const items = await load()
+const heading = term
+  ? t(items.length ? 'Results for “{term}”' : 'Nothing found for “{term}”', {
+      term,
+    })
+  : t('Popular right now')
+---
+
+<TvLayout
+  title={t('Search on TV')}
+  description={t('Find an anime to watch on your TV.')}
+  url={TV_SEARCH}
+  parentHref={TV_HOME}
+>
+  <form
+    role="search"
+    action={TV_SEARCH}
+    data-tv-row
+    class="px-(--tv-safe-x) pt-4"
+  >
+    <label class="border-border bg-surface-raised rounded-editorial flex items-center gap-3 border px-4">
+      <Icon
+        icon={IconSearch}
+        class="text-on-surface-muted size-5"
+        aria-hidden="true"
+      />
+      <span class="sr-only">{t('Search anime')}</span>
+      <input
+        type="text"
+        name="q"
+        value={term}
+        placeholder={t('Search anime')}
+        enterkeyhint="search"
+        autocomplete="off"
+        data-tv-search
+        data-tv-prefer={term ? undefined : ''}
+        class="text-18 h-12 w-full bg-transparent"
+      />
+    </label>
+  </form>
+  <p
+    role="status"
+    data-tv-search-status
+    class="font-heading text-18 px-(--tv-safe-x) pt-5 font-bold"
+  >
+    {heading}
+  </p>
+  <div
+    data-tv-results
+    class="grid grid-cols-6 gap-x-4 gap-y-5 px-(--tv-safe-x) pt-3"
+  >
+    {items.map((anime, index) => (
+      <TvCard
+        href={tvAnimeHref(anime.malId)}
+        title={anime.title}
+        titleEnglish={anime.titleEnglish}
+        titleJapanese={anime.titleJapanese}
+        imageUrl={anime.imageUrl}
+        meta={getAnimeFacts(
+          { score: anime.score, year: anime.year },
+          Astro.locals.locale
+        ).join(' · ')}
+        isEager={index < 6}
+        isFluid
+      />
+    ))}
+  </div>
+  <template data-tv-result>
+    <TvCard href="/tv" title="" imageUrl="" isFluid />
+  </template>
+</TvLayout>
+
+<script>
+  import { initTvSearch } from '@tv/search'
+
+  document.addEventListener('astro:page-load', initTvSearch)
+</script>

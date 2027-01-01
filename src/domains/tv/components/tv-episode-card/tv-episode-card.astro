@@ -1,0 +1,54 @@
+---
+/**
+ * TvEpisodeCard — an episode on the grid of the TV anime page.
+ *
+ * @module domains/tv/components/tv-episode-card
+ * @remarks
+ * An episode that has not aired keeps its place but takes no focus.
+ */
+import type { AnimeEpisodeItem } from '@anime/types'
+import { isReleased } from '@anime/utils/episode-release'
+import { TvCard } from '@tv/components/tv-card'
+import { tvEpisodeHref } from '@tv/utils/tv-href'
+import { translator } from '@shared/i18n/translate'
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  malId: number
+  episode: AnimeEpisodeItem
+}
+
+const { malId, episode } = Astro.props
+const t = translator(Astro.locals.locale)
+const label = t('Episode {number}', { number: episode.number })
+const title = episode.title || label
+const isAired = isReleased(episode.release, Date.now())
+---
+
+{isAired ? (
+  <TvCard
+    href={tvEpisodeHref(malId, episode.number)}
+    title={title}
+    meta={title === label ? undefined : label}
+    imageUrl={episode.imageUrl}
+    shape="wide"
+    isFluid
+  />
+) : (
+  <div class="flex w-full flex-col gap-2 opacity-50">
+    <span class="bg-surface-raised rounded-editorial block aspect-video overflow-hidden">
+      <Picture
+        imageUrl={episode.imageUrl}
+        alt=""
+        imageStyles="size-full"
+        width={416}
+        height={234}
+        sizes="22vw"
+      />
+    </span>
+    <span class="font-heading text-13 font-bold">{label}</span>
+    <span class="font-label text-on-surface-muted text-11">
+      {t('Coming soon')}
+    </span>
+  </div>
+)}

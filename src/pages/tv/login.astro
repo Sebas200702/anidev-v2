@@ -1,0 +1,41 @@
+---
+/**
+ * Sign-in inside TV mode: the account form of the site, for the remote.
+ *
+ * @module pages/tv/login
+ */
+import { AuthForm, getProviderErrorMessage } from '@auth/components/auth-form'
+import { AuthProviders } from '@auth/components/auth-providers'
+import { loadAuthPage } from '@auth/services/auth-page'
+import TvLayout from '@layouts/tv-layout.astro'
+import { translator } from '@shared/i18n/translate'
+import { TV_HOME, TV_LOGIN } from '@tv/utils/tv-href'
+import { isRealUser } from '@utils/client-session/real-user'
+
+if (isRealUser(Astro.locals.user)) return Astro.redirect(TV_HOME)
+
+const t = translator(Astro.locals.locale)
+const url = new URL(Astro.url)
+url.searchParams.set('callbackURL', TV_HOME)
+const { providers, errorCode } = await loadAuthPage('/login', url)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<TvLayout
+  title={t('Sign in on TV')}
+  description={t('Sign in to keep your progress on every screen.')}
+  url={TV_LOGIN}
+  parentHref={TV_HOME}
+>
+  <section class="mx-auto flex max-w-98 flex-col gap-5 pt-6">
+    <h1 class="font-heading text-28 font-bold">{t('Sign in')}</h1>
+    <AuthForm
+      mode="login"
+      nextHref={TV_HOME}
+      error={
+        errorCode ? t(getProviderErrorMessage(errorCode) ?? '') : undefined
+      }
+    />
+    <AuthProviders providers={providers} isCompact />
+  </section>
+</TvLayout>

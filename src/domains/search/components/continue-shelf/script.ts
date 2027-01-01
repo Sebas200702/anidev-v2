@@ -9,27 +9,13 @@
  * with the device entries (newest per title wins); with sync off the device
  * entries are used alone. A mode of `off` reads and fetches nothing.
  */
-import { isAccountSyncOn } from '@settings/utils/sync-mode'
-import { loadClientShell } from '@utils/client-session'
-import { type ContinueFetch, fetchAccount } from './account'
-import { CONTINUE_LIMIT, CONTINUE_ROOT_SELECTOR } from './constants'
-import { isDismissed, readDismissed } from './dismissed'
-import { readLocalAnime, readLocalManga, seedLocalManga } from './local'
-import { mergeContinueItems } from './merge'
+import type { ContinueFetch } from './account'
+import { CONTINUE_ROOT_SELECTOR } from './constants'
+import { loadContinue } from './load'
+import { seedLocalManga } from './local'
 import { getContinueRails, readContinueMode } from './mode'
-import { isParentalFilterOn } from './parental'
 import { askRemoval } from './removal'
 import { renderContinue } from './render'
-import { resolveLocalItems } from './resolve'
-import type { ContinueItem } from './types'
-
-const timeOf = (item: ContinueItem): number => Date.parse(item.updatedAt) || 0
-
-const keyOf = (item: ContinueItem): string =>
-  item.kind === 'anime' ? `a${item.animeId}` : `m${item.mangaId}`
-
-const idOf = (item: ContinueItem): number =>
-  item.kind === 'anime' ? item.animeId : item.mangaId
 
 /** What the last hydration of each section does with its remove buttons. */
 const onRemove = new WeakMap<HTMLElement, (button: HTMLElement) => void>()
@@ -62,45 +48,7 @@ export const hydrateContinue = async (
   const turn = (hydrations.get(root) ?? 0) + 1
   hydrations.set(root, turn)
 
-  // The shell first: the device entries belong to the account it names.
-  const shell = await loadClientShell().catch(() => null)
-  const local = {
-    anime: kinds.has('anime') ? readLocalAnime(CONTINUE_LIMIT) : [],
-    manga: kinds.has('manga') ? readLocalManga(CONTINUE_LIMIT) : [],
-  }
-  const synced = Boolean(shell?.user) && isAccountSyncOn()
-  const fromAccount = synced
-    ? await fetchAccount(fetchImpl)
-    : { items: [], dismissed: [] }
-  const dismissed = readDismissed(fromAccount.dismissed)
-  const account = fromAccount.items.filter(
-    (item) =>
-      kinds.has(item.kind) &&
-      !isDismissed(dismissed, item.kind, idOf(item), timeOf(item))
-  )
-
-  // Titles and art are only fetched for entries the account does not beat.
-  const covered = new Map(account.map((item) => [keyOf(item), timeOf(item)]))
-  const resolved = await resolveLocalItems(
-    {
-      anime: local.anime.filter(
-        ({ malId, updatedAt }) =>
-          (covered.get(`a${malId}`) ?? -1) < updatedAt &&
-          !isDismissed(dismissed, 'anime', malId, updatedAt)
-      ),
-      manga: local.manga.filter(
-        ({ mangaId, updatedAt }) =>
-          (covered.get(`m${mangaId}`) ?? -1) < updatedAt &&
-          !isDismissed(dismissed, 'manga', mangaId, updatedAt)
-      ),
-    },
-    fetchImpl,
-    { hideAdult: isParentalFilterOn() }
-  )
-  const items = mergeContinueItems(
-    [...account, ...resolved],
-    CONTINUE_LIMIT * kinds.size
-  )
+  const { items, account, synced } = await loadContinue(kinds, fetchImpl)
   // A later hydration (an undo, a page load) knows better than this one.
   if (hydrations.get(root) !== turn) return !root.hidden
   for (const item of items) {

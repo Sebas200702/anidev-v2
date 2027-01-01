@@ -1,0 +1,84 @@
+---
+/**
+ * TvNav — the navigation bar of the TV pages.
+ *
+ * @module domains/tv/components/tv-nav
+ */
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import {
+  IconHome,
+  IconLogin2,
+  IconLogout2,
+  IconMaximize,
+  IconSearch,
+} from '@components/icon/icons'
+import { Isotipo } from '@components/logos'
+
+interface Props {
+  /** Path of the page being shown. */
+  pathname: string
+  isSignedIn: boolean
+  name?: string | null
+}
+
+const { pathname, isSignedIn, name } = Astro.props
+const t = translator(Astro.locals.locale)
+const LINKS = [
+  { href: '/tv', label: t('Home'), icon: IconHome },
+  { href: '/tv/search', label: t('Search'), icon: IconSearch },
+]
+const ITEM =
+  'font-label rounded-editorial text-on-surface-muted aria-[current]:text-on-surface aria-[current]:border-brand-600 flex h-9 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 text-xs tracking-[0.12em] uppercase hover:text-on-surface focus:text-on-surface'
+---
+
+<nav
+  aria-label={t('TV navigation')}
+  data-tv-zone="row"
+  data-tv-row
+  class="flex items-center gap-2 px-(--tv-safe-x) pt-(--tv-safe-y) pb-3"
+>
+  <span class="mr-4 flex items-center gap-2">
+    <Isotipo className="h-7 w-auto" />
+    <span class="font-heading text-18 font-bold tracking-tight">AniDev</span>
+  </span>
+  {LINKS.map(({ href, label, icon }) => (
+    <a
+      href={href}
+      class={ITEM}
+      aria-current={pathname === href ? 'page' : undefined}
+    >
+      <Icon icon={icon} class="size-4" aria-hidden="true" />
+      {label}
+    </a>
+  ))}
+  <span class="flex-1"></span>
+  <button type="button" data-tv-fullscreen hidden class={ITEM}>
+    <Icon icon={IconMaximize} class="size-4" aria-hidden="true" />
+    {t('Full screen')}
+  </button>
+  {isSignedIn ? (
+    <span class="font-label text-on-surface-muted max-w-40 truncate px-3 text-xs">
+      {name}
+    </span>
+  ) : (
+    <a
+      href="/tv/login"
+      class={ITEM}
+      aria-current={pathname === '/tv/login' ? 'page' : undefined}
+    >
+      <Icon icon={IconLogin2} class="size-4" aria-hidden="true" />
+      {t('Sign in')}
+    </a>
+  )}
+  <a href="/" class={ITEM} data-astro-reload>
+    <Icon icon={IconLogout2} class="size-4" aria-hidden="true" />
+    {t('Exit TV mode')}
+  </a>
+</nav>
+
+<script>
+  import { bindFullscreen } from './script'
+
+  bindFullscreen()
+</script>

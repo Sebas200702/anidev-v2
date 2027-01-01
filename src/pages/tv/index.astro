@@ -1,0 +1,93 @@
+---
+/**
+ * TV home: what to continue, the season on air and the catalog in rails.
+ *
+ * @module pages/tv
+ * @see docs/specs/tv/spec.md
+ */
+import { catalogLabel, catalogDictionary } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { getAnimeSeason } from '@layouts/components/header/season'
+import TvLayout from '@layouts/tv-layout.astro'
+import { TvCard } from '@tv/components/tv-card'
+import { TvHero } from '@tv/components/tv-hero'
+import { TvRail } from '@tv/components/tv-rail'
+import { tvHomeService } from '@tv/services/tv-home'
+import { getAnimeFacts } from '@tv/utils/anime-facts'
+import { tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
+
+const t = translator(Astro.locals.locale)
+const { featured, rails } = await tvHomeService.getHome({
+  season: getAnimeSeason(new Date()),
+})
+if (rails.length === 0) Astro.response.status = 503
+---
+
+<TvLayout
+  title={t('AniDev on TV')}
+  description={t('Anime on your TV, with the remote.')}
+  url="/tv"
+>
+  {featured && (
+    <TvHero
+      title={featured.title}
+      titleEnglish={featured.titleEnglish}
+      titleJapanese={featured.titleJapanese}
+      imageUrl={featured.bannerImage}
+      synopsis={featured.description}
+      facts={getAnimeFacts(
+        { ...featured, genres: featured.genres.map(({ name }) => name) },
+        Astro.locals.locale
+      )}
+    >
+      <a
+        class="button-primary"
+        href={tvEpisodeHref(featured.malId, 1)}
+        data-tv-prefer
+      >
+        <Icon icon={IconPlayerPlayFilled} class="size-4" aria-hidden="true" />
+        {t('Watch')}
+      </a>
+      <a class="button-secondary" href={tvAnimeHref(featured.malId)}>
+        {t('More information')}
+      </a>
+    </TvHero>
+  )}
+  <TvRail title={t('Continue watching')} name="continue" hidden />
+  <template data-tv-continue>
+    <TvCard href="/tv" title="" imageUrl="" shape="wide" percent={0} />
+  </template>
+  {rails.map(({ title, items }, row) => (
+    <TvRail
+      title={catalogLabel(catalogDictionary(Astro.locals.locale), t(title))}
+    >
+      {items.map((anime, index) => (
+        <TvCard
+          href={tvAnimeHref(anime.malId)}
+          title={anime.title}
+          titleEnglish={anime.titleEnglish}
+          titleJapanese={anime.titleJapanese}
+          imageUrl={anime.imageUrl}
+          meta={getAnimeFacts(
+            { score: anime.score, year: anime.year },
+            Astro.locals.locale
+          ).join(' · ')}
+          isEager={row === 0 && index < 7}
+        />
+      ))}
+    </TvRail>
+  ))}
+  {rails.length === 0 && (
+    <p class="text-18 px-(--tv-safe-x) py-10">
+      {t('The catalog is not available right now. Try again in a while.')}
+    </p>
+  )}
+</TvLayout>
+
+<script>
+  import { bindTvContinue } from '@tv/continue/script'
+
+  bindTvContinue()
+</script>

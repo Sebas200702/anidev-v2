@@ -1,0 +1,100 @@
+---
+/**
+ * TV page of an anime: play or resume, and its episodes.
+ *
+ * @module pages/tv/anime/[malId]
+ * @remarks `?page=` picks a range of 24 episodes of a long series.
+ */
+import { translator } from '@shared/i18n/translate'
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled } from '@components/icon/icons'
+import TvLayout from '@layouts/tv-layout.astro'
+import { TvEpisodeCard } from '@tv/components/tv-episode-card'
+import { TvHero } from '@tv/components/tv-hero'
+import { TV_EPISODES_PAGE, tvAnimeService } from '@tv/services/tv-anime'
+import { getAnimeFacts } from '@tv/utils/anime-facts'
+import { TV_HOME, tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
+import { parsePageParam } from '@utils/page-param'
+
+const malId = Number(Astro.params.malId)
+if (!Number.isInteger(malId) || malId <= 0) return Astro.rewrite('/404')
+const result = await tvAnimeService.getAnime(
+  malId,
+  parsePageParam(Astro.url.searchParams.get('page'))
+)
+if (result.kind === 'not-found') return Astro.rewrite('/404')
+const { anime, backdropUrl, episodes, page, pageCount } = result
+const t = translator(Astro.locals.locale)
+const RANGE =
+  'font-label rounded-editorial border-border text-on-surface-muted aria-[current]:bg-on-surface aria-[current]:text-surface shrink-0 border px-3 py-1.5 text-xs'
+const ranges = Array.from({ length: pageCount }, (_, index) => ({
+  page: index + 1,
+  label: `${index * TV_EPISODES_PAGE + 1}–${Math.min((index + 1) * TV_EPISODES_PAGE, episodes.total)}`,
+}))
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: anime.title })}
+  description={anime.synopsis}
+  url={tvAnimeHref(malId)}
+  parentHref={TV_HOME}
+>
+  <TvHero
+    title={anime.title}
+    imageUrl={backdropUrl ?? anime.bannerImageUrl}
+    synopsis={anime.synopsis}
+    facts={getAnimeFacts(anime, Astro.locals.locale)}
+  >
+    {episodes.total > 0 ? (
+      <a
+        class="button-primary"
+        href={tvEpisodeHref(malId, 1)}
+        data-tv-prefer
+        data-tv-resume={malId}
+      >
+        <Icon icon={IconPlayerPlayFilled} class="size-4" aria-hidden="true" />
+        <span data-tv-label>{t('Watch episode {number}', { number: 1 })}</span>
+      </a>
+    ) : (
+      <p class="text-15">{t('There are no episodes yet.')}</p>
+    )}
+  </TvHero>
+  {episodes.total > 0 && (
+    <section aria-label={t('Episodes')}>
+      <h2 class="font-heading text-18 px-(--tv-safe-x) font-bold">
+        {t('Episodes')}
+      </h2>
+      {pageCount > 1 && (
+        <nav
+          aria-label={t('Episode ranges')}
+          data-tv-zone="row"
+          data-tv-track
+          data-tv-row
+          class="tv-track gap-2!"
+        >
+          {ranges.map((range) => (
+            <a
+              href={`${tvAnimeHref(malId)}?page=${range.page}`}
+              data-astro-history="replace"
+              class={RANGE}
+              aria-current={range.page === page ? 'page' : undefined}
+            >
+              {range.label}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div class="grid grid-cols-4 gap-x-4 gap-y-5 px-(--tv-safe-x) pt-3">
+        {episodes.list.map((episode) => (
+          <TvEpisodeCard malId={malId} episode={episode} />
+        ))}
+      </div>
+    </section>
+  )}
+</TvLayout>
+
+<script>
+  import { bindTvContinue } from '@tv/continue/script'
+
+  bindTvContinue()
+</script>
