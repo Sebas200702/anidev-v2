@@ -82,3 +82,11 @@ Order: A2 → A3 → A4 → A5 → A7 → A8 → A9. B1–B2 do not depend on Pa
   - The screens on the TV do not look like the mockup (the browser check of L26 did not predict the TV).
   - The paused view (artwork, gradient and anime info) appears at once; it should wait a few seconds without activity.
   - General UI and UX corrections.
+- L28 (2027-01-01): "Ya hay una rama que empezó con la implementación del custom receiver pero se dejaron varios temas anotados corrigelos para poder completarlo". The items of L27 and A8 are implemented; A9 keeps the TV check and the publication. Causes and changes:
+  - Audio and resolution: the page changed its own hls.js, but the URL sent to the TV stayed the same, so nothing reached it. The cast URL now carries the choice and `/api/stream` narrows the master playlist. A paused TV stays paused.
+  - Clock: off by default; "TV screen" can turn it on.
+  - Look: sizes set in px (`text-10`, `text-11`, shadows, borders) did not follow the doubled root size, so that text was half as large as in the mockup; also fixed: play and pause glyphs swapped, accent steps, wording, icons, splash card position. Checked at 1280x720 with a fake Cast SDK and placeholder artwork.
+  - Paused view: the details wait six quiet seconds; the progress bar still shows at once.
+  - Also found: the episode arrived after the loading screen, every reload announced a change, and it reopened a closed up next card.
+  - Decided here: no list of TVs under "Playing on" (the browser owns it); the skip ticket and the up next card sit above the progress bar when both show.
+  - Not checked: anything on the TV; a real multi-audio episode end to end; the panel next to a live Cast session. `color-mix` needs Chrome 111, the floor L25 already accepts.
