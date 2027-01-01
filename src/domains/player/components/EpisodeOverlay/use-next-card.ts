@@ -33,6 +33,8 @@ interface NextCardInput {
   status: PlaybackStatus
   position: number
   duration: number
+  /** Opens the next episode; the queue decides unless a page knows better. */
+  advance?: (links: EpisodeDockLinks) => void
 }
 
 /**
@@ -45,6 +47,7 @@ export const useNextCard = ({
   status,
   position,
   duration,
+  advance = playNextEpisode,
 }: NextCardInput) => {
   const [isNextDismissed, setIsNextDismissed] = useState(false)
   const isNextDue = isNextCardDue({
@@ -84,7 +87,7 @@ export const useNextCard = ({
   }, [isEnded])
   const goNextByItself = () => {
     markAutoAdvance()
-    playNextEpisode(links)
+    advance(links)
   }
   const isWaiting = isEndSeen && hasNextCard && isAutoNext && !isAsking
   useEffect(() => {
@@ -103,7 +106,7 @@ export const useNextCard = ({
   // The viewer pressed the card: they are there, the count starts over.
   const goNext = () => {
     resetChain()
-    playNextEpisode(links)
+    advance(links)
   }
   const dismiss = () => setIsNextDismissed(true)
   const shown =

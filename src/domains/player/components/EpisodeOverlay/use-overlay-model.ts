@@ -45,12 +45,18 @@ import { useResumePrompt } from './use-resume-prompt'
 /** Props for the overlay view plus the pointer hook of its wrapper. */
 export interface OverlayModel {
   view: EpisodeOverlayViewProps
-  /** Call on pointer movement or tap over the player. */
+  /** Call on pointer movement or tap. */
   onPointer: () => void
 }
 
-/** Overlay props; the skip visibility timer lives here. */
-export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
+/**
+ * Overlay props; the skip visibility timer lives here.
+ * @param advance - Opens the next episode where the queue does not (TV mode)
+ */
+export const useOverlayModel = (
+  links: EpisodeDockLinks,
+  advance?: (links: EpisodeDockLinks) => void
+): OverlayModel => {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
@@ -76,6 +82,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
       status,
       position,
       duration,
+      advance,
     })
 
   useEpisodeQueueEnd(links, status, position, duration, session.chapters)
@@ -129,7 +136,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
           : undefined,
       nextCard: hasNextCard
         ? {
-            ...getNextCardContent(links, queued),
+            ...getNextCardContent(links, advance ? undefined : queued),
             seconds: next.seconds,
             remaining: next.remaining,
             isAuto: isAutoNext,

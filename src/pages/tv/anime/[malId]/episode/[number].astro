@@ -1,0 +1,81 @@
+---
+/**
+ * TV player page: the episode over the whole screen.
+ *
+ * @module pages/tv/anime/[malId]/episode/[number]
+ * @remarks
+ * The dock tells the player island what to play and what comes next, as on
+ * the site. An episode that has not aired says so instead.
+ */
+import { mapAiredWindow } from '@anime/mappers/aired-window'
+import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
+import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
+import { serializeDockItem } from '@player/utils/dock-item'
+import TvLayout from '@layouts/tv-layout.astro'
+import { translator } from '@shared/i18n/translate'
+import { TvPlayer } from '@tv/components/TvPlayer'
+import { tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
+import { isRealUser } from '@utils/client-session/real-user'
+
+const malId = Number(Astro.params.malId)
+const number = Number(Astro.params.number)
+const isValid = [malId, number].every(
+  (value) => Number.isInteger(value) && value > 0
+)
+if (!isValid) return Astro.rewrite('/404')
+const loaded = await loadEpisodePage({ malId, episodeNumber: number })
+if (loaded.kind === 'not-found') return Astro.rewrite('/404')
+const { episode, anime, episodeWindow } = loaded
+const t = translator(Astro.locals.locale)
+const { isLocked, nextEpisode, nextEpisodeHref } = mapAiredWindow({
+  episode,
+  window: episodeWindow,
+  now: Date.now(),
+  hrefFor: (next) => tvEpisodeHref(malId, next),
+})
+const item = mapEpisodeToMediaItem({
+  malId,
+  animeTitle: anime.title,
+  posterUrl: anime.imageUrl,
+  episode,
+})
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: `${anime.title} · ${number}` })}
+  description={anime.synopsis}
+  url={tvEpisodeHref(malId, number)}
+  parentHref={tvAnimeHref(malId)}
+  isFullScreen
+>
+  {isLocked ? (
+    <section class="flex h-screen flex-col items-center justify-center gap-4">
+      <h1 class="font-heading text-28 font-bold">{t('Coming soon')}</h1>
+      <p class="text-18">{t('This episode has not aired yet')}</p>
+      <a href={tvAnimeHref(malId)} class="button-primary">
+        {t('Episodes')}
+      </a>
+    </section>
+  ) : (
+    <>
+      <div
+        data-player-dock
+        data-item={serializeDockItem(item)}
+        data-state="none"
+        data-signed-in={isRealUser(Astro.locals.user) ? 'true' : 'false'}
+        data-previous-href={
+          number > 1 ? tvEpisodeHref(malId, number - 1) : undefined
+        }
+        data-next-href={nextEpisodeHref}
+        data-next-number={nextEpisodeHref ? number + 1 : undefined}
+        data-next-title={
+          nextEpisodeHref &&
+          (nextEpisode?.title || t('Episode {number}', { number: number + 1 }))
+        }
+        data-next-image-url={nextEpisode?.imageUrl}
+        class="bg-shade fixed inset-0"
+      ></div>
+      <TvPlayer client:load transition:persist="tv-player" />
+    </>
+  )}
+</TvLayout>
