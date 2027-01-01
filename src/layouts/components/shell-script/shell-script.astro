@@ -20,6 +20,7 @@
   import { installChunkReloadGuard } from '@utils/chunk-reload'
   import { installScrollRestore } from '@utils/scroll-restore'
   import { initClientShell } from '@utils/client-session'
+  import { defineListFeed } from '@components/list-feed'
   import { followPageLocale } from '@shared/i18n/client'
 
   followPageLocale(document)
@@ -31,6 +32,7 @@
   startAccountSync()
   mountArtTint()
   watchCardTitles()
+  defineListFeed()
   interceptPlayback()
 
   // A reload inside an AniParty goes back to it, whatever page it was on.

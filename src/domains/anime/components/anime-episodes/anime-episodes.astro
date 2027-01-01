@@ -5,8 +5,8 @@
  * @module domains/anime/components/anime-episodes
  * @remarks
  * One card per episode: thumbnail, number, title, air date and length, each
- * linking to the watch page. Lives only in the Episodes tab and lists the
- * whole loaded catalog page. The Grid/List switch turns the cards into rows. Thumbnails go through `Picture`, so the episode placeholder
+ * linking to the watch page. Lives only in the Episodes tab and lists one
+ * page of the catalog (`?page=N`). The Grid/List switch turns the cards into rows. Thumbnails go through `Picture`, so the episode placeholder
  * shows while they load or when the pipeline has none. The thumbnail's
  * top-right corner holds a button that adds that one episode to the queue.
  * The thumbnail and the title are marked `data-spoiler`, so the preferences can
@@ -20,6 +20,10 @@
  */
 import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
+import { LinkMenu } from '@components/link-menu'
+import { Pagination } from '@components/pagination'
+import { ANIME_DETAIL_EPISODES_LIMIT } from '@anime/constants'
+import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
 import EpisodeCard from './episode-card.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeEpisodeItem } from '@anime/types'
@@ -32,11 +36,35 @@ interface Props {
   episodes: AnimeEpisodeItem[]
   /** Episodes in the catalog, which may exceed `episodes.length`. */
   total: number
+  /** Slug of the anime, for the page links. */
+  slug?: string
+  /** 1-based page shown. */
+  page?: number
+  /** `newest` when the list runs from the last episode. */
+  order?: 'newest'
 }
 
-const { malId, animeTitle, episodes, total } = Astro.props as Props
-const hasMore = episodes.length < total
+const {
+  malId,
+  animeTitle,
+  episodes,
+  total,
+  slug = '',
+  page = 1,
+  order,
+} = Astro.props as Props
+const tabHref = buildAnimeTabHref({ malId, slug, tab: 'episodes' })
 const t = translator(Astro.locals.locale)
+const pageHref = (target: number, direction = order) => {
+  const query = new URLSearchParams()
+  if (direction) query.set('order', direction)
+  if (target > 1) query.set('page', String(target))
+  return query.size > 0 ? `${tabHref}?${query}` : tabHref
+}
+const orders = [
+  { direction: undefined, label: t('Oldest first') },
+  { direction: 'newest' as const, label: t('Newest first') },
+]
 ---
 
 <DetailSection
@@ -45,9 +73,20 @@ const t = translator(Astro.locals.locale)
   count={localizeValue(Astro.locals.locale, `${total} episodes`)}
   view="grid"
 >
+  <div slot="meta" data-scroll-keep>
+    <LinkMenu
+      label={t('Sort')}
+      items={orders.map(({ direction, label }) => ({
+        label,
+        href: pageHref(1, direction),
+        isCurrent: direction === order,
+      }))}
+    />
+  </div>
   <SpoilerCover />
   <ol
     data-episode-list
+    data-feed-list="episodes"
     data-mal-id={malId}
     class="list-view:grid-cols-1 list-view:gap-0 list-view:divide-y list-view:divide-border grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
   >
@@ -55,24 +94,23 @@ const t = translator(Astro.locals.locale)
       <EpisodeCard malId={malId} animeTitle={animeTitle} episode={episode} />
     ))}
   </ol>
-  {hasMore && (
-    <p class="text-on-surface-muted text-sm">
-      {t(
-        'Showing the first {shown} of {total} episodes. Pick the rest from the watch page.',
-        {
-          shown: episodes.length,
-          total,
-        }
-      )}
-    </p>
-  )}
+  <Pagination
+    feed="episodes"
+    page={page}
+    pageCount={Math.ceil(
+      total / (Astro.locals.listSize ?? ANIME_DETAIL_EPISODES_LIMIT)
+    )}
+    href={pageHref}
+  />
 </DetailSection>
 
 <script>
   import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
+  import { LIST_APPENDED_EVENT } from '@components/list-feed/controller'
   import { markResumeEpisode } from './progress'
 
   const mark = () => void markResumeEpisode().catch(() => {})
   document.addEventListener('astro:page-load', mark)
   document.addEventListener(ANIME_TAB_SWAPPED_EVENT, mark)
+  document.addEventListener(LIST_APPENDED_EVENT, mark)
 </script>

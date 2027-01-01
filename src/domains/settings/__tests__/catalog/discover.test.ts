@@ -22,6 +22,8 @@ it('keeps the card and search rows in the site group', () => {
     'site.cards.size',
     'site.cards.show',
     'site.search.view',
+    'site.lists.loading',
+    'site.lists.size',
     'site.search.sort',
   ])
 })

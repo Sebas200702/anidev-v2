@@ -11,6 +11,7 @@
  * chapter makes it the player's current item before the link navigates; the
  * reading entry points live in `reading.ts`.
  */
+import { LIST_APPENDED_EVENT } from '@components/list-feed/controller'
 import { playMangaChapter } from '@player/commands'
 import {
   MANGA_LANGUAGE_COOKIE,
@@ -94,6 +95,7 @@ const init = (): void => {
   )) {
     start(root)
     markReading(root)
+    document.addEventListener(LIST_APPENDED_EVENT, () => markReading(root))
     root.addEventListener('click', (event) => {
       rememberLanguage(event)
       launch(event, root)

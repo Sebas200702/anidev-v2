@@ -22,14 +22,20 @@ import { loadReleaseContext } from './release-context'
 export const loadEpisodesPage = async (
   input: EpisodesPageInput & AnimeKnownOptions
 ): Promise<StaleResult<AnimeEpisodesPage>> => {
-  const { malId, page, limit, animeKnown } = input
-  return animeEpisodesCache.page.wrapStale(malId, page, limit, async () => {
-    if (!animeKnown) await assertAnimeExists(malId)
-    const [rows, total, release] = await Promise.all([
-      animeEpisodesRepository.getEpisodesPage({ malId, page, limit }),
-      animeEpisodesRepository.countEpisodes(malId),
-      loadReleaseContext(malId),
-    ])
-    return { list: mapAnimeEpisodeItems(rows, release), total }
-  })
+  const { malId, page, limit, order, animeKnown } = input
+  return animeEpisodesCache.page.wrapStale(
+    malId,
+    page,
+    limit,
+    order,
+    async () => {
+      if (!animeKnown) await assertAnimeExists(malId)
+      const [rows, total, release] = await Promise.all([
+        animeEpisodesRepository.getEpisodesPage({ malId, page, limit, order }),
+        animeEpisodesRepository.countEpisodes(malId),
+        loadReleaseContext(malId),
+      ])
+      return { list: mapAnimeEpisodeItems(rows, release), total }
+    }
+  )
 }

@@ -39,10 +39,12 @@ describe('animeEpisodesCache', () => {
   it('reads and writes a page with the long TTL', async () => {
     const page = { list: [], total: 0 }
     cacheGet.mockResolvedValue(page)
-    await expect(animeEpisodesCache.page.get(1, 1, 24)).resolves.toBe(page)
+    await expect(
+      animeEpisodesCache.page.get(1, 1, 24, undefined)
+    ).resolves.toBe(page)
     expect(cacheGet).toHaveBeenCalledWith('anime:episodes:v3:1:1:24')
 
-    await animeEpisodesCache.page.set(1, 1, 24, page)
+    await animeEpisodesCache.page.set(1, 1, 24, undefined, page)
     expect(cacheSet).toHaveBeenCalledWith('anime:episodes:v3:1:1:24', page, {
       ttlSeconds: CacheTtl.Long,
     })

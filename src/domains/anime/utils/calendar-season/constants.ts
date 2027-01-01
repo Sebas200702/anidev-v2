@@ -22,4 +22,4 @@ export const SEASON_SORTS = [
 ] as const
 
 /** Cards per page, under the lead: 31 titles on the first screen. */
-export const SEASON_PAGE_SIZE = 30
+export const SEASON_PAGE_SIZE = 24

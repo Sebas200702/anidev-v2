@@ -92,7 +92,7 @@ const topView =
       <SearchToolbar
         state={state}
         total={total}
-        pageSize={SEARCH_PAGE_SIZE}
+        pageSize={Astro.locals.listSize ?? SEARCH_PAGE_SIZE}
         defaultView={state.type === 'music' ? 'list' : 'grid'}
       />
     )}
@@ -123,7 +123,7 @@ const topView =
             state={state}
             pageCount={pageCount}
             total={result.total}
-            pageSize={SEARCH_PAGE_SIZE}
+            pageSize={Astro.locals.listSize ?? SEARCH_PAGE_SIZE}
           />
         </>
       ))}

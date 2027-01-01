@@ -21,15 +21,16 @@ export const CAST_PAGE_SIZE = 24
  */
 export const getCastPage = (
   characters: AnimeCharacter[],
-  params: URLSearchParams
+  params: URLSearchParams,
+  size: number = CAST_PAGE_SIZE
 ) => {
   const languages = getCastLanguages(characters)
   const requested = params.get('lang')
   const language = languages.find(({ id }) => id === requested) ?? languages[0]
-  const pageCount = Math.max(1, Math.ceil(characters.length / CAST_PAGE_SIZE))
+  const pageCount = Math.max(1, Math.ceil(characters.length / size))
   const page = Math.min(parsePageParam(params.get('page')), pageCount)
-  const start = (page - 1) * CAST_PAGE_SIZE
-  const shown = characters.slice(start, start + CAST_PAGE_SIZE)
+  const start = (page - 1) * size
+  const shown = characters.slice(start, start + size)
   return { shown, page, pageCount, languages, language }
 }
 

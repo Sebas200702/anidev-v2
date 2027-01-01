@@ -55,10 +55,11 @@ export const loadPersonSections = async (
   { malId, counts }: PersonProfile,
   tab: string,
   page: number,
-  filter?: PersonFilter
+  filter?: PersonFilter,
+  pageSize: number = PEOPLE_PAGE_SIZE
 ): Promise<PersonSections> => {
   const isOverview = tab === 'overview'
-  const size = isOverview ? PEOPLE_OVERVIEW_LIMITS.roles : PEOPLE_PAGE_SIZE
+  const size = isOverview ? PEOPLE_OVERVIEW_LIMITS.roles : pageSize
   const at = isOverview ? 1 : page
   const active = isOverview ? undefined : filter
   const isFiltered = active !== undefined
@@ -84,7 +85,9 @@ export const loadPersonSections = async (
       : Promise.resolve({ value: EMPTY }),
     peopleBackdropService.getPersonBackdropUrl(malId),
     peopleMediaService.getGallery('staff', malId),
-    active ? loadFiltered(malId, active, page) : Promise.resolve({ value: [] }),
+    active
+      ? loadFiltered(malId, active, page, pageSize)
+      : Promise.resolve({ value: [] }),
   ])
   markRejected(results)
   const [stats, voices, anime, manga, backdrop, media, filtered] = results
@@ -103,7 +106,7 @@ export const loadPersonSections = async (
       list,
       total: Math.max(
         getFilteredTotal(statsValue, active),
-        list.length === 0 ? 0 : (page - 1) * PEOPLE_PAGE_SIZE + list.length
+        list.length === 0 ? 0 : (page - 1) * pageSize + list.length
       ),
     },
   }

@@ -85,7 +85,14 @@ const { account } = Astro.props
     }
     // Cards and search: the page is the same for everybody, these only mark
     // <html> and the styles and the card and toolbar scripts do the rest.
-    const applyCards = ({ cards = {}, search = {} }) => {
+    const applyCards = ({ cards = {}, search = {}, lists = {} }) => {
+      // Absent means page links; the list feed reads the other two.
+      setData(
+        'listLoading',
+        lists.loading === 'more' || lists.loading === 'scroll'
+          ? lists.loading
+          : ''
+      )
       setData(
         'cardSize',
         cards.size === 'small' || cards.size === 'large' ? cards.size : ''

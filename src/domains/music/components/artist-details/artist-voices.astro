@@ -43,18 +43,19 @@ const hasMore = total > voices.length
   })}
 >
   <div data-view="grid" class="@container">
-    <ul class={ENTITY_CARD_GRID}>
+    <ul data-feed-list="voices" class={ENTITY_CARD_GRID}>
       {voices.map((voice) => (
         <VoiceRoleCard voice={voice} />
       ))}
     </ul>
   </div>
-  <RoleRows voices={voices} />
+  <RoleRows voices={voices} feed="voices" />
   {!tabHref && (
     <ArtistPagination
+      feed="voices"
       page={page}
       total={total}
-      pageSize={ARTIST_PAGE_SIZES.voices}
+      pageSize={Astro.locals.listSize ?? ARTIST_PAGE_SIZES.voices}
       pageHref={pageHref}
       label={t('Voice roles pages')}
     />

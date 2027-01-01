@@ -3,7 +3,7 @@
  *
  * @module domains/anime/repositories/anime-episodes/repository
  */
-import { and, asc, count, eq } from 'drizzle-orm'
+import { and, asc, count, desc, eq } from 'drizzle-orm'
 import { db } from '@db/client'
 import { episode } from '@db/schemas/episode'
 import type { EpisodeDB } from '@anime/types'
@@ -24,7 +24,7 @@ import type { EpisodesPageInput } from './types'
  */
 export const animeEpisodesRepository = {
   /**
-   * Loads one page of an anime's episodes ordered by number.
+   * Loads one page of an anime's episodes ordered by number (`order`).
    *
    * @param input - {@link EpisodesPageInput}
    * @returns {@link EpisodeDB} rows for the page (`[]` past the end)
@@ -35,13 +35,14 @@ export const animeEpisodesRepository = {
     malId,
     page,
     limit,
+    order,
   }: EpisodesPageInput): Promise<EpisodeDB[]> {
     return wrapDb('[GET_EPISODES_PAGE]', { malId, page, limit }, async () => {
       return await db
         .select()
         .from(episode)
         .where(eq(episode.animeId, malId))
-        .orderBy(asc(episode.number))
+        .orderBy((order === 'newest' ? desc : asc)(episode.number))
         .limit(limit)
         .offset((page - 1) * limit)
     })

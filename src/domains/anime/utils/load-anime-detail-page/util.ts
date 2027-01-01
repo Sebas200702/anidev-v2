@@ -19,14 +19,21 @@ import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
  */
 export const loadAnimeDetailPage = async (
   params: Parameters<typeof resolveAnimePage>[0],
-  order: string | null
+  order: string | null,
+  episodesPage = 1,
+  episodesSize?: number
 ) => {
   const resolved = await resolveAnimePage(params)
+  const episodesOrder = order === 'newest' ? order : undefined
   const sections =
     resolved.kind === 'ok'
       ? await loadAnimeDetailSections(
           resolved.anime.malId,
-          parseAnimeTimelineOrder(order)
+          parseAnimeTimelineOrder(order),
+          undefined,
+          episodesPage,
+          episodesOrder,
+          episodesSize
         )
       : null
   const resolution =

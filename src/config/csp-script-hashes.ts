@@ -47,11 +47,11 @@ export const CSP_SCRIPT_HASHES: readonly string[] = [
   // base-layout.astro: theme boot, rendered when no user theme CSS is inlined.
   "'sha256-PH4SYnTuIFT1Vm08uF8un9sXHxnPHCEDTY342txlFSA='",
   // settings-boot/settings-boot.astro: main boot script (define:vars).
-  "'sha256-oj4eWOkZ1rTyABsoZUltKo79osVDZdiG//MymnxpekU='",
+  "'sha256-j4Gc2V42B0X94NUyye9ACqs5vwknevRLyaWNuIWRX9s='",
   // settings-boot/discover-marks.astro (define:vars).
   "'sha256-owusy2XudA7oGGi+0UZVHlAxvj3uoVl2X0wgAqXCwzo='",
   // settings-boot/display-marks.astro (define:vars).
-  "'sha256-nkK0HzjZaNyKI1b2pgW7I+z3n5kpq46Y2eqppK/6zo4='",
+  "'sha256-CPmw6LBP0xjj1L1ljQYdqiURv1orJWlkU+7Fq1N3HPA='",
   // settings-boot/language-marks.astro (define:vars).
   "'sha256-bxsV2swSRTzgTVIUFUFpzYHzp1i6Fjsjp0V93Gq9kwI='",
   // room-redirect/room-redirect.astro (define:vars).

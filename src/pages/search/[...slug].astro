@@ -36,7 +36,7 @@ if (route.kind === 'not-found') return Astro.rewrite('/404')
 const { state, canonicalPath } = route
 
 const { data, result, total, isImage, isTooShort, hasInfraError, indexing } =
-  await loadSearchOutcome(state, Astro.locals.user?.id)
+  await loadSearchOutcome(state, Astro.locals.user?.id, Astro.locals.listSize)
 if (data.notFound) return Astro.rewrite('/404')
 const { landing, all, catalog } = data
 const labels = catalog?.ok ? catalog.labels : {}
@@ -52,7 +52,16 @@ const {
   summary,
   prevUrl,
   nextUrl,
-} = buildSearchPageView({ state, landing, all, result, labels, total, locale })
+} = buildSearchPageView({
+  state,
+  landing,
+  all,
+  result,
+  labels,
+  total,
+  locale,
+  size: Astro.locals.listSize,
+})
 const meta = isImage
   ? {
       heading: t('Anime results for your image'),

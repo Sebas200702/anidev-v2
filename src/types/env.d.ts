@@ -22,6 +22,8 @@ declare namespace App {
    * pages, endpoints, and `Astro.locals`.
    */
   interface Locals {
+    /** Items per part of a list, from the person's cookie. */
+    listSize?: import('@utils/list-size').ListSize
     /** Interface language picked by the URL prefix. */
     locale: import('@shared/i18n/locales').Locale
     /** Style sheet with the signed-in user's theme; unset for the stock look. */
