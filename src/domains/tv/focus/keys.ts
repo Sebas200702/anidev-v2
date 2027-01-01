@@ -53,7 +53,7 @@ const BY_CODE: Readonly<Record<number, TvKey>> = {
   10252: 'play-pause',
 }
 
-const DIRECTIONS: readonly TvKey[] = ['up', 'down', 'left', 'right']
+const DIRECTIONS = new Set<TvKey>(['up', 'down', 'left', 'right'])
 
 /** The remote key behind a keyboard event, `undefined` for any other key. */
 export const readTvKey = (
@@ -71,4 +71,4 @@ export const readTvKey = (
 
 /** Whether the key is one of the four arrows. */
 export const isDirection = (key: TvKey | undefined): key is Direction =>
-  key !== undefined && DIRECTIONS.includes(key)
+  key !== undefined && DIRECTIONS.has(key)

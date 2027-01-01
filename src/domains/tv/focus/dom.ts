@@ -38,9 +38,8 @@ const isShown = (element: HTMLElement): boolean => {
 
 /** Where the focus may go: the last trap on screen, or the whole page. */
 export const getScope = (doc: Document = document): HTMLElement =>
-  [...doc.querySelectorAll<HTMLElement>('[data-tv-trap]')]
-    .filter(isShown)
-    .at(-1) ?? doc.body
+  [...doc.querySelectorAll<HTMLElement>('[data-tv-trap]')].findLast(isShown) ??
+  doc.body
 
 /** Everything inside `scope` that can take the focus, in page order. */
 export const getFocusables = (scope: HTMLElement): HTMLElement[] =>

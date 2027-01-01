@@ -3,8 +3,18 @@
  *
  * @module e2e/ui/tv-sign-in
  */
+import { randomInt } from 'node:crypto'
 import { type Browser, devices, type Page } from '@playwright/test'
 import { type AuthedUser, expect, test } from '../fixtures/auth'
+
+// An address per test, or the requests of the whole suite share one rate limit.
+test.use({
+  extraHTTPHeaders: async ({}, use) => {
+    await use({
+      'x-forwarded-for': `10.11.${randomInt(256)}.${randomInt(256)}`,
+    })
+  },
+})
 
 const CODE = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/
 

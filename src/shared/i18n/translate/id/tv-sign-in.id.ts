@@ -21,7 +21,7 @@ export const TV_SIGN_IN_ID: Record<string, string> = {
   'New code': 'Kode baru',
   'On your TV open AniDev, choose Sign in and type here the code you see.':
     'Di TV-mu buka AniDev, pilih Masuk, lalu ketik kode yang muncul di sini.',
-  'Or with your password': 'Atau dengan kata sandimu',
+  'Or with your email': 'Atau dengan emailmu',
   'QR code to sign in': 'Kode QR untuk masuk',
   'Scan the QR with your phone, or open this address:':
     'Pindai QR dengan ponselmu, atau buka alamat ini:',

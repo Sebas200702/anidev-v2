@@ -6,10 +6,10 @@
  */
 import {
   CAST_NAMESPACE,
-  parseSenderMessage,
   PROTOCOL_VERSION,
   type TvState,
 } from '@player/cast/protocol'
+import { parseSenderMessage } from '@player/cast/protocol/parse-sender'
 import {
   createTvModel,
   episodeKey,

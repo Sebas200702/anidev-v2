@@ -1,35 +1,46 @@
 /**
- * Encoding and decoding of the receiver channel. A message the other side
- * cannot read is dropped, never an error: versions can differ during a deploy.
+ * The sender's end of the channel. A message the other side cannot read is
+ * dropped, never an error: versions can differ during a deploy.
  *
  * @module domains/player/cast/protocol/util
  */
-import type { z } from 'zod'
-
-import { PROTOCOL_VERSION } from './constants'
-import { receiverMessageSchema, senderMessageSchema } from './schema'
-import type { SenderDraft } from './types'
+import { PROTOCOL_VERSION, RECEIVER_STATES } from './constants'
+import type { ReceiverMessage, SenderDraft } from './types'
 
 export const senderMessage = (draft: SenderDraft) => ({
   v: PROTOCOL_VERSION,
   ...draft,
 })
 
-function parse<S extends z.ZodType>(
-  schema: S,
-  data: unknown
-): z.infer<S> | undefined {
+/** The channel carries objects or their JSON; `undefined` when it is neither. */
+export const readMessage = (data: unknown): unknown => {
   try {
-    const value = typeof data === 'string' ? JSON.parse(data) : data
-    const result = schema.safeParse(value)
-    return result.success ? result.data : undefined
+    return typeof data === 'string' ? JSON.parse(data) : data
   } catch {
     return undefined
   }
 }
 
-export const parseSenderMessage = (data: unknown) =>
-  parse(senderMessageSchema, data)
+const isSeconds = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0
 
-export const parseReceiverMessage = (data: unknown) =>
-  parse(receiverMessageSchema, data)
+/**
+ * @remarks Checked by hand: this is in the player of every page, and a schema
+ * library for two short messages would weigh more than the rest of it.
+ */
+export const parseReceiverMessage = (
+  data: unknown
+): ReceiverMessage | undefined => {
+  const message = readMessage(data)
+  if (typeof message !== 'object' || message === null) return undefined
+  const { v, type, state, position, duration } = message as Record<
+    string,
+    unknown
+  >
+  if (v !== PROTOCOL_VERSION) return undefined
+  if (type === 'next') return { v, type }
+  const known = RECEIVER_STATES.find((name) => name === state)
+  return type === 'state' && known && isSeconds(position) && isSeconds(duration)
+    ? { v, type, state: known, position, duration }
+    : undefined
+}

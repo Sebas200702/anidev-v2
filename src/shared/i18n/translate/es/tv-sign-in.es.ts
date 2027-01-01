@@ -22,7 +22,7 @@ export const TV_SIGN_IN_ES: Record<string, string> = {
   'New code': 'Código nuevo',
   'On your TV open AniDev, choose Sign in and type here the code you see.':
     'En tu TV abre AniDev, elige Iniciar sesión y escribe aquí el código que ves.',
-  'Or with your password': 'O con tu contraseña',
+  'Or with your email': 'O con tu correo',
   'QR code to sign in': 'Código QR para iniciar sesión',
   'Scan the QR with your phone, or open this address:':
     'Escanea el QR con tu teléfono o abre esta dirección:',

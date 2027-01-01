@@ -80,7 +80,10 @@ export const pickNext = (
       : ahead.filter(({ box }) => getSideGap(origin, box) <= reach)
   if (pool.length === 0) return -1
 
-  const nearest = pool.reduce((a, b) => (b.box.top < a.box.top ? b : a)).box
+  const nearest = pool.reduce(
+    (a, b) => (b.box.top < a.box.top ? b : a),
+    pool[0]
+  ).box
   const lineEnd = nearest.top + (nearest.bottom - nearest.top) * OVERLAP
   return pool
     .filter(({ box }) => box.top <= lineEnd)

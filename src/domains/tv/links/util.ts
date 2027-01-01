@@ -26,7 +26,7 @@ const toExplore = (path: string): string | undefined => {
     /^\/search\/(anime|manga|music)(?:\/genre-([a-z0-9-]+))?(?:\/|$)/.exec(
       path
     ) ?? []
-  return TV_CATALOGS.some((known) => known === catalog)
+  return TV_CATALOGS.includes(catalog as TvCatalog)
     ? exploreHref({ catalog: catalog as TvCatalog, genre: fromSlug(slug) })
     : undefined
 }

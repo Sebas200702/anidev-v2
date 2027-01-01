@@ -30,7 +30,7 @@ export const latestDay = (
 ): TodayChapter[] => {
   const day = chapters
     .map(({ date }) => date)
-    .toSorted()
+    .toSorted((a, b) => a.localeCompare(b))
     .findLast((date) => date <= today)
   return chapters.filter(({ date }) => date === day)
 }

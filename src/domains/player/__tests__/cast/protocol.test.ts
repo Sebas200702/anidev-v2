@@ -4,9 +4,9 @@ import {
   CAST_NAMESPACE,
   DEFAULT_TV_UI,
   parseReceiverMessage,
-  parseSenderMessage,
   senderMessage,
 } from '@player/cast/protocol'
+import { parseSenderMessage } from '@player/cast/protocol/parse-sender'
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 
 describe('cast protocol', () => {
@@ -70,7 +70,17 @@ describe('cast protocol', () => {
     }
 
     expect(parseReceiverMessage(state)).toEqual(state)
-    expect(parseReceiverMessage({ ...state, state: 'asleep' })).toBe(undefined)
+    expect(parseReceiverMessage(JSON.stringify(state))).toEqual(state)
+    for (const wrong of [
+      { state: 'asleep' },
+      { position: -1 },
+      { duration: 'long' },
+      { v: 2 },
+      { type: 'stop' },
+    ])
+      expect(parseReceiverMessage({ ...state, ...wrong })).toBeUndefined()
+    expect(parseReceiverMessage(null)).toBeUndefined()
+    expect(parseReceiverMessage('not json')).toBeUndefined()
   })
 
   it('reads the TV asking for the next episode', () => {

@@ -1,5 +1,7 @@
 /**
- * Shapes of every message. Both ends treat the channel as untrusted input.
+ * Shapes of what the sender says; the receiver treats them as untrusted input.
+ * Only the receiver page may import this: the player of every page would carry
+ * zod otherwise.
  *
  * @module domains/player/cast/protocol/schema
  */
@@ -101,24 +103,4 @@ export const senderMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('episode'),
     episode: tvEpisodeSchema,
   }),
-])
-
-export const receiverMessageSchema = z.discriminatedUnion('type', [
-  z.object({
-    v: version,
-    type: z.literal('state'),
-    state: z.enum([
-      'idle',
-      'loading',
-      'playing',
-      'paused',
-      'seeking',
-      'buffering',
-      'error',
-    ]),
-    position: seconds,
-    duration: seconds,
-  }),
-  /** The TV cannot fetch a signed stream, so the sender loads it. */
-  z.object({ v: version, type: z.literal('next') }),
 ])

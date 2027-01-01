@@ -5,4 +5,4 @@
  */
 export { CAST_NAMESPACE, DEFAULT_TV_UI, PROTOCOL_VERSION } from './constants'
 export type * from './types'
-export { parseReceiverMessage, parseSenderMessage, senderMessage } from './util'
+export { parseReceiverMessage, senderMessage } from './util'

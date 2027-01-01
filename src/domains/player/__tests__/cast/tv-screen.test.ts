@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { senderMessage, parseSenderMessage } from '@player/cast/protocol'
+import { senderMessage } from '@player/cast/protocol'
+import { parseSenderMessage } from '@player/cast/protocol/parse-sender'
 import {
   createTvModel,
   reduceTv,

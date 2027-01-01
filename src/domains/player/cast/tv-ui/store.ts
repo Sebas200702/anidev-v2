@@ -7,7 +7,6 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import { DEFAULT_TV_UI, type TvUi } from '@player/cast/protocol'
-import { tvUiSchema } from '@player/cast/protocol/schema'
 
 export const TV_UI_STORAGE_KEY = 'anidev:player:tv-screen'
 
@@ -19,23 +18,36 @@ export type TvUiPrefs = Pick<
   accent?: string
 }
 
-const storedSchema = tvUiSchema.pick({
-  accent: true,
-  episodeTitle: true,
-  progressBar: true,
-  clock: true,
-  upNext: true,
-  skipTicket: true,
-})
-
 const DEFAULTS: TvUiPrefs = { ...DEFAULT_TV_UI, accent: undefined }
+
+const SWITCHES = [
+  'episodeTitle',
+  'progressBar',
+  'clock',
+  'upNext',
+  'skipTicket',
+] as const
+
+/** Whether everything known in a stored value has its type. */
+const isStored = (raw: Record<string, unknown>): boolean =>
+  SWITCHES.every((name) =>
+    ['boolean', 'undefined'].includes(typeof raw[name])
+  ) &&
+  (raw.accent === undefined ||
+    (typeof raw.accent === 'string' && /^#[0-9a-f]{6}$/i.test(raw.accent)))
 
 /** Storage may be missing (SSR) or blocked: the defaults then apply. */
 const read = (storage: () => Storage): TvUiPrefs => {
   try {
     const raw = JSON.parse(storage().getItem(TV_UI_STORAGE_KEY) ?? '{}')
-    const stored = storedSchema.partial().safeParse(raw)
-    return stored.success ? { ...DEFAULTS, ...stored.data } : DEFAULTS
+    if (!isStored(raw)) return DEFAULTS
+    const known = [...SWITCHES, 'accent'].filter(
+      (name) => raw[name] !== undefined
+    )
+    return {
+      ...DEFAULTS,
+      ...Object.fromEntries(known.map((name) => [name, raw[name]])),
+    }
   } catch {
     return DEFAULTS
   }

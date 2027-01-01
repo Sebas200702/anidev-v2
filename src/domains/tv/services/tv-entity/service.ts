@@ -34,7 +34,7 @@ const LOADERS: Record<
 }
 
 const isMissing = (error: unknown): boolean =>
-  /_NOT_FOUND$/.test(String((error as { code?: unknown } | null)?.code))
+  String((error as { code?: unknown } | null)?.code).endsWith('_NOT_FOUND')
 
 export const tvEntityService = {
   /**
