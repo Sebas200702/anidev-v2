@@ -17,4 +17,5 @@ export interface PickerChapter {
   number: number
   language: string
   title?: string
+  volume?: number | null
 }

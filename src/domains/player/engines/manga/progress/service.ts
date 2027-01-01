@@ -21,6 +21,7 @@ import {
   PROGRESS_META_PREFIX,
   PROGRESS_STORAGE_PREFIX,
 } from '@player/engines/manga/constants'
+import { toStoredMediaUrl } from '@utils/media-revision'
 import type { MangaProgressSync } from './sync'
 import type { MangaProgressMeta, MangaProgressRecord } from './types'
 
@@ -86,6 +87,7 @@ export class MangaProgressStore {
             chapterNumber: meta.chapterNumber,
             page: index,
             pageCount: meta.pageCount,
+            ...(meta.coverUrl && { coverUrl: toStoredMediaUrl(meta.coverUrl) }),
             updatedAt: this.now(),
           }
         : null

@@ -204,6 +204,60 @@ when read.
 - WHEN the language is English and the catalog has the title
 - THEN the catalog title is shown; other languages keep their own title
 
+### Requirement: No chapter is skipped silently
+
+The metadata catalog decides which chapters a work has. The reader, its queue
+and its end card walk that list, not only the chapters readable in one
+language. `GET /api/manga/:malId/chapters` answers the difference in `missing`,
+under numbered ids (`n12`). Without a catalog, a gap of up to 20 whole numbers
+between two chapters counts as missing. A chapter uploaded in parts (`12.1`)
+is not missing.
+
+#### Scenario: The next chapter has no source in the language
+
+- WHEN chapter 71 ends and the language has 73 but not 72
+- THEN the card offers chapter 72 and says it is not available in the language
+- AND opening it shows another language with a notice, or "No sources found for
+  this chapter" with the way to the previous and next chapters
+- AND the chapter after it is again in the wanted language
+
+#### Scenario: Continue reading after a finished chapter
+
+- WHEN the last chapter read is finished and the next one has no source in its
+  language
+- THEN the home card, with or without an account, offers that chapter by number
+
+#### Scenario: The chapter was opened with the wrong language
+
+- WHEN the queue item names a language other than the one its id belongs to
+- THEN the reader uses the language the pages answer names, and finds the next
+  chapter
+
+#### Scenario: The chapter list could not be loaded
+
+- WHEN the chapter ends and its list had failed
+- THEN the list is asked for again, and the card never says it is the last
+
+### Requirement: A chapter is drawn with the cover of its volume
+
+The queue, the previous and next cards, the mini player, the AniParty item and
+the continue reading cards draw a chapter with the cover of the volume that
+collects it (`chapterCoverUrl`). A chapter in no volume yet, or in a volume
+with no stored art, keeps the manga cover. The card of the manga itself always
+shows the manga cover.
+
+#### Scenario: The next chapter starts another volume
+
+- WHEN chapter 79.5 (volume 9) is open and chapter 80 (volume 10) follows
+- THEN the current item shows volume 9, and the next card and the queue row of
+  chapter 80 show volume 10
+
+#### Scenario: Continue reading
+
+- WHEN the home card offers chapter 71, which volume 9 collects
+- THEN it shows the cover of volume 9
+  chapter until the list is known
+
 ### Requirement: Page image proxy hosts
 
 Page images are fetched server-side through `GET /api/manga/image/:token`

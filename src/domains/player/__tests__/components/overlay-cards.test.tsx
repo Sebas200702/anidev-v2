@@ -73,6 +73,21 @@ describe('ChapterEndCard', () => {
     expect(html).toContain('End of chapter 220 · Vinland Saga')
   })
 
+  it('only calls it the last chapter when the list is known', () => {
+    const html = (chapterNumber: number | null, nextNotice?: string) =>
+      renderToStaticMarkup(
+        <ChapterEndCard
+          chapterNumber={chapterNumber}
+          nextNotice={nextNotice}
+          onNext={noop}
+          onRestart={noop}
+        />
+      )
+    expect(html(220)).toContain('This is the last available chapter.')
+    expect(html(null)).toContain('The next chapter could not be checked.')
+    expect(html(220, 'No 221 in ES')).toContain('No 221 in ES')
+  })
+
   it('draws no book without a cover', () => {
     expect(card()).not.toContain('card-vol')
   })

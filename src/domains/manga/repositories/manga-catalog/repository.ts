@@ -11,6 +11,7 @@ import { mangaPublicationInfo } from '@db/schemas/manga-publication-info'
 import { mangaVolumeInfo } from '@db/schemas/manga-volume-info'
 import { wrapDb } from '@shared/errors/db-errors'
 import { asc, eq } from 'drizzle-orm'
+import { getChapterVolumes } from './chapter-volumes'
 import type { MangaWorkLength } from '@manga/utils/manga-work-length'
 import type {
   MangaCatalogChapterRow,
@@ -20,6 +21,8 @@ import type {
 
 /** Repository for the chapter, volume and publication catalog tables. */
 export const mangaCatalogRepository = {
+  getChapterVolumes,
+
   /**
    * Loads the chapter catalog of a work.
    *

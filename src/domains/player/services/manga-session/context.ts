@@ -6,6 +6,7 @@
 import { clientText } from '@shared/i18n/translate/client'
 import type { MangaReaderEngine } from '@player/engines/manga'
 import type { MangaChapterInfo } from '@player/manga-sources'
+import { toNumberedChapterId } from '@manga/utils/manga-chapter-id'
 import { findChapterContext, findNeighbourElsewhere } from './chapters'
 import type { SessionStore } from './store'
 import type { MangaSessionDeps } from './types'
@@ -14,8 +15,10 @@ import type { MangaSessionDeps } from './types'
  * Fills `languages`, `chapters` and the neighbours of `chapterId`.
  *
  * @remarks
- * Neighbours come from the language being read; only when it has none does
- * the preferred language, then any other, supply one. Ignored when the engine
+ * Neighbours come from the language being read, chapters without a source
+ * included; only when it has none does the preferred language, then any other,
+ * supply one. A chapter opened in another language because the wanted one
+ * lacks it goes on in the wanted one. Ignored when the engine
  * has moved on to another chapter meanwhile. When
  * the stored language preference could not be honoured, says so in the
  * language menu's notice.
@@ -35,14 +38,23 @@ export const refreshChapterContext = async (
   try {
     ;[languages, chapters] = await Promise.all([
       deps.source.listLanguages(ref.mangaId),
-      deps.source.listChapters(ref.mangaId, language),
+      listOrder(deps, ref.mangaId, language),
     ])
   } catch {
     // No list: the reader keeps reading, without neighbours.
     return
   }
   if (engine?.getRef()?.chapterId !== chapterId) return
-  const context = findChapterContext(chapters, chapterId)
+  let context = findChapterContext(chapters, chapterId)
+  const missing = engine?.getUnavailableLanguage()
+  if (missing && context.number !== null) {
+    const wanted = await listOrder(deps, ref.mangaId, missing).catch(() => [])
+    if (engine?.getRef()?.chapterId !== chapterId) return
+    if (wanted[0]?.language === missing) {
+      chapters = wanted
+      context = findChapterContext(wanted, toNumberedChapterId(context.number))
+    }
+  }
   store.setState({
     languages,
     chapters,
@@ -58,7 +70,6 @@ export const refreshChapterContext = async (
     number: context.number,
     missing: { next: !context.next, previous: !context.previous },
   })
-  const missing = engine?.getUnavailableLanguage()
   if (missing) {
     store.setState({
       languageNotice: clientText(
@@ -68,6 +79,14 @@ export const refreshChapterContext = async (
     })
   }
 }
+
+const listOrder = (
+  { source }: MangaSessionDeps,
+  mangaId: string,
+  language: string
+): Promise<MangaChapterInfo[]> =>
+  source.listReadingOrder?.(mangaId, language) ??
+  source.listChapters(mangaId, language)
 
 interface MissingNeighbours {
   language: string

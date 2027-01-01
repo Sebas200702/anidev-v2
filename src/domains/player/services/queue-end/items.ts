@@ -32,6 +32,7 @@ const firstOf = (kind: 'episode' | 'manga', row: Title, language: string) =>
         title: String(row.title),
         language,
         artworkUrl: row.artworkUrl,
+        volume: 1,
       })
     : createEpisodeQueueItem({
         malId: Number(row.malId),

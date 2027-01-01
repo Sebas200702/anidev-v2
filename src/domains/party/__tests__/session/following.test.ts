@@ -22,7 +22,7 @@ vi.mock('@player/utils/next-chapter', () => ({
 }))
 vi.mock('@player/manga-sources/api', () => ({
   ApiMangaSource: class {
-    listChapters = m.listChapters
+    listReadingOrder = m.listChapters
   },
 }))
 

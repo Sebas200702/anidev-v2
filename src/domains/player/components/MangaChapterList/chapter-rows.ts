@@ -4,6 +4,7 @@
  * @module domains/player/components/MangaChapterList/chapter-rows
  */
 import { clientText } from '@shared/i18n/translate/client'
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type { MangaChapterInfo } from '@player/manga-sources'
 
 /** Read state of a row relative to the chapter on screen. */
@@ -15,7 +16,24 @@ export interface ChapterRow {
   label: string
   title: string | null
   state: ChapterRowState
+  /** No source in the language being read. */
+  isMissing: boolean
 }
+
+/** Whether the language being read has no source for the chapter (`n12`). */
+const isMissing = ({ chapterId }: MangaChapterInfo): boolean =>
+  parseChapterId(chapterId)?.kind === 'numbered'
+
+/** Notice of a chapter with no source in its language; none for the others. */
+export const missingChapterNotice = (
+  chapter: MangaChapterInfo
+): string | undefined =>
+  isMissing(chapter)
+    ? clientText('Chapter {number} is not available in {language}.', {
+        number: chapter.number,
+        language: chapter.language.toUpperCase(),
+      })
+    : undefined
 
 const getRowState = (
   chapter: MangaChapterInfo,
@@ -44,6 +62,7 @@ export const getChapterRows = (
     label: clientText('Chapter {number}', { number: chapter.number }),
     title: chapter.title?.trim() || null,
     state: getRowState(chapter, currentChapterId, currentNumber),
+    isMissing: isMissing(chapter),
   }))
 }
 

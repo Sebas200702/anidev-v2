@@ -23,6 +23,8 @@ export interface MangaChapterInfo {
   language: string
   title: string | null
   pageCount: number | null
+  /** Volume that collects it; `null` when in none, absent when unknown. */
+  volume?: number | null
 }
 
 /** One page of a chapter, ready to render as an image. */
@@ -41,12 +43,21 @@ export interface MangaSource {
   /** Chapters of one language, ordered by number. */
   listChapters(mangaId: string, language: string): Promise<MangaChapterInfo[]>
   /**
+   * `listChapters` plus the chapters the language has no source for, under a
+   * numbered id (`n12`): what a reader walks, so nothing is skipped silently.
+   */
+  listReadingOrder?(
+    mangaId: string,
+    language: string
+  ): Promise<MangaChapterInfo[]>
+  /**
    * Resolves the pages of a chapter now; `[]` when nothing is readable. An
    * aborted `signal` cancels the request (the result is then dropped).
    */
   getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]>
   /**
-   * Stored chapter behind a numbered one (`n12`), once its pages were loaded.
+   * Stored chapter the pages of `ref` came from, once they were loaded: the
+   * one behind a numbered id (`n12`), always in its real language.
    */
   getStoredRef?(ref: ChapterRef): ChapterRef | undefined
 }

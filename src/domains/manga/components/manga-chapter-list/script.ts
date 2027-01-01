@@ -73,7 +73,7 @@ const launch = (event: MouseEvent, root: HTMLElement): void => {
     chapterNumber: Number(link.dataset.chapterNumber),
     language: language ?? '',
     title: title ?? 'Manga',
-    artworkUrl,
+    artworkUrl: link.dataset.chapterCover ?? artworkUrl,
     mangaType,
   })
 }

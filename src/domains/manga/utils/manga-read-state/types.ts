@@ -9,6 +9,7 @@ export interface ReadChapter {
   id: number | string
   number: number
   pageCount?: number | null
+  volume?: number | null
 }
 
 /** What the button is: a real link, waiting for the list, or disabled. */

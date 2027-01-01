@@ -43,8 +43,11 @@ export interface MangaProgressSync {
 }
 
 /** Request body of the contract (`updatedAt` is the server's). */
-const toBody = ({ updatedAt: _at, ...body }: MangaProgressRecord): string =>
-  JSON.stringify(body)
+const toBody = ({
+  updatedAt: _at,
+  coverUrl: _cover,
+  ...body
+}: MangaProgressRecord): string => JSON.stringify(body)
 
 /** Creates the sender of one reader session. */
 export const createMangaProgressSync = (

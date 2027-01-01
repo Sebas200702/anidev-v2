@@ -4,6 +4,8 @@
  * @module domains/user/mappers/continue/mapper
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { chapterCoverUrl } from '@manga/utils/manga-chapter-cover'
+import { toNumberedChapterId } from '@manga/utils/manga-chapter-id'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import type { ContinueAnimeRow, ContinueMangaRow } from '@user/types'
 import type { ContinueItem } from '@user/schemas/continue-schema'
@@ -60,16 +62,42 @@ const buildAnimeItem = (
   updatedAt: row.updatedAt.toISOString(),
 })
 
+/** The nearest chapter ahead: a readable one, or by number when it has none. */
+const nextOf = (row: ContinueMangaRow) => {
+  const { nextChapterId, nextChapterNumber, nextMissingNumber } = row
+  const isMissingFirst =
+    nextMissingNumber !== null &&
+    (nextChapterNumber === null || nextMissingNumber < nextChapterNumber)
+  if (isMissingFirst) {
+    return {
+      id: toNumberedChapterId(nextMissingNumber),
+      number: nextMissingNumber,
+    }
+  }
+  return nextChapterId === null
+    ? null
+    : { id: String(nextChapterId), number: nextChapterNumber }
+}
+
+/** Number of the chapter the card of `row` shows. */
+export const shownChapterOf = (row: ContinueMangaRow) => ({
+  malId: row.mangaId,
+  number: (row.finished ? nextOf(row)?.number : null) ?? row.chapterNumber,
+})
+
 /**
  * Card of the page the user stopped at, or of the next chapter (page 0) once
  * that chapter is finished. `pageImageUrl` is resolved fresh on every load by
  * the page-thumb route (page URLs are signed and expire).
+ *
+ * @param volume - Volume of the chapter shown ({@link shownChapterOf}): its
+ * cover is the card's art
  */
-export const mapContinueManga = (row: ContinueMangaRow): MangaItem => {
-  const next =
-    row.finished && row.nextChapterId !== null
-      ? { id: String(row.nextChapterId), number: row.nextChapterNumber }
-      : null
+export const mapContinueManga = (
+  row: ContinueMangaRow,
+  volume?: number | null
+): MangaItem => {
+  const next = row.finished ? nextOf(row) : null
   const chapterId = next?.id ?? row.chapterId
   const page = next ? 0 : row.page
   return {
@@ -78,12 +106,7 @@ export const mapContinueManga = (row: ContinueMangaRow): MangaItem => {
     title: row.title,
     titleEnglish: row.titleEnglish ?? null,
     titleJapanese: row.titleJapanese ?? null,
-    coverUrl: buildMediaUrl({
-      entity: 'manga',
-      entity_id: row.mangaId,
-      type: 'cover',
-      size: 'large',
-    }),
+    coverUrl: chapterCoverUrl(row.mangaId, volume),
     source: row.source,
     chapterId,
     chapterNumber: next ? next.number : row.chapterNumber,

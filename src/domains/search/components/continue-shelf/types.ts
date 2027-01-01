@@ -95,6 +95,8 @@ export interface LocalMangaEntry {
   chapterNumber: number | null
   page: number
   pageCount: number
+  /** Cover of the chapter's volume; absent in older entries. */
+  coverUrl?: string
   updatedAt: number
 }
 

@@ -47,13 +47,7 @@ export const mapChapterPageBlocks = ({
         },
       ].filter(({ label }) => label !== ''),
       description: null,
-      nav: buildChapterNav(
-        chapterId,
-        chapters,
-        hrefFor,
-        manga?.imageUrl ?? undefined,
-        locale
-      ),
+      nav: buildChapterNav(malId, chapterId, chapters, hrefFor, locale),
     },
     entity: manga
       ? {

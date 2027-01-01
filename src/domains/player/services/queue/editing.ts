@@ -17,7 +17,7 @@ import {
   moveInList,
   pruneItems,
 } from './helpers'
-import { purgeStaleContext } from './context'
+import { dropOutrunChapters, purgeStaleContext } from './context'
 import { enqueue, findQueuedUid } from './enqueue'
 import { asRepeat } from './repeats'
 import { jumpTo } from './navigation'
@@ -54,14 +54,15 @@ const startInserted = (state: QueueState, uid: string): QueueState =>
 
 /**
  * Inserts `item` after the current one and starts it; jumps if queued. A
- * change of context drops the old one (see {@link purgeStaleContext}).
+ * change of context drops the old one (see {@link purgeStaleContext}), and a
+ * jump to an unqueued chapter what followed the last one.
  */
 export const playNow = (state: QueueState, item: MediaItem): QueueState => {
   const previousUid = getCurrentUid(state)
   const queuedUid = findQueuedUid(state, item)
   const started = queuedUid
     ? jumpTo(state, queuedUid)
-    : startInserted(playNext(state, item), item.uid)
+    : dropOutrunChapters(startInserted(playNext(state, item), item.uid))
   return purgeStaleContext(started, previousUid)
 }
 

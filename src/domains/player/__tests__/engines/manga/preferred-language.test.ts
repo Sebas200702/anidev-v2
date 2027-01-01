@@ -78,4 +78,12 @@ describe('preferred language on load', () => {
     )
     expect(picked.payload.language).toBe('es')
   })
+  it('keeps the variant being read for a catalog chapter', async () => {
+    const { item: picked } = await applyPreferredLanguage(
+      new FixtureMangaSource(),
+      item('n12', 'es'),
+      'es-419'
+    )
+    expect(picked.payload.language).toBe('es')
+  })
 })
