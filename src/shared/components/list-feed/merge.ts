@@ -6,11 +6,12 @@
 
 /** Children of `source` go into `list`; a split group is joined. */
 export const mergeItems = (list: Element, source: Element): void => {
-  for (const child of [...source.children]) {
-    const last = list.lastElementChild
-    const group = child.getAttribute('data-feed-group')
+  // A copy on purpose: appending moves a child out of the live collection.
+  for (const child of Array.from(source.children)) {
+    const last = list.lastElementChild as HTMLElement | null
+    const group = (child as HTMLElement).dataset.feedGroup
     const target =
-      group && last?.getAttribute('data-feed-group') === group
+      group && last?.dataset.feedGroup === group
         ? last.querySelector('[data-feed-items]')
         : null
     const items = child.querySelector('[data-feed-items]')

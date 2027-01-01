@@ -59,3 +59,12 @@ export const withHtmlCacheTag = (response: Response): Response => {
     headers,
   })
 }
+
+/** A page drawn for a view its URL does not name, or the other way round. */
+export const isViewMismatch = (
+  response: Response,
+  cookieHeader: string | null | undefined,
+  edgeView: string | null
+) =>
+  !isSharedView(cookieHeader, edgeView) &&
+  Boolean(response.headers.get('content-type')?.includes('text/html'))

@@ -16,8 +16,10 @@ export const animeEpisodesCache = {
     AnimeEpisodesPage,
     [malId: number, page: number, limit: number, order?: 'newest']
   >({
-    key: (malId, page, limit, order) =>
-      `${CacheKeyPrefix.AnimeEpisodes}:v${CACHE_VERSIONS.animeEpisodes}:${malId}:${page}:${limit}${order ? `:${order}` : ''}`,
+    key: (malId, page, limit, order) => {
+      const suffix = order ? `:${order}` : ''
+      return `${CacheKeyPrefix.AnimeEpisodes}:v${CACHE_VERSIONS.animeEpisodes}:${malId}:${page}:${limit}${suffix}`
+    },
     ttl: CacheTtl.Long,
   }),
   episode: defineCache<AnimeEpisodeDetail, [malId: number, number: number]>({

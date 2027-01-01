@@ -24,6 +24,7 @@ export const loadAnimeDetailPage = async (
   episodesSize?: number
 ) => {
   const resolved = await resolveAnimePage(params)
+  const episodesOrder = order === 'newest' ? order : undefined
   const sections =
     resolved.kind === 'ok'
       ? await loadAnimeDetailSections(
@@ -31,7 +32,7 @@ export const loadAnimeDetailPage = async (
           parseAnimeTimelineOrder(order),
           undefined,
           episodesPage,
-          order === 'newest' ? order : undefined,
+          episodesOrder,
           episodesSize
         )
       : null

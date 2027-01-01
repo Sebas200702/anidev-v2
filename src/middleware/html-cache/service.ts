@@ -32,6 +32,7 @@ import {
   hasCookie,
   isSearchPath,
   isSharedView,
+  isViewMismatch,
   withHtmlCacheTag,
 } from './helpers'
 import { resolveHtmlCacheProfile } from './profile'
@@ -93,12 +94,8 @@ export const applyHtmlCache = <T>(
   }: HtmlCacheRequest
 ): T => {
   if (!(response instanceof Response)) return response
-  // Drawn for a view the URL does not name (or the other way round): no shared
-  // cache may keep it, whatever the route asked for.
-  if (
-    !isSharedView(cookieHeader, edgeView) &&
-    response.headers.get('content-type')?.includes('text/html')
-  ) {
+  // No shared cache may keep it, whatever the route asked for.
+  if (isViewMismatch(response, cookieHeader, edgeView)) {
     return applyUnshared(response) as T
   }
   if (response.headers.has('Cache-Control')) {
