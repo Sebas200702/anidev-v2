@@ -8,8 +8,10 @@ import {
   CONTINUE_LIMIT,
   mapContinueAnime,
   mapContinueManga,
+  shownChapterOf,
   mergeContinue,
 } from '@user/mappers/continue'
+import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { continueRepository } from '@user/repositories/continue'
 import { keepAired } from './aired'
 
@@ -54,9 +56,13 @@ export const continueService = {
       continueRepository.findAnime(userId, CONTINUE_LIMIT, includeAdult),
       continueRepository.findManga(userId, CONTINUE_LIMIT, includeAdult),
     ])
+    const volumes = await mangaChaptersService
+      .resolveVolumes(manga.map(shownChapterOf))
+      // Without volumes the cards keep the manga cover.
+      .catch(() => [])
     return mergeContinue(
       (await keepAired(anime)).map(mapContinueAnime),
-      manga.map(mapContinueManga)
+      manga.map((row, at) => mapContinueManga(row, volumes[at]))
     )
   },
 }

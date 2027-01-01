@@ -19,6 +19,7 @@ import {
   PROGRESS_META_PREFIX,
   PROGRESS_STORAGE_PREFIX,
 } from '@player/engines/manga/constants'
+import { toStoredMediaUrl } from '@utils/media-revision'
 import type {
   ContinueMangaItem,
   LocalAnimeEntry,
@@ -89,6 +90,7 @@ const toMangaEntry = (raw: string | null): LocalMangaEntry | null => {
       chapterNumber: isNumber(chapterNumber) ? chapterNumber : null,
       page,
       pageCount,
+      ...(typeof value.coverUrl === 'string' && { coverUrl: value.coverUrl }),
       updatedAt,
     }
   } catch {
@@ -137,6 +139,7 @@ export const seedLocalManga = (item: ContinueMangaItem): void => {
       chapterNumber: item.chapterNumber,
       page: item.page,
       pageCount: item.pageCount,
+      ...(item.coverUrl && { coverUrl: toStoredMediaUrl(item.coverUrl) }),
       updatedAt,
     }
     localStorage.setItem(metaKey, JSON.stringify(record))

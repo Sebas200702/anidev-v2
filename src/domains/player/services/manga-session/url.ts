@@ -4,6 +4,7 @@
  * @module domains/player/services/manga-session/url
  */
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
+import { localizeHref, splitLocalePath } from '@shared/i18n/path'
 import type { ChapterRef } from '@player/manga-sources'
 import { getChapterHref } from '@player/utils/manga-item'
 
@@ -28,12 +29,13 @@ export const replaceChapterUrl = (
   target: UrlTarget | undefined = globalThis.window
 ): void => {
   if (!target) return
-  const { pathname, search, hash } = target.location
+  const { search, hash } = target.location
+  const { locale, path } = splitLocalePath(target.location.pathname)
   const prefix = `/manga/${ref.mangaId}/chapter/`
-  if (!pathname.startsWith(prefix)) return
-  const named = pathname.slice(prefix.length)
+  if (!path.startsWith(prefix)) return
+  const named = path.slice(prefix.length)
   if (named === ref.chapterId || parseChapterId(named)?.kind === 'numbered')
     return
-  const href = getChapterHref(ref.mangaId, ref.chapterId)
+  const href = localizeHref(getChapterHref(ref.mangaId, ref.chapterId), locale)
   target.history.replaceState(target.history.state, '', href + search + hash)
 }

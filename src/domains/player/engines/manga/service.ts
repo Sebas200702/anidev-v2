@@ -95,16 +95,12 @@ export class MangaEngine
    */
   async switchLanguage(language: string): Promise<ChapterRef | null> {
     if (!this.ref) return null
-    const { source } = this.deps
     const id = this.loadId
     this.lastSwitch += 1
     const pick = this.lastSwitch
     this.pendingSwitches += 1
-    const next = await resolveLanguageSwitch(
-      source,
-      this.ref,
-      language
-    ).finally(() => {
+    const found = resolveLanguageSwitch(this.deps.source, this.ref, language)
+    const next = await found.finally(() => {
       this.pendingSwitches -= 1
     })
     // Another chapter opened or another pick came meanwhile: stale answer.
@@ -112,7 +108,7 @@ export class MangaEngine
     this.fellBackFrom = null
     this.ref = next.ref
     this.pages = next.pages
-    this.moveTo(clampPage(this.position, this.pages.length))
+    this.moveTo(clampPage(this.position, next.pages.length))
     return next.ref
   }
 
@@ -142,8 +138,10 @@ export class MangaEngine
   private moveTo(page: number): void {
     if (this.status === 'ended') this.status = 'paused'
     this.position = page
-    const { deps, ref, pages, chapterNumber } = this
-    saveChapterProgress(deps, ref, page, pages.length, chapterNumber)
+    const { deps, ref, chapterNumber, pages } = this
+    const coverUrl = this.item?.artworkUrl
+    const meta = { pageCount: pages.length, chapterNumber, coverUrl }
+    saveChapterProgress(deps, ref, page, meta)
     this.preloader.sync(this.pages, page)
     this.events.emit({ type: 'timeupdate' })
   }

@@ -51,6 +51,8 @@ export interface MangaChaptersState {
    * readable is stored, so the page shows what exists before any source.
    */
   catalog?: MangaCatalogItem[]
+  /** Chapters of the work with no source in `activeLanguage`, newest first. */
+  missing?: MangaCatalogItem[]
   /** Language whose chapters are listed; absent when nothing is stored. */
   activeLanguage?: string
   /** Requested language that has no chapters (drives the fallback notice). */

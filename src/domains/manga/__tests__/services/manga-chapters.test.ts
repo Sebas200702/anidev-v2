@@ -16,6 +16,7 @@ vi.mock('@manga/repositories/manga-chapter', () => ({
 
 const catalog = vi.hoisted(() => ({
   getChapters: vi.fn(async (): Promise<unknown[]> => []),
+  getWorkLength: vi.fn(async (): Promise<unknown> => undefined),
 }))
 vi.mock('@manga/repositories/manga-catalog', () => ({
   mangaCatalogRepository: catalog,
@@ -49,6 +50,7 @@ const row = (
 
 beforeEach(() => {
   vi.clearAllMocks()
+  catalog.getChapters.mockResolvedValue([])
   state.isMangaPending.mockResolvedValue(false)
 })
 
@@ -182,7 +184,7 @@ describe('mangaChaptersService.list', () => {
     ).toEqual([
       {
         number: 2,
-        title: 'Source title',
+        title: 'Catalog title',
         volume: 1.5,
         publishedAt: null,
         thumbnailUrl: '/m/cover',
@@ -195,6 +197,51 @@ describe('mangaChaptersService.list', () => {
         thumbnailUrl: '/m/volume/1',
       },
     ])
+  })
+
+  it('gives a special the catalog does not list the volume of its chapter', async () => {
+    const info = {
+      title: null,
+      titleNative: null,
+      publishedAt: null,
+      publishedOfficial: false,
+    }
+    repo.getLanguageSummary.mockResolvedValue([{ language: 'en', count: 1 }])
+    repo.getChapters.mockResolvedValue([row(3, '53.60', 'mangadex', 'en')])
+    catalog.getChapters.mockResolvedValue([
+      { number: '53.00', volume: '6.00', ...info },
+      { number: '53.50', volume: null, ...info },
+      { number: '54.00', volume: '7.00', ...info },
+    ])
+    const { chapters } = await mangaChaptersService.list(13, 'en')
+    expect(chapters[0]).toMatchObject({
+      volume: 6,
+      thumbnailUrl: '/m/volume/6',
+    })
+    const listed = await mangaChaptersService.listCatalog(13)
+    expect(listed.map(({ volume }) => volume)).toEqual([7, 6, 6])
+  })
+
+  it('leaves out a language whose chapters are all of another work', async () => {
+    repo.getLanguageSummary.mockResolvedValue([
+      { language: 'fr', count: 50 },
+      { language: 'en', count: 1 },
+    ])
+    repo.getChapters.mockImplementation(async (_id: number, lang: string) =>
+      lang === 'en'
+        ? [row(1, '1.00', 'mangadex', 'en')]
+        : Array.from({ length: 50 }, (_, i) =>
+            row(i + 2, `${i + 1}.00`, 'novelcool', 'fr')
+          )
+    )
+    catalog.getWorkLength.mockResolvedValueOnce({
+      status: 'finished',
+      type: 'one_shot',
+      chapters: 1,
+    })
+    const result = await mangaChaptersService.list(13)
+    expect(result.activeLanguage).toBe('en')
+    expect(result.languages).toEqual([{ language: 'en', count: 1 }])
   })
 
   it('reports the pending flag from the shared state', async () => {

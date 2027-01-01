@@ -6,8 +6,10 @@
 import type { ContinueFetch } from './account'
 
 export interface NextChapter {
-  id: number
+  /** Stored id, or a number (`n12`) when the language has no source. */
+  id: number | string
   number: number
+  volume?: number | null
 }
 
 const lookups = new Map<string, Promise<NextChapter | null>>()
@@ -30,9 +32,14 @@ export const fetchNextChapter = (
       const response = await fetchImpl(url)
       if (!response.ok) return null
       const { data } = (await response.json()) as { data?: unknown }
-      const { id, number } = (data ?? {}) as Record<string, unknown>
-      return typeof id === 'number' && typeof number === 'number'
-        ? { id, number }
+      const { id, number, volume } = (data ?? {}) as Record<string, unknown>
+      return (typeof id === 'number' || typeof id === 'string') &&
+        typeof number === 'number'
+        ? {
+            id,
+            number,
+            volume: typeof volume === 'number' ? volume : null,
+          }
         : null
     } catch {
       return null

@@ -11,7 +11,7 @@ import type { MetaItem } from '@player/components/meta-list/types'
 /** A chapter of the list, stored or known only from the catalog. */
 export type PageChapter = Pick<
   MangaChapterItem,
-  'number' | 'title' | 'pageCount'
+  'number' | 'title' | 'pageCount' | 'volume'
 > & { id: number | string }
 
 /** What the chapter page knows when it builds its blocks. */

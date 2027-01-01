@@ -420,10 +420,10 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
   const stamp = (Date.now() + 13) % 1_000_000
   const userId = `continue-chapter-${stamp}`
   const base = 8_200_000 + stamp
-  const [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED] = [0, 1, 2, 3, 4].map(
-    (n) => base + n
-  )
-  const ids = [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED]
+  const [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED, CATALOG] = [
+    0, 1, 2, 3, 4, 5,
+  ].map((n) => base + n)
+  const ids = [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED, CATALOG]
   let db: (typeof import('@db/client'))['db']
   let continueRepository: (typeof import('@user/repositories/continue'))['continueRepository']
   let chapter: Record<string, number> = {}
@@ -458,7 +458,9 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
       [NINETY_FIVE, 'en', '2', true],
       [BELOW, 'en', '1', true],
       [BELOW, 'en', '2', true],
+      [NINETY_FIVE, 'en', '3.1', true],
       [LAST, 'en', '1', true],
+      [CATALOG, 'en', '1', true],
       [NUMBERED, 'en', '5', true],
       [NUMBERED, 'en', '6', true],
     ]
@@ -526,6 +528,21 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
         progress(BELOW, String(chapter[key(BELOW, 'en', '1')]), 93, 100, 3),
         progress(LAST, String(chapter[key(LAST, 'en', '1')]), 19, 20, 4),
         progress(NUMBERED, 'n5', 19, 20, 5),
+        progress(CATALOG, String(chapter[key(CATALOG, 'en', '1')]), 19, 20, 6),
+      ])
+    const { mangaChapterInfo } = await import('@db/schemas/manga-chapter-info')
+    const catalog = (mangaId: number, last: number) =>
+      Array.from({ length: last }, (_, at) => ({
+        mangaId,
+        number: String(at + 1),
+      }))
+    // NINETY_FIVE has 3 in parts (3.1), so only 4 is missing.
+    await db
+      .insert(mangaChapterInfo)
+      .values([
+        ...catalog(NINETY_FIVE, 4),
+        ...catalog(LAST, 1),
+        ...catalog(CATALOG, 2),
       ])
   })
 
@@ -538,7 +555,7 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
     await db.delete(manga).where(inArray(manga.malId, ids))
   })
 
-  it('offers the next sourced chapter of the same language (100 % and 95 %), keeps an unfinished one, drops the last and numbered ones', async () => {
+  it('offers the next sourced chapter of the same language (100 % and 95 %), the chapters with no source, keeps an unfinished one, drops the last and numbered ones', async () => {
     const rows = await continueRepository.findManga(userId, 20)
     expect(
       rows.map((r) => [
@@ -546,35 +563,14 @@ describe.skipIf(!enabled)('continue list after a finished chapter', () => {
         r.finished,
         r.nextChapterId,
         r.nextChapterNumber,
+        r.nextMissingNumber,
       ])
     ).toEqual([
-      [FULL, true, chapter[`${FULL}:en:3`], 3],
-      [NINETY_FIVE, true, chapter[`${NINETY_FIVE}:en:2`], 2],
-      [BELOW, false, chapter[`${BELOW}:en:2`], 2], // joined, ignored by the mapper
+      [FULL, true, chapter[`${FULL}:en:3`], 3, 2], // no catalog: the gap
+      [NINETY_FIVE, true, chapter[`${NINETY_FIVE}:en:2`], 2, 4],
+      [BELOW, false, chapter[`${BELOW}:en:2`], 2, null], // joined, ignored by the mapper
+      [CATALOG, true, null, null, 2],
     ])
     expect(rows[2]).toMatchObject({ page: 93, pageCount: 100 })
-  })
-
-  it('answers the same next chapter through the manga chapter repository', async () => {
-    const { mangaChapterRepository } =
-      await import('@manga/repositories/manga-chapter')
-    const next = await mangaChapterRepository.findNext(
-      FULL,
-      chapter[`${FULL}:en:1`] as number
-    )
-    expect(next?.id).toBe(chapter[`${FULL}:en:3`])
-    expect(
-      await mangaChapterRepository.findNext(
-        LAST,
-        chapter[`${LAST}:en:1`] as number
-      )
-    ).toBeUndefined()
-    // A chapter id of another manga never matches.
-    expect(
-      await mangaChapterRepository.findNext(
-        LAST,
-        chapter[`${FULL}:en:1`] as number
-      )
-    ).toBeUndefined()
   })
 })

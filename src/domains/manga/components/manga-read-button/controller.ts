@@ -48,20 +48,26 @@ export const applyChapters = (
   return state
 }
 
+type IndexEntry = [number, number, number, (number | null)?]
+
+/** Chapters the page embedded beside the button; `[]` without a list. */
+export const readIndex = (root: HTMLElement): ReadChapter[] => {
+  const raw = root.querySelector('[data-manga-read-index]')?.textContent
+  try {
+    return (JSON.parse(raw || '[]') as IndexEntry[]).map(
+      ([id, number, pageCount, volume]) => ({ id, number, pageCount, volume })
+    )
+  } catch {
+    return []
+  }
+}
+
 /** Re-applies the embedded list so "Continue ch. N" shows saved progress. */
 export const syncReadButton = (): void => {
   const root = findRoot()
-  const raw = root?.querySelector('[data-manga-read-index]')?.textContent
   const link = root?.querySelector<HTMLElement>(LINK)
-  if (!root || !raw || link?.dataset.state !== 'ready') return
-  try {
-    const index = JSON.parse(raw) as [number, number, number][]
-    applyChapters(
-      root,
-      index.map(([id, number, pageCount]) => ({ id, number, pageCount })),
-      false
-    )
-  } catch {
-    // keep the server-rendered link
-  }
+  if (!root || link?.dataset.state !== 'ready') return
+  // Nothing embedded: keep the server-rendered link.
+  const chapters = readIndex(root)
+  if (chapters.length > 0) applyChapters(root, chapters, false)
 }

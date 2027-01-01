@@ -49,6 +49,7 @@ export const openChapter: Parameters<
     language: chapter.language,
     title: current.title,
     artworkUrl: current.artworkUrl,
+    volume: chapter.volume,
     mangaType: current.payload.mangaType,
   })
   const href = getChapterHref(mangaId, chapter.chapterId)

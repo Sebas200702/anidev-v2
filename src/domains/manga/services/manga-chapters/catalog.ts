@@ -5,10 +5,13 @@
  * @remarks
  * The catalog (`manga_chapter_info`) is language independent and keyed by
  * chapter number; reading rows are per language. A chapter's thumbnail is
- * its volume cover (`/media/manga/:id/volume/:n`), else the manga cover.
+ * its volume cover (`/media/manga/:id/volume/:n`), else the manga cover. A
+ * chapter the catalog does not place, or does not list at all (`53.6`), takes
+ * the volume its neighbours prove, if any.
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { toNumberedChapterId } from '@manga/utils/manga-chapter-id'
+import { createVolumeResolver } from '@manga/utils/manga-volume-inference'
 import type { MangaCatalogChapterRow } from '@manga/repositories/manga-catalog'
 import type {
   MangaCatalogItem,
@@ -38,11 +41,12 @@ const thumbnailUrl = (malId: number, volume: number | null): string =>
 export const toCatalogItems = (
   malId: number,
   catalog: readonly MangaCatalogChapterRow[]
-): MangaCatalogItem[] =>
-  catalog
+): MangaCatalogItem[] => {
+  const resolveVolume = createVolumeResolver(catalog)
+  return catalog
     .map((row) => {
-      const volume = row.volume === null ? null : Number(row.volume)
       const number = Number(row.number)
+      const volume = resolveVolume(number)
       return {
         id: toNumberedChapterId(number),
         number,
@@ -54,10 +58,12 @@ export const toCatalogItems = (
       }
     })
     .reverse()
+}
 
 /**
- * Adds volume, publication date and thumbnail to each item; the reading
- * language's own title wins, the catalog title fills the gap.
+ * Adds volume, publication date and thumbnail to each item. Catalog titles are
+ * English: they win in English (uploads carry notes such as `v2 :`) and only
+ * fill the gap in any other language.
  */
 export const withCatalog = (
   malId: number,
@@ -65,12 +71,16 @@ export const withCatalog = (
   catalog: readonly MangaCatalogChapterRow[]
 ): MangaChapterItem[] => {
   const byNumber = new Map(catalog.map((row) => [Number(row.number), row]))
+  const resolveVolume = createVolumeResolver(catalog)
   return items.map((item) => {
     const info = byNumber.get(item.number)
-    const volume = info?.volume == null ? null : Number(info.volume)
+    const volume = resolveVolume(item.number)
     return {
       ...item,
-      title: item.title ?? info?.title ?? null,
+      title:
+        (item.language === 'en'
+          ? (info?.title ?? item.title)
+          : (item.title ?? info?.title)) ?? null,
       volume,
       publishedAt: info?.publishedAt ?? null,
       thumbnailUrl: thumbnailUrl(malId, volume),
