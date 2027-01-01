@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.96.4](https://github.com/Sebas200702/anidev-v2/compare/v0.96.3...v0.96.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **manga:** group special chapters and provable gaps by volume ([7820618](https://github.com/Sebas200702/anidev-v2/commit/7820618d42813a0ed48323c1e5ec01c61a750f3e))
+* **manga:** let the catalog decide which chapters belong to a work ([d217a2d](https://github.com/Sebas200702/anidev-v2/commit/d217a2d45285ad86055e3c09f0f2dc72c8493608))
+* **manga:** never skip a chapter silently and show volume covers ([97932bc](https://github.com/Sebas200702/anidev-v2/commit/97932bc65de2c60921e102f6329ba76b3aee3500))
+* **manga:** place gap chapters only when the whole gap resolves ([66888fa](https://github.com/Sebas200702/anidev-v2/commit/66888fa6cc8250b38f6509071a1d151a6728ade3))
+
+
 ## [0.96.3](https://github.com/Sebas200702/anidev-v2/compare/v0.96.2...v0.96.3) (2026-12-31)
 
 
