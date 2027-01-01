@@ -11,8 +11,11 @@ export interface TvCardProps {
   imageUrl: string
   /** Line under the title. */
   meta?: string
-  /** `poster` (2:3) or `wide` (16:9, with a progress bar). */
-  shape?: 'poster' | 'wide'
+  /**
+   * `poster` (2:3), `square` (the cover of a song) or `wide` (16:9, with a
+   * progress bar).
+   */
+  shape?: 'poster' | 'square' | 'wide'
   /** Share watched, 0 to 100; only drawn on a wide card. */
   percent?: number
   /** Posters of the first screen load at once. */

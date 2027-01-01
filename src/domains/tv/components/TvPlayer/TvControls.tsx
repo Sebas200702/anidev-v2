@@ -11,7 +11,7 @@ import {
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
 } from '@tabler/icons-react'
-import type { ComponentType } from 'react'
+import { TvControl } from './TvControl'
 import { TvTimeline, type TvTimelineProps } from './TvTimeline'
 
 export interface TvControlsProps {
@@ -26,36 +26,6 @@ export interface TvControlsProps {
   onPrevious?: () => void
   onNext?: () => void
   onSettings: () => void
-}
-
-interface ControlProps {
-  name: string
-  label: string
-  icon: ComponentType<{ className?: string }>
-  onPress: () => void
-  /** Prints the label beside the icon. */
-  hasText?: boolean
-}
-
-function Control({
-  name,
-  label,
-  icon: Glyph,
-  onPress,
-  hasText,
-}: Readonly<ControlProps>) {
-  return (
-    <button
-      type="button"
-      data-tv-control={name}
-      aria-label={label}
-      onClick={onPress}
-      className="font-label rounded-editorial focus:text-surface flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 px-3 text-xs text-neutral-50 focus:bg-neutral-50"
-    >
-      <Glyph aria-hidden="true" className="size-5" />
-      {hasText ? label : null}
-    </button>
-  )
 }
 
 export function TvControls({
@@ -79,14 +49,14 @@ export function TvControls({
       <div className="from-surface/95 pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-linear-to-t to-transparent px-(--tv-safe-x) pt-20 pb-(--tv-safe-y)">
         <TvTimeline {...timeline} />
         <div data-tv-zone="row" className="flex items-center gap-2">
-          <Control
+          <TvControl
             name="play"
             label={isPlaying ? clientText('Pause') : clientText('Play')}
             icon={isPlaying ? IconPlayerPauseFilled : IconPlayerPlayFilled}
             onPress={onToggle}
           />
           {onPrevious ? (
-            <Control
+            <TvControl
               name="previous"
               label={clientText('Previous episode')}
               icon={IconPlayerSkipBackFilled}
@@ -94,7 +64,7 @@ export function TvControls({
             />
           ) : null}
           {onNext ? (
-            <Control
+            <TvControl
               name="next"
               label={clientText('Next episode')}
               icon={IconPlayerSkipForwardFilled}
@@ -102,7 +72,7 @@ export function TvControls({
             />
           ) : null}
           <span className="flex-1" />
-          <Control
+          <TvControl
             name="settings"
             label={clientText('Audio and subtitles')}
             icon={IconAdjustmentsHorizontal}

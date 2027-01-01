@@ -1,13 +1,13 @@
 /**
- * Plays the episode of the TV page being shown.
+ * Plays what the TV page being shown is about.
  *
  * @module domains/tv/components/TvPlayer/use-tv-dock
  * @remarks
- * The site only *loads* the episode of a page, paused; here the viewer already
+ * The site only *loads* the item of a page, paused; here the viewer already
  * chose it with the remote, so it starts. If the browser refuses (the page was
  * opened directly), the engine reports `paused` and the controls stay up.
- * When something else than this page moves the queue on to another episode (the
- * next season), the TV follows it with its own page.
+ * When something else than this page moves the queue on to another item (the
+ * next season, a similar song), the TV follows it with its own page.
  */
 import { dispatch } from '@player/commands'
 import {
@@ -55,8 +55,7 @@ export const useTvDock = (): DockRefs => {
     const unsubscribe = playerStore.subscribe((state, previous) => {
       const item = selectCurrentItem(state)
       if (item === selectCurrentItem(previous)) return
-      if (!shown || item?.kind !== 'episode' || item.resourceId === shown)
-        return
+      if (!shown || !item || item.resourceId === shown) return
       const href = toTvHref(getItemRoute(item) ?? '')
       shown = undefined
       if (href) openEpisode(href)

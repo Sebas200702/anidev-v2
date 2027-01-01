@@ -13,6 +13,9 @@ import type { Box, Direction } from './types'
 /** Boxes may overlap by this share of their size and still be "after". */
 const OVERLAP = 0.5
 
+/** Times wider than a box that the one in focus has to be to count as a bar. */
+const WIDE = 3
+
 const isHorizontal = (direction: Direction): boolean =>
   direction === 'left' || direction === 'right'
 
@@ -35,8 +38,14 @@ const isAfter = (from: Box, box: Box): boolean => {
 const getSideGap = (from: Box, box: Box): number =>
   Math.max(0, box.left - from.right, from.left - box.right)
 
-const getCenterGap = (from: Box, box: Box): number =>
-  Math.abs((box.left + box.right) / 2 - (from.left + from.right) / 2)
+/**
+ * How far out of line two boxes are. Under a much wider box (the search
+ * field) everything is in line, and the eye starts at its left.
+ */
+const getMisalignment = (from: Box, box: Box): number =>
+  from.right - from.left > (box.right - box.left) * WIDE
+    ? Math.abs(box.left - from.left)
+    : Math.abs((box.left + box.right) / 2 - (from.left + from.right) / 2)
 
 /**
  * Index of the box reached from `from`, or `-1` when nothing is there.
@@ -69,6 +78,6 @@ export const pickNext = (
     .toSorted(
       (a, b) =>
         getSideGap(origin, a.box) - getSideGap(origin, b.box) ||
-        getCenterGap(origin, a.box) - getCenterGap(origin, b.box)
+        getMisalignment(origin, a.box) - getMisalignment(origin, b.box)
     )[0].index
 }

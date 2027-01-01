@@ -76,7 +76,8 @@
 .tv-card {
   border-radius: var(--radius-editorial);
 
-  &:focus {
+  /* The art takes the ring: this beats the rule for every link. */
+  :root.tv &:focus {
     outline: none;
   }
   & [data-tv-art] {

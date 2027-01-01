@@ -21,6 +21,15 @@ const pressUntil = async (page: Page, key: string, href: string) => {
   expect(await focusedHref(page)).toBe(href)
 }
 
+/** Goes down until the focus is on a card of a rail. */
+const pressUntilCard = async (page: Page) => {
+  const isCard = () =>
+    page.evaluate(() => !!document.activeElement?.matches('[data-tv-card]'))
+  for (let row = 0; row < 6 && !(await isCard()); row++)
+    await page.keyboard.press('ArrowDown')
+  expect(await isCard()).toBe(true)
+}
+
 test.use({ viewport: { width: 1920, height: 1080 } })
 
 test.describe('TV mode with a remote', () => {
@@ -33,15 +42,11 @@ test.describe('TV mode with a remote', () => {
         page.evaluate(() => !!document.activeElement?.closest('main'))
       )
       .toBe(true)
-    const href = `/tv/anime/${SEED_ANIME_MAL_ID}`
-    for (let row = 0; row < 6 && (await focusedHref(page)) !== href; row++) {
-      await page.keyboard.press('ArrowDown')
-      for (let card = 0; card < 20; card++) {
-        if ((await focusedHref(page)) === href) break
-        await page.keyboard.press('ArrowRight')
-      }
-    }
-    expect(await focusedHref(page)).toBe(href)
+    // Whichever card of the rails: the seed and a real catalog differ.
+    await pressUntilCard(page)
+    await page.keyboard.press('ArrowRight')
+    const href = await focusedHref(page)
+    expect(href).toMatch(/^\/tv\/anime\/\d+$/)
     await page.keyboard.press('Enter')
     await page.waitForURL(`**${href}`)
     await page.keyboard.press('Escape')

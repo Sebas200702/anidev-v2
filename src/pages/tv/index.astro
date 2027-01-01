@@ -21,13 +21,14 @@ import { tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
 const t = translator(Astro.locals.locale)
 const { featured, rails } = await tvHomeService.getHome({
   season: getAnimeSeason(new Date()),
+  locale: Astro.locals.locale,
 })
 if (rails.length === 0) Astro.response.status = 503
 ---
 
 <TvLayout
   title={t('AniDev on TV')}
-  description={t('Anime on your TV, with the remote.')}
+  description={t('Anime, manga and music on your TV, with the remote.')}
   url="/tv"
 >
   {featured && (
@@ -63,19 +64,8 @@ if (rails.length === 0) Astro.response.status = 503
     <TvRail
       title={catalogLabel(catalogDictionary(Astro.locals.locale), t(title))}
     >
-      {items.map((anime, index) => (
-        <TvCard
-          href={tvAnimeHref(anime.malId)}
-          title={anime.title}
-          titleEnglish={anime.titleEnglish}
-          titleJapanese={anime.titleJapanese}
-          imageUrl={anime.imageUrl}
-          meta={getAnimeFacts(
-            { score: anime.score, year: anime.year },
-            Astro.locals.locale
-          ).join(' · ')}
-          isEager={row === 0 && index < 7}
-        />
+      {items.map((card, index) => (
+        <TvCard {...card} isEager={row === 0 && index < 7} />
       ))}
     </TvRail>
   ))}

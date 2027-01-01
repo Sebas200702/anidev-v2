@@ -3,4 +3,4 @@
  *
  * @module domains/tv/search
  */
-export { initTvSearch, searchAnime, TV_SEARCH_LIMIT } from './script'
+export { initTvSearch, searchCatalog } from './script'

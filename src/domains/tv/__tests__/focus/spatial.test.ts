@@ -51,4 +51,9 @@ describe('pickNext', () => {
   it('accepts cards that overlap a little, as a scaled one does', () => {
     expect(pickNext(box(-5, -5, 110, 160), [box(100, 0)], 'right')).toBe(0)
   })
+
+  it('starts on the left under a bar as wide as the screen', () => {
+    const row = [box(0, 200), box(110, 200), box(220, 200), box(330, 200)]
+    expect(pickNext(box(0, 0, 900, 40), row, 'down')).toBe(0)
+  })
 })

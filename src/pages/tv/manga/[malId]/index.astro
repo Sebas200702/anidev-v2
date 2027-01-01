@@ -1,0 +1,114 @@
+---
+/**
+ * TV page of a manga: read or go on, and its chapters.
+ *
+ * @module pages/tv/manga/[malId]
+ * @remarks `?page=` picks a range of chapters of a long work.
+ */
+import { Icon } from '@components/icon'
+import { IconBook } from '@components/icon/icons'
+import TvLayout from '@layouts/tv-layout.astro'
+import {
+  MANGA_LANGUAGE_COOKIE,
+  parseLanguagePreference,
+} from '@manga/utils/manga-language-preference'
+import { translator } from '@shared/i18n/translate'
+import { TvHero } from '@tv/components/tv-hero'
+import { TvRanges } from '@tv/components/tv-ranges'
+import { TV_CHAPTERS_PAGE, tvMangaService } from '@tv/services/tv-manga'
+import { getAnimeFacts } from '@tv/utils/anime-facts'
+import { TV_HOME, tvChapterHref, tvMangaHref } from '@tv/utils/tv-href'
+import { parsePageParam } from '@utils/page-param'
+
+const malId = Number(Astro.params.malId)
+if (!Number.isSafeInteger(malId) || malId <= 0) return Astro.rewrite('/404')
+const result = await tvMangaService.getManga(
+  malId,
+  parsePageParam(Astro.url.searchParams.get('page')),
+  parseLanguagePreference(Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value) ??
+    undefined
+)
+if (result.kind === 'not-found') return Astro.rewrite('/404')
+const { manga, chapters, first, total, page, pageCount } = result
+const t = translator(Astro.locals.locale)
+// The list depends on the language chosen on this device.
+Astro.response.headers.set('Cache-Control', 'private, no-cache')
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: manga.title })}
+  description={manga.synopsis ?? ''}
+  url={tvMangaHref(malId)}
+  parentHref={TV_HOME}
+>
+  <TvHero
+    title={manga.title}
+    titleEnglish={manga.titleEnglish}
+    titleJapanese={manga.titleJapanese}
+    coverUrl={manga.imageUrl ?? undefined}
+    synopsis={manga.synopsis}
+    facts={getAnimeFacts(
+      {
+        score: manga.score,
+        year: manga.year,
+        genres: manga.genres.map(({ name }) => name),
+      },
+      Astro.locals.locale
+    )}
+  >
+    {first ? (
+      <a
+        class="button-primary"
+        href={tvChapterHref(malId, first.id)}
+        data-tv-prefer
+        data-tv-resume={malId}
+        data-tv-resume-kind="manga"
+      >
+        <Icon icon={IconBook} class="size-4" aria-hidden="true" />
+        <span data-tv-label>
+          {t('Read chapter {number}', { number: first.number })}
+        </span>
+      </a>
+    ) : (
+      <p class="text-15">{t('There are no chapters yet.')}</p>
+    )}
+  </TvHero>
+  {total > 0 && (
+    <section aria-label={t('Chapters')}>
+      <h2 class="font-heading text-18 px-(--tv-safe-x) font-bold">
+        {t('Chapters')}
+      </h2>
+      <TvRanges
+        label={t('Chapter ranges')}
+        href={tvMangaHref(malId)}
+        total={total}
+        size={TV_CHAPTERS_PAGE}
+        page={page}
+        pageCount={pageCount}
+      />
+      <div class="grid grid-cols-4 gap-3 px-(--tv-safe-x) pt-3">
+        {chapters.map(({ id, number, title }) => (
+          <a
+            href={tvChapterHref(malId, id)}
+            class="bg-surface-raised rounded-editorial flex h-14 min-w-0 flex-col justify-center px-3"
+          >
+            <span class="font-heading text-15 font-bold">
+              {t('Chapter {number}', { number })}
+            </span>
+            {title && (
+              <span class="text-on-surface-muted text-13 truncate">
+                {title}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</TvLayout>
+
+<script>
+  import { bindTvContinue } from '@tv/continue/script'
+
+  bindTvContinue()
+</script>

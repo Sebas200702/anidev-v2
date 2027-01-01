@@ -26,7 +26,7 @@ export interface PanelOption {
 }
 
 export interface PanelColumn {
-  id: 'audio' | 'subtitles' | 'quality' | 'speed'
+  id: string
   title: string
   options: PanelOption[]
 }
@@ -69,7 +69,8 @@ const buildLanguage = (
   ]
 }
 
-const option = (
+/** An option that can always be picked. */
+export const option = (
   id: string,
   label: string,
   isChecked: boolean,

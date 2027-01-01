@@ -23,28 +23,39 @@ const focusOn = (selector: string): void =>
     .querySelector<HTMLElement>(`[data-tv-player] ${selector}`)
     ?.focus({ preventScroll: true })
 
+interface LayersOptions {
+  /** Layer on screen when the page opens. */
+  initial?: PlayerLayer
+  /** Control that takes the focus unless another one is asked for. */
+  first?: ControlTarget
+}
+
 /**
  * @param canHide - The video is playing and nothing is being chosen
  * @param promptId - Identity of what is offered over the bare video
  */
-export const useLayers = (canHide: boolean, promptId: string | undefined) => {
-  const [layer, setLayer] = useState<PlayerLayer>('controls')
+export const useLayers = (
+  canHide: boolean,
+  promptId: string | undefined,
+  { initial = 'controls', first = 'play' }: LayersOptions = {}
+) => {
+  const [layer, setLayer] = useState<PlayerLayer>(initial)
   const [activity, setActivity] = useState(0)
-  const target = useRef<ControlTarget>('play')
+  const target = useRef<ControlTarget>(first)
 
   const touch = useCallback(() => setActivity((count) => count + 1), [])
   const showControls = useCallback(
-    (focus: ControlTarget = 'play') => {
+    (focus: ControlTarget = first) => {
       target.current = focus
       setLayer('controls')
       touch()
     },
-    [touch]
+    [touch, first]
   )
   const hideControls = useCallback(() => setLayer('video'), [])
   const openSettings = useCallback(() => {
-    setLayer('settings')
-    pushLayer(SETTINGS_HASH)
+    // Only once its entry exists: a Back before it would leave the page.
+    void pushLayer(SETTINGS_HASH).then(() => setLayer('settings'))
   }, [])
   const closeSettings = useCallback(() => {
     if (location.hash === SETTINGS_HASH) history.back()

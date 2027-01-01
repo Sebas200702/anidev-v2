@@ -25,6 +25,12 @@ const {
   isFluid = false,
 } = Astro.props as Props
 const isWide = shape === 'wide'
+const ASPECT = {
+  poster: 'aspect-2/3',
+  square: 'aspect-square',
+  wide: 'aspect-video',
+}
+const HEIGHT = { poster: 384, square: 256, wide: 234 }
 const t = translator(Astro.locals.locale)
 ---
 
@@ -40,7 +46,7 @@ const t = translator(Astro.locals.locale)
     data-tv-art
     class:list={[
       'bg-surface-raised rounded-editorial relative block overflow-hidden',
-      isWide ? 'aspect-video' : 'aspect-2/3',
+      ASPECT[shape],
     ]}
   >
     <Picture
@@ -48,7 +54,7 @@ const t = translator(Astro.locals.locale)
       alt=""
       imageStyles="size-full"
       width={isWide ? 416 : 256}
-      height={isWide ? 234 : 384}
+      height={HEIGHT[shape]}
       sizes={isWide ? '22vw' : '14vw'}
       loading={isEager ? 'eager' : 'lazy'}
     />

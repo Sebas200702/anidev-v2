@@ -1,6 +1,6 @@
 ---
 /**
- * TvHero — an anime over its backdrop: title, facts, synopsis and actions.
+ * TvHero — a title over its backdrop: title, facts, synopsis and actions.
  *
  * @module domains/tv/components/tv-hero
  * @remarks
@@ -18,10 +18,19 @@ interface Props {
   facts: string[]
   synopsis?: string | null
   imageUrl?: string
+  /** Cover drawn upright at the side, for a work with no backdrop. */
+  coverUrl?: string
 }
 
-const { title, titleEnglish, titleJapanese, facts, synopsis, imageUrl } =
-  Astro.props
+const {
+  title,
+  titleEnglish,
+  titleJapanese,
+  facts,
+  synopsis,
+  imageUrl,
+  coverUrl,
+} = Astro.props
 const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
 ---
 
@@ -42,7 +51,19 @@ const text = synopsis?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim()
       <span class="from-surface absolute inset-0 bg-linear-to-t to-transparent"></span>
     </div>
   )}
-  <div class="flex max-w-120 flex-col gap-3">
+  {coverUrl && (
+    <Picture
+      imageUrl={coverUrl}
+      alt=""
+      imageStyles="rounded-editorial absolute top-4 right-(--tv-safe-x) h-60 w-40 object-cover"
+      width={320}
+      height={480}
+      sizes="20vw"
+      loading="eager"
+      fetchPriority="high"
+    />
+  )}
+  <div class:list={['flex max-w-120 flex-col gap-3', coverUrl && 'min-h-60']}>
     <h1
       class="font-heading text-32 line-clamp-2 leading-tight font-bold text-balance"
       data-title-en={titleEnglish || undefined}

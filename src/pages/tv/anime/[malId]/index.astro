@@ -11,6 +11,7 @@ import { IconPlayerPlayFilled } from '@components/icon/icons'
 import TvLayout from '@layouts/tv-layout.astro'
 import { TvEpisodeCard } from '@tv/components/tv-episode-card'
 import { TvHero } from '@tv/components/tv-hero'
+import { TvRanges } from '@tv/components/tv-ranges'
 import { TV_EPISODES_PAGE, tvAnimeService } from '@tv/services/tv-anime'
 import { getAnimeFacts } from '@tv/utils/anime-facts'
 import { TV_HOME, tvAnimeHref, tvEpisodeHref } from '@tv/utils/tv-href'
@@ -25,12 +26,6 @@ const result = await tvAnimeService.getAnime(
 if (result.kind === 'not-found') return Astro.rewrite('/404')
 const { anime, backdropUrl, episodes, page, pageCount } = result
 const t = translator(Astro.locals.locale)
-const RANGE =
-  'font-label rounded-editorial border-border text-on-surface-muted aria-[current]:bg-on-surface aria-[current]:text-surface shrink-0 border px-3 py-1.5 text-xs'
-const ranges = Array.from({ length: pageCount }, (_, index) => ({
-  page: index + 1,
-  label: `${index * TV_EPISODES_PAGE + 1}–${Math.min((index + 1) * TV_EPISODES_PAGE, episodes.total)}`,
-}))
 ---
 
 <TvLayout
@@ -64,26 +59,14 @@ const ranges = Array.from({ length: pageCount }, (_, index) => ({
       <h2 class="font-heading text-18 px-(--tv-safe-x) font-bold">
         {t('Episodes')}
       </h2>
-      {pageCount > 1 && (
-        <nav
-          aria-label={t('Episode ranges')}
-          data-tv-zone="row"
-          data-tv-track
-          data-tv-row
-          class="tv-track gap-2!"
-        >
-          {ranges.map((range) => (
-            <a
-              href={`${tvAnimeHref(malId)}?page=${range.page}`}
-              data-astro-history="replace"
-              class={RANGE}
-              aria-current={range.page === page ? 'page' : undefined}
-            >
-              {range.label}
-            </a>
-          ))}
-        </nav>
-      )}
+      <TvRanges
+        label={t('Episode ranges')}
+        href={tvAnimeHref(malId)}
+        total={episodes.total}
+        size={TV_EPISODES_PAGE}
+        page={page}
+        pageCount={pageCount}
+      />
       <div class="grid grid-cols-4 gap-x-4 gap-y-5 px-(--tv-safe-x) pt-3">
         {episodes.list.map((episode) => (
           <TvEpisodeCard malId={malId} episode={episode} />

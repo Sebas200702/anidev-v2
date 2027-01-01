@@ -1,45 +1,29 @@
 ---
 /**
- * TV search: a field that opens the keyboard of the TV, and a grid.
+ * TV search: a field that opens the keyboard of the TV, and a rail per
+ * catalog.
  *
  * @module pages/tv/search
  * @remarks `?q=` draws its results on the server, so Back finds them again.
  */
-import { animeListService } from '@anime/services/anime-list'
-import type { AnimeCard } from '@anime/types'
 import { Icon } from '@components/icon'
 import { IconSearch } from '@components/icon/icons'
 import TvLayout from '@layouts/tv-layout.astro'
-import { catalogSearchService } from '@search/services/catalog-search'
+import { SEARCH_QUERY_MIN_LENGTH } from '@search/constants'
 import { translator } from '@shared/i18n/translate'
 import { TvCard } from '@tv/components/tv-card'
-import { TV_SEARCH_LIMIT } from '@tv/search'
-import { getAnimeFacts } from '@tv/utils/anime-facts'
-import { TV_HOME, TV_SEARCH, tvAnimeHref } from '@tv/utils/tv-href'
+import { TvRail } from '@tv/components/tv-rail'
+import { tvSearchService } from '@tv/services/tv-search'
+import { TV_HOME, TV_SEARCH } from '@tv/utils/tv-href'
 
 const t = translator(Astro.locals.locale)
 const term = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100)
-
-const load = async (): Promise<AnimeCard[]> => {
-  if (!term) {
-    const popular = await animeListService.getAnimeList({
-      page: 1,
-      limit: TV_SEARCH_LIMIT,
-      sort: 'popularity',
-    })
-    return popular.value.list
-  }
-  const found = await catalogSearchService.search({
-    q: term,
-    type: 'anime',
-    page: 1,
-    limit: TV_SEARCH_LIMIT,
-  })
-  return found.value.type === 'anime' ? found.value.list : []
-}
-const items = await load()
-const heading = term
-  ? t(items.length ? 'Results for “{term}”' : 'Nothing found for “{term}”', {
+const rails = await tvSearchService.getRails(term, Astro.locals.locale)
+const TITLES = { anime: 'Anime', manga: 'Manga', music: 'Music' }
+const isEmpty = rails.every(({ items }) => items.length === 0)
+const isSearch = term.length >= SEARCH_QUERY_MIN_LENGTH
+const heading = isSearch
+  ? t(isEmpty ? 'Nothing found for “{term}”' : 'Results for “{term}”', {
       term,
     })
   : t('Popular right now')
@@ -47,7 +31,7 @@ const heading = term
 
 <TvLayout
   title={t('Search on TV')}
-  description={t('Find an anime to watch on your TV.')}
+  description={t('Find anime, manga and music for your TV.')}
   url={TV_SEARCH}
   parentHref={TV_HOME}
 >
@@ -63,12 +47,12 @@ const heading = term
         class="text-on-surface-muted size-5"
         aria-hidden="true"
       />
-      <span class="sr-only">{t('Search anime')}</span>
+      <span class="sr-only">{t('Search anime, manga or music')}</span>
       <input
         type="text"
         name="q"
         value={term}
-        placeholder={t('Search anime')}
+        placeholder={t('Search anime, manga or music')}
         enterkeyhint="search"
         autocomplete="off"
         data-tv-search
@@ -84,28 +68,24 @@ const heading = term
   >
     {heading}
   </p>
-  <div
-    data-tv-results
-    class="grid grid-cols-6 gap-x-4 gap-y-5 px-(--tv-safe-x) pt-3"
-  >
-    {items.map((anime, index) => (
-      <TvCard
-        href={tvAnimeHref(anime.malId)}
-        title={anime.title}
-        titleEnglish={anime.titleEnglish}
-        titleJapanese={anime.titleJapanese}
-        imageUrl={anime.imageUrl}
-        meta={getAnimeFacts(
-          { score: anime.score, year: anime.year },
-          Astro.locals.locale
-        ).join(' · ')}
-        isEager={index < 6}
-        isFluid
-      />
+  <div data-tv-results>
+    {rails.map(({ catalog, items }, row) => (
+      <TvRail
+        title={t(TITLES[catalog])}
+        name={catalog}
+        hidden={items.length === 0}
+      >
+        {items.map((card, index) => (
+          <TvCard {...card} isEager={row === 0 && index < 7} />
+        ))}
+      </TvRail>
     ))}
   </div>
-  <template data-tv-result>
-    <TvCard href="/tv" title="" imageUrl="" isFluid />
+  <template data-tv-result="poster">
+    <TvCard href="/tv" title="" imageUrl="" />
+  </template>
+  <template data-tv-result="square">
+    <TvCard href="/tv" title="" imageUrl="" shape="square" />
   </template>
 </TvLayout>
 

@@ -1,6 +1,6 @@
 /**
  * What to continue on the TV pages: the rail of the home and the resume
- * button of an anime.
+ * button of an anime or a manga.
  *
  * @module domains/tv/continue/script
  * @remarks
@@ -11,20 +11,16 @@ import { applyCardTitles } from '@anime/components/anime-card/titles'
 import { setPictureSource } from '@components/picture/client'
 import { loadContinue } from '@search/components/continue-shelf/load'
 import { toCardView } from '@search/components/continue-shelf/view-model'
-import type { ContinueAnimeItem } from '@search/components/continue-shelf/types'
+import type { ContinueItem } from '@search/components/continue-shelf/types'
 import { clientText } from '@shared/i18n/translate/client'
 import { toTvHref } from '@tv/utils/tv-href'
 
-const loadAnime = async (): Promise<ContinueAnimeItem[]> => {
-  const { items } = await loadContinue(new Set(['anime'] as const))
-  return items.filter(
-    (item): item is ContinueAnimeItem => item.kind === 'anime'
-  )
-}
+const load = async (): Promise<ContinueItem[]> =>
+  (await loadContinue(new Set(['anime', 'manga'] as const))).items
 
 const drawCard = (
   template: HTMLTemplateElement,
-  item: ContinueAnimeItem
+  item: ContinueItem
 ): HTMLElement | null => {
   const card = template.content.firstElementChild?.cloneNode(true)
   const view = toCardView(item)
@@ -62,7 +58,7 @@ const fillRail = async (rail: HTMLElement): Promise<void> => {
     'template[data-tv-continue]'
   )
   if (!template) return
-  const cards = (await loadAnime())
+  const cards = (await load())
     .map((item) => drawCard(template, item))
     .filter((card): card is HTMLElement => card !== null)
   rail.querySelector('[data-tv-track]')?.replaceChildren(...cards)
@@ -70,17 +66,31 @@ const fillRail = async (rail: HTMLElement): Promise<void> => {
   applyCardTitles(rail)
 }
 
-const fillResume = async (link: HTMLAnchorElement): Promise<void> => {
-  const malId = Number(link.dataset.tvResume)
-  const item = (await loadAnime()).find(({ animeId }) => animeId === malId)
-  const href = item && toTvHref(item.href)
-  if (!href) return
-  link.href = href
-  const label = link.querySelector('[data-tv-label]')
-  if (label)
-    label.textContent = clientText('Continue episode {number}', {
+/** Whether an entry is the title of the page shown. */
+const isOf = (item: ContinueItem, { dataset }: HTMLElement): boolean => {
+  const id = Number(dataset.tvResume)
+  return dataset.tvResumeKind === 'manga'
+    ? item.kind === 'manga' && item.mangaId === id
+    : item.kind === 'anime' && item.animeId === id
+}
+
+const getResumeLabel = (item: ContinueItem): string => {
+  if (item.kind === 'anime')
+    return clientText('Continue episode {number}', {
       number: item.episodeNumber,
     })
+  return item.chapterNumber === null
+    ? clientText('Keep reading')
+    : clientText('Continue chapter {number}', { number: item.chapterNumber })
+}
+
+const fillResume = async (link: HTMLAnchorElement): Promise<void> => {
+  const item = (await load()).find((entry) => isOf(entry, link))
+  const href = item && toTvHref(item.href)
+  if (!item || !href) return
+  link.href = href
+  const label = link.querySelector('[data-tv-label]')
+  if (label) label.textContent = getResumeLabel(item)
 }
 
 /** Fills whatever the page shown has of it. */

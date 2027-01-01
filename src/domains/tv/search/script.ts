@@ -8,51 +8,72 @@
  * records the term, so Back from a result finds the same list.
  */
 import { applyCardTitles } from '@anime/components/anime-card/titles'
-import type { AnimeCard } from '@anime/types'
 import { setPictureSource } from '@components/picture/client'
+import { SEARCH_QUERY_MIN_LENGTH } from '@search/constants/catalog'
+import { pageLocale } from '@shared/i18n/client'
 import { clientText } from '@shared/i18n/translate/client'
-import { tvAnimeHref } from '@tv/utils/tv-href'
+import { TV_SEARCH_LIMIT } from '@tv/search/constants'
+import {
+  mapTvCards,
+  TV_CATALOGS,
+  type TvCardData,
+  type TvCatalog,
+} from '@tv/utils/card-data'
 
 const WAIT_MS = 350
-export const TV_SEARCH_LIMIT = 24
 
-/** Asks the public catalog search for anime. */
-export const searchAnime = async (
+/** Asks the public catalog search for one catalog. */
+export const searchCatalog = async (
+  catalog: TvCatalog,
   term: string,
   signal: AbortSignal
-): Promise<AnimeCard[]> => {
+): Promise<TvCardData[]> => {
   const query = new URLSearchParams({
     q: term,
-    type: 'anime',
+    type: catalog,
     limit: String(TV_SEARCH_LIMIT),
   })
   const response = await fetch(`/api/search?${query}`, { signal })
   if (!response.ok) throw new Error(`search answered ${response.status}`)
-  const body = (await response.json()) as { data?: AnimeCard[] }
-  return body.data ?? []
+  const body = (await response.json()) as {
+    data?: Parameters<typeof mapTvCards>[1]
+  }
+  return mapTvCards(catalog, body.data ?? [], pageLocale())
 }
 
-const drawCard = (
-  template: HTMLTemplateElement,
-  anime: AnimeCard
-): HTMLAnchorElement | null => {
-  const card = template.content.firstElementChild?.cloneNode(true)
+const drawCard = (data: TvCardData): HTMLAnchorElement | null => {
+  const card = document
+    .querySelector<HTMLTemplateElement>(
+      `template[data-tv-result="${data.shape}"]`
+    )
+    ?.content.firstElementChild?.cloneNode(true)
   if (!(card instanceof HTMLAnchorElement)) return null
-  card.href = tvAnimeHref(anime.malId)
+  card.href = data.href
   const title = card.querySelector<HTMLElement>('[data-tv-title]')
   if (title) {
-    title.textContent = anime.title
-    if (anime.titleEnglish) title.dataset.titleEn = anime.titleEnglish
-    if (anime.titleJapanese) title.dataset.titleJa = anime.titleJapanese
+    title.textContent = data.title
+    if (data.titleEnglish) title.dataset.titleEn = data.titleEnglish
+    if (data.titleJapanese) title.dataset.titleJa = data.titleJapanese
   }
   const meta = card.querySelector('[data-tv-meta]')
-  if (meta)
-    meta.textContent = [anime.score && `★ ${anime.score}`, anime.year || '']
-      .filter(Boolean)
-      .join(' · ')
+  if (meta) meta.textContent = data.meta
   const image = card.querySelector('img')
-  if (image) setPictureSource(image, anime.imageUrl)
+  if (image) setPictureSource(image, data.imageUrl)
   return card
+}
+
+/** Draws the rail of a catalog; one with nothing to show is hidden. */
+const fillRail = (
+  results: HTMLElement,
+  catalog: TvCatalog,
+  cards: readonly TvCardData[]
+): void => {
+  const rail = results.querySelector<HTMLElement>(`[data-tv-rail="${catalog}"]`)
+  const track = rail?.querySelector('[data-tv-track]')
+  if (!rail || !track) return
+  track.replaceChildren(...cards.flatMap((card) => drawCard(card) ?? []))
+  track.scrollLeft = 0
+  rail.hidden = cards.length === 0
 }
 
 const keepInAddress = (term: string): void => {
@@ -65,12 +86,9 @@ const keepInAddress = (term: string): void => {
 /** Wires the search field of the page shown, if it has one. */
 export const initTvSearch = (): void => {
   const input = document.querySelector<HTMLInputElement>('[data-tv-search]')
-  const grid = document.querySelector<HTMLElement>('[data-tv-results]')
+  const results = document.querySelector<HTMLElement>('[data-tv-results]')
   const status = document.querySelector<HTMLElement>('[data-tv-search-status]')
-  const template = document.querySelector<HTMLTemplateElement>(
-    'template[data-tv-result]'
-  )
-  if (!input || !grid || !status || !template || input.dataset.bound) return
+  if (!input || !results || !status || input.dataset.bound) return
   input.dataset.bound = 'true'
   let timer: ReturnType<typeof setTimeout> | undefined
   let request: AbortController | undefined
@@ -81,20 +99,30 @@ export const initTvSearch = (): void => {
     const { signal } = request
     keepInAddress(term)
     if (!term) return
+    if (term.length < SEARCH_QUERY_MIN_LENGTH) {
+      status.textContent = clientText('Type at least {count} letters', {
+        count: SEARCH_QUERY_MIN_LENGTH,
+      })
+      return
+    }
     status.textContent = clientText('Searching…')
-    try {
-      const found = await searchAnime(term, signal)
-      grid.replaceChildren(
-        ...found.flatMap((anime) => drawCard(template, anime) ?? [])
-      )
-      applyCardTitles(grid)
-      status.textContent = found.length
+    const found = await Promise.allSettled(
+      TV_CATALOGS.map((catalog) => searchCatalog(catalog, term, signal))
+    )
+    if (signal.aborted) return
+    // A catalog that fails is an empty rail; the others still help.
+    const lists = found.map((answer) =>
+      answer.status === 'fulfilled' ? answer.value : []
+    )
+    for (const [index, catalog] of TV_CATALOGS.entries())
+      fillRail(results, catalog, lists[index])
+    applyCardTitles(results)
+    if (found.every((answer) => answer.status === 'rejected'))
+      status.textContent = clientText('The search did not answer. Try again.')
+    else
+      status.textContent = lists.some((list) => list.length > 0)
         ? clientText('Results for “{term}”', { term })
         : clientText('Nothing found for “{term}”', { term })
-    } catch {
-      if (!signal.aborted)
-        status.textContent = clientText('The search did not answer. Try again.')
-    }
   }
   const getTerm = () => input.value.trim()
   input.addEventListener('input', () => {

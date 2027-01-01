@@ -1,0 +1,49 @@
+---
+/**
+ * TV page of a song: it plays, with its lyrics.
+ *
+ * @module pages/tv/music/[id]
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { musicService } from '@music/services/music'
+import { loadSongPage } from '@music/utils/load-song-page'
+import { resolveSongPage } from '@music/utils/music-page'
+import { createSongItem } from '@music/utils/song-item'
+import { serializeDockItem } from '@player/utils/dock-item'
+import { translator } from '@shared/i18n/translate'
+import { TvPlayer } from '@tv/components/TvPlayer'
+import { TV_HOME, tvMusicHref } from '@tv/utils/tv-href'
+import { isRealUser } from '@utils/client-session/real-user'
+
+const musicId = Number(Astro.params.id)
+if (!Number.isSafeInteger(musicId) || musicId <= 0) return Astro.rewrite('/404')
+const details = await musicService
+  .getMusicDetailsById(musicId)
+  .then(({ value }) => value)
+if (!details) return Astro.rewrite('/404')
+const { coverUrl, anime } = await loadSongPage(
+  musicId,
+  details,
+  Astro.locals.locale
+)
+const item = createSongItem({ musicId, details, coverUrl, anime })
+if (!item) return Astro.rewrite('/404')
+const t = translator(Astro.locals.locale)
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: details.title })}
+  description={item.subtitle ?? ''}
+  url={tvMusicHref(musicId)}
+  parentHref={TV_HOME}
+  isFullScreen
+>
+  <div
+    data-player-dock
+    data-item={serializeDockItem(item)}
+    data-state="none"
+    data-signed-in={isRealUser(Astro.locals.user) ? 'true' : 'false'}
+    class="bg-shade fixed inset-0"
+  ></div>
+  <TvPlayer client:load transition:persist="tv-player" />
+</TvLayout>

@@ -15,6 +15,22 @@ export const tvAnimeHref = (malId: number): string => `/tv/anime/${malId}`
 export const tvEpisodeHref = (malId: number, number: number): string =>
   `/tv/anime/${malId}/episode/${number}`
 
+/** The TV page of a manga. */
+export const tvMangaHref = (malId: number): string => `/tv/manga/${malId}`
+
+/** The TV reader of a chapter (`12`, or `n12` for one with no source yet). */
+export const tvChapterHref = (
+  malId: number,
+  chapterId: string | number
+): string => `/tv/manga/${malId}/chapter/${chapterId}`
+
+/** The TV player of a song. */
+export const tvMusicHref = (id: number): string => `/tv/music/${id}`
+
+const ANIME = /^\/anime\/(\d+)(?:\/episode\/(\d+))?(?:[/?#]|$)/
+const MANGA = /^\/manga\/(\d+)(?:\/chapter\/(n?[\d.]+))?(?:[/?#]|$)/
+const MUSIC = /^\/music\/(\d+)(?:[/?#]|$)/
+
 /**
  * The TV page that stands for a page of the site, for links other parts of
  * the app build (continue watching, the player).
@@ -22,10 +38,16 @@ export const tvEpisodeHref = (malId: number, number: number): string =>
  * @returns `undefined` when TV mode has no such page
  */
 export const toTvHref = (href: string): string | undefined => {
-  const match = /^\/anime\/(\d+)(?:\/episode\/(\d+))?(?:[/?#]|$)/.exec(href)
-  if (!match) return undefined
-  const [, malId, number] = match
-  return number
-    ? tvEpisodeHref(Number(malId), Number(number))
-    : tvAnimeHref(Number(malId))
+  const [, animeId, number] = ANIME.exec(href) ?? []
+  if (animeId)
+    return number
+      ? tvEpisodeHref(Number(animeId), Number(number))
+      : tvAnimeHref(Number(animeId))
+  const [, mangaId, chapterId] = MANGA.exec(href) ?? []
+  if (mangaId)
+    return chapterId
+      ? tvChapterHref(Number(mangaId), chapterId)
+      : tvMangaHref(Number(mangaId))
+  const [, musicId] = MUSIC.exec(href) ?? []
+  return musicId ? tvMusicHref(Number(musicId)) : undefined
 }
