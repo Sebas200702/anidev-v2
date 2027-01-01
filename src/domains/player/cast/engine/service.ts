@@ -5,12 +5,11 @@
  * @remarks
  * While a page-driven session (Google Cast) runs, commands, the snapshot and
  * the events come from the receiver and the local video stays paused; for
- * browser-driven ones (Remote Playback, AirPlay) the decorator is transparent.
+ * browser-driven ones (Remote Playback, AirPlay) it is transparent.
  * The next media, a source, language or quality switch (at the TV's position)
  * and the viewer's speed and subtitle style follow into the same session.
  * When it ends the local video resumes where the receiver stopped. Destroying
- * the decorator only detaches: the session belongs to the controller, so the
- * next engine adopts it and the TV keeps playing until the viewer stops it.
+ * it only detaches: the next engine adopts the session of the controller.
  */
 import type {
   EngineEvent,
@@ -20,6 +19,7 @@ import type {
 } from '@player/types'
 import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
+import type { RemoteSnapshot } from '@player/cast/types'
 import { createEngineSlot } from './slot'
 import { createTargetFollower } from './follow-target'
 import { routeCommands } from './commands'
@@ -48,7 +48,7 @@ export const withCast = (
   const stopSettings = castSettings.followSettings(controller, settings)
   const slot = createEngineSlot(engine, controller, source)
   const { owns } = slot
-  /** URL the receiver plays, to reload only when a switch changed it. */
+  /** URL the receiver plays: only a changed one is loaded again. */
   let castUrl: string | undefined
   /** A destroyed engine never touches the session another engine adopted. */
   let isDestroyed = false
@@ -76,21 +76,22 @@ export const withCast = (
 
   /** Plays on from the TV's position; a refused autoplay stays paused. */
   const resumeLocal = () => {
-    // The executor runs synchronously, so play() still happens inside the
-    // click; a sync throw or a rejection both settle as a swallowed rejection.
+    // Runs synchronously, inside the click; a throw or a rejection is dropped.
     new Promise((resolve) => resolve(engine.play())).catch(() => undefined)
   }
   const followTarget = createTargetFollower(controller, source, {
-    reload: (position) => void handOff(position),
+    reload: () => void handOff(controller.control?.getSnapshot()),
     resync: () => void resync(),
   })
-  const handOff = async (startAt?: number) => {
+  const handOff = async (remote?: RemoteSnapshot) => {
     const target = engine.castTarget?.()
     const built = target && buildReceiverMedia(target, origin())
     const media = built && castSettings.withSettings(built, settings)
     if (media)
       await controller.control?.load(
-        startAt === undefined ? media : { ...media, startAt }
+        remote
+          ? { ...media, startAt: remote.position, isPaused: remote.isPaused }
+          : media
       )
     if (isDestroyed) return
     castUrl = target?.url
@@ -102,7 +103,7 @@ export const withCast = (
     const url = engine.castTarget?.()?.url
     const remote = controller.control?.getSnapshot()
     if (isLoading || !url || !remote || url === castUrl) return
-    await handOff(remote.position)
+    await handOff(remote)
   }
   return {
     kind: engine.kind,

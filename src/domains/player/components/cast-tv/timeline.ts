@@ -77,8 +77,8 @@ export function renderTimeline(
   text('total', `/ ${clock(model.duration)}`)
   show('is-paused', view.screen === 'paused')
   show('is-running', view.screen !== 'paused')
-  const viewer = model.ui.viewer
-  text('from', viewer ? `From ${viewer}’s phone` : 'From your phone')
+  const { viewer, sender = 'phone' } = model.ui
+  text('from', `From ${viewer ? `${viewer}’s` : 'your'} ${sender}`)
   show('seek', view.screen === 'seeking')
   if (view.screen !== 'seeking') return
   const delta = Math.round(view.seekDelta ?? 0)

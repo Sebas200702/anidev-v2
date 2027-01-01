@@ -1,0 +1,40 @@
+/* The Cast receiver draws a 640x360 design over the whole screen.
+
+   Accent: the sender chooses one colour (`--tv-accent`) and every other step
+   is mixed from it. Sizes: tokens in px would stay small on a page whose root
+   size is doubled, so they follow the root size here. */
+:root.cast-tv {
+  --tv-accent: #4a89ff;
+  --brand-300: color-mix(in srgb, var(--tv-accent) 60%, #fff);
+  --brand-400: var(--tv-accent);
+  --brand-500: var(--tv-accent);
+  --brand-600: var(--tv-accent);
+  --brand-700: color-mix(in srgb, var(--tv-accent) 78%, #000);
+  --brand-950: color-mix(in srgb, var(--tv-accent) 18%, #121212);
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-18: 1.125rem;
+  --text-28: 1.75rem;
+  --radius-editorial: 0.125rem;
+  --shadow-hard-sm: 0.125rem 0.125rem 0 0 var(--color-brand-700);
+  --shadow-hard: 0.25rem 0.25rem 0 0 var(--color-brand-700);
+
+  & .border {
+    border-width: 0.0625rem;
+  }
+  & .border-2 {
+    border-width: 0.125rem;
+  }
+  & .border-l-2 {
+    border-left-width: 0.125rem;
+  }
+  & [data-auth-artwork] {
+    left: 31.25%;
+
+    & > section {
+      inset: auto 1rem 1rem auto;
+    }
+  }
+}

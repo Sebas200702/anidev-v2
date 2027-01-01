@@ -42,7 +42,13 @@ export interface CastReceiver {
         start(options: Record<string, unknown>): void
       }
     }
-    events: { EventType: { PLAYING: string; ERROR: string } }
+    events: {
+      EventType: {
+        PLAYING: string
+        PLAYER_LOAD_COMPLETE: string
+        ERROR: string
+      }
+    }
     messages: {
       MessageType: { LOAD: string; EDIT_TRACKS_INFO: string }
     }

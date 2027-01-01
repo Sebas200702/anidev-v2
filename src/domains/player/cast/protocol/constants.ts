@@ -14,7 +14,7 @@ export const DEFAULT_TV_UI: TvUi = {
   accent: '#4a89ff',
   episodeTitle: true,
   progressBar: true,
-  clock: true,
+  clock: false,
   upNext: true,
   skipTicket: true,
 }

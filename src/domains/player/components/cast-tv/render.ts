@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/cast-tv/render
  */
+import type { TvUi } from '@player/cast/protocol'
 import type { TvModel, TvView } from '@player/cast/tv-screen'
 import { NEXT_COUNTDOWN_MS } from '@player/cast/tv-screen/constants'
 import type { StoryboardCue } from '@player/engines/episode/previews/types'
@@ -36,7 +37,8 @@ export function renderTv(
   show('idle', screen === 'idle')
   show('loading', screen === 'loading')
   show('error', screen === 'error')
-  show('paused', screen === 'paused')
+  show('paused', view.showDetails)
+  show('subtitles', !view.showDetails)
   show('buffering', screen === 'buffering')
   show('info', view.showInfo)
   show('corner', view.showClock)
@@ -51,21 +53,21 @@ export function renderTv(
   if (model.episode) renderEpisode(model.episode)
   renderTimeline(model, view, cues)
   each('line', (node) => {
-    node.hidden = !model.ui.episodeTitle || screen === 'paused'
+    node.hidden = !model.ui.episodeTitle || view.showDetails
   })
   renderCards(model, view)
-  document.documentElement.style.setProperty(
-    '--color-brand-300',
-    model.ui.accent
-  )
+  document.documentElement.style.setProperty('--tv-accent', model.ui.accent)
+  const sender = model.ui.sender === 'computer' ? 'computer' : 'phone'
+  text('origin', `Changed from your ${sender}`)
+  text('advice', `Pick another video server on your ${sender}.`)
 }
 
-export function renderClock(now: Date, device?: string) {
+export function renderClock(now: Date, { device, clock: hasClock }: TvUi) {
   const time = now.toLocaleTimeString('en', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   })
   text('clock', time)
-  text('device', [device, time].filter(Boolean).join(' · '))
+  text('device', [device, hasClock && time].filter(Boolean).join(' · '))
 }

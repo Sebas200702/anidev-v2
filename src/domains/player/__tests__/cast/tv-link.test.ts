@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { loadTvEpisode } from '@player/cast/tv-facts'
 import { withTvScreen } from '@player/cast/tv-link'
-import { CAST_NAMESPACE } from '@player/cast/protocol'
+import { CAST_NAMESPACE, DEFAULT_TV_UI } from '@player/cast/protocol'
 import type { CastControl, ReceiverMedia } from '@player/cast/types'
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 
@@ -72,7 +72,8 @@ describe('loadTvEpisode', () => {
 describe('withTvScreen', () => {
   const setup = () => {
     let receive: (namespace: string, data: string) => void = () => undefined
-    const sent: { type: string }[] = []
+    const sent: { type: string; episode?: { score?: number } }[] = []
+    let changeUi: () => void = () => undefined
     const session = {
       getCastDevice: () => ({ friendlyName: 'Living room TV' }),
       sendMessage: vi.fn(async (_: string, message: object) => {
@@ -92,23 +93,59 @@ describe('withTvScreen', () => {
     const control = withTvScreen(inner, session, {
       context,
       style: () => DEFAULT_SUBTITLE_STYLE,
-      accent: () => '#ff7eb6',
+      ui: () => ({ ...DEFAULT_TV_UI, accent: '#ff7eb6' }),
+      watchUi: (listener) => {
+        changeUi = listener
+        return () => undefined
+      },
       playNext,
     })
-    return { control, inner, sent, session, playNext, receive: () => receive }
+    return {
+      control,
+      inner,
+      sent,
+      session,
+      playNext,
+      receive: () => receive,
+      changeUi: () => changeUi(),
+    }
   }
 
-  it('sends the screen, the style and the episode after a load', async () => {
-    const { control, sent } = setup()
+  it('describes the episode before the media loads, then completes it', async () => {
+    const { control, inner, sent } = setup()
+    let atLoad: string[] = []
+    vi.mocked(inner.load).mockImplementation(async () => {
+      atLoad = sent.map((message) => message.type)
+    })
 
     await control.load(media)
-    await vi.waitFor(() => expect(sent).toHaveLength(3))
+    await vi.waitFor(() => expect(sent).toHaveLength(4))
 
-    expect(sent.map((message) => message.type).sort()).toEqual([
-      'episode',
-      'subtitle-style',
-      'ui',
-    ])
+    expect(atLoad).toEqual(['ui', 'subtitle-style', 'episode'])
+    expect(sent[2]?.episode?.score).toBe(undefined)
+    expect(sent[3]?.episode?.score).toBe(9.24)
+  })
+
+  it('keeps the full facts on the TV when the same episode reloads', async () => {
+    const { control, sent } = setup()
+    await control.load(media)
+    await vi.waitFor(() => expect(sent).toHaveLength(4))
+
+    await control.load({
+      ...media,
+      contentUrl: `${media.contentUrl}?height=720`,
+    })
+    await vi.waitFor(() => expect(sent).toHaveLength(7))
+
+    expect(sent.at(-1)?.episode?.score).toBe(9.24)
+  })
+
+  it('sends the TV screen settings when they change', () => {
+    const { changeUi, sent } = setup()
+
+    changeUi()
+
+    expect(sent).toMatchObject([{ type: 'ui', ui: { accent: '#ff7eb6' } }])
   })
 
   it('plays the next episode when the TV asks and detaches on end', () => {

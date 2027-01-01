@@ -4,5 +4,5 @@
  * @module domains/player/cast/tv-screen
  */
 export type * from './types'
-export { createTvModel, reduceTv } from './util'
+export { createTvModel, episodeKey, reduceTv } from './util'
 export { tvView } from './view'

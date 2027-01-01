@@ -7,9 +7,9 @@
  */
 import { Icon } from '@components/icon'
 import {
-  IconArrowRight,
-  IconCircleCheck,
+  IconCheck,
   IconLoader2,
+  IconPlayerSkipForwardFilled,
 } from '@components/icon/icons'
 ---
 
@@ -33,7 +33,11 @@ import {
 >
   <span class="rounded-editorial shadow-hard bg-surface/90 relative inline-flex items-stretch border-2 border-neutral-50 text-left">
     <span class="bg-brand-700 text-on-brand grid w-11 place-items-center">
-      <Icon icon={IconArrowRight} class="size-5" aria-hidden="true" />
+      <Icon
+        icon={IconPlayerSkipForwardFilled}
+        class="size-5"
+        aria-hidden="true"
+      />
     </span>
     <span class="flex flex-col gap-0.5 border-l-2 border-dashed border-neutral-50 pt-1.5 pr-3.5 pb-2 pl-3">
       <span
@@ -68,9 +72,9 @@ import {
   hidden
   class="bg-surface-raised border-border rounded-editorial absolute top-6 left-8 z-6 flex items-center gap-3 border py-2 pr-4 pl-3 shadow-2xl"
 >
-  <Icon icon={IconCircleCheck} class="text-success size-5" aria-hidden="true" />
+  <Icon icon={IconCheck} class="text-success size-5" aria-hidden="true" />
   <span class="flex flex-col">
     <span class="card-title" data-tv-toast-title></span>
-    <span class="card-meta">Changed from your phone</span>
+    <span class="card-meta" data-tv-origin></span>
   </span>
 </div>

@@ -6,15 +6,19 @@
  */
 import {
   CAST_NAMESPACE,
-  DEFAULT_TV_UI,
   parseReceiverMessage,
   senderMessage,
   type SenderDraft,
 } from '@player/cast/protocol'
-import { loadTvEpisode } from '@player/cast/tv-facts'
-import type { CastControl } from '@player/cast/types'
+import { basicTvEpisode, loadTvEpisode } from '@player/cast/tv-facts'
+import { episodeKey } from '@player/cast/tv-screen'
+import type { CastControl, ReceiverMedia } from '@player/cast/types'
 import type { TvLinkDeps, TvSession } from './types'
 
+/**
+ * @remarks Everything the loading screen shows goes out before the media
+ * does: messages sent after the load arrive when that screen is over.
+ */
 export function withTvScreen(
   control: CastControl,
   session: TvSession,
@@ -22,39 +26,52 @@ export function withTvScreen(
 ): CastControl {
   /** Counts loads: facts of a replaced episode are not sent. */
   let loads = 0
+  /** Episode the TV already describes, so a reload keeps its full facts. */
+  let described: string | undefined
   const send = (draft: SenderDraft) =>
     session
       .sendMessage(CAST_NAMESPACE, senderMessage(draft))
       // A receiver without the channel still plays the video.
       .catch(() => undefined)
   const sendStyle = () => send({ type: 'subtitle-style', style: deps.style() })
+  const sendUi = () =>
+    send({
+      type: 'ui',
+      ui: { ...deps.ui(), device: session.getCastDevice().friendlyName },
+    })
+  const describe = (media: ReceiverMedia) => {
+    const mine = loads
+    const context = deps.context()
+    const basic = basicTvEpisode(media, context)
+    if (!basic) return
+    if (episodeKey(basic) !== described)
+      void send({ type: 'episode', episode: basic })
+    described = episodeKey(basic)
+    void loadTvEpisode(media, context).then((episode) => {
+      if (episode && mine === loads) void send({ type: 'episode', episode })
+    })
+  }
   const onMessage = (_: string, data: string) => {
     if (parseReceiverMessage(data)?.type === 'next') deps.playNext()
   }
   session.addMessageListener(CAST_NAMESPACE, onMessage)
+  const stopUi = deps.watchUi(() => void sendUi())
 
   return {
     ...control,
     async load(media) {
       loads += 1
-      const mine = loads
-      await control.load(media)
-      const device = session.getCastDevice().friendlyName
-      const accent = deps.accent() ?? DEFAULT_TV_UI.accent
-      void send({
-        type: 'ui',
-        ui: { ...DEFAULT_TV_UI, accent, device },
-      })
+      void sendUi()
       void sendStyle()
-      void loadTvEpisode(media, deps.context()).then((episode) => {
-        if (episode && mine === loads) void send({ type: 'episode', episode })
-      })
+      describe(media)
+      await control.load(media)
     },
     setTextStyle(style) {
       control.setTextStyle(style)
       void sendStyle()
     },
     end() {
+      stopUi()
       session.removeMessageListener(CAST_NAMESPACE, onMessage)
       control.end()
     },

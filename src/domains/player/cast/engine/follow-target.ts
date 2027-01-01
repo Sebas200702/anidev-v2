@@ -12,8 +12,8 @@ const languagesOf = (target: CastTarget | undefined) =>
 
 /** How the follower loads the media again. */
 export interface TargetReload {
-  /** New subtitle languages arrived: load at `position` with them. */
-  reload(position: number | undefined): void
+  /** New subtitle languages arrived: load where the TV is with them. */
+  reload(): void
   /** The stream URL may have changed: load only when it did. */
   resync(): void
 }
@@ -44,7 +44,7 @@ export const createTargetFollower = (
       target?.watchTextTrack?.((language) => {
         if (languagesOf(source()) === loaded)
           return controller.control?.setTextTrack(language)
-        reload(controller.control?.getSnapshot().position)
+        reload()
       }),
       target?.watchQuality?.(resync),
     ]

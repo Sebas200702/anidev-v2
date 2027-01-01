@@ -12,6 +12,7 @@ import {
 } from '@player/cast/protocol'
 import {
   createTvModel,
+  episodeKey,
   reduceTv,
   tvView,
   type TvCommand,
@@ -41,8 +42,10 @@ export function startCastTv({ framework }: CastReceiver) {
   const subtitles = createTvSubtitles(video, host)
   const storyboard = createStoryboard()
   let model: TvModel = createTvModel()
-  let phase: 'loading' | 'error' | undefined
+  let phase: 'loading' | 'buffering' | 'error' | undefined
   let reported = ''
+  /** Episode of the last load: loading it again is not a new episode. */
+  let loaded: string | undefined
 
   const send = (message: object) =>
     context.sendCustomMessage(CAST_NAMESPACE, undefined, {
@@ -59,9 +62,11 @@ export function startCastTv({ framework }: CastReceiver) {
     const step = reduceTv(model, event)
     model = step.model
     run(step.command)
-    subtitles.restyle(model.style)
+    const view = tvView(model, Date.now())
+    const position = Math.max(model.style.position, view.subtitleFloor)
+    subtitles.restyle({ ...model.style, position })
     storyboard.load(model.episode?.storyboardUrl)
-    renderTv(model, tvView(model, Date.now()), storyboard.cues())
+    renderTv(model, view, storyboard.cues())
   }
 
   const sync = () => {
@@ -85,7 +90,9 @@ export function startCastTv({ framework }: CastReceiver) {
     return request
   }
   player.setMessageInterceptor(MessageType.LOAD, (request) => {
-    phase = 'loading'
+    const key = episodeKey(model.episode)
+    phase = key && key === loaded && phase !== 'error' ? 'buffering' : 'loading'
+    loaded = key
     sync()
     return takeSubtitles(request)
   })
@@ -96,6 +103,10 @@ export function startCastTv({ framework }: CastReceiver) {
 
   player.addEventListener(EventType.PLAYING, () => {
     phase = undefined
+  })
+  // A stream changed while paused loads without playing.
+  player.addEventListener(EventType.PLAYER_LOAD_COMPLETE, () => {
+    if (player.getPlayerState() === 'PAUSED') phase = undefined
   })
   player.addEventListener(EventType.ERROR, () => {
     phase = 'error'
@@ -111,7 +122,7 @@ export function startCastTv({ framework }: CastReceiver) {
   setInterval(() => {
     sync()
     dispatch({ type: 'tick', now: Date.now() })
-    renderClock(new Date(), model.ui.device)
+    renderClock(new Date(), model.ui)
   }, 500)
 
   context.start({

@@ -67,6 +67,54 @@ describe('tv screen', () => {
     })
   })
 
+  it('covers a paused picture only after six quiet seconds', () => {
+    const paused = run([player('paused', 20, 1000)], playing(10))
+    const details = (model: TvModel, now: number) =>
+      tvView(model, now).showDetails
+
+    expect(details(paused, 1000)).toBe(false)
+    expect(details(paused, 6900)).toBe(false)
+    expect(details(paused, 7000)).toBe(true)
+    const polled = run([player('paused', 20, 6500)], paused)
+    expect(details(polled, 7000)).toBe(true)
+    const touched = run([key('ArrowUp', 6000)], paused)
+    expect(details(touched, 7000)).toBe(false)
+    expect(details(touched, 12_000)).toBe(true)
+    const resumed = run([player('playing', 21, 8000)], paused)
+    expect(details(resumed, 9000)).toBe(false)
+  })
+
+  it('lifts the subtitles over the info bar and the ticket', () => {
+    expect(tvView(playing(10), 0).subtitleFloor).toBe(0)
+    const ticket = tvView(playing(70), 0).subtitleFloor
+    const bar = tvView(run([key('ArrowUp')], playing(10)), 0).subtitleFloor
+    expect(ticket).toBeGreaterThan(0)
+    expect(bar).toBeGreaterThan(ticket)
+  })
+
+  it('keeps a closed card closed when the facts of the episode grow', () => {
+    const closed = run([key('GoBack')], playing(1440))
+    const richer = parseSenderMessage(
+      senderMessage({
+        type: 'episode',
+        episode: {
+          seriesTitle: 'Sousou no Frieren',
+          next: { number: 8, title: 'Frieren the Slayer' },
+        },
+      })
+    )!
+    const model = run(
+      [
+        { type: 'message', message: richer, now: 10 },
+        player('playing', 1441, 20),
+      ],
+      closed
+    )
+
+    expect(model.episode?.seriesTitle).toBe('Sousou no Frieren')
+    expect(tvView(model, 30).upNext).toBe(undefined)
+  })
+
   it('turns remote keys into player commands', () => {
     const model = playing(10)
 
@@ -145,16 +193,22 @@ describe('tv screen', () => {
   })
 
   it('announces a setting changed during playback, not the first one', () => {
-    const style = parseSenderMessage(
-      senderMessage({
-        type: 'subtitle-style',
-        style: createTvModel().style,
-      })
-    )!
-    const apply: TvEvent = { type: 'message', message: style, now: 0 }
-    const first = run([apply], playing(10))
+    const styled = (size: number): TvEvent => ({
+      type: 'message',
+      message: parseSenderMessage(
+        senderMessage({
+          type: 'subtitle-style',
+          style: { ...createTvModel().style, size },
+        })
+      )!,
+      now: 0,
+    })
+    const first = run([styled(120)], playing(10))
 
     expect(tvView(first, 0).toast).toBe(undefined)
-    expect(tvView(run([apply], first), 0).toast).toBe('Subtitle style updated')
+    expect(tvView(run([styled(120)], first), 0).toast).toBe(undefined)
+    expect(tvView(run([styled(150)], first), 0).toast).toBe(
+      'Subtitle style updated'
+    )
   })
 })

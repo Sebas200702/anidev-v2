@@ -6,6 +6,7 @@
  * @remarks The TV draws it at 1280x720, so the root size is doubled.
  */
 import '@styles/global.css'
+import '@styles/cast-tv.css'
 import { Font } from 'astro:assets'
 import { AuthArtwork } from '@auth/components/auth-artwork'
 import { authArtworkService } from '@auth/services/auth-artwork'
@@ -23,7 +24,7 @@ const slides = (await authArtworkService.getSlides()).slice(0, 6)
 ---
 
 <!doctype html>
-<html lang="en" class="text-[2.5vw]">
+<html lang="en" class="cast-tv text-[2.5vw]">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,10 +38,7 @@ const slides = (await authArtworkService.getSlides()).slice(0, 6)
       class="castMediaElement absolute inset-0 size-full object-contain"
       crossorigin="anonymous"
     ></video>
-    <div
-      data-tv-idle
-      class="bg-surface absolute inset-0 z-2 [&_[data-auth-artwork]]:left-[31.25%]!"
-    >
+    <div data-tv-idle class="bg-surface absolute inset-0 z-2">
       <AuthArtwork slides={slides} />
     </div>
     <CastTvSplash />

@@ -6,6 +6,10 @@
 import type { TvEpisode } from '@player/cast/protocol'
 import { show, source, text } from './dom'
 
+/** The score, drawn apart, is the first fact when there is one. */
+const joinFacts = (facts: unknown[], isScored: boolean) =>
+  `${isScored && facts.length > 0 ? '· ' : ''}${facts.join(' · ')}`
+
 export function renderEpisode(episode: TvEpisode) {
   const number = episode.episodeNumber
   const code =
@@ -14,15 +18,18 @@ export function renderEpisode(episode: TvEpisode) {
   const facts = [
     episode.year,
     episode.durationMinutes && `${episode.durationMinutes} min`,
-    episode.genres.slice(0, 2).join(', '),
   ].filter(Boolean)
+  const genres = episode.genres.slice(0, 2).join(', ')
+  const numbered = [code, title].filter(Boolean)
   text('title', title)
-  text('numbered', [code, title].filter(Boolean).join(' — '))
-  text('line', [episode.seriesTitle, code, title].filter(Boolean).join(' · '))
+  text('numbered', numbered.join(' · '))
+  text('line', `${episode.seriesTitle} · ${numbered.join(' — ')}`)
   text('up', number === undefined ? 'Up now' : `Up now · Episode ${number}`)
   text('score', episode.score?.toFixed(2) ?? '')
   show('score-box', episode.score !== undefined)
-  text('facts', facts.map((fact) => `· ${fact}`).join(' '))
+  const isScored = episode.score !== undefined
+  text('facts', joinFacts(facts, isScored))
+  text('all-facts', joinFacts([...facts, genres].filter(Boolean), isScored))
   text('synopsis', episode.synopsis ?? '')
   text('chips', episode.chips.join(' · '))
   source('art', episode.artworkUrl)

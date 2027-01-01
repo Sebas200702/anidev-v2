@@ -66,6 +66,8 @@ export interface RemoteSnapshot {
   position: number
   duration: number
   isPlaying: boolean
+  /** Paused on purpose, unlike a receiver that loads or went idle. */
+  isPaused?: boolean
   hasEnded: boolean
   /** The receiver went idle because it could not play the media. */
   hasFailed?: boolean
@@ -129,6 +131,8 @@ export interface ReceiverMedia {
   /** Typed metadata with image URLs on the receiver origin. */
   metadata?: CastMetadata
   startAt: number
+  /** Load without playing: the TV was paused when the stream changed. */
+  isPaused?: boolean
   tv?: CastTvRef
   /** WebVTT subtitles, with URLs on the receiver origin. */
   textTracks?: CastTextTrack[]

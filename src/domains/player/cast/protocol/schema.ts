@@ -24,6 +24,7 @@ const picture = z
 const seconds = z.number().finite().min(0)
 
 export const tvUiSchema = z.object({
+  /** Base accent; the receiver derives the lighter and darker steps. */
   accent: z.string().regex(/^#[0-9a-f]{6}$/i),
   episodeTitle: z.boolean(),
   progressBar: z.boolean(),
@@ -33,6 +34,8 @@ export const tvUiSchema = z.object({
   /** Name of the TV and of the viewer, when the sender knows them. */
   device: z.string().max(80).optional(),
   viewer: z.string().max(40).optional(),
+  /** What the viewer casts from. */
+  sender: z.enum(['phone', 'computer']).optional(),
 })
 
 export const subtitleStyleSchema = z.object({
@@ -55,7 +58,6 @@ export const tvEpisodeSchema = z.object({
   durationMinutes: z.number().int().min(0).optional(),
   genres: z.array(label).max(6).default([]),
   artworkUrl: picture.optional(),
-  /** Audio, subtitles, quality and skip, already worded by the sender. */
   posterUrl: z
     .string()
     .max(2000)
@@ -72,6 +74,7 @@ export const tvEpisodeSchema = z.object({
     .regex(/^(https:\/\/|\/)/)
     .optional(),
   synopsis: z.string().max(600).optional(),
+  /** Audio, subtitles, quality and skip, already worded by the sender. */
   chips: z.array(label).max(6).default([]),
   skips: z
     .array(z.object({ label, start: seconds, end: seconds }))

@@ -20,6 +20,8 @@ export interface TvModel {
   duration: number
   /** The info bar stays up until this time (ms). */
   infoUntil: number
+  /** Last activity of a pause (ms); unset while the video is not paused. */
+  quietSince?: number
   /** When the up-next countdown ends (ms); unset while the card is hidden. */
   nextAt?: number
   /** The viewer closed the card, or the next episode was already asked. */
@@ -57,7 +59,11 @@ export interface TvView {
     | 'buffering'
     | 'error'
   showInfo: boolean
+  /** Artwork and facts over a picture left paused for a while. */
+  showDetails: boolean
   showClock: boolean
+  /** Lowest subtitle position that nothing on screen covers. */
+  subtitleFloor: number
   skip?: TvEpisode['skips'][number]
   toast?: string
   seekDelta?: number

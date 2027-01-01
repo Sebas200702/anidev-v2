@@ -3,7 +3,11 @@
  *
  * @module domains/player/cast/tv-screen/util
  */
-import { DEFAULT_TV_UI, type SenderMessage } from '@player/cast/protocol'
+import {
+  DEFAULT_TV_UI,
+  type SenderMessage,
+  type TvEpisode,
+} from '@player/cast/protocol'
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 import {
   BACK_KEYS,
@@ -31,21 +35,37 @@ export const createTvModel = (): TvModel => ({
 
 type Step = { model: TvModel; command?: TvCommand }
 
+const isSame = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b)
+
+/** Identity of an episode: its facts arrive in steps and on every reload. */
+export const episodeKey = (episode: TvEpisode | undefined) =>
+  episode && `${episode.artworkUrl} ${episode.episodeNumber}`
+
+/** Restarts the wait before the paused details, while paused. */
+const stir = (model: TvModel, now: number): TvModel =>
+  model.quietSince === undefined ? model : { ...model, quietSince: now }
+
 function onMessage(
   model: TvModel,
   message: SenderMessage,
   now: number
 ): TvModel {
-  if (message.type === 'episode')
-    return {
-      ...model,
-      episode: message.episode,
-      nextAt: undefined,
-      isNextDone: false,
-    }
-  const isChange = model.seen.includes(message.type) && model.state !== 'idle'
+  if (message.type === 'episode') {
+    const { episode } = message
+    if (episodeKey(episode) === episodeKey(model.episode))
+      return { ...model, episode }
+    return { ...model, episode, nextAt: undefined, isNextDone: false }
+  }
+  const isNew =
+    message.type === 'ui'
+      ? !isSame(model.ui, message.ui)
+      : !isSame(model.style, message.style)
+  // Every load sends the settings again: only a real change is announced.
+  const isChange =
+    isNew && model.seen.includes(message.type) && model.state !== 'idle'
   const next = {
-    ...model,
+    ...(isChange ? stir(model, now) : model),
     seen: [...new Set([...model.seen, message.type])],
     toast: isChange
       ? { title: TOAST_TITLES[message.type], until: now + TOAST_MS }
@@ -73,7 +93,8 @@ const askNext = (model: TvModel): Step => ({
   command: { type: 'next' },
 })
 
-function onKey(model: TvModel, key: string, now: number): Step {
+function onKey(current: TvModel, key: string, now: number): Step {
+  const model = stir(current, now)
   if (model.state === 'idle' || model.state === 'loading') return { model }
   const info = { ...model, infoUntil: now + INFO_MS }
   const seek = (to: number): Step => {
@@ -111,7 +132,11 @@ export function reduceTv(model: TvModel, event: TvEvent): Step {
       ? askNext(model)
       : { model }
   const { state, position, duration, now } = event
+  const quietSince = state === 'paused' ? (model.quietSince ?? now) : undefined
   return {
-    model: withCountdown({ ...model, state, position, duration }, now),
+    model: withCountdown(
+      { ...model, state, position, duration, quietSince },
+      now
+    ),
   }
 }

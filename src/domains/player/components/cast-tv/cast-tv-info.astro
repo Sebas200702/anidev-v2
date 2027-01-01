@@ -31,10 +31,10 @@ import {
   </div>
   <div class="flex items-center gap-2 text-neutral-200">
     <span data-tv-is-paused hidden>
-      <Icon icon={IconPlayerPauseFilled} class="size-5" aria-hidden="true" />
+      <Icon icon={IconPlayerPlayFilled} class="size-5" aria-hidden="true" />
     </span>
     <span data-tv-is-running>
-      <Icon icon={IconPlayerPlayFilled} class="size-5" aria-hidden="true" />
+      <Icon icon={IconPlayerPauseFilled} class="size-5" aria-hidden="true" />
     </span>
     <span class="font-label text-xs tabular-nums">
       <span data-tv-time></span>
@@ -53,7 +53,7 @@ import {
 <div
   data-tv-seek
   hidden
-  class="absolute bottom-24 z-4 flex w-40 -translate-x-1/2 flex-col items-center gap-1"
+  class="absolute bottom-26 z-4 flex w-40 -translate-x-1/2 flex-col items-center gap-1"
 >
   <span
     data-tv-thumb
