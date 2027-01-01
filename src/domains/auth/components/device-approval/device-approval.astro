@@ -1,0 +1,58 @@
+---
+/**
+ * DeviceApproval — the question "is this your TV?" on the phone.
+ *
+ * @module domains/auth/components/device-approval
+ * @remarks
+ * Shows the code again and the device that asked, and says what approving
+ * does: a code somebody else sent would give them the account.
+ */
+import { FormAlert } from '@components/form-alert'
+import { translator } from '@shared/i18n/translate'
+
+interface Props {
+  userCode: string
+  /** Browser and system of the device that asked. */
+  device: string
+  /** Account that would be opened on it. */
+  account: string
+}
+
+const { userCode, device, account } = Astro.props
+const t = translator(Astro.locals.locale)
+---
+
+<section
+  data-device-approval={userCode}
+  aria-label={t('Sign in on your TV?')}
+  class="flex flex-col gap-4"
+>
+  <p>{t('Check that your TV shows this same code:')}</p>
+  <p class="font-heading text-32 font-bold tracking-[0.12em]">{userCode}</p>
+  <dl class="text-on-surface-muted grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <dt>{t('Device')}</dt>
+    <dd class="text-on-surface">{device}</dd>
+    <dt>{t('Account')}</dt>
+    <dd class="text-on-surface">{account}</dd>
+  </dl>
+  <p class="text-on-surface-muted">
+    {t(
+      'Approve only if you are in front of that TV. Whoever has it will use your account.'
+    )}
+  </p>
+  <FormAlert />
+  <div class="flex flex-wrap gap-3">
+    <button type="button" data-device-decision="approve" class="button-primary">
+      {t('Approve')}
+    </button>
+    <button type="button" data-device-decision="deny" class="button-secondary">
+      {t('It is not mine')}
+    </button>
+  </div>
+</section>
+
+<script>
+  import { initDeviceApproval } from './script'
+
+  document.addEventListener('astro:page-load', initDeviceApproval)
+</script>

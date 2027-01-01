@@ -16,11 +16,19 @@
  */
 import { betterAuth } from 'better-auth'
 import { anonymous } from 'better-auth/plugins/anonymous'
+import { deviceAuthorization } from 'better-auth/plugins/device-authorization'
 import { emailOTP } from 'better-auth/plugins/email-otp'
 import { env } from '@config/env'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from '@db/client'
 import { account, session, user, verification } from '@db/schemas/auth-schema'
+import { deviceCode } from '@db/schemas/device-code'
+import {
+  DEVICE_CODE_TTL_SECONDS,
+  DEVICE_POLL_SECONDS,
+  deviceSignIn,
+  TV_CLIENT_ID,
+} from '@lib/auth/device-sign-in'
 import { linkAnonymousAccount } from '@lib/auth/link-anonymous'
 import { bootstrapSocialProfile } from '@lib/auth/social-profile'
 import { getSocialCredentials } from '@lib/auth/social-providers'
@@ -79,6 +87,13 @@ export const auth = betterAuth({
       storeOTP: 'hashed',
       disableSignUp: true,
     }),
+    // A TV shows a code and the phone approves it.
+    deviceAuthorization({
+      expiresIn: `${DEVICE_CODE_TTL_SECONDS}s`,
+      interval: `${DEVICE_POLL_SECONDS}s`,
+      validateClient: (id) => id === TV_CLIENT_ID,
+    }),
+    deviceSignIn(),
   ],
   databaseHooks: {
     account: {
@@ -96,6 +111,7 @@ export const auth = betterAuth({
       session,
       account,
       verification,
+      deviceCode,
     },
   }),
 })

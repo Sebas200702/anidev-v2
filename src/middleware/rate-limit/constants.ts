@@ -58,6 +58,15 @@ export const PARTY_PATH = '/api/party-rooms'
 /** Password strength meter: one request per pause while typing. */
 export const PASSWORD_STRENGTH_RATE_LIMIT = 60
 export const PASSWORD_STRENGTH_PATH = '/api/auth/password-strength'
+/** Codes that sign a TV in: asked for or approved (`rl:device:<ip>`). */
+export const DEVICE_CODE_RATE_LIMIT = 10
+/**
+ * A TV waiting for its code asks 12 times a minute; a home may have several
+ * (`rl:device-poll:<ip>`).
+ */
+export const DEVICE_POLL_RATE_LIMIT = 40
+export const DEVICE_CODE_PATH = '/api/auth/device'
+export const DEVICE_POLL_PATH = '/api/auth/device/session'
 /** Email verification codes, sent or checked (`rl:verify-email:<ip>`). */
 export const VERIFY_EMAIL_RATE_LIMIT = 10
 export const VERIFY_EMAIL_PATH = '/api/auth/verify-email'
