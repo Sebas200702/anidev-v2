@@ -3,6 +3,15 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.97.1](https://github.com/Sebas200702/anidev-v2/compare/v0.97.0...v0.97.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **player:** keep the video glued to its dock while scrolling ([0a666a9](https://github.com/Sebas200702/anidev-v2/commit/0a666a90aa308d3d11ea0c6b534f615abbc85910))
+* **player:** show where the video went and free the stop-casting button ([465b996](https://github.com/Sebas200702/anidev-v2/commit/465b9963d7193b1eb84a49d2213f757e99352e39))
+
+
 ## [0.97.0](https://github.com/Sebas200702/anidev-v2/compare/v0.96.4...v0.97.0) (2027-01-01)
 
 
