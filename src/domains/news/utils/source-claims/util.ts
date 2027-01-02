@@ -8,7 +8,7 @@ import type { QuotedClaim, Reading } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import type { ReportedFacts } from '@news/utils/story-input'
 import { oneVoiceEach } from '@news/utils/story-input/roles'
-import { SEASON } from './about'
+import { namedAbout, SEASON } from './about'
 import { withAnnounced } from './announced-episode'
 import { clashesOf } from './clashes'
 import { creditClaims } from './credits'
@@ -29,7 +29,7 @@ const LENGTH = ['lastVolume', 'lastChapter', 'ends']
 
 /** The work of the main claim, when some page really names it. */
 const workOf = (main: QuotedClaim, pages: readonly SourcePage[]) => {
-  const named = (main.extras.about ?? '').replace(SEASON, '').trim()
+  const named = namedAbout(main.extras.about).replace(SEASON, '').trim()
   const text = pages.flatMap(({ paragraphs }) => paragraphs).join('\n')
   return named && holds(text, named) ? named : null
 }

@@ -69,10 +69,11 @@ export const campStory = (
 
 const STREAM =
   'new|streaming|Crunchyroll|about=Mushoku Tensei|S1P3|"Crunchyroll streamed the anime as it aired"'
-const COUR =
-  'new|premiere|2027-07|about=Mushoku Tensei Season 3|S2P2|"Season 3 Cour 2 will premiere in July 2027"'
+/** `about`: the work as the author gave it. */
+const courOf = (about: string) =>
+  `new|premiere|2027-07|about=${about}|S2P2|"Season 3 Cour 2 will premiere in July 2027"`
 /** Story 199. `isLost`: no line told its main claim, as it happened. */
-export const courStory = (isLost = true) => {
+export const courStory = (isLost = true, about = 'Mushoku Tensei Season 3') => {
   tell({
     facts: {
       events: ['premiere'],
@@ -82,7 +83,7 @@ export const courStory = (isLost = true) => {
       dated: ['premiere|2027-07|Mushoku Tensei'],
     },
     pages: courPages,
-    lines: isLost ? ['lost', STREAM] : [COUR, STREAM],
+    lines: isLost ? ['lost', STREAM] : [courOf(about), STREAM],
     ...courDraft,
   })
   reading.mockImplementation(

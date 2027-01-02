@@ -6,6 +6,8 @@
  */
 import type { NewsDraft } from '@news/types'
 import { repeatsHeadline, wordsOf } from '@news/utils/headline-repeats'
+import { allPartsIn, isNameless } from '@news/utils/news-meaning/parts'
+import { seasonsIn } from '@news/utils/news-meaning/seasons'
 import { templateDraft } from '@news/utils/news-template'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { namesOfStory, standsAlone } from '@news/utils/source-claims/names'
@@ -21,6 +23,20 @@ export const repeatsBody = (summary: string, body: readonly string[]) =>
     body.some((said) => runOf(said).includes(runOf(piece)))
   )
 
+const QUOTED = /"[^"]*"/g
+
+/** It names no work, two seasons, or one part twice. */
+const isGarbled = ({ work }: StoryInput, text: string) => {
+  const own = text.replace(QUOTED, '')
+  const parts = allPartsIn(own)
+  return (
+    !work ||
+    isNameless(work) ||
+    seasonsIn(own).length > 1 ||
+    new Set(parts).size < parts.length
+  )
+}
+
 /** @returns The news as the verified facts tell it, when the text does not */
 export const factSummaries = (
   story: StoryInput,
@@ -32,6 +48,7 @@ export const factSummaries = (
   return [plain.standfirst, sentence(plain.title)].filter(
     (text) =>
       !!text &&
+      !isGarbled(story, text) &&
       tellsNews(story, text) &&
       !repeatsHeadline(text, title) &&
       !repeatsBody(text, body)

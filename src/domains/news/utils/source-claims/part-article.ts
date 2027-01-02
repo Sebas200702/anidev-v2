@@ -6,10 +6,11 @@
  */
 import type { QuotedClaim } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
+import { partsIn } from '@news/utils/news-meaning/parts'
 import { seasonsIn } from '@news/utils/news-meaning/seasons'
 import type { Place } from '@news/utils/support'
 import { detailsIn, giverOf } from './episode-details'
-import { NEW_CAST, type PartPage, partNews, partsIn } from './part'
+import { NEW_CAST, type PartPage, partNews } from './part'
 import { holds } from './words'
 
 /** Why such a sentence goes. */

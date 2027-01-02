@@ -5,6 +5,7 @@
  *
  * @module domains/news/utils/story-input/signal-facts
  */
+import { isNameless } from '@news/utils/news-meaning/parts'
 import { aboutIn } from './about'
 import { claimsIn, name, strings } from './read-claims'
 import { NEWS_EVENTS, NOVELTIES, type Novelty } from './types'
@@ -55,7 +56,7 @@ export const readSignalFacts = (facts: unknown) => {
   return {
     isLabelled,
     events: NEWS_EVENTS.filter((event) => events.includes(event)),
-    work: name(raw.eventWork, 120),
+    work: isNameless(String(raw.eventWork)) ? null : name(raw.eventWork, 120),
     season: matching(raw.eventSeason, SEASON),
     relation: matching(raw.eventRelation, RELATION),
     medium: matching(raw.eventMedium, MEDIUM),

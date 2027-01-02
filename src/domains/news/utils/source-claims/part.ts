@@ -5,17 +5,10 @@
  * @module domains/news/utils/source-claims/part
  */
 import { NEW_CAST as CLAIMS_CAST } from '@news/utils/fact-slips/new-cast'
+import { partsIn } from '@news/utils/news-meaning/parts'
 import { seasonsIn } from '@news/utils/news-meaning/seasons'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 
-const NUMBERS: Record<string, number> = {
-  first: 1,
-  second: 2,
-  third: 3,
-  fourth: 4,
-}
-const PART =
-  /\b(?:(?:cours?|part) (\d)|(first|second|third|fourth|[1-4](?:st|nd|rd|th)) (?:cours?|part|half))\b/gi
 /** It tells of what comes. */
 const COMING = /\b(?:will|upcoming|slated|set to|to (?:air|debut|premiere))\b/i
 const NEWS =
@@ -29,16 +22,6 @@ export const NEW_CAST = new RegExp(
 )
 const CAST_LINE = /^[^.:]{3,60} (?:as|plays) [^.:]{2,60}$/
 const YEAR = /\b(?:19|20)\d\d\b/g
-
-/** @returns The numbers of the cours or parts a text names */
-export const partsIn = (text: string): number[] => [
-  ...new Set(
-    [...text.matchAll(PART)].map(
-      ([, number, word = '']) =>
-        NUMBERS[word.toLowerCase()] ?? Number.parseInt(number ?? word, 10)
-    )
-  ),
-]
 
 export interface PartPage {
   paragraphs: readonly string[]

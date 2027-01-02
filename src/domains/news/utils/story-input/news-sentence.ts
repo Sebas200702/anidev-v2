@@ -4,13 +4,29 @@
  *
  * @module domains/news/utils/story-input/news-sentence
  */
+import { partsIn } from '@news/utils/news-meaning/parts'
+import { seasonsIn } from '@news/utils/news-meaning/seasons'
 import { endingOf } from './about-text'
 import { tellNew } from './tell'
 import type { Claim, NewsEvent, ReportedFacts } from './types'
 import { joined, sentence } from './words'
 
+/** What the work's own name says already is not said again. */
+const unsaidOf = ({ part, season, work }: ReportedFacts) => {
+  const name = work ?? ''
+  const isSeasonSaid = seasonsIn(name).some((one) => one.season === season)
+  const numbers = partsIn(name)
+  const isPartSaid = partsIn(part ?? '').some((one) => numbers.includes(one))
+  return {
+    season: isSeasonSaid ? null : season,
+    part: isPartSaid ? null : part,
+  }
+}
+
 /** `part 2 of season 3 of Foo`. */
-const subjectOf = ({ part, season, medium, work }: ReportedFacts) => {
+const subjectOf = (facts: ReportedFacts) => {
+  const { medium, work } = facts
+  const { part, season } = unsaidOf(facts)
   const of =
     season === 'final' ? 'the final season' : season && `season ${season}`
   const name = medium && !of && !part ? `the ${medium} ${work}` : work
