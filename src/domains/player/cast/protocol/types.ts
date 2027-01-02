@@ -12,9 +12,12 @@ import type {
   tvChapterSchema,
   tvTrackSchema,
 } from './schema-media'
+import type { tvQueueItemSchema, tvQueueSchema } from './schema-queue'
 
 export type TvUi = z.infer<typeof tvUiSchema>
 export type TvEpisode = z.infer<typeof tvEpisodeSchema>
+export type TvQueue = z.infer<typeof tvQueueSchema>
+export type TvQueueItem = z.infer<typeof tvQueueItemSchema>
 export type SenderMessage = z.infer<typeof senderMessageSchema>
 export type TvTrack = z.infer<typeof tvTrackSchema>
 export type TvChapter = z.infer<typeof tvChapterSchema>
@@ -30,7 +33,7 @@ export type ReceiverMessage =
       position: number
       duration: number
     }
-  /** The TV cannot fetch a signed stream, so the sender loads it. */
+  /** The sender opens it; the TV does when nobody answers. */
   | { v: number; type: 'next' }
   | { v: number; type: 'previous' }
   /** The media played to its end. */
@@ -40,6 +43,8 @@ export type ReceiverMessage =
   /** The viewer asks for the source that did not load. */
   | { v: number; type: 'retry' }
   | { v: number; type: 'page'; to: PageTurn }
+  /** The TV went on by itself: this item of the queue plays now. */
+  | { v: number; type: 'moved'; uid: string }
 
 type Unversioned<M> = M extends unknown ? Omit<M, 'v'> : never
 /** A sender message before the version is stamped on it. */

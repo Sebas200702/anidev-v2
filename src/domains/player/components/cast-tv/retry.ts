@@ -27,7 +27,9 @@ export const createRetry = ({ load, isPlaying }: Deps) => {
     clearTimeout(timer)
     timer = undefined
   }
-  const isLeft = () => !!kept && tries < DELAYS_S.length
+  // What the TV opened itself has other sources to try: it gives up sooner.
+  const limit = () => (kept?.customData?.isSolo ? 2 : DELAYS_S.length)
+  const isLeft = () => !!kept && tries < limit()
   return {
     isLeft,
     isRetry: (request: LoadRequest) => !!request.customData?.isRetry,

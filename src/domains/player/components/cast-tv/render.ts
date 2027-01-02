@@ -78,7 +78,8 @@ export function renderTv(
   renderMediaChrome(model, view)
   document.documentElement.style.setProperty('--tv-accent', model.ui.accent)
   const sender = model.ui.sender === 'computer' ? 'computer' : 'phone'
-  text('origin', `Changed from your ${sender}`)
+  text('origin', model.toast?.origin ?? `Changed from your ${sender}`)
+  show('toast-done', !model.toast?.origin)
   text('advice', `Pick another video server on your ${sender}.`)
 }
 

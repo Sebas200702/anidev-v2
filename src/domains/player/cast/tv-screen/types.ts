@@ -41,7 +41,8 @@ export interface TvModel {
   skipSeen?: { start: number; at: number }
   /** Message kinds already received: the first one is not a change. */
   seen: readonly string[]
-  toast?: { title: string; until: number }
+  /** `origin` is its second line; without it, the sender made the change. */
+  toast?: { title: string; until: number; origin?: string }
   /** The jump being chosen with the arrows. */
   aim?: { to: number; until: number }
   /** A subtitle track is on screen. */
@@ -83,6 +84,8 @@ export type TvEvent =
   | { type: 'text'; isOn: boolean }
   /** The media played to its end. */
   | { type: 'ended'; now: number }
+  /** Said by the TV itself. */
+  | { type: 'say'; title: string; origin: string; now: number }
   | { type: 'load'; isPage: boolean }
   /** The viewer picked other subtitles; none without a label. */
   | { type: 'subtitles'; label?: string; now: number }

@@ -27,8 +27,11 @@ Used when `PUBLIC_CAST_APP_ID` is set; otherwise the stock receiver plays and no
 - A notice says what changed only when a setting really changed.
 - Subtitles rise over the progress bar and the skip ticket, and hide under the paused facts.
 - The clock is off unless the viewer turns it on.
-- The TV keeps playing when the page that started it goes away (tab closed, computer asleep): only an idle or failed receiver closes with its last sender. "Stop casting", Back on the remote and the limits of the Cast SDK (5 minutes loading, failed or idle, 20 paused) still close it. Without a page nothing queues the next episode or turns a manga page.
+- The TV keeps playing when the page that started it goes away (tab closed, computer asleep): only an idle or failed receiver closes with its last sender. "Stop casting", Back on the remote and the limits of the Cast SDK (5 minutes loading, failed or idle, 20 paused) still close it.
 - The receiver tells `POST /api/cast-report` when it starts, loses its last sender, fails to play and closes, with the state, position and uptime; nothing identifies the viewer. Each one is a `Cast receiver report` log line. `killed` is sent by the next start when the last session never closed: the TV ended the page, often for memory.
+- With every load, and when it changes, the sender sends its queue (50 items at most, with the repeat, the questions "Go on to the next" and "still there?", and the language and quality on screen). When the last sender leaves, the TV says so ("Your phone disconnected") and goes on through that queue: it asks the same playback API for the next episode or song, in the same language, and passes over what it cannot open.
+- A connected sender goes first. If it does not load what comes next in 25 seconds (a locked phone stays connected but stops running the page), the TV does it. It then tells the sender with `moved`; the page jumps to that item without loading it again. A page that was reloaded meanwhile only takes the session back if it shows what the TV plays.
+- On its own the TV does not turn manga pages or play trailers (they are left out of the queue), does not skip segments by itself and does not save the progress or the history: those need the session of the viewer.
 - The sender sends one accent colour; the receiver mixes the lighter and darker steps.
 
 ## Settings while casting

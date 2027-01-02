@@ -4,6 +4,7 @@
  * @module domains/player/engines/episode/cast-target
  */
 import type { CastTarget, CastTextTrack } from '@player/types'
+import { castStreamUrl } from './cast-url'
 import type { EpisodeContext } from './context'
 import { episodeSessionStore } from './session'
 
@@ -42,21 +43,9 @@ const subtitlesOfSession = (): Pick<
   }
 }
 
-/**
- * Stream URL with the quality and audio picked here. The TV cannot choose
- * them itself, and a changed URL is what makes the cast load again.
- */
-const castUrlOf = ({
-  url,
-  format,
-  audioLanguage,
-}: NonNullable<EpisodeContext['playing']>): string => {
-  if (format !== 'hls') return url
+const castUrlOf = (playing: NonNullable<EpisodeContext['playing']>): string => {
   const { quality } = episodeSessionStore.getState()
-  const choice = new URLSearchParams()
-  if (quality !== 'auto') choice.set('height', String(quality))
-  if (audioLanguage) choice.set('audio', audioLanguage)
-  return choice.size > 0 ? `${url}?${choice}` : url
+  return castStreamUrl(playing, quality === 'auto' ? undefined : quality)
 }
 
 /** The media playing now, `undefined` until a source is open. */

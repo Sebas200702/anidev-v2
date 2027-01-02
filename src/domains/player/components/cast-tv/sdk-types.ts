@@ -12,10 +12,15 @@ export interface LoadRequest {
   currentTime?: number
   autoplay?: boolean
   customData?: Record<string, unknown>
+  playbackRate?: number
   media?: {
+    contentId?: string
     contentType?: string
+    streamType?: string
+    hlsSegmentFormat?: string
+    hlsVideoSegmentFormat?: string
     tracks?: TvTrack[]
-    metadata?: StatusMetadata
+    metadata?: StatusMetadata & Record<string, unknown>
   }
 }
 
@@ -28,6 +33,7 @@ export interface PlayerManager {
   getPlayerState(): string
   getCurrentTimeSec(): number
   getDurationSec(): number
+  getPlaybackRate?(): number
   getMediaInformation(): { tracks?: TvTrack[] } | undefined
   play(): void
   load(request: LoadRequest): unknown
@@ -90,7 +96,11 @@ export interface CastReceiver {
     }
     system: {
       MessageType: { JSON: string }
-      EventType: { SENDER_DISCONNECTED: string; SHUTDOWN: string }
+      EventType: {
+        SENDER_CONNECTED: string
+        SENDER_DISCONNECTED: string
+        SHUTDOWN: string
+      }
     }
   }
 }
