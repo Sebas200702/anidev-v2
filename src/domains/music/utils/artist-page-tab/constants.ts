@@ -27,7 +27,7 @@ export const ARTIST_TAB_LABELS = {
 
 /** Items per page of each full tab. */
 export const ARTIST_PAGE_SIZES = {
-  songs: 20,
+  songs: 24,
   anime: 24,
   voices: 24,
 } as const

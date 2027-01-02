@@ -92,6 +92,34 @@ describe('ApiMangaSource', () => {
     })
   })
 
+  it('remembers the real language of a stored chapter', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(
+      envelope({
+        chapter: { id: 42, number: 3, language: 'es-419' },
+        provider: 'x',
+        pages: [{ index: 0, url: '/a' }],
+      })
+    )
+    const source = make(fetchFn)
+    await source.getPages(ref)
+    expect(source.getStoredRef(ref)?.language).toBe('es-419')
+  })
+
+  it('adds to the reading order the chapters with no source', async () => {
+    const state = {
+      ...chaptersState(false, [chapter(1, 1), chapter(3, 3)]),
+      missing: [{ id: 'n2', number: 2, title: null }],
+    }
+    const source = make(vi.fn().mockImplementation(async () => envelope(state)))
+    const order = await source.listReadingOrder('13', 'en')
+    expect(order.map((c) => [c.chapterId, c.language])).toEqual([
+      ['1', 'en'],
+      ['n2', 'en'],
+      ['3', 'en'],
+    ])
+    expect(await source.listChapters('13', 'en')).toHaveLength(2)
+  })
+
   it('returns empty lists, never errors, on empty pages, failures and junk', async () => {
     const empty = vi
       .fn()

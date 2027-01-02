@@ -13,6 +13,7 @@ import { wrapDb } from '@shared/errors/db-errors'
 import type { ContinueMangaRow } from '@user/types/continue-repository-types'
 import { FINISHED_PERCENT } from './constants'
 import { notDismissed } from './dismissal'
+import { nextMissingNumber } from './next-missing'
 
 export async function findManga(
   userId: string,
@@ -25,6 +26,7 @@ export async function findManga(
     const current = alias(mangaChapter, 'current_chapter')
     const candidate = alias(mangaChapter, 'candidate_chapter')
     const next = alias(mangaChapter, 'next_chapter')
+    const read = alias(mangaChapter, 'read_chapter')
     const nextId = db
       .select({ id: candidate.id })
       .from(candidate)
@@ -45,6 +47,14 @@ export async function findManga(
       )
       .orderBy(asc(candidate.number))
       .limit(1)
+    const missing = sql<
+      number | null
+    >`CASE WHEN ${finished} THEN ${nextMissingNumber({
+      mangaId: read.mangaId,
+      language: read.language,
+      number: read.number,
+      nextNumber: next.number,
+    })} END`
     return await db
       .select({
         mangaId: mangaProgress.mangaId,
@@ -59,16 +69,21 @@ export async function findManga(
         finished,
         nextChapterId: next.id,
         nextChapterNumber: sql<number | null>`${next.number}::float8`,
+        nextMissingNumber: missing,
         updatedAt: mangaProgress.updatedAt,
       })
       .from(mangaProgress)
       .innerJoin(manga, eq(manga.malId, mangaProgress.mangaId))
       .leftJoin(next, eq(next.id, sql`(${nextId})`))
+      .leftJoin(
+        read,
+        and(eq(read.id, currentId), eq(read.mangaId, mangaProgress.mangaId))
+      )
       .where(
         and(
           eq(mangaProgress.userId, userId),
           includeAdult ? undefined : eq(manga.isAdult, false),
-          or(sql`NOT ${finished}`, isNotNull(next.id)),
+          or(sql`NOT ${finished}`, isNotNull(next.id), isNotNull(missing)),
           notDismissed(
             userId,
             'manga',

@@ -13,24 +13,30 @@ import type { MangaChapterInfo } from '@player/manga-sources'
 import type { MangaItem, MediaItem } from '@player/types'
 import { pickNextChaptersToEnqueue } from './util'
 
-/** One chapter of the seed: id and number, in the current item's language. */
+/** One chapter of the seed: id, number and volume, in the current language. */
 export interface ChapterSeedEntry {
   c: string
   n: number
+  v?: number | null
 }
 
 /** The chapter of `item` as the rule expects it in the list. */
 const toInfo = (
   chapterId: string,
   number: number,
-  language: string
+  language: string,
+  volume?: number | null
 ): MangaChapterInfo => ({
   chapterId,
   number,
   language,
   title: null,
   pageCount: null,
+  volume,
 })
+
+const toVolume = (value: unknown): number | null | undefined =>
+  value === null || typeof value === 'number' ? value : undefined
 
 /** Chapters of the page, in reading order, after `current`. */
 export const buildChapterSeed = (
@@ -42,12 +48,11 @@ export const buildChapterSeed = (
     chapters,
     queuedResourceIds: [],
   })
-  const numbers = new Map(
-    chapters.map((entry) => [entry.chapterId, entry.number])
-  )
+  const listed = new Map(chapters.map((entry) => [entry.chapterId, entry]))
   return picked.map((item) => ({
     c: item.payload.chapterId,
-    n: numbers.get(item.payload.chapterId) ?? 0,
+    n: listed.get(item.payload.chapterId)?.number ?? 0,
+    v: listed.get(item.payload.chapterId)?.volume,
   }))
 }
 
@@ -73,7 +78,7 @@ export const readChapterSeed = (
     if (!Array.isArray(parsed)) return []
     const entries = parsed.flatMap((entry) =>
       typeof entry?.c === 'string' && Number.isFinite(entry.n)
-        ? [toInfo(entry.c, entry.n as number, language)]
+        ? [toInfo(entry.c, entry.n, language, toVolume(entry.v))]
         : []
     )
     const first = Number.isFinite(own) ? own : (entries[0]?.number ?? 1) - 1

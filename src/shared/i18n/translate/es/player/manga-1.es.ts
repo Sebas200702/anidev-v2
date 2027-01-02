@@ -28,6 +28,9 @@ export const MANGA_1_ES: Record<string, string> = {
   'Chapter complete': 'Capítulo completado',
   'Progress saved ·': 'Progreso guardado ·',
   pages: 'páginas',
+  'The next chapter could not be checked.':
+    'No se pudo comprobar el siguiente capítulo.',
+  'No source': 'Sin fuente',
   'This is the last available chapter.':
     'Este es el último capítulo disponible.',
   Reread: 'Releer',

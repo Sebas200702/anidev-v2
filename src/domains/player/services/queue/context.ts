@@ -49,7 +49,35 @@ export const purgeStaleContext = (
       return item.origin === 'auto' || uid === previousUid
     })
   )
+  return dropItems(state, stale)
+}
+
+/**
+ * Drops the chapters the player lined up after the previous one of the same
+ * manga, once the viewer jumped to a chapter that was not among them: they
+ * would follow the new chapter and skip the ones in between. The page lines up
+ * the right ones again.
+ */
+export const dropOutrunChapters = (state: QueueState): QueueState => {
+  const current = state.items[getCurrentUid(state) ?? '']
+  if (current?.kind !== 'manga') return state
+  const key = getContextKey(current)
+  const upcoming = state.playOrder.slice(state.cursor + 1)
+  return dropItems(
+    state,
+    new Set(
+      upcoming.filter((uid) => {
+        const item = state.items[uid]
+        return item?.origin === 'auto' && getContextKey(item) === key
+      })
+    )
+  )
+}
+
+/** Removes `stale` (never the current item) from every list of the queue. */
+const dropItems = (state: QueueState, stale: Set<string>): QueueState => {
   if (stale.size === 0) return state
+  const currentUid = getCurrentUid(state)
   const isKept = (uid: string) => !stale.has(uid)
   const playOrder = state.playOrder.filter(isKept)
   return pruneItems({

@@ -13,6 +13,7 @@ import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { chapterCoverUrl } from '@manga/utils/manga-chapter-cover'
 import { formatChapterDate } from './format'
 import type { ListedChapter, QueueFacts } from './types'
 
@@ -39,6 +40,7 @@ const date = chapter.publishedAt
     href={buildChapterHref(malId, chapter.id)}
     data-chapter-id={chapter.id}
     data-chapter-number={chapter.number}
+    data-chapter-cover={chapterCoverUrl(malId, chapter.volume)}
     aria-label={t('Chapter {number}: {title}', {
       number: chapter.number,
       title,
@@ -83,6 +85,7 @@ const date = chapter.publishedAt
       chapterId: String(chapter.id),
       number: chapter.number,
       ...queue,
+      artworkUrl: chapterCoverUrl(malId, chapter.volume),
     }}
     class="size-11"
   />

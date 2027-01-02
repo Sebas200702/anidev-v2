@@ -1,0 +1,70 @@
+---
+/**
+ * TV reader page: one chapter over the whole screen.
+ *
+ * @module pages/tv/manga/[malId]/chapter/[chapterId]
+ * @remarks
+ * The dock names the chapter; the player island resolves its pages through
+ * `/api/manga`, as on the site. A numbered id (`n12`) has no source yet.
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { mangaChaptersService } from '@manga/services/manga-chapters'
+import { mangaFullService } from '@manga/services/manga-full'
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
+import {
+  MANGA_LANGUAGE_COOKIE,
+  parseLanguagePreference,
+} from '@manga/utils/manga-language-preference'
+import { createMangaItem } from '@player/utils/manga-item'
+import { serializeDockItem } from '@player/utils/dock-item'
+import { translator } from '@shared/i18n/translate'
+import { TvPlayer } from '@tv/components/TvPlayer'
+import { tvChapterHref, tvMangaHref } from '@tv/utils/tv-href'
+import { isRealUser } from '@utils/client-session/real-user'
+
+const malId = Number(Astro.params.malId)
+const chapterId = Astro.params.chapterId as string
+const parsed = parseChapterId(chapterId)
+if (!Number.isSafeInteger(malId) || malId <= 0 || !parsed)
+  return Astro.rewrite('/404')
+const [full, stored] = await Promise.all([
+  mangaFullService.getMangaFullByMalId(malId).catch(() => null),
+  parsed.kind === 'stored'
+    ? mangaChaptersService.getChapterSources(malId, parsed.id).catch(() => null)
+    : undefined,
+])
+if (parsed.kind === 'stored' ? !stored : !full) return Astro.rewrite('/404')
+const number = parsed.kind === 'stored' ? Number(stored?.number) : parsed.number
+const language =
+  stored?.language ??
+  parseLanguagePreference(Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value) ??
+  ''
+const t = translator(Astro.locals.locale)
+const title = full?.value.title ?? 'Manga'
+const item = createMangaItem({
+  malId,
+  chapterId,
+  chapterNumber: number,
+  language,
+  title,
+  artworkUrl: full?.value.imageUrl ?? undefined,
+  mangaType: full?.value.type ?? undefined,
+})
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: `${title} · ${number}` })}
+  description={full?.value.synopsis ?? ''}
+  url={tvChapterHref(malId, chapterId)}
+  parentHref={tvMangaHref(malId)}
+  isFullScreen
+>
+  <div
+    data-player-dock
+    data-item={serializeDockItem(item)}
+    data-state="none"
+    data-signed-in={isRealUser(Astro.locals.user) ? 'true' : 'false'}
+    class="bg-shade fixed inset-0"
+  ></div>
+  <TvPlayer client:load transition:persist="tv-player" />
+</TvLayout>

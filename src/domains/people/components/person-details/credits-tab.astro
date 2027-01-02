@@ -39,8 +39,14 @@ const { path, anime, manga, page, total } = Astro.props as Props
         {index === 0 && (
           <ViewSwitch slot="meta" name="credits-view" checked="list" />
         )}
-        <CreditList credits={data.list} />
+        <CreditList credits={data.list} feed={`credits-${id}`} />
       </EntitySection>
     ))}
-  <PageNav path={path} page={page} total={total} pageSize={PEOPLE_PAGE_SIZE} />
+  <PageNav
+    feed="credits-anime credits-manga"
+    path={path}
+    page={page}
+    total={total}
+    pageSize={Astro.locals.listSize ?? PEOPLE_PAGE_SIZE}
+  />
 </div>

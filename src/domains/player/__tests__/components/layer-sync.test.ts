@@ -89,6 +89,7 @@ describe('anchored docked layer', () => {
   })
 
   const frames: FrameRequestCallback[] = []
+  let target: HTMLElement
   const setup = (isDocked: boolean, layerTop = 6) => {
     frames.length = 0
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
@@ -103,7 +104,7 @@ describe('anchored docked layer', () => {
     // Where the browser actually drew the layer (the dock sits at 5,6).
     layer.getBoundingClientRect = () =>
       ({ left: 5, top: layerTop, width: 700, height: 400 }) as DOMRect
-    const target = document.createElement('div')
+    target = document.createElement('div')
     target.getBoundingClientRect = () =>
       ({ left: 5, top: 6, width: 700, height: 400 }) as DOMRect
     configureLayer(
@@ -151,6 +152,22 @@ describe('anchored docked layer', () => {
     expect(layer.dataset.anchored).toBeUndefined()
     expect(layer.style.transform).toBe('translate3d(5px, 6px, 0)')
     expect(layer.style.width).toBe('700px')
+  })
+
+  it('keeps the anchor while a scroll makes its measured rect run late', () => {
+    const layer = setup(true)
+    let top = 6
+    // Mid-scroll the anchored rect read in a frame is the previous frame's.
+    target.getBoundingClientRect = () =>
+      ({ left: 5, top, width: 700, height: 400 }) as DOMRect
+    layer.getBoundingClientRect = () =>
+      ({ left: 5, top: top + 40, width: 700, height: 400 }) as DOMRect
+    for (let i = 0; i < DRIFT_FRAMES * 3; i++) {
+      top -= 40
+      runFrames(1)
+    }
+    expect(layer.dataset.anchored).toBe('')
+    expect(layer.style.transform).toBe('')
   })
 
   it('does not latch on a drift shorter than the frame limit', () => {

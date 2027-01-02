@@ -3,6 +3,7 @@
  *
  * @module domains/manga/__tests__/mappers/chapter-page-blocks
  */
+import { chapterCoverUrl } from '@manga/utils/manga-chapter-cover'
 import {
   formatMangaStatus,
   mapChapterPageBlocks,
@@ -52,7 +53,7 @@ const input = {
   number: 118,
   language: 'en',
   chapters: [
-    chapter(3, 119, ''),
+    { ...chapter(3, 119, ''), volume: 12 },
     chapter(2, 118, 'Inhumane'),
     chapter(1, 117, 'Fate'),
   ],
@@ -79,13 +80,13 @@ describe('mapChapterPageBlocks', () => {
         label: 'Ch. 117',
         title: 'Fate',
         href: '/manga/2/chapter/1',
-        imageUrl: manga.imageUrl,
+        imageUrl: chapterCoverUrl(2, null),
       },
       next: {
         label: 'Ch. 119 · Next',
         title: 'Chapter 119',
         href: '/manga/2/chapter/3',
-        imageUrl: manga.imageUrl,
+        imageUrl: chapterCoverUrl(2, 12),
       },
     })
   })

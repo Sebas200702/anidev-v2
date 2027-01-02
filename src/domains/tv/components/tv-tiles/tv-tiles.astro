@@ -1,0 +1,55 @@
+---
+/**
+ * TvTiles — a row of ways into the catalog: genres, decades, studios.
+ *
+ * @module domains/tv/components/tv-tiles
+ */
+import Picture from '@components/picture/picture.astro'
+import { TvRail } from '@tv/components/tv-rail'
+import type { TvTile } from '@tv/utils/tv-blocks'
+
+interface Props {
+  title: string
+  tiles: TvTile[]
+}
+
+const { title, tiles } = Astro.props
+---
+
+<TvRail title={title}>
+  {tiles.map(({ href, label, meta, imageUrl, isLogo }) => (
+    <a
+      href={href}
+      class="bg-surface-raised rounded-editorial relative flex h-24 w-44 shrink-0 cursor-pointer flex-col justify-end overflow-hidden p-3"
+    >
+      {imageUrl && (
+        <span
+          aria-hidden="true"
+          class:list={[
+            'absolute',
+            isLogo ? 'inset-x-3 top-3 bottom-9' : 'inset-0',
+          ]}
+        >
+          <Picture
+            imageUrl={imageUrl}
+            alt=""
+            imageStyles={isLogo ? 'size-full' : 'size-full opacity-40'}
+            fit={isLogo ? 'object-contain object-left' : 'object-cover'}
+            width={352}
+            height={192}
+            sizes="19vw"
+            hideOnError
+          />
+        </span>
+      )}
+      <span class="font-heading text-15 relative line-clamp-2 leading-tight font-bold">
+        {label}
+      </span>
+      {meta && (
+        <span class="font-label text-on-surface-muted relative truncate text-11">
+          {meta}
+        </span>
+      )}
+    </a>
+  ))}
+</TvRail>

@@ -1,0 +1,39 @@
+---
+/**
+ * TvSuggestion — offers TV mode to whoever opens the site on a television.
+ *
+ * @module domains/tv/components/tv-suggestion
+ * @remarks
+ * Hidden in the HTML, which is cached for everybody; the script shows it.
+ */
+import { translator } from '@shared/i18n/translate'
+import { TV_HOME } from '@tv/utils/tv-href'
+
+const t = translator(Astro.locals.locale)
+---
+
+<aside
+  hidden
+  data-tv-suggestion
+  aria-label={t('TV mode')}
+  class="bg-surface-raised border-border rounded-editorial shadow-hard-sm fixed inset-x-4 bottom-4 z-40 mx-auto max-w-2xl border p-5"
+>
+  <p class="text-18 font-bold">{t('Watching on a TV?')}</p>
+  <p class="text-on-surface-muted pt-1">
+    {t('TV mode is made for the remote: big text and everything with arrows.')}
+  </p>
+  <div class="flex flex-wrap gap-3 pt-4">
+    <a href={TV_HOME} class="button-primary">
+      {t('Open TV mode')}
+    </a>
+    <button type="button" class="button-secondary">
+      {t('Not now')}
+    </button>
+  </div>
+</aside>
+
+<script>
+  import { bindTvSuggestion } from './script'
+
+  document.addEventListener('astro:page-load', () => bindTvSuggestion())
+</script>

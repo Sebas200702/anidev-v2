@@ -26,6 +26,16 @@ export const mangaChaptersStateSchema = z.object({
   chapters: z.array(mangaChapterItemSchema),
   languages: z.array(z.object({ language: z.string(), count: z.number() })),
   pending: z.boolean(),
+  missing: z
+    .array(
+      z.object({
+        id: z.string(),
+        number: z.number(),
+        title: z.string().nullable(),
+        volume: z.number().nullable(),
+      })
+    )
+    .optional(),
 })
 
 /**
@@ -108,5 +118,11 @@ export const getMangaNextChapterSchema = z.object({
 
 /** **Response schema** — the next chapter, or `null` after the last one. */
 export const mangaNextChapterResponseSchema = createApiResponseSchema(
-  z.object({ id: z.number(), number: z.number() }).nullable()
+  z
+    .object({
+      id: z.union([z.number(), z.string()]),
+      number: z.number(),
+      volume: z.number().nullable(),
+    })
+    .nullable()
 )

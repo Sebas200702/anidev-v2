@@ -46,6 +46,43 @@ describe('buildEpisodeSettingsTree', () => {
     expect(rows[5]?.isDashed).toBe(true)
   })
 
+  it('puts the TV first while casting and drops the image filters', () => {
+    const casting = buildEpisodeSettingsTree({
+      number: 7,
+      tickets: episodeBarFixture.tickets,
+      prefsProps: { prefs: {} as never, onChange: vi.fn() },
+      cast: { device: 'Living room', hasTvScreen: true },
+    })
+    const rows = casting.groups.flatMap(({ rows }) => rows)
+
+    expect(rows.slice(0, 3).map(({ id }) => id)).toEqual([
+      'cast',
+      'tv-screen',
+      'language',
+    ])
+    expect(rows[0]?.value).toBe('Living room')
+    expect(rows.some(({ id }) => id === 'enhance')).toBe(false)
+    expect(renderToStaticMarkup(casting.views.cast?.render())).toContain(
+      'Stop casting'
+    )
+    const screen = renderToStaticMarkup(casting.views['tv-screen']?.render())
+    expect(screen.match(/role="switch"/g)).toHaveLength(5)
+    expect(screen).toContain('Clock')
+  })
+
+  it('has no TV screen on a receiver that cannot draw it', () => {
+    const casting = buildEpisodeSettingsTree({
+      number: 7,
+      tickets: episodeBarFixture.tickets,
+      prefsProps: { prefs: {} as never, onChange: vi.fn() },
+      cast: { device: undefined, hasTvScreen: false },
+    })
+    const rows = casting.groups.flatMap(({ rows }) => rows)
+
+    expect(rows[0]?.value).toBe('your TV')
+    expect(rows.some(({ id }) => id === 'tv-screen')).toBe(false)
+  })
+
   it('offers audio and subtitles only, with the style link', () => {
     const html = renderToStaticMarkup(tree.views.language?.render())
     expect(html).toContain('Audio')

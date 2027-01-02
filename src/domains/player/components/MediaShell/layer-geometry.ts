@@ -4,7 +4,7 @@
  *
  * @module domains/player/components/MediaShell/layer-geometry
  */
-import { type DriftRect, hasDrifted } from './layer-drift'
+import type { DriftRect } from './layer-drift'
 import { clearScrollLink } from './scroll-link'
 
 /** Geometry the layer should take. */
@@ -70,10 +70,3 @@ export const pinLayerAt = (layer: HTMLElement): void => {
   if (document.fullscreenElement === layer) return
   applyBox(layer, layer.getBoundingClientRect())
 }
-
-/** Whether `layer` is drawn away from `target`'s box. */
-export const isLayerDrifted = (
-  layer: HTMLElement,
-  target: HTMLElement
-): boolean =>
-  hasDrifted(layer.getBoundingClientRect(), target.getBoundingClientRect())

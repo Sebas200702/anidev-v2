@@ -1,0 +1,76 @@
+---
+/**
+ * The page that signs a TV in from a phone: type or scan its code, approve.
+ *
+ * @module pages/link
+ * @remarks
+ * Accounts only: somebody signed out signs in first and comes back with the
+ * code. Opening a code ties it to the account (see `deviceLinkService`).
+ */
+import { DeviceApproval } from '@auth/components/device-approval'
+import { deviceLinkService } from '@auth/services/device-link'
+import { buildAuthHref } from '@auth/utils/auth-href'
+import { isRealUser } from '@auth/utils/is-real-user'
+import { FormAlert } from '@components/form-alert'
+import { TextField } from '@components/text-field'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
+const code = (Astro.url.searchParams.get('code') ?? '').slice(0, 32)
+const { user } = Astro.locals
+if (!user || !isRealUser(user)) {
+  const back = code ? `/link?code=${encodeURIComponent(code)}` : '/link'
+  return Astro.redirect(buildAuthHref('/login', back))
+}
+const review = code
+  ? await deviceLinkService.review(code, Astro.request.headers)
+  : undefined
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title={t('Connect your TV - AniDev')}
+  description={t('Sign in on your TV with the code it shows.')}
+  imageUrl={config.baseImage}
+  url="/link"
+  noIndex
+>
+  <div class="mx-auto flex w-full max-w-98 flex-col gap-5 px-5 py-12">
+    <h1 class="font-heading text-28 font-bold">
+      {review ? t('Sign in on your TV?') : t('Connect your TV')}
+    </h1>
+    {review ? (
+      <DeviceApproval {...review} account={user.email} />
+    ) : (
+      <form method="get" action="/link" class="flex flex-col gap-4">
+        <p class="text-on-surface-muted">
+          {t(
+            'On your TV open AniDev, choose Sign in and type here the code you see.'
+          )}
+        </p>
+        <FormAlert
+          message={
+            code
+              ? t(
+                  'That code is not valid or has expired. Use the one on your TV now.'
+                )
+              : undefined
+          }
+        />
+        <TextField
+          id="device-code"
+          name="code"
+          label={t('Code of the TV')}
+          placeholder="ABCD-2345"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="button-primary">
+          {t('Next')}
+        </button>
+      </form>
+    )}
+  </div>
+</Base>

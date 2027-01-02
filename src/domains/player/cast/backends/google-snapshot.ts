@@ -16,6 +16,7 @@ export const snapshotOf = (
   position: player.currentTime,
   duration: player.duration,
   isPlaying: isPlayingNow(player),
+  isPaused: player.playerState === 'PAUSED',
   hasEnded: false,
   hasFailed,
 })

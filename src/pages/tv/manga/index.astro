@@ -1,0 +1,54 @@
+---
+/**
+ * TV landing of the manga.
+ *
+ * @module pages/tv/manga
+ */
+import { Icon } from '@components/icon'
+import { IconBook2 } from '@components/icon/icons'
+import TvLayout from '@layouts/tv-layout.astro'
+import { MangaCta } from '@manga/components/manga-cta'
+import { translator } from '@shared/i18n/translate'
+import { TvBlocks } from '@tv/components/tv-blocks'
+import { TvHero } from '@tv/components/tv-hero'
+import { loadTvMangaLanding } from '@tv/services/tv-landing'
+import { getAnimeFacts } from '@tv/utils/anime-facts'
+import { TV_HOME, TV_MANGA, tvMangaHref } from '@tv/utils/tv-href'
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const { hero, shelf, blocks } = await loadTvMangaLanding(Date.now(), locale)
+const { featured, author } = hero
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('Manga') })}
+  description={t('Anime, manga and music on your TV, with the remote.')}
+  url={TV_MANGA}
+  parentHref={TV_HOME}
+>
+  {featured ? (
+    <TvHero
+      title={featured.title}
+      coverUrl={featured.imageUrl}
+      facts={[...getAnimeFacts(featured, locale), ...(author ? [author] : [])]}
+    >
+      <a
+        class="button-primary"
+        href={tvMangaHref(featured.malId)}
+        data-tv-prefer
+      >
+        <Icon icon={IconBook2} class="size-4" aria-hidden="true" />
+        {t('Start reading')}
+      </a>
+    </TvHero>
+  ) : (
+    <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">
+      {t('Manga')}
+    </h1>
+  )}
+  <TvBlocks blocks={blocks} />
+  <div class="pt-8">
+    <MangaCta items={shelf} />
+  </div>
+</TvLayout>

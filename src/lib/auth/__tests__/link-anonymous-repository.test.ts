@@ -34,6 +34,8 @@ const sqlText = () =>
 
 /** Auth tables that Better Auth owns and removes with the anonymous user. */
 const PLUGIN_OWNED = new Set(['session', 'account'])
+/** Ten-minute sign-in codes: whoever approves one is already on an account. */
+const SHORT_LIVED = new Set(['device_code'])
 /** Editor audit columns: an anonymous account can never act on an article. */
 const NOT_OWNERSHIP = new Set([
   'news_article.approved_by',
@@ -52,9 +54,9 @@ const tablesWithUserFk = (): string[] => {
         const column = `${getTableName(value)}.${columns[0].name}`
         return foreignTable === user && !NOT_OWNERSHIP.has(column)
       })
-      if (references && !PLUGIN_OWNED.has(getTableName(value))) {
-        names.add(getTableName(value))
-      }
+      const name = getTableName(value)
+      if (references && !PLUGIN_OWNED.has(name) && !SHORT_LIVED.has(name))
+        names.add(name)
     }
   }
   return [...names].sort()

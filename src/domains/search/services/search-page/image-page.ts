@@ -33,7 +33,8 @@ import type { CatalogPageView } from './types'
  * is a handful of rows. An expired or unknown id is an empty page.
  */
 export const loadImagePage = async (
-  state: CatalogState & { img: string }
+  state: CatalogState & { img: string },
+  size: number = SEARCH_PAGE_SIZE
 ): Promise<CatalogPageView> => {
   const facets = await searchFacetsService.resolve(state)
   if (!facets.ok) return { ok: false }
@@ -47,14 +48,14 @@ export const loadImagePage = async (
   if (malIds.length === 0) {
     return { ok: true, result: { type: 'anime', list: [], total: 0 }, ...base }
   }
-  const request = mapCatalogRequest(state, facets.filters, SEARCH_PAGE_SIZE)
+  const request = mapCatalogRequest(state, facets.filters, size)
   if (request.type !== 'anime') return { ok: false }
   const { rows, total } = await imageCandidatesRepository.list({
     malIds,
     filters: mapAnimeFilters(request.params),
     byCandidateOrder: !state.sort || state.sort === 'relevance',
     page: state.page,
-    limit: SEARCH_PAGE_SIZE,
+    limit: size,
   })
   const list = await hydrateAnimeCards(rows)
   const featured =

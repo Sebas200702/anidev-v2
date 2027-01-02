@@ -28,6 +28,9 @@ export const MANGA_1_ID: Record<string, string> = {
   'Chapter complete': 'Chapter selesai',
   'Progress saved ·': 'Progres tersimpan ·',
   pages: 'halaman',
+  'The next chapter could not be checked.':
+    'Chapter berikutnya tidak dapat diperiksa.',
+  'No source': 'Tidak ada sumber',
   'This is the last available chapter.': 'Ini chapter terakhir yang tersedia.',
   Reread: 'Baca ulang',
   "It won't advance on its own: you decide when to start the next one.":

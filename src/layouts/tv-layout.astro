@@ -1,0 +1,112 @@
+---
+/**
+ * TvLayout — the document shell of the TV mode pages.
+ *
+ * @module layouts/tv-layout
+ * @remarks
+ * No site header, tab bar, footer, toaster or media shell: a TV gets its own
+ * navigation (`TvNav`), sizes that follow the screen and the focus engine.
+ * Pages are `noindex`: they repeat the content of the site for one device.
+ * The client router keeps the document between pages, so pressing an episode
+ * still counts as a gesture and the player may start with sound.
+ */
+import '@styles/global.css'
+import '@styles/tv.css'
+import { Font } from 'astro:assets'
+import { ClientRouter } from 'astro:transitions'
+import { IconSprite } from '@components/icon'
+import { MessagesData } from '@components/messages-data'
+import Toaster from '@components/toaster/toaster.astro'
+import { config } from '@config/index'
+import { DocumentHead } from '@layouts/components/document-head'
+import { SettingsBoot } from '@settings/components/settings-boot'
+import { catalogDictionary } from '@shared/i18n/catalog'
+import { localeInfo } from '@shared/i18n/locales'
+import { clientDictionary, localizeTitle } from '@shared/i18n/translate'
+import { TvNav } from '@tv/components/tv-nav'
+import { isRealUser } from '@utils/client-session/real-user'
+
+interface Props {
+  title: string
+  description: string
+  /** Path of the page, without the language. */
+  url: string
+  /** Where Back goes when the page was opened directly; the home has none. */
+  parentHref?: string
+  /** The player fills the screen: no navigation. */
+  isFullScreen?: boolean
+}
+
+const {
+  title,
+  description,
+  url,
+  parentHref,
+  isFullScreen = false,
+} = Astro.props
+const language = localeInfo(Astro.locals.locale)
+const head = {
+  title: localizeTitle(Astro.locals.locale, title),
+  description,
+  url,
+  imageUrl: config.baseImage,
+}
+---
+
+<html
+  lang={language.tag}
+  dir={language.dir}
+  class="tv"
+  data-tv-parent={parentHref}
+>
+  <head>
+    <DocumentHead {...head} noIndex />
+    <Font cssVariable="--font-nunito-sans" preload />
+    <Font cssVariable="--font-kode-mono" preload />
+    <title>{head.title}</title>
+    {Astro.locals.themeCss && (
+      <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />
+    )}
+    <SettingsBoot account={Astro.locals.accountSettings} />
+    <ClientRouter />
+  </head>
+  <body>
+    <IconSprite />
+    <MessagesData
+      id="catalog"
+      messages={catalogDictionary(Astro.locals.locale)}
+    />
+    <MessagesData id="ui" messages={clientDictionary(Astro.locals.locale)} />
+    <div id="modal-root"></div>
+    {!isFullScreen && (
+      <TvNav
+        pathname={url}
+        isSignedIn={isRealUser(Astro.locals.user)}
+        name={Astro.locals.user?.name}
+      />
+    )}
+    <main class:list={[!isFullScreen && 'pb-12']}>
+      <slot />
+    </main>
+    <Toaster />
+    <script>
+      import { bindAccountHydration } from '@settings/utils/account-hydrate'
+      import { startAccountSync } from '@settings/utils/account-sync'
+      import { watchCardTitles } from '@anime/components/anime-card/titles'
+      import { followPageLocale } from '@shared/i18n/client'
+      import { startTvFocus } from '@tv/focus'
+      import { bindTvLinks } from '@tv/links'
+      import { installChunkReloadGuard } from '@utils/chunk-reload'
+      import { initClientShell } from '@utils/client-session'
+
+      followPageLocale(document)
+      installChunkReloadGuard()
+      bindAccountHydration()
+      initClientShell()
+      startAccountSync()
+      watchCardTitles()
+      bindTvLinks()
+      startTvFocus()
+    </script>
+  </body>
+</html>

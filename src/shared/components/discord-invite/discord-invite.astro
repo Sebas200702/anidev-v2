@@ -7,7 +7,7 @@
  * Presentational and static: no ground, band or border. The text and the join
  * link sit at the left (stacked on phone) and three pixel friends on a sofa at
  * the right, one picture named with their dialogue, each bubble tail above its
- * own head. Colours follow the accent. Shape in `discord.css`.
+ * own head. The slot replaces the link (TV mode puts a QR there). Colours follow the accent. Shape in `discord.css`.
  *
  * @example
  * ```astro
@@ -40,10 +40,12 @@ const t = translator(Astro.locals.locale)
       <p class="discord-copy">
         {t('Episodes, chapters and openings. Bring your take.')}
       </p>
-      <a href={href} class="button-primary discord-join">
-        {DiscordIcon && <DiscordIcon className="size-5" aria-hidden="true" />}
-        {t('Join the Discord')}
-      </a>
+      <slot>
+        <a href={href} class="button-primary discord-join">
+          {DiscordIcon && <DiscordIcon className="size-5" aria-hidden="true" />}
+          {t('Join the Discord')}
+        </a>
+      </slot>
     </div>
     <div class="discord-group" role="img" aria-label={t(DISCORD_PICTURE_LABEL)}>
       {DISCORD_DIALOGUE.map((line, index) => (

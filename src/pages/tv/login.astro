@@ -1,0 +1,39 @@
+---
+/**
+ * Sign-in inside TV mode: a code for the phone, or the password.
+ *
+ * @module pages/tv/login
+ * @remarks
+ * The providers (Google and the rest) are not here: their pages are not made
+ * for a remote, and the phone can use them to approve the code.
+ */
+import { AuthForm } from '@auth/components/auth-form'
+import { DeviceCode } from '@auth/components/device-code'
+import TvLayout from '@layouts/tv-layout.astro'
+import { translator } from '@shared/i18n/translate'
+import { TV_HOME, TV_LOGIN } from '@tv/utils/tv-href'
+import { isRealUser } from '@utils/client-session/real-user'
+
+if (isRealUser(Astro.locals.user)) return Astro.redirect(TV_HOME)
+
+const t = translator(Astro.locals.locale)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<TvLayout
+  title={t('Sign in on TV')}
+  description={t('Sign in to keep your progress on every screen.')}
+  url={TV_LOGIN}
+  parentHref={TV_HOME}
+>
+  <div class="flex items-start gap-12 px-(--tv-safe-x) pt-6">
+    <div class="flex-1">
+      <h1 class="font-heading text-28 pb-5 font-bold">{t('Sign in')}</h1>
+      <DeviceCode nextHref={TV_HOME} />
+    </div>
+    <section class="border-border flex w-76 shrink-0 flex-col gap-4 border-l pl-10">
+      <h2 class="font-heading text-18 font-bold">{t('Or with your email')}</h2>
+      <AuthForm mode="login" nextHref={TV_HOME} />
+    </section>
+  </div>
+</TvLayout>

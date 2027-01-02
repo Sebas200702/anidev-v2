@@ -48,6 +48,7 @@ export {
   IconPhotoOff,
   IconPlayerPause,
   IconPlayerSkipForward,
+  IconPlayerSkipForwardFilled,
   IconQuote,
   IconRefresh,
   IconRestore,

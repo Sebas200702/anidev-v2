@@ -1,6 +1,7 @@
 /** German texts of the player. */
 import { QUEUE_1_DE } from './queue-1.de'
 import { QUEUE_2_DE } from './queue-2.de'
+import { CAST_DE } from './cast.de'
 import { BARS_1_DE } from './bars-1.de'
 import { BARS_2_DE } from './bars-2.de'
 import { BARS_3_DE } from './bars-3.de'
@@ -19,6 +20,7 @@ import { SERVER_DE } from './server.de'
 const BROWSER_DE: Record<string, string> = {
   ...QUEUE_1_DE,
   ...QUEUE_2_DE,
+  ...CAST_DE,
   ...BARS_1_DE,
   ...BARS_2_DE,
   ...BARS_3_DE,

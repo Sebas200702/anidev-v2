@@ -70,6 +70,32 @@ describe('withCast source and quality switches (S4)', () => {
     expect(fake.control.load).not.toHaveBeenCalled()
   })
 
+  it('loads the picked quality again at the TV position', async () => {
+    const { fake, controller, local, state } = await connect()
+    controller.stop()
+    let pick: () => void = () => undefined
+    const watchQuality = (listener: () => void) => {
+      pick = listener
+      return () => undefined
+    }
+    state.target = targetOf({ url: SUB, watchQuality })
+    await controller.toggle()
+    fake.current.position = 250
+    pick()
+    await Promise.resolve()
+    expect(fake.control.load).not.toHaveBeenCalled()
+    state.target = targetOf({ url: `${SUB}?height=720`, watchQuality })
+    pick()
+    await Promise.resolve()
+    expect(fake.control.load).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contentUrl: expect.stringContaining('height=720'),
+        startAt: 250,
+      })
+    )
+    expect(local.engine.pause).toHaveBeenCalled()
+  })
+
   it('keeps the local behaviour while nothing is cast', () => {
     const local = fakeEngine()
     const wrapped = withCast(local.engine, makeController(), ORIGIN)

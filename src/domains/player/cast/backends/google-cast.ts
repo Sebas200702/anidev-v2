@@ -14,6 +14,7 @@ import {
   type CastSettings,
 } from '@player/cast/engine/settings'
 import { buildReceiverMedia, isReceiverReachable } from '@player/cast/receiver'
+import { pageTvDeps, withTvScreen } from '@player/cast/tv-link'
 import type { BackendHooks, CastBackend } from '@player/cast/types'
 import { createGoogleControl } from './google-session'
 import { createSdkLoader } from './sdk-loader'
@@ -41,7 +42,9 @@ export const createGoogleCastBackend = (
   const loadSdk = options.loadSdk ?? createSdkLoader()
   const isSupported = options.isSupported ?? isChromium
   const origin = options.origin ?? (() => window.location.origin)
-  const appId = options.receiverAppId ?? DEFAULT_RECEIVER_APP_ID
+  const appId =
+    options.receiverAppId ??
+    (import.meta.env?.PUBLIC_CAST_APP_ID || DEFAULT_RECEIVER_APP_ID)
 
   let ready: ReturnType<typeof connect> | undefined
   const connect = async (hooks: BackendHooks) => {
@@ -97,7 +100,16 @@ export const createGoogleCastBackend = (
           hooks.onDisconnected()
           return undefined
         }
-        const control = createGoogleControl(globals)
+        const base = createGoogleControl(globals)
+        // The stock receiver has no AniDev screen to feed.
+        const control =
+          appId === DEFAULT_RECEIVER_APP_ID
+            ? base
+            : withTvScreen(
+                base,
+                session,
+                pageTvDeps(options.settings ?? playerCastSettings)
+              )
         try {
           await control.load(media)
         } catch (error) {

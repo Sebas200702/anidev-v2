@@ -12,6 +12,7 @@
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { CastButton } from '@player/components/CastButton'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
+import { useIsPictureAway } from '@player/components/PictureAway'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { TouchControls, useIsTouch } from '@player/components/TouchControls'
 import {
@@ -81,6 +82,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const isVideo = useMusicSession((state) => state.mode === 'video')
   const mode = useMusicMode()
   const isBusy = useIsMusicBusy()
+  const isPictureAway = useIsPictureAway()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (item?.kind !== 'music') return null
   const isTouchVideo = isTouch && isVideo
@@ -112,8 +114,10 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
         {...shared}
         title={[item.subtitle, item.title].filter(Boolean).join(' — ')}
         actions={<TouchMusicActions />}
-        isHeld={isSettingsOpen}
-        hasOwnCenter={status === 'loading' || status === 'error'}
+        isHeld={isSettingsOpen || isPictureAway}
+        hasOwnCenter={
+          isPictureAway || status === 'loading' || status === 'error'
+        }
       />,
       target
     )

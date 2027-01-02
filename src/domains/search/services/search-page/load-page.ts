@@ -47,7 +47,11 @@ const tooShortData = async (
  */
 export const loadSearchPageData = async (
   state: SearchUrlState | null,
-  { userId, isTooShort }: { userId?: string; isTooShort: boolean }
+  {
+    userId,
+    isTooShort,
+    size = SEARCH_PAGE_SIZE,
+  }: { userId?: string; isTooShort: boolean; size?: number }
 ): Promise<SearchPageData> => {
   const data: SearchPageData = { vocabulary: { genres: [], demographics: [] } }
   if (isTooShort) return tooShortData(state, data)
@@ -62,11 +66,11 @@ export const loadSearchPageData = async (
     wantsVocabulary && !state.img ? loadFilterVocabulary(state.type) : undefined
   request?.catch(() => undefined)
   const catalog = state.img
-    ? await loadImagePage({ ...state, type: 'anime', img: state.img })
-    : await searchPageService.loadCatalog({ ...state, type: state.type })
+    ? await loadImagePage({ ...state, type: 'anime', img: state.img }, size)
+    : await searchPageService.loadCatalog({ ...state, type: state.type }, size)
   if (
     !catalog.ok ||
-    isPastLastSearchPage(state.page, catalog.result.total, SEARCH_PAGE_SIZE)
+    isPastLastSearchPage(state.page, catalog.result.total, size)
   ) {
     return { ...data, notFound: true }
   }

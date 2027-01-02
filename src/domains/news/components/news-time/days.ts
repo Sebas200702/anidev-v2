@@ -33,6 +33,7 @@ export const regroupDays = (
       sections[position] ?? (template.cloneNode(true) as HTMLElement)
     const id = `news-day-${day}`
     section.dataset.newsDay = day
+    section.dataset.feedGroup = day
     section.setAttribute('aria-labelledby', id)
     section.querySelector('h2')?.setAttribute('id', id)
     write(section, '.section-text', label)

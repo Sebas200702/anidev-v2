@@ -18,9 +18,10 @@ export const cleaner = (
   story: StoryInput,
   written: PageArticle,
   sources: string[],
-  denied: ReadonlyMap<string, string>
+  denied: ReadonlyMap<string, string>,
+  dated?: string[]
 ) => {
-  const unfit = unfitReader(story, sources, denied)
+  const unfit = unfitReader(story, sources, denied, dated)
   const names = namesOf(story)
   const dates = new Set<string>()
   const cuts: Cut[] = []

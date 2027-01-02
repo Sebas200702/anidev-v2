@@ -1,6 +1,7 @@
 /** Spanish texts of the player. */
 import { QUEUE_1_ES } from './queue-1.es'
 import { QUEUE_2_ES } from './queue-2.es'
+import { CAST_ES } from './cast.es'
 import { BARS_1_ES } from './bars-1.es'
 import { BARS_2_ES } from './bars-2.es'
 import { BARS_3_ES } from './bars-3.es'
@@ -20,6 +21,7 @@ import { PLAYER_REUSED } from './reused'
 const CLIENT_ES: Record<string, string> = {
   ...QUEUE_1_ES,
   ...QUEUE_2_ES,
+  ...CAST_ES,
   ...BARS_1_ES,
   ...BARS_2_ES,
   ...BARS_3_ES,

@@ -26,6 +26,9 @@ const wordsOf = ({ standfirst, body }: NewsDraft) =>
     .split(/\s+/)
     .filter(Boolean).length
 
+/** Of any draft: a few words are no article. */
+export const isTooShort = (draft: NewsDraft) => wordsOf(draft) < MIN_WORDS
+
 const waitsForMore = async (
   signals: StoryMaterial['signals'],
   { sources }: ReadStory,
@@ -33,7 +36,7 @@ const waitsForMore = async (
 ): Promise<boolean> => {
   if (!sources) return false
   if (draft.composedBy !== 'template') return false
-  if (wordsOf(draft) >= MIN_WORDS) return false
+  if (!isTooShort(draft)) return false
   const urls = signals.flatMap(({ url }) => (url ? [url] : []))
   return noteShort(urls, sources.pages)
 }

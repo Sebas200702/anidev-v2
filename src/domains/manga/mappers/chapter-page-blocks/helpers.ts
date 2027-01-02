@@ -12,6 +12,7 @@ import type {
   ItemNavCard,
 } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
+import { chapterCoverUrl } from '@manga/utils/manga-chapter-cover'
 import type { PageChapter } from './types'
 
 /** `Chapter 118`, or the stored title. */
@@ -22,10 +23,10 @@ export const chapterTitle = (
 ): string => title?.trim() || translator(locale)('Chapter {number}', { number })
 
 const toCard = (
-  { id, number, title }: PageChapter,
+  malId: number,
+  { id, number, title, volume }: PageChapter,
   hrefFor: (chapterId: number | string) => string,
   isNext: boolean,
-  imageUrl?: string,
   locale?: Locale
 ): ItemNavCard => ({
   label: [
@@ -36,16 +37,15 @@ const toCard = (
     .join(' · '),
   title: chapterTitle(number, title, locale),
   href: hrefFor(id),
-  imageUrl,
+  imageUrl: chapterCoverUrl(malId, volume),
 })
 
-/** Previous / next chapter around one, by chapter number. */
+/** Previous / next chapter around one, each with the cover of its volume. */
 export const buildChapterNav = (
+  malId: number,
   chapterId: number | string,
   chapters: readonly PageChapter[],
   hrefFor: (chapterId: number | string) => string,
-  /** The manga cover: chapters have no artwork of their own. */
-  imageUrl?: string,
   locale?: Locale
 ): ItemNav => {
   const ordered = [...chapters].sort((a, b) => a.number - b.number)
@@ -55,9 +55,9 @@ export const buildChapterNav = (
   const next = ordered[index + 1]
   return {
     previous: previous
-      ? toCard(previous, hrefFor, false, imageUrl, locale)
+      ? toCard(malId, previous, hrefFor, false, locale)
       : undefined,
-    next: next ? toCard(next, hrefFor, true, imageUrl, locale) : undefined,
+    next: next ? toCard(malId, next, hrefFor, true, locale) : undefined,
   }
 }
 

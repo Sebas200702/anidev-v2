@@ -1,0 +1,34 @@
+---
+/**
+ * TvRail — a titled row of cards that scrolls sideways under the remote.
+ *
+ * @module domains/tv/components/tv-rail
+ * @remarks
+ * Left and right stay in the row, and coming back to it lands on the card it
+ * was left on (`data-tv-zone`). Rows off the screen cost no layout or paint.
+ */
+interface Props {
+  title: string
+  /** Names the row for a script that fills it later. */
+  name?: string
+  hidden?: boolean
+  /** Japanese date of the row, for the script of the calendar. */
+  day?: string
+}
+
+const { title, name, hidden, day } = Astro.props
+---
+
+<section
+  aria-label={title}
+  data-tv-row
+  data-tv-rail={name}
+  data-tv-day={day}
+  hidden={hidden}
+  class="tv-row pt-4"
+>
+  <h2 class="font-heading text-18 px-(--tv-safe-x) font-bold">{title}</h2>
+  <div data-tv-zone="row" data-tv-track class="tv-track">
+    <slot />
+  </div>
+</section>

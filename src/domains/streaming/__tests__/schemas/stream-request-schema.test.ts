@@ -45,4 +45,19 @@ describe('streamRequestSchema', () => {
         .success
     ).toBe(false)
   })
+
+  it('reads the quality and audio a cast asks for', () => {
+    const query = (value: Record<string, unknown>) =>
+      streamRequestSchema.safeParse({
+        params: { path: `42/1700086400/${HMAC}` },
+        query: value,
+        body: null,
+      })
+    expect(query({ height: '720', audio: 'es-419' }).data?.query).toEqual({
+      height: 720,
+      audio: 'es-419',
+    })
+    expect(query({ height: 'big' }).success).toBe(false)
+    expect(query({ audio: 'x"y' }).success).toBe(false)
+  })
 })

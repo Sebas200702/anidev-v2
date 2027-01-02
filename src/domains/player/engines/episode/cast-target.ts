@@ -42,13 +42,30 @@ const subtitlesOfSession = (): Pick<
   }
 }
 
+/**
+ * Stream URL with the quality and audio picked here. The TV cannot choose
+ * them itself, and a changed URL is what makes the cast load again.
+ */
+const castUrlOf = ({
+  url,
+  format,
+  audioLanguage,
+}: NonNullable<EpisodeContext['playing']>): string => {
+  if (format !== 'hls') return url
+  const { quality } = episodeSessionStore.getState()
+  const choice = new URLSearchParams()
+  if (quality !== 'auto') choice.set('height', String(quality))
+  if (audioLanguage) choice.set('audio', audioLanguage)
+  return choice.size > 0 ? `${url}?${choice}` : url
+}
+
 /** The media playing now, `undefined` until a source is open. */
 export const castTargetOf = (ctx: EpisodeContext): CastTarget | undefined => {
   const { item, playing, video } = ctx
   if (!item || !playing) return undefined
   return {
     element: video,
-    url: playing.url,
+    url: castUrlOf(playing),
     format: playing.format,
     title: item.title,
     subtitle: item.subtitle,
@@ -63,6 +80,22 @@ export const castTargetOf = (ctx: EpisodeContext): CastTarget | undefined => {
       ),
     },
     position: video.currentTime,
+    tv: {
+      malId: item.payload.malId,
+      number: item.payload.number,
+      ...(Number.isFinite(video.duration) && {
+        durationSeconds: video.duration,
+      }),
+      ...(playing.thumbnailsUrl && { storyboardUrl: playing.thumbnailsUrl }),
+    },
     ...subtitlesOfSession(),
+    watchQuality: (listener) =>
+      episodeSessionStore.subscribe((state, previous) => {
+        if (state.quality === previous.quality) return
+        // A pick that needs another source starts a switch right after this.
+        queueMicrotask(() => {
+          if (!episodeSessionStore.getState().isSwitching) listener()
+        })
+      }),
   }
 }

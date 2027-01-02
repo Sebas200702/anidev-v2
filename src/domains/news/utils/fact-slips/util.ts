@@ -6,6 +6,8 @@
  *
  * @module domains/news/utils/fact-slips/util
  */
+import { announcesCast, NEW_CAST } from './new-cast'
+
 const MONTH =
   '(?:January|February|March|April|May|June|July|August|September|October|November|December)'
 const DAY = new RegExp(String.raw`\b(${MONTH} \d{1,2}),? (\d{4})\b`, 'g')
@@ -34,15 +36,6 @@ export const rightYears = (text: string, pages: readonly string[]): string => {
 const NUMBERS = 'two three four five six seven eight nine ten eleven twelve'
 const COUNT = new RegExp(
   String.raw`\b(${NUMBERS.replaceAll(' ', '|')}|\d+) (?:new|more|additional) (?:voice |cast )?(?:actors|members|voices)\b`,
-  'i'
-)
-const NEW_CAST = /\bnew (?:cast|voice)\b/i
-const SAYS_NEW = new RegExp(
-  [
-    String.raw`\b(?:new(?:ly)?|more|additional|join\w*|add\w*)\b[^.]*\b(?:cast|`,
-    String.raw`voices?|members?)\b|\b(?:cast|members?)\b[^.]*\b(?:join\w*|`,
-    String.raw`add\w*|new)\b`,
-  ].join(''),
   'i'
 )
 const DELAY = /\b(?:postponed|delayed|pushed back) by \w+ (?:week|month|year)/i
@@ -101,7 +94,7 @@ const RULES: Rule[] = [
   ['a count of people no page gives', isUncounted],
   [
     'no page announces new cast',
-    (said, text) => NEW_CAST.test(said) && !SAYS_NEW.test(text),
+    (said, text) => NEW_CAST.test(said) && !announcesCast([text]),
   ],
   ['no page gives the length of the delay', isDelayUnsaid],
   [

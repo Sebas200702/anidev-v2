@@ -1,0 +1,60 @@
+---
+/**
+ * TV page of the list of the viewer, one row per status.
+ *
+ * @module pages/tv/list
+ * @remarks A guest has a list too: it lives in their guest session.
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { translator } from '@shared/i18n/translate'
+import { TvRails } from '@tv/components/tv-rails'
+import { tvListService } from '@tv/services/tv-list'
+import { TV_HOME, TV_LIST, TV_LOGIN, TV_SEARCH } from '@tv/utils/tv-href'
+import { LIST_STATUS_OPTIONS } from '@user/components/add-to-list/constants'
+import { isRealUser } from '@utils/client-session/real-user'
+
+const t = translator(Astro.locals.locale)
+const { user } = Astro.locals
+const groups = user
+  ? await tvListService.getByStatus(
+      user.id,
+      LIST_STATUS_OPTIONS.map(({ value }) => value),
+      Astro.locals.locale
+    )
+  : []
+const labels = new Map(LIST_STATUS_OPTIONS.map((o) => [o.value, o.label]))
+const rails = groups.map(({ status, items }) => ({
+  title: t(labels.get(status) ?? status),
+  items,
+}))
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('My list') })}
+  description={t('The anime you saved, on your TV.')}
+  url={TV_LIST}
+  parentHref={TV_HOME}
+>
+  <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">
+    {t('My list')}
+  </h1>
+  <TvRails rails={rails} isFirstEager />
+  {rails.length === 0 && (
+    <section class="flex flex-col items-start gap-4 px-(--tv-safe-x) pt-8">
+      <p class="text-18">
+        {t('Your list is empty. Open an anime and choose “Add to list”.')}
+      </p>
+      <div data-tv-zone="row" class="flex gap-3">
+        <a href={TV_SEARCH} class="button-primary" data-tv-prefer>
+          {t('Search')}
+        </a>
+        {!isRealUser(user) && (
+          <a href={TV_LOGIN} class="button-secondary">
+            {t('Sign in')}
+          </a>
+        )}
+      </div>
+    </section>
+  )}
+</TvLayout>

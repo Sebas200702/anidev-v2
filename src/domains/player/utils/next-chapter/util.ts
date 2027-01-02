@@ -66,6 +66,7 @@ export const pickNextChaptersToEnqueue = ({
         language: chapter.language,
         title: current.title,
         artworkUrl: current.artworkUrl,
+        volume: chapter.volume,
         mangaType,
       })
     )

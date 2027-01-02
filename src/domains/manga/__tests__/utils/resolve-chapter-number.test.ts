@@ -48,6 +48,7 @@ describe('resolveChapterNumber', () => {
       { id: 2, language: 'es' },
     ])
     expect(await open('es')).toBe(2)
+    expect(await open('es-419')).toBe(2)
     expect(await open('fr')).toBe(1)
     expect(mocks.refresh).not.toHaveBeenCalled()
   })

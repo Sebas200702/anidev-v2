@@ -41,7 +41,7 @@ if (!tab) return Astro.rewrite('/404')
 
 let view: Awaited<ReturnType<typeof newsPageService.getLanding>> | undefined
 try {
-  view = await newsPageService.getLanding(tab, page)
+  view = await newsPageService.getLanding(tab, page, Astro.locals.listSize)
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
@@ -103,6 +103,7 @@ const metadata = buildNewsListMeta(
         {view.days.length > 0 && (
           <div
             data-news-days
+            data-feed-list="news"
             data-news-zoned="pending"
             class="flex flex-col gap-8"
           >

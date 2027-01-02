@@ -70,10 +70,15 @@ import { DISPLAY_MARKS_NAMES as names } from './boot-names'
       root.toggleAttribute('data-tint', display.tint === true)
       setData('animeTitle', display.animeTitle === 'text' ? 'text' : '')
       forgetStaleLanguage(player)
-      setData(
-        'titleLang',
-        titleLanguage(language.titles, player.language ?? {})
-      )
+      const titles = titleLanguage(language.titles, player.language ?? {})
+      setData('titleLang', titles)
+      // The server draws list sizes and titles, so both travel as a cookie.
+      const parts = ['12', '48'].includes(site.lists?.size)
+        ? site.lists.size
+        : '24'
+      const view = `${parts}.${titles || 'romaji'}`
+      const age = view === '24.romaji' ? 0 : 31536000
+      document.cookie = `anidev-view=${view}; path=/; max-age=${age}; samesite=lax`
     }
   })()
 </script>

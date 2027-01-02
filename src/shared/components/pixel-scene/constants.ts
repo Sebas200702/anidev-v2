@@ -8,6 +8,7 @@
 import about from './art/about.svg?raw'
 import animeLanding from './art/anime-landing.svg?raw'
 import booth from './art/booth.svg?raw'
+import cast from './art/cast.svg?raw'
 import contact from './art/contact.svg?raw'
 import designSystem from './art/design-system.svg?raw'
 import disks from './art/disks.svg?raw'
@@ -40,6 +41,7 @@ export const PIXEL_SCENES = {
   about,
   'anime-landing': animeLanding,
   booth,
+  cast,
   contact,
   'design-system': designSystem,
   disks,

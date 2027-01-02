@@ -8,6 +8,7 @@ import {
   CONTINUE_LIMIT,
   mapContinueAnime,
   mapContinueManga,
+  shownChapterOf,
   mergeContinue,
 } from '@user/mappers/continue'
 
@@ -42,6 +43,7 @@ const mangaRow = (over = {}) => ({
   finished: false,
   nextChapterId: null as number | null,
   nextChapterNumber: null as number | null,
+  nextMissingNumber: null as number | null,
   updatedAt: new Date('2026-12-02T10:00:00Z'),
   ...over,
 })
@@ -188,6 +190,39 @@ describe('mapContinueManga after a finished chapter', () => {
     const thumb = new URL(item.pageImageUrl, 'http://x')
     expect(thumb.searchParams.get('chapter')).toBe('1300')
     expect(thumb.searchParams.get('page')).toBe('0')
+  })
+
+  it('offers the chapter with no source instead of the one after it', () => {
+    const row = {
+      finished: true,
+      nextChapterId: 1300,
+      nextChapterNumber: 14,
+      nextMissingNumber: 13,
+    }
+    expect(mapContinueManga(mangaRow(row))).toMatchObject({
+      chapterId: 'n13',
+      chapterNumber: 13,
+      href: '/manga/13/chapter/n13',
+    })
+    expect(
+      mapContinueManga(mangaRow({ ...row, nextMissingNumber: 15 }))
+    ).toMatchObject({ chapterId: '1300', chapterNumber: 14 })
+  })
+
+  it('draws the cover of the volume of the chapter it shows', () => {
+    const row = mangaRow({
+      finished: true,
+      nextChapterId: 1300,
+      nextChapterNumber: 14,
+    })
+    expect(shownChapterOf(row)).toEqual({ malId: 13, number: 14 })
+    expect(shownChapterOf(mangaRow()).number).toBe(12.5)
+    expect(mapContinueManga(row, 3).coverUrl).toContain(
+      '/media/manga/13/volume/3'
+    )
+    expect(mapContinueManga(row, null).coverUrl).toContain(
+      '/media/manga/13/cover/large'
+    )
   })
 
   it('keeps the stopped chapter while it is unfinished', () => {

@@ -9,10 +9,10 @@
  * partial list is never opened). Modified clicks keep the plain href.
  */
 import { clientText } from '@shared/i18n/translate/client'
-import { playMangaChapter } from '@player/commands'
 import { navigateTo } from '@player/components/MediaShell/browser'
-import { awaitChapters } from '@manga/utils/manga-read-state'
+import { awaitChapters, type ReadChapter } from '@manga/utils/manga-read-state'
 import { applyChapters, findRoot, LINK } from './controller'
+import { launchChapter } from './launch-chapter'
 
 const setBusy = (root: HTMLElement, busy: boolean): void => {
   const link = root.querySelector<HTMLElement>(LINK)
@@ -55,28 +55,12 @@ const loadList = (root: HTMLElement) => async () => {
   return data
 }
 
-const launchChapter = (
-  root: HTMLElement,
-  chapterId: number | string,
-  chapterNumber: number
-): void => {
-  const { language, title, artworkUrl, mangaType, malId } = root.dataset
-  playMangaChapter({
-    malId: Number(malId),
-    chapterId: String(chapterId),
-    chapterNumber,
-    language: language ?? '',
-    title: title ?? 'Manga',
-    artworkUrl,
-    mangaType,
-  })
-}
-
 const open = async (
   root: HTMLElement,
-  state: { href: string; chapterId: number | string; chapterNumber: number }
+  state: { href: string; chapterId: number | string; chapterNumber: number },
+  chapters: ReadChapter[]
 ): Promise<void> => {
-  launchChapter(root, state.chapterId, state.chapterNumber)
+  launchChapter(root, state.chapterId, state.chapterNumber, chapters)
   await navigateTo(state.href)
 }
 
@@ -95,8 +79,8 @@ export const loadAndRead = async (root: HTMLElement): Promise<void> => {
       ? applyChapters(root, result.chapters, false)
       : undefined
   setBusy(root, false)
-  if (state?.kind === 'ready') {
-    await open(root, state)
+  if (state?.kind === 'ready' && result.status === 'ready') {
+    await open(root, state, result.chapters)
     return
   }
   if (result.status === 'empty') {

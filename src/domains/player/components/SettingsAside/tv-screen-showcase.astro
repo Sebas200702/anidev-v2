@@ -1,0 +1,15 @@
+---
+/**
+ * TvScreenShowcase — static render of the "TV screen" settings.
+ *
+ * @module domains/player/components/SettingsAside/tv-screen-showcase
+ */
+import type { TvUiPrefs } from '@player/cast/tv-ui'
+import { TvScreenView } from './views/TvScreenView'
+
+type Props = TvUiPrefs
+---
+
+<div class="border-border bg-surface-raised flex flex-col gap-3 border p-2">
+  <TvScreenView ui={Astro.props} onChange={() => undefined} />
+</div>

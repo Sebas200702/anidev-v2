@@ -45,7 +45,7 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       return
     }
     const snapshot = engine.getSnapshot()
-    const { position } = store.getState()
+    const { position, status, chapterNumber } = store.getState()
     const key = `${ref.language}:${ref.chapterId}`
     const isNewContext = key !== contextKey
     const engineProviders = [...engine.getProviders()]
@@ -53,6 +53,11 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     if (engineProviders.length > 0) {
       nextProviders = engineProviders
     }
+    // The chapter list failed: the end of the chapter needs it, ask again.
+    const isRetryDue =
+      snapshot.status === 'ended' &&
+      status !== 'ended' &&
+      chapterNumber === null
     store.setState({
       zoom: position === snapshot.position ? store.getState().zoom : 1,
       status: snapshot.status === 'ended' ? 'ended' : 'ready',
@@ -65,7 +70,7 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       providers: nextProviders,
       ...(isNewContext ? { serverNotice: null } : {}),
     })
-    if (!isNewContext) return
+    if (!isNewContext && !isRetryDue) return
     contextKey = key
     deps.syncUrl?.(ref)
     void refreshChapterContext(

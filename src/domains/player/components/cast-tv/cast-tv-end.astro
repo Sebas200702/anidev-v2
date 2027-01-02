@@ -1,0 +1,67 @@
+---
+/**
+ * CastTvEnd — the up-next card and the failed source.
+ *
+ * @module domains/player/components/cast-tv/end
+ * @remarks Text and artwork are filled in by the receiver runtime.
+ */
+import { Icon } from '@components/icon'
+import { IconAlertTriangle } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+---
+
+<div
+  data-tv-next
+  hidden
+  class="absolute right-8 bottom-8 z-4 data-[raised=true]:bottom-28"
+>
+  <div class="bg-surface-raised border-border rounded-editorial relative grid w-85 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 overflow-hidden border p-2.5">
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="bg-surface rounded-editorial h-18 w-32"
+      fit="object-cover"
+      imgAttrs={{ 'data-tv-next-art': true }}
+    />
+    <div class="flex min-w-0 flex-col gap-1">
+      <span class="card-meta" data-tv-next-kicker></span>
+      <span class="card-title line-clamp-2" data-tv-next-title></span>
+    </div>
+    <div class="col-span-2 flex gap-2">
+      <span
+        class="font-label rounded-editorial text-11 inline-flex h-7.5 items-center justify-center border-2 border-neutral-50 px-3 tracking-[0.16em] uppercase text-surface shadow-hard-sm flex-1 bg-neutral-50"
+        data-tv-next-count
+      ></span>
+      <span class="font-label rounded-editorial text-11 inline-flex h-7.5 items-center justify-center border-2 border-neutral-50 px-3 tracking-[0.16em] uppercase bg-surface/60 border-dashed text-neutral-50">
+        Cancel
+      </span>
+    </div>
+    <span class="bg-border absolute inset-x-0 bottom-0 h-0.75">
+      <i class="block h-full w-0 bg-neutral-300" data-tv-next-progress></i>
+    </span>
+  </div>
+</div>
+
+<section data-tv-error hidden class="bg-surface absolute inset-0 z-6">
+  <Picture
+    imageUrl=""
+    alt=""
+    loading="eager"
+    placeholder={false}
+    imageStyles="absolute inset-0"
+    fit="object-cover"
+    imgAttrs={{ 'data-tv-art': true }}
+  />
+  <div class="from-surface to-surface/86 absolute inset-0 bg-linear-to-t from-20%"></div>
+  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-12 text-center">
+    <span class="rounded-editorial bg-danger/20 text-danger grid size-12 shrink-0 place-items-center">
+      <Icon icon={IconAlertTriangle} class="size-4" aria-hidden="true" />
+    </span>
+    <span class="font-label block text-lg tracking-[0.12em] uppercase">
+      This source did not load
+    </span>
+    <p class="text-sm text-neutral-200" data-tv-advice></p>
+  </div>
+</section>

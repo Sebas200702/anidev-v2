@@ -83,6 +83,7 @@ const hrefOf = (id: PersonPageTab) => buildPersonHref(profile, id)
     <div class="@container flex flex-col gap-8">
       <ul
         data-view="grid"
+        data-feed-list={isOverview ? undefined : 'roles'}
         class:list={[
           ENTITY_CARD_GRID,
           isOverview &&
@@ -94,13 +95,18 @@ const hrefOf = (id: PersonPageTab) => buildPersonHref(profile, id)
           <RoleCard voice={voice} showLanguage={showLanguage} />
         ))}
       </ul>
-      <RoleRows voices={voices.list} showLanguage={showLanguage} />
+      <RoleRows
+        voices={voices.list}
+        showLanguage={showLanguage}
+        feed={isOverview ? undefined : 'roles'}
+      />
       {!isOverview && (
         <PageNav
+          feed="roles"
           path={hrefOf('roles')}
           page={page}
           total={voices.total}
-          pageSize={PEOPLE_PAGE_SIZE}
+          pageSize={Astro.locals.listSize ?? PEOPLE_PAGE_SIZE}
         />
       )}
     </div>

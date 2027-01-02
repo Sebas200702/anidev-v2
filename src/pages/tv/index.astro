@@ -1,0 +1,51 @@
+---
+/**
+ * TV home: the sections of the home of the site, plus what to continue.
+ *
+ * @module pages/tv
+ * @see docs/specs/tv/spec.md
+ */
+import { translator } from '@shared/i18n/translate'
+import TvLayout from '@layouts/tv-layout.astro'
+import { TvBlocks } from '@tv/components/tv-blocks'
+import { TvCard } from '@tv/components/tv-card'
+import { TvRail } from '@tv/components/tv-rail'
+import { TvSearchCta } from '@tv/components/tv-search-cta'
+import { TvSlides } from '@tv/components/tv-slides'
+import { tvHomeService } from '@tv/services/tv-home'
+
+const t = translator(Astro.locals.locale)
+const { slides, blocks } = await tvHomeService.getHome(Astro.locals.locale)
+const isEmpty = slides.length === 0 && blocks.length === 0
+if (isEmpty) Astro.response.status = 503
+---
+
+<TvLayout
+  title={t('AniDev on TV')}
+  description={t('Anime, manga and music on your TV, with the remote.')}
+  url="/tv"
+>
+  <h1 class="sr-only">{t('Discover anime, manga and music')}</h1>
+  {slides.length > 0 && <TvSlides items={slides} />}
+  <TvBlocks blocks={blocks.slice(0, 1)} name="tv-lead" />
+  <TvRail title={t('Continue watching')} name="continue" hidden />
+  <template data-tv-continue>
+    <TvCard href="/tv" title="" imageUrl="" shape="wide" percent={0} />
+  </template>
+  <TvBlocks blocks={blocks.slice(1)} />
+  {isEmpty ? (
+    <p class="text-18 px-(--tv-safe-x) py-10">
+      {t('The catalog is not available right now. Try again in a while.')}
+    </p>
+  ) : (
+    <div class="pt-8">
+      <TvSearchCta />
+    </div>
+  )}
+</TvLayout>
+
+<script>
+  import { bindTvContinue } from '@tv/continue/script'
+
+  bindTvContinue()
+</script>

@@ -36,3 +36,4 @@ export type {
   RegisterInput,
 } from './login-schema'
 export { sessionResponseSchema } from './session-schema'
+export * from './device-schema'

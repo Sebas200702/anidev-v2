@@ -7,7 +7,7 @@
  * paged manga engine reports the page index and uses the page count as
  * duration (`capabilities.temporal === false`).
  */
-import type { CastMetadata } from './cast-metadata'
+import type { CastMetadata, CastTvRef } from './cast-metadata'
 import type { MediaItem, MediaKind } from './media-item'
 
 /** Optional features an engine supports; the UI hides what is missing. */
@@ -88,6 +88,8 @@ export interface CastTextTrack {
 
 /** What a cast session needs to hand the playing media to a TV. */
 export interface CastTarget {
+  /** What the AniDev TV screen needs to describe an episode. */
+  tv?: CastTvRef
   /** Element browser-driven sessions (Remote Playback, AirPlay) take over. */
   element?: HTMLMediaElement
   /** Stream URL as this page plays it, relative or absolute. */
@@ -110,6 +112,11 @@ export interface CastTarget {
    * when the track list changes, until the returned cleanup runs.
    */
   watchTextTrack?(listener: (language: string | null) => void): () => void
+  /**
+   * Tells `listener` the viewer picked another quality of the same source
+   * (`url` already carries it), until the returned cleanup runs.
+   */
+  watchQuality?(listener: () => void): () => void
 }
 
 /**

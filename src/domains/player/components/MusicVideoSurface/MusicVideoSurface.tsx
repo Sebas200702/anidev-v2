@@ -9,6 +9,7 @@
 import { clientText } from '@shared/i18n/translate/client'
 import { useClickGesture } from '@player/components/EpisodeOverlay/use-click-gesture'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
+import { useIsPictureAway } from '@player/components/PictureAway'
 import { useIsTouch } from '@player/components/TouchControls'
 import { useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
@@ -23,6 +24,9 @@ export function MusicVideoSurface({
   const isTouch = useIsTouch()
   const isBusy = useMusicSession(isMusicBusy)
   const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
+  const isPictureAway = useIsPictureAway()
+  // On a TV the cast stage owns the picture and its way back.
+  if (isPictureAway) return null
   // Fullscreen on touch: TouchControls owns the taps and never pauses.
   if (isFullscreen && isTouch) return null
   return createPortal(

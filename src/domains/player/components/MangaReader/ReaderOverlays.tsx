@@ -7,6 +7,7 @@ import { clientText } from '@shared/i18n/translate/client'
 import { MangaChapterList } from '@player/components/MangaChapterList'
 import type { MangaSessionState } from '@player/services/manga-session'
 import { useCurrentItem } from '@player/stores/use-player-store'
+import { missingChapterNotice } from '@player/components/MangaChapterList/chapter-rows'
 import { ChapterEndCard } from './ChapterEndCard'
 import { TapZoneHelp } from './TapZoneHelp'
 import type { getMangaControls } from './use-manga-session'
@@ -51,6 +52,7 @@ export function ReaderOverlays({
               ? clientText('Chapter {number}', { number: next.number })
               : undefined
           }
+          nextNotice={next ? missingChapterNotice(next) : undefined}
           onNext={controls.openNext}
           onRestart={() => controls.seek(0)}
           onChapters={() => controls.setMenu('chapters')}

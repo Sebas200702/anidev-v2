@@ -23,7 +23,7 @@ export const markedIn = ({ checkFlags }: NewsDraft) =>
   checkFlags.flatMap(({ kind, text }) => (WHOLE.has(kind) ? [text] : []))
 
 /** A paragraph the cut left with one sentence joins its neighbour. */
-const withoutStrays = (was: NewsDraft, is: NewsDraft): NewsDraft => {
+export const withoutStrays = (was: NewsDraft, is: NewsDraft): NewsDraft => {
   const whole = new Set(was.body.map((b) => ('text' in b ? b.text : '')))
   const isStray = (block: NewsBlock) =>
     block.type === 'paragraph' &&

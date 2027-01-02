@@ -1,5 +1,6 @@
 import { defineMessages } from '@shared/i18n/messages'
 import { footerGerman } from './messages.de'
+import { footerIndonesian } from './messages.id'
 import { footerItalian } from './messages.it'
 import { footerJapanese } from './messages.ja'
 
@@ -21,6 +22,7 @@ export const footerMessages = defineMessages(
     Contact: 'Contact',
     Privacy: 'Privacy',
     Terms: 'Terms',
+    'TV mode': 'TV mode',
     home: 'AniDev — home',
     tagline: 'Animanga Web Streaming',
     pitch:
@@ -49,6 +51,7 @@ export const footerMessages = defineMessages(
       Contact: 'Contacto',
       Privacy: 'Privacidad',
       Terms: 'Términos',
+      'TV mode': 'Modo TV',
       home: 'AniDev — inicio',
       tagline: 'Streaming web de animanga',
       pitch:
@@ -76,6 +79,7 @@ export const footerMessages = defineMessages(
       Contact: 'Contato',
       Privacy: 'Privacidade',
       Terms: 'Termos',
+      'TV mode': 'Modo TV',
       home: 'AniDev — início',
       tagline: 'Streaming web de animanga',
       pitch:
@@ -103,6 +107,7 @@ export const footerMessages = defineMessages(
       Contact: 'Contact',
       Privacy: 'Confidentialité',
       Terms: 'Conditions',
+      'TV mode': 'Mode TV',
       home: 'AniDev — accueil',
       tagline: 'Streaming web d’animanga',
       pitch:
@@ -113,33 +118,7 @@ export const footerMessages = defineMessages(
       disclaimer:
         'Ce site ne conserve aucun fichier sur son serveur. Il fournit uniquement des liens vers des contenus multimédias hébergés par des services tiers.',
     },
-    id: {
-      Browse: 'Jelajahi',
-      Project: 'Proyek',
-      Legal: 'Hukum',
-      Anime: 'Anime',
-      Manga: 'Manga',
-      Music: 'Musik',
-      Calendar: 'Kalender',
-      News: 'Berita',
-      Preferences: 'Preferensi',
-      'What is AniDev?': 'Apa itu AniDev?',
-      About: 'Tentang',
-      FAQ: 'Tanya Jawab',
-      Docs: 'Dokumentasi',
-      Contact: 'Kontak',
-      Privacy: 'Privasi',
-      Terms: 'Ketentuan',
-      home: 'AniDev — beranda',
-      tagline: 'Streaming Web Animanga',
-      pitch:
-        'Katalog terbuka untuk menemukan anime, manga, dan musik di sekitarnya.',
-      social: 'Media sosial',
-      madeBy: 'Dibuat oleh Santy dan Sebas',
-      language: 'Bahasa',
-      disclaimer:
-        'Situs web ini tidak menyimpan file apa pun di servernya. Situs ini hanya menyediakan tautan ke konten media yang dihosting oleh layanan pihak ketiga.',
-    },
+    id: footerIndonesian,
     de: footerGerman,
     it: footerItalian,
     ja: footerJapanese,

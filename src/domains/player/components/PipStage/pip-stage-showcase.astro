@@ -1,0 +1,19 @@
+---
+/**
+ * PipStageShowcase — static render of the floating-window scrim over artwork.
+ *
+ * @module domains/player/components/PipStage/pip-stage-showcase
+ */
+import { PipStageView } from './PipStageView'
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  artworkUrl: string
+}
+const { artworkUrl } = Astro.props as Props
+---
+
+<div class="group/layer relative aspect-video w-full overflow-hidden rounded-lg">
+  <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />
+  <PipStageView onBack={() => undefined} />
+</div>

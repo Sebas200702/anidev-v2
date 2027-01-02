@@ -7,6 +7,7 @@ import type {
   StreamPathParts,
   UpstreamHeaders,
 } from '@streaming/types/streaming-types'
+import { applyRenditionChoice, type RenditionChoice } from '@streaming/playlist'
 import {
   createHeadFetch,
   normalizePlaylistQuality,
@@ -21,7 +22,8 @@ import {
  * @param parts - Parsed stream path
  * @param upstreamUrl - Upstream URL of the manifest
  * @param source - Source row (only its provider is read)
- * @param headers - Merged upstream headers of the source's host
+ * @param options - Merged upstream headers of the source's host, and the
+ * quality and audio the viewer picked
  * @returns A function from raw playlist text to the text to rewrite, or
  * `undefined` for a sub-request
  */
@@ -29,16 +31,19 @@ export const normalizerFor = (
   parts: StreamPathParts,
   upstreamUrl: string,
   source: { provider?: string | null },
-  headers: UpstreamHeaders
+  { headers, choice }: { headers: UpstreamHeaders; choice: RenditionChoice }
 ): ((text: string) => Promise<string>) | undefined =>
   parts.blob
     ? undefined
-    : (text) =>
-        normalizePlaylistQuality({
-          sourceId: parts.sourceId,
-          text,
-          baseUrl: upstreamUrl,
-          provider: source.provider ?? '',
-          hasPeerSources: false,
-          headFetch: createHeadFetch(headers),
-        })
+    : async (text) =>
+        applyRenditionChoice(
+          await normalizePlaylistQuality({
+            sourceId: parts.sourceId,
+            text,
+            baseUrl: upstreamUrl,
+            provider: source.provider ?? '',
+            hasPeerSources: false,
+            headFetch: createHeadFetch(headers),
+          }),
+          choice
+        )

@@ -46,7 +46,11 @@ const hasMore = total > rows.length
       count: groupNumber(Astro.locals.locale, total),
     })}
   >
-    <ul data-view="list" class="divide-y divide-neutral-800">
+    <ul
+      data-view="list"
+      data-feed-list="songs"
+      class="divide-y divide-neutral-800"
+    >
       {rows.map((row) => (
         <li class="min-w-0">
           <SearchSongCard row={row} />
@@ -54,7 +58,7 @@ const hasMore = total > rows.length
       ))}
     </ul>
     <div data-view="grid" class="@container">
-      <ul class={ENTITY_CARD_GRID}>
+      <ul data-feed-list="songs" class={ENTITY_CARD_GRID}>
         {rows.map((row) => (
           <li class="min-w-0">
             <SearchSongTile row={row} sizes="(min-width: 768px) 180px, 48vw" />
@@ -64,9 +68,10 @@ const hasMore = total > rows.length
     </div>
     {!tabHref && (
       <ArtistPagination
+        feed="songs"
         page={page}
         total={total}
-        pageSize={ARTIST_PAGE_SIZES.songs}
+        pageSize={Astro.locals.listSize ?? ARTIST_PAGE_SIZES.songs}
         pageHref={pageHref}
         label={t('Songs pages')}
       />

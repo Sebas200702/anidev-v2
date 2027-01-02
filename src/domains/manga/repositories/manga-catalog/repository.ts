@@ -5,11 +5,14 @@
  * @remarks Read-only: the scraper source `mangaMetadata` writes these tables.
  */
 import { db } from '@db/client'
+import { manga } from '@db/schemas/manga'
 import { mangaChapterInfo } from '@db/schemas/manga-chapter-info'
 import { mangaPublicationInfo } from '@db/schemas/manga-publication-info'
 import { mangaVolumeInfo } from '@db/schemas/manga-volume-info'
 import { wrapDb } from '@shared/errors/db-errors'
 import { asc, eq } from 'drizzle-orm'
+import { getChapterVolumes } from './chapter-volumes'
+import type { MangaWorkLength } from '@manga/utils/manga-work-length'
 import type {
   MangaCatalogChapterRow,
   MangaPublicationRow,
@@ -18,6 +21,8 @@ import type {
 
 /** Repository for the chapter, volume and publication catalog tables. */
 export const mangaCatalogRepository = {
+  getChapterVolumes,
+
   /**
    * Loads the chapter catalog of a work.
    *
@@ -39,6 +44,28 @@ export const mangaCatalogRepository = {
         .from(mangaChapterInfo)
         .where(eq(mangaChapterInfo.mangaId, mangaId))
         .orderBy(asc(mangaChapterInfo.number))
+    })
+  },
+
+  /**
+   * Loads the status and chapter total of a work.
+   *
+   * @param mangaId - MyAnimeList id of the work
+   * @returns `undefined` when the work is unknown
+   * @throws {InfraError} On database failure
+   */
+  async getWorkLength(mangaId: number): Promise<MangaWorkLength | undefined> {
+    return wrapDb('[GET_MANGA_WORK_LENGTH]', { mangaId }, async () => {
+      const [row] = await db
+        .select({
+          status: manga.status,
+          type: manga.type,
+          chapters: manga.chapters,
+        })
+        .from(manga)
+        .where(eq(manga.malId, mangaId))
+        .limit(1)
+      return row
     })
   },
 

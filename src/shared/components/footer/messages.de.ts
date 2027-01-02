@@ -16,6 +16,7 @@ export const footerGerman = {
   Contact: 'Kontakt',
   Privacy: 'Datenschutz',
   Terms: 'Bedingungen',
+  'TV mode': 'TV-Modus',
   home: 'AniDev — Startseite',
   tagline: 'Animanga-Webstreaming',
   pitch:

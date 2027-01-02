@@ -38,6 +38,8 @@ const {
   details,
   full,
   episodes,
+  episodesPage = 1,
+  episodesOrder,
   characters,
   staff,
   media,
@@ -83,6 +85,9 @@ const t = translator(Astro.locals.locale)
       malId={details.malId}
       animeTitle={details.title}
       episodes={episodes.list}
+      slug={details.slug}
+      page={episodesPage}
+      order={episodesOrder}
       total={episodes.total}
     />
   ) : null}

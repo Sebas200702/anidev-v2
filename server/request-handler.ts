@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import type { createApp } from 'astro/app/entrypoint'
 import type { Server } from 'bun'
 import { compressStreamText } from './compress-stream'
+import { moveViewParam } from './view-param'
 import { type SocketData, upgradeFromTicket } from './websocket'
 
 type AstroApp = ReturnType<typeof createApp>
@@ -69,15 +70,16 @@ export const createRequestHandler = ({
     try {
       const file = await serveStatic(request)
       if (file) return file
+      const viewed = moveViewParam(request)
 
-      let routeData = app.match(request, true)
+      let routeData = app.match(viewed, true)
       if (
         routeData?.prerender &&
         PRERENDERED_ROUTE_TYPES.includes(routeData.type)
       ) {
-        routeData = app.match(request)
+        routeData = app.match(viewed)
       }
-      const response = await app.render(request, {
+      const response = await app.render(viewed, {
         addCookieHeader: true,
         clientAddress: server.requestIP(request)?.address,
         prerenderedErrorPageFetch,

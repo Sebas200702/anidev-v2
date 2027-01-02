@@ -17,6 +17,10 @@ import {
   IMPORT_RATE_LIMIT,
   MANGA_IMAGE_PATH,
   MANGA_IMAGE_RATE_LIMIT,
+  DEVICE_CODE_PATH,
+  DEVICE_CODE_RATE_LIMIT,
+  DEVICE_POLL_PATH,
+  DEVICE_POLL_RATE_LIMIT,
   MANGA_PAGE_THUMB_PATH,
   MANGA_THUMB_RATE_LIMIT,
   PARTY_PATH,
@@ -61,6 +65,16 @@ export const RULES: readonly Rule[] = [
     matches: prefix(PASSWORD_STRENGTH_PATH),
     bucket: 'password',
     limit: PASSWORD_STRENGTH_RATE_LIMIT,
+  },
+  {
+    matches: prefix(DEVICE_POLL_PATH),
+    bucket: 'device-poll',
+    limit: DEVICE_POLL_RATE_LIMIT,
+  },
+  {
+    matches: prefix(DEVICE_CODE_PATH),
+    bucket: 'device',
+    limit: DEVICE_CODE_RATE_LIMIT,
   },
   {
     matches: prefix(VERIFY_EMAIL_PATH),

@@ -1,0 +1,72 @@
+---
+/**
+ * TV page of the preferences: one row of buttons each.
+ *
+ * @module pages/tv/settings
+ */
+import TvLayout from '@layouts/tv-layout.astro'
+import { localizeControl } from '@settings/components/setting-row/localize'
+import { translator } from '@shared/i18n/translate'
+import { TV_SETTINGS_GROUPS, type TvSetting } from '@tv/settings'
+import { TV_HOME, TV_SETTINGS } from '@tv/utils/tv-href'
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const optionsOf = ({ path, options }: TvSetting) => {
+  const control = localizeControl({ kind: 'select', options }, path, locale)
+  return 'options' in control ? control.options : []
+}
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('Settings') })}
+  description={t('Language, subtitles and what to skip, on your TV.')}
+  url={TV_SETTINGS}
+  parentHref={TV_HOME}
+>
+  <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">
+    {t('Settings')}
+  </h1>
+  {TV_SETTINGS_GROUPS.map(({ title, settings }) => (
+    <section aria-label={t(title)} class="pt-4">
+      <h2 class="font-heading text-18 px-(--tv-safe-x) font-bold">
+        {t(title)}
+      </h2>
+      {settings.map((setting) => (
+        <div data-tv-row class="flex items-center">
+          <p class="text-15 w-64 shrink-0 pl-(--tv-safe-x)">
+            {t(setting.label)}
+          </p>
+          <div
+            role="radiogroup"
+            aria-label={t(setting.label)}
+            data-tv-setting={setting.path}
+            data-fallback={JSON.stringify(setting.fallback)}
+            data-tv-zone="row"
+            data-tv-track
+            class="tv-track min-w-0 gap-2! pl-2!"
+          >
+            {optionsOf(setting).map(({ value, label }) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-value={JSON.stringify(value)}
+                class="font-label rounded-editorial border-border text-on-surface-muted aria-checked:bg-on-surface aria-checked:text-surface shrink-0 cursor-pointer border px-3 py-1.5 text-xs"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  ))}
+</TvLayout>
+
+<script>
+  import { bindTvSettings } from '@tv/settings/script'
+  import { mountOnPage } from '@utils/mount-on-page'
+
+  mountOnPage('[data-tv-setting]', bindTvSettings)
+</script>

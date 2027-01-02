@@ -3,6 +3,87 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.98.0](https://github.com/Sebas200702/anidev-v2/compare/v0.97.1...v0.98.0) (2027-01-02)
+
+
+### Features
+
+* **auth:** sign a TV in with a QR or a code from the phone ([4dfefa6](https://github.com/Sebas200702/anidev-v2/commit/4dfefa6ba19c12c8410543399bc7107f1a90e066))
+* **cast:** add the AniDev TV receiver and its sender ([defc4cb](https://github.com/Sebas200702/anidev-v2/commit/defc4cb25d7ed0be099ce1f0587041f7b68062b1))
+* **cast:** adjust the TV screen from the episode settings ([5c8b7b4](https://github.com/Sebas200702/anidev-v2/commit/5c8b7b4da2f950dc9dc52d873de5890a9d662bef))
+* **i18n:** texts of the TV sign-in, manga and music; specs of the sign-in ([eddab10](https://github.com/Sebas200702/anidev-v2/commit/eddab10a4a5ee09fb7c097235d79a03ee14cd2a6))
+* **tv:** bring the rest of the site to TV mode ([05de8d7](https://github.com/Sebas200702/anidev-v2/commit/05de8d72c73a229a417095e8ccdc42412d27b4f5))
+* **tv:** focus engine and scale for TV mode ([cd329f0](https://github.com/Sebas200702/anidev-v2/commit/cd329f02a0a99062c1a1f2879792a54d2f0295c2))
+* **tv:** home, search, anime and sign-in pages ([d447639](https://github.com/Sebas200702/anidev-v2/commit/d4476398bc755897fb7d579a8cd21ec204bf218a))
+* **tv:** manga, music and a search of the three catalogs ([7c13098](https://github.com/Sebas200702/anidev-v2/commit/7c130986a2010252a4e63e246cbd5254542e318f))
+* **tv:** offer TV mode on televisions, translations and e2e ([e7f83b6](https://github.com/Sebas200702/anidev-v2/commit/e7f83b68128dccd14e5f921e38d0e1cc2d275e09))
+* **tv:** player driven with a remote ([f980808](https://github.com/Sebas200702/anidev-v2/commit/f980808125015b1065aeccacf672c65dc43fdb33))
+* **tv:** show the same sections as the site, adapted to the remote ([2692388](https://github.com/Sebas200702/anidev-v2/commit/26923881cd330e3cfb9faacbce37a4fc8de0ede7))
+
+
+### Bug Fixes
+
+* **cast:** keep zod out of the player of every page ([40a26a5](https://github.com/Sebas200702/anidev-v2/commit/40a26a58b8d3ed83ee2c766d51081b383ee7e746))
+* **cast:** match the TV screens to the mockup and delay the paused view ([b865d70](https://github.com/Sebas200702/anidev-v2/commit/b865d70341d7859e1e39a8fee3e8e02004b7b575))
+* **cast:** send the picked quality and audio to the TV ([2a599e0](https://github.com/Sebas200702/anidev-v2/commit/2a599e04e2366f8e9ae370c7426f71c25d3fa1b6))
+* **news:** keep draft summaries on the news and split seasons by part ([5b2d780](https://github.com/Sebas200702/anidev-v2/commit/5b2d780eb81ae0fe724e1c47b3630589f4ea5a36))
+* **news:** never take a season or cour for the name of the work ([0269514](https://github.com/Sebas200702/anidev-v2/commit/0269514db592ecdbe797a32af710c3487ce0db3f))
+* **tv:** cover of each chapter of a manga ([ef196d6](https://github.com/Sebas200702/anidev-v2/commit/ef196d6725c9356290e8f3e6472f53cec06b0916))
+* **tv:** keep the Discord bubbles apart in every language ([fee0dca](https://github.com/Sebas200702/anidev-v2/commit/fee0dca6e6c70ccdd206b9996f18e48bb2891d36))
+
+
+### Tests
+
+* **auth:** sign-in codes are not moved with a guest ([49eb602](https://github.com/Sebas200702/anidev-v2/commit/49eb6022caa72263aa224bebb38cc976a9871258))
+* **streaming:** cover the picked quality and audio in the route ([7ebb032](https://github.com/Sebas200702/anidev-v2/commit/7ebb03287aa23f7c11045e070fac7846dc805c88))
+* **tv:** the seeded manga has no chapters on the server ([7fc0669](https://github.com/Sebas200702/anidev-v2/commit/7fc0669735eda9826564a5cc90be0976c44eb1f9))
+
+
+### Documentation
+
+* **cast:** describe the receiver and log the fixes ([6c478b0](https://github.com/Sebas200702/anidev-v2/commit/6c478b040b136fd474c7aea88c073a5871dc15b7))
+* **tv:** specification of the TV mode ([de7f97d](https://github.com/Sebas200702/anidev-v2/commit/de7f97ddd37cb16c3bef5ce8551fa2055ebab5f9))
+
+
+### Code Refactoring
+
+* **streaming:** group the normalizer options ([a42d12d](https://github.com/Sebas200702/anidev-v2/commit/a42d12d5cabc9825a4a1dfe10bec5cf94efc056e))
+
+
+## [0.97.1](https://github.com/Sebas200702/anidev-v2/compare/v0.97.0...v0.97.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **player:** keep the video glued to its dock while scrolling ([0a666a9](https://github.com/Sebas200702/anidev-v2/commit/0a666a90aa308d3d11ea0c6b534f615abbc85910))
+* **player:** show where the video went and free the stop-casting button ([465b996](https://github.com/Sebas200702/anidev-v2/commit/465b9963d7193b1eb84a49d2213f757e99352e39))
+
+
+## [0.97.0](https://github.com/Sebas200702/anidev-v2/compare/v0.96.4...v0.97.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** one list loading preference, chosen size and server-drawn titles ([d536442](https://github.com/Sebas200702/anidev-v2/commit/d536442da3383cc53e7c4a222f5facd88ffa0638))
+
+
+### Code Refactoring
+
+* **ui:** address static analysis findings on list loading ([10cf0e3](https://github.com/Sebas200702/anidev-v2/commit/10cf0e3bc099b1c98f5062b9a86bd2773a44f319))
+* **ui:** lower the complexity of the HTML cache decision ([3d655cb](https://github.com/Sebas200702/anidev-v2/commit/3d655cb46d4ac256551c9b85d0d2624b31448cd3))
+
+
+## [0.96.4](https://github.com/Sebas200702/anidev-v2/compare/v0.96.3...v0.96.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **manga:** group special chapters and provable gaps by volume ([7820618](https://github.com/Sebas200702/anidev-v2/commit/7820618d42813a0ed48323c1e5ec01c61a750f3e))
+* **manga:** let the catalog decide which chapters belong to a work ([d217a2d](https://github.com/Sebas200702/anidev-v2/commit/d217a2d45285ad86055e3c09f0f2dc72c8493608))
+* **manga:** never skip a chapter silently and show volume covers ([97932bc](https://github.com/Sebas200702/anidev-v2/commit/97932bc65de2c60921e102f6329ba76b3aee3500))
+* **manga:** place gap chapters only when the whole gap resolves ([66888fa](https://github.com/Sebas200702/anidev-v2/commit/66888fa6cc8250b38f6509071a1d151a6728ade3))
+
+
 ## [0.96.3](https://github.com/Sebas200702/anidev-v2/compare/v0.96.2...v0.96.3) (2026-12-31)
 
 

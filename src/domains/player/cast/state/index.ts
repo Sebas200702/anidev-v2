@@ -8,6 +8,7 @@ export {
   useCastDevice,
   useCastLabel,
   useCastPhase,
+  useHasTvScreen,
   useIsCasting,
 } from './util'
 export type { SuspendableEnhancer } from './util'

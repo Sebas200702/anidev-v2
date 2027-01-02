@@ -23,6 +23,7 @@ import {
   PENDING_MAX_RETRIES,
   PENDING_RETRY_DELAY_MS,
 } from './constants'
+import { toChapterList, toReadingOrder } from './chapter-list'
 import { parseMangaChaptersData, parseMangaPagesData } from './validators'
 
 /** Injectable collaborators, replaced in tests. */
@@ -66,20 +67,14 @@ export class ApiMangaSource implements MangaSource {
     mangaId: string,
     language: string
   ): Promise<MangaChapterInfo[]> {
-    const query = toLanguageQuery(language)
-    const state = await this.fetchChapters(
-      `/api/manga/${mangaId}/chapters${query}`
-    )
-    return (state?.chapters ?? [])
-      .map((chapter) => ({
-        chapterId: String(chapter.id),
-        number: chapter.number,
-        language: chapter.language,
-        title: chapter.title,
-        pageCount: chapter.pageCount,
-        providers: chapter.providers,
-      }))
-      .toSorted((a, b) => a.number - b.number)
+    return toChapterList(await this.fetchList(mangaId, language))
+  }
+
+  async listReadingOrder(
+    mangaId: string,
+    language: string
+  ): Promise<MangaChapterInfo[]> {
+    return toReadingOrder(await this.fetchList(mangaId, language), language)
   }
 
   async getPages(
@@ -107,8 +102,6 @@ export class ApiMangaSource implements MangaSource {
     this.providerInfos.set(`${ref.mangaId}:${ref.chapterId}`, info)
     if (chapter) {
       this.providerInfos.set(`${ref.mangaId}:${chapter.id}`, info)
-    }
-    if (isNumbered && chapter) {
       this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
         mangaId: ref.mangaId,
         chapterId: String(chapter.id),
@@ -139,6 +132,12 @@ export class ApiMangaSource implements MangaSource {
 
   getChapterProviderInfo(ref: ChapterRef): ChapterProviderInfo | undefined {
     return this.providerInfos.get(`${ref.mangaId}:${ref.chapterId}`)
+  }
+
+  private fetchList(mangaId: string, language: string) {
+    return this.fetchChapters(
+      `/api/manga/${mangaId}/chapters${toLanguageQuery(language)}`
+    )
   }
 
   private async fetchChapters(url: string) {

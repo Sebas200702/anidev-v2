@@ -8,11 +8,13 @@
  * key and drives every list; `default` marks nothing.
  */
 import {
+  IconArrowsDown,
   IconArrowsSort,
   IconCircleDot,
   IconLayoutGrid,
   IconLayoutList,
   IconListDetails,
+  IconListNumbers,
   IconStar,
   IconTrophy,
   IconZoomScan,
@@ -63,6 +65,28 @@ export const discoverPage: SettingsPage = {
             option('list', 'List', IconLayoutList)
           ),
           fallback: 'default',
+        },
+        {
+          path: 'site.lists.loading',
+          label: 'Long lists load with',
+          icon: IconArrowsDown,
+          control: segments(
+            option('pages', 'Pages'),
+            option('more', 'Show more'),
+            option('scroll', 'Infinite scroll')
+          ),
+          fallback: 'pages',
+        },
+        {
+          path: 'site.lists.size',
+          label: 'Items per page',
+          icon: IconListNumbers,
+          control: segments(
+            option('12', '12'),
+            option('24', '24'),
+            option('48', '48')
+          ),
+          fallback: '24',
         },
       ],
     },

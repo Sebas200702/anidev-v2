@@ -559,3 +559,12 @@ describe('animeEpisodesService — parental floor', () => {
     })
   })
 })
+
+describe('episode order', () => {
+  it('asks the repository for the newest first only when chosen', async () => {
+    getPage.mockResolvedValue([row])
+    countEpisodes.mockResolvedValue(1)
+    await animeEpisodesService.getEpisodes({ ...input, order: 'newest' })
+    expect(getPage).toHaveBeenCalledWith({ ...input, order: 'newest' })
+  })
+})

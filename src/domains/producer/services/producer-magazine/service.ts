@@ -116,18 +116,19 @@ export const producerMagazineService = {
    */
   async getSeriesPage(
     malId: number,
-    page: number
+    page: number,
+    size: number = PRODUCER_WORKS_PAGE_SIZE
   ): Promise<MagazineSeriesPage> {
     const { value } = await mangaListService.getMangaList({
       page,
-      limit: PRODUCER_WORKS_PAGE_SIZE,
+      limit: size,
       sort: 'popularity',
       magazine: String(malId),
     })
     return {
       ...value,
       page,
-      pageCount: Math.ceil(value.total / PRODUCER_WORKS_PAGE_SIZE),
+      pageCount: Math.ceil(value.total / size),
     }
   },
 }

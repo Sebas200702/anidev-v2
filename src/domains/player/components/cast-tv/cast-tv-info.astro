@@ -1,0 +1,72 @@
+---
+/**
+ * CastTvInfo — title, segmented timeline and seek preview.
+ *
+ * @module domains/player/components/cast-tv/info
+ * @remarks The runtime draws one segment per skippable range and the rest.
+ */
+import { Icon } from '@components/icon'
+import {
+  IconDeviceMobile,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+} from '@components/icon/icons'
+---
+
+<div
+  data-tv-info
+  hidden
+  class="from-surface/85 absolute inset-x-0 bottom-0 z-3 flex flex-col gap-1 bg-linear-to-t to-transparent px-8 pt-14 pb-6"
+>
+  <p
+    data-tv-line
+    class="font-label text-xs tracking-[0.2em] whitespace-nowrap text-neutral-50 uppercase"
+  ></p>
+  <div data-tv-bar class="relative flex h-8 min-w-0 items-center">
+    <div class="flex h-1 w-full gap-0.5" data-tv-segments></div>
+    <i
+      data-tv-knob
+      class="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-50"
+    ></i>
+  </div>
+  <div class="flex items-center gap-2 text-neutral-200">
+    <span data-tv-is-paused hidden>
+      <Icon icon={IconPlayerPlayFilled} class="size-5" aria-hidden="true" />
+    </span>
+    <span data-tv-is-running>
+      <Icon icon={IconPlayerPauseFilled} class="size-5" aria-hidden="true" />
+    </span>
+    <span class="font-label text-xs tabular-nums">
+      <span data-tv-time></span>
+      <span class="ml-1 text-neutral-400" data-tv-total></span>
+    </span>
+    <span class="ml-auto flex items-center gap-2 text-neutral-400">
+      <Icon icon={IconDeviceMobile} class="size-4" aria-hidden="true" />
+      <span
+        class="font-label text-10 tracking-[0.12em] uppercase"
+        data-tv-from
+      ></span>
+    </span>
+  </div>
+</div>
+
+<div
+  data-tv-seek
+  hidden
+  class="absolute bottom-26 z-4 flex w-40 -translate-x-1/2 flex-col items-center gap-1"
+>
+  <span
+    data-tv-thumb
+    hidden
+    class="border-border-strong rounded-editorial relative block h-22.5 w-40 overflow-hidden border-2"
+  >
+    <i
+      data-tv-frame
+      class="absolute top-0 left-0 block origin-top-left bg-no-repeat"
+    ></i>
+  </span>
+  <span
+    class="font-label rounded-editorial bg-surface text-13 px-2 py-0.5 tabular-nums"
+    data-tv-seek-label
+  ></span>
+</div>

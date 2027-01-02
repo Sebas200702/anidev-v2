@@ -1,0 +1,61 @@
+---
+/**
+ * TV landing of the music.
+ *
+ * @module pages/tv/music
+ */
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { getAnimeSeason } from '@layouts/components/header/season'
+import TvLayout from '@layouts/tv-layout.astro'
+import { MusicCta } from '@music/components/music-cta'
+import { translator } from '@shared/i18n/translate'
+import { TvBlocks } from '@tv/components/tv-blocks'
+import { TvHero } from '@tv/components/tv-hero'
+import { loadTvMusicLanding } from '@tv/services/tv-landing'
+import { TV_HOME, TV_MUSIC, tvAnimeHref, tvMusicHref } from '@tv/utils/tv-href'
+
+const { locale } = Astro.locals
+const t = translator(locale)
+const { song, openings, blocks } = await loadTvMusicLanding(
+  getAnimeSeason(new Date()),
+  locale
+)
+---
+
+<TvLayout
+  title={t('{title} on TV', { title: t('Music') })}
+  description={t('Anime, manga and music on your TV, with the remote.')}
+  url={TV_MUSIC}
+  parentHref={TV_HOME}
+>
+  {song ? (
+    <TvHero
+      title={song.title}
+      coverUrl={song.coverUrl}
+      isSquare
+      facts={[
+        song.artists.map(({ name }) => name).join(', '),
+        song.anime ? t('From {anime}', { anime: song.anime.title }) : '',
+      ].filter(Boolean)}
+    >
+      <a class="button-primary" href={tvMusicHref(song.id)} data-tv-prefer>
+        <Icon icon={IconPlayerPlayFilled} class="size-4" aria-hidden="true" />
+        {t('Play')}
+      </a>
+      {song.anime && (
+        <a class="button-secondary" href={tvAnimeHref(song.anime.malId)}>
+          {t('Anime')}
+        </a>
+      )}
+    </TvHero>
+  ) : (
+    <h1 class="font-heading text-28 px-(--tv-safe-x) font-bold">
+      {t('Music')}
+    </h1>
+  )}
+  <TvBlocks blocks={blocks} />
+  <div class="pt-8">
+    <MusicCta openings={openings} />
+  </div>
+</TvLayout>

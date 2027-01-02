@@ -47,7 +47,10 @@ export const fetchFollowing = async (
   if (current.kind !== 'manga') return []
   const { ApiMangaSource } = await import('@player/manga-sources/api')
   const { mangaId, language } = current.payload
-  const chapters = await new ApiMangaSource().listChapters(mangaId, language)
+  const chapters = await new ApiMangaSource().listReadingOrder(
+    mangaId,
+    language
+  )
   return pickNextChaptersToEnqueue({
     current,
     chapters,

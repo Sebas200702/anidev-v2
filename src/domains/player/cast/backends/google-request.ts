@@ -35,6 +35,6 @@ export const toLoadRequest = (globals: CastGlobals, media: ReceiverMedia) => {
   if (media.playbackRate !== undefined)
     request.playbackRate = media.playbackRate
   request.currentTime = media.startAt
-  request.autoplay = true
+  request.autoplay = !media.isPaused
   return request
 }

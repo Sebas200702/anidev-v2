@@ -1,0 +1,57 @@
+---
+/**
+ * TvBlocks — the sections of a TV page, one under the other.
+ *
+ * @module domains/tv/components/tv-blocks
+ * @remarks
+ * The spotlight and the banner are the ones of the site: their links lead to
+ * TV pages through `bindTvLinks`.
+ */
+import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
+import { AnimeSpotlight } from '@anime/components/anime-spotlight'
+import { TvChips } from '@tv/components/tv-chips'
+import { TvDiscord } from '@tv/components/tv-discord'
+import { TvRails } from '@tv/components/tv-rails'
+import { TvTiles } from '@tv/components/tv-tiles'
+import type { TvBlock } from '@tv/utils/tv-blocks'
+
+interface Props {
+  blocks: TvBlock[]
+  /** Names the headings of the blocks; one per page. */
+  name?: string
+}
+
+const { blocks, name = 'tv-block' } = Astro.props
+---
+
+{blocks.map((block, index) => (
+  <>
+    {block.kind === 'rail' && <TvRails rails={[block]} />}
+    {block.kind === 'tiles' && (
+      <TvTiles title={block.title} tiles={block.tiles} />
+    )}
+    {block.kind === 'chips' && (
+      <div class="pt-4">
+        <TvChips label={block.label} chips={block.chips} />
+      </div>
+    )}
+    {block.kind === 'discord' && <TvDiscord />}
+    {block.kind === 'feature' && (
+      <div data-tv-row class="page-gutter pt-6 pb-2">
+        <div data-home-bleed>
+          {block.isWide ? (
+            <AnimeFeatureBanner
+              feature={block.feature}
+              headingId={`${name}-${index}`}
+            />
+          ) : (
+            <AnimeSpotlight
+              feature={block.feature}
+              headingId={`${name}-${index}`}
+            />
+          )}
+        </div>
+      </div>
+    )}
+  </>
+))}

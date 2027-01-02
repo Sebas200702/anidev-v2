@@ -6,12 +6,14 @@
  * - A special (`53.6`) goes with its whole chapter (`53`).
  * - A gap with the same volume on both sides is that volume.
  * - A gap between two volumes is filled from the sizes of the work's own
- *   complete volumes, and only where every split they allow agrees.
+ *   complete volumes, and only where every split they allow agrees. Volumes
+ *   inside it need the whole gap filled: a few loose ones would cut the list
+ *   into more blocks than the gap itself.
  * - Chapters after the last known volume stay unplaced, as does any work
  *   without volumes.
  *
- * Checked by hiding known volumes of 400 MangaDex works: specials were right
- * in 99% of the cases and chapters in gaps in 98%.
+ * Checked by hiding known volumes across the whole catalog: specials were
+ * right in 98% of the cases, and chapters in gaps in 98% to 99%.
  */
 import {
   endLimit,
@@ -78,6 +80,14 @@ const placeInGap = (gap: Gap, chapter: number): number | null => {
   return only
 }
 
+/** Whether every whole chapter of the gap has a single possible volume. */
+const isFillable = (gap: Gap): boolean => {
+  for (let n = gap.from.number + 1; n < gap.to.number; n += 1) {
+    if (placeInGap(gap, n) === null) return false
+  }
+  return true
+}
+
 /**
  * @param catalog - Every catalog row of the work, in any order
  * @returns Volume of any chapter number, in the catalog or not
@@ -90,6 +100,7 @@ export const createVolumeResolver = (
   const anchors = toAnchors(placed)
   const spans = toSpans(anchors)
   const sizes = toSizes(spans)
+  const fillable = new Map<number, boolean>()
   const longest = Math.max(PLAUSIBLE_VOLUME_SIZE, sizes?.max ?? 0)
 
   const resolveWhole = (chapter: number): number | null => {
@@ -109,7 +120,12 @@ export const createVolumeResolver = (
     if (!sizes) return null
     const start = startLimit(spans, from.volume, sizes)
     const end = endLimit(spans, to.volume, sizes)
-    return placeInGap({ from, to, start, end, sizes }, chapter)
+    const gap = { from, to, start, end, sizes }
+    const volume = placeInGap(gap, chapter)
+    if (volume === from.volume || volume === to.volume) return volume
+    const isWhole = fillable.get(from.number) ?? isFillable(gap)
+    fillable.set(from.number, isWhole)
+    return isWhole ? volume : null
   }
 
   return (chapter) => {

@@ -74,7 +74,7 @@ const listRows = kind === 'anime' ? mapAnimeListRows(anime) : rows
     {kind === 'anime' ? t('anime') : t('series')}
   </p>
   <div data-view="grid" class="@container">
-    <ul class={ENTITY_CARD_GRID_WIDE}>
+    <ul data-feed-list="works" class={ENTITY_CARD_GRID_WIDE}>
       {kind === 'anime'
         ? anime.map((card) => (
             <li class="min-w-0 [&>article]:max-w-none">
@@ -88,7 +88,7 @@ const listRows = kind === 'anime' ? mapAnimeListRows(anime) : rows
           ))}
     </ul>
   </div>
-  <ul data-view="list" class={ENTITY_ROW_LIST}>
+  <ul data-view="list" data-feed-list="works" class={ENTITY_ROW_LIST}>
     {listRows.map((row) => (
       <li class="min-w-0">
         <SearchListRow row={row} />

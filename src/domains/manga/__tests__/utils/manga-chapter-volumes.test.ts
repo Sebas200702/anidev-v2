@@ -36,15 +36,9 @@ describe('groupChaptersByVolume', () => {
     ])
   })
 
-  it('splits a work with no volume data into blocks of 100', () => {
+  it('keeps a work with no volume data in one group', () => {
     const flat = Array.from({ length: 150 }, (_, i) => chapter(150 - i))
-    const groups = groupChaptersByVolume(flat)
-    expect(groups.map(({ name }) => name)).toEqual([
-      'No volume listed',
-      'No volume listed',
-    ])
-    expect(groups.map(({ chapters }) => chapters.length)).toEqual([100, 50])
-    expect(new Set(groups.map(({ key }) => key)).size).toBe(2)
+    expect(groupChaptersByVolume(flat)).toHaveLength(1)
   })
 })
 
@@ -64,22 +58,29 @@ describe('paginateVolumeGroups', () => {
     })
   )
 
-  it('fills each page with whole volumes until 100 chapters', () => {
+  const numbers = (page: ReturnType<typeof paginateVolumeGroups>) =>
+    page.groups.flatMap(({ chapters }) => chapters.map(({ number }) => number))
+
+  it('gives each page exactly 24 chapters, splitting a volume', () => {
     const page = paginateVolumeGroups(many, { page: 1 })
-    expect(page.pageCount).toBe(3)
-    expect(page.groups).toHaveLength(10)
-    expect(page.groups[0]?.name).toBe('Volume 26')
+    expect(page.pageCount).toBe(11)
+    expect(numbers(page)).toHaveLength(24)
+    expect(page.groups.at(-1)?.name).toBe('Volume 24')
+    expect(page.groups.at(-1)?.chapters).toHaveLength(4)
+    expect(page.groups.at(-1)?.whole).toHaveLength(10)
+    expect(paginateVolumeGroups(many, { page: 2 }).groups[0]?.key).toBe(
+      page.groups.at(-1)?.key
+    )
   })
 
-  it('opens oldest-first on the page holding volume 1, ascending', () => {
+  it('starts oldest-first at volume 1, ascending', () => {
     const page = paginateVolumeGroups(many, { order: 'oldest' })
-    expect([page.page, page.pageCount]).toEqual([3, 3])
-    expect(page.groups[0]?.name).toBe('Volume 1')
-    expect(page.groups[0]?.chapters[0]?.number).toBe(1)
+    expect([page.page, page.groups[0]?.name]).toEqual([1, 'Volume 1'])
+    expect(numbers(page).slice(0, 3)).toEqual([1, 2, 3])
   })
 
   it('clamps the page and survives an empty list', () => {
-    expect(paginateVolumeGroups(many, { page: 9 }).page).toBe(3)
+    expect(paginateVolumeGroups(many, { page: 99 }).page).toBe(11)
     expect(paginateVolumeGroups([], {})).toEqual({
       groups: [],
       page: 1,

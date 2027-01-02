@@ -67,6 +67,14 @@ export const buildReceiverMedia = (
       metadata: rebaseMetadata(target.metadata, origin),
     }),
     startAt: target.position,
+    ...(target.tv && {
+      tv: {
+        ...target.tv,
+        ...(target.tv.storyboardUrl && {
+          storyboardUrl: absolute(target.tv.storyboardUrl, origin),
+        }),
+      },
+    }),
     ...(textTracks?.length && {
       textTracks,
       activeTextLanguage: target.activeTextLanguage,

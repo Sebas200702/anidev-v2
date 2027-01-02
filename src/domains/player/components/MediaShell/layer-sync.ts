@@ -12,14 +12,13 @@
  * route swap so the layer does not jump while the old dock disappears.
  */
 
-import { INITIAL_DRIFT, stepDrift, type DriftState } from './layer-drift'
+import { INITIAL_DRIFT, observeDrift, type DriftState } from './layer-drift'
 import { isScrollLinkSupported, linkToTarget } from './scroll-link'
 import {
   applyAnchor,
   applyBox,
   applyFullscreenBox,
   isAnchorSupported,
-  isLayerDrifted,
   pinLayerAt,
 } from './layer-geometry'
 
@@ -65,7 +64,11 @@ const tick = () => {
 const checkDrift = () => {
   const target = resolveTarget()
   if (!layer || !target || layer.dataset.anchored === undefined) return
-  drift = stepDrift(drift, isLayerDrifted(layer, target))
+  drift = observeDrift(
+    drift,
+    layer.getBoundingClientRect(),
+    target.getBoundingClientRect()
+  )
   if (drift.latched) apply()
 }
 

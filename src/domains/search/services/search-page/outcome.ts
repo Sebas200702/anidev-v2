@@ -19,14 +19,15 @@ import { recordSearchExecution } from './record'
  */
 export const loadSearchOutcome = async (
   state: SearchUrlState | null,
-  userId: string | undefined
+  userId: string | undefined,
+  size?: number
 ) => {
   const isImage = !!state?.img
   const isTooShort = isSearchQueryTooShort(state?.q) // below the minimum no catalog is queried
   let hasInfraError = false
   let data: SearchPageData = { vocabulary: { genres: [], demographics: [] } }
   try {
-    data = await loadSearchPageData(state, { userId, isTooShort })
+    data = await loadSearchPageData(state, { userId, isTooShort, size })
   } catch (error) {
     if (!(error instanceof InfraError)) throw error
     hasInfraError = true

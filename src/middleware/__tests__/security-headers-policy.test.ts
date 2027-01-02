@@ -14,6 +14,7 @@ import {
   CONTENT_SECURITY_POLICY,
   META_CONTENT_SECURITY_POLICY,
 } from '@middleware/security-headers'
+import { receiverPolicy } from '@config/security-headers'
 
 const imgSrc = (policy: string) =>
   policy.split('; ').find((directive) => directive.startsWith('img-src'))
@@ -94,6 +95,16 @@ describe('buildContentSecurityPolicy', () => {
     expect(META_CONTENT_SECURITY_POLICY).not.toContain('frame-ancestors')
     expect(imgSrc(META_CONTENT_SECURITY_POLICY)).toContain(
       'http://localhost:9000'
+    )
+  })
+})
+
+describe('cast receiver policy', () => {
+  it('adds only what the Cast receiver SDK needs', () => {
+    const base = "script-src 'self'; connect-src 'self'; img-src 'self'"
+
+    expect(receiverPolicy(base)).toBe(
+      "script-src 'self' https://ajax.googleapis.com; connect-src 'self' ws://localhost:8008; img-src 'self'"
     )
   })
 })

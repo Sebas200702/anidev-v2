@@ -1,0 +1,43 @@
+---
+/**
+ * TvDiscord — the Discord invite, with a QR instead of its link.
+ *
+ * @module domains/tv/components/tv-discord
+ * @remarks
+ * Nobody chats from a TV: the phone opens it. It takes the focus although
+ * there is nothing to press, or the remote could not bring it into view.
+ */
+import { buildQr } from '@auth/services/device-link'
+import { DISCORD_INVITE, DiscordInvite } from '@components/discord-invite'
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
+const qr = DISCORD_INVITE ? buildQr(DISCORD_INVITE) : null
+---
+
+{qr && (
+  <div
+    data-tv-row
+    role="group"
+    tabindex="0"
+    aria-label={t('Come talk anime')}
+    class="mx-(--tv-safe-x) mt-4 rounded-editorial p-4"
+  >
+    <DiscordInvite>
+      <div class="flex items-center gap-4">
+        <svg
+          role="img"
+          aria-label={t('QR code of the Discord')}
+          viewBox={`0 0 ${qr.size} ${qr.size}`}
+          shape-rendering="crispEdges"
+          class="rounded-editorial size-28 shrink-0 bg-neutral-50 text-neutral-950"
+        >
+          <path fill="currentColor" d={qr.path} />
+        </svg>
+        <p class="text-15 max-w-48">
+          {t('Scan the QR with your phone to join.')}
+        </p>
+      </div>
+    </DiscordInvite>
+  </div>
+)}

@@ -70,6 +70,7 @@ const { active, missingLabel, chapters, paged, hrefs, chapterIndex, queue } =
     title,
     artworkUrl,
     mangaType,
+    size: Astro.locals.listSize,
   })
 ---
 
@@ -116,14 +117,9 @@ const { active, missingLabel, chapters, paged, hrefs, chapterIndex, queue } =
       })}
     </p>
   )}
-  <div class="mt-4 flex flex-col">
-    {paged.groups.map((group, index) => (
-      <ChapterVolume
-        malId={malId}
-        group={group}
-        queue={queue}
-        open={index === 0}
-      />
+  <div data-feed-list="chapters" class="mt-4 flex flex-col">
+    {paged.groups.map((group) => (
+      <ChapterVolume malId={malId} group={group} queue={queue} open />
     ))}
   </div>
   <MangaChapterPager

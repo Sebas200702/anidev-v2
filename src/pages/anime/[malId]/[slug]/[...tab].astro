@@ -27,6 +27,7 @@ import {
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { AddToMenu } from '@components/add-to-menu'
+import { parsePageParam } from '@utils/page-param'
 import { buildCatalogHref, withRequestSearch } from '@utils/entity-route'
 import {
   applyReleaseCache,
@@ -39,9 +40,12 @@ const { resolution, sections } = await loadAnimeDetailPage(
     slug: Astro.params.slug,
     tab: Astro.params.tab,
   },
-  Astro.url.searchParams.get('order')
+  Astro.url.searchParams.get('order'),
+  Astro.params.tab === 'episodes'
+    ? parsePageParam(Astro.url.searchParams.get('page'))
+    : 1,
+  Astro.locals.listSize
 )
-
 if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
@@ -99,6 +103,8 @@ const t = translator(Astro.locals.locale)
         details={resolution.anime}
         full={sections.full}
         episodes={sections.episodes}
+        episodesPage={sections.episodesPage}
+        episodesOrder={sections.episodesOrder}
         characters={sections.characters}
         staff={sections.staff}
         media={sections.media}

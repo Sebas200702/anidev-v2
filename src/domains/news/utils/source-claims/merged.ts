@@ -8,7 +8,7 @@ import type { SourcePage } from '@ai/tools'
 import { seasonsIn } from '@news/utils/news-meaning/seasons'
 import type { Claim } from '@news/utils/story-input'
 import { keyOf } from '@news/utils/story-input/keys'
-import { SEASON } from './about'
+import { namedAbout, SEASON } from './about'
 import { toClaimValue } from './to-claim'
 import { holds } from './words'
 
@@ -42,7 +42,10 @@ export const toClaims = (
     const isOther =
       claim !== verified[0] &&
       ((other !== null && other !== season) ||
-        isOtherWork(about, verified[0].extras.about))
+        isOtherWork(
+          namedAbout(about),
+          namedAbout(verified[0].extras.about) || (work ?? '')
+        ))
     const value = toClaimValue(claim, work)
     if (!value) continue
     const outlet = pages.find(({ number }) => number === claim.source)

@@ -110,6 +110,11 @@ export const DEEP_IMPORT_EXEMPT: DeepImportExemption[] = [
     specifier: '@anime/services/anime-episodes/page-loader',
     reason: REASON,
   },
+  {
+    importer: 'src/pages/tv/anime/[malId]/episode/[number].astro',
+    specifier: '@anime/services/anime-episodes/page-loader',
+    reason: REASON,
+  },
 ]
 
 /** Files/dirs never scanned. */
