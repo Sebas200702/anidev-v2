@@ -37,9 +37,14 @@ describe('source driver', () => {
       startPosition: 42,
       maxBufferLength: 30,
       maxMaxBufferLength: 90,
-      fragLoadingTimeOut: 15_000,
-      fragLoadingMaxRetry: 3,
     })
+    // A slow connection needs more than the first-byte budget per segment.
+    expect(hls.instances[0]?.config).toHaveProperty(
+      'fragLoadPolicy.default.maxLoadTimeMs',
+      120_000
+    )
+    // A larger hole hangs a start close to the end of a segment.
+    expect(hls.instances[0]?.config).not.toHaveProperty('maxBufferHole')
     expect(hls.instances[0]?.url).toBe('/stream')
   })
 

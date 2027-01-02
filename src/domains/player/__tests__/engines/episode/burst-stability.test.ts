@@ -12,7 +12,11 @@ import {
   hlsSource,
   playbackData,
 } from '@player/__tests__/helpers/episode'
-import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
+import {
+  createFakeHls,
+  FakeVideo,
+  killByNetwork,
+} from '@player/__tests__/helpers/video'
 
 const one = { ...hlsSource, id: '1.one.sub', priority: 1, url: '/s/one' }
 const two = { ...hlsSource, id: '1.two.sub', priority: 2, url: '/s/two' }
@@ -135,7 +139,7 @@ describe('overlapping failovers', () => {
     video.currentTime = 42
     instrument()
     const [dying] = hls.instances
-    dying?.emit('error', { fatal: true, type: 'network' })
+    killByNetwork(dying)
     // The first reopen already released the element when the second error hits.
     await vi.waitFor(() => expect(video.currentTime).toBe(0))
     dying?.emit('error', { fatal: true, type: 'network' })

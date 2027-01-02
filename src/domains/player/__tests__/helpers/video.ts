@@ -51,6 +51,14 @@ export class FakeVideo extends EventTarget {
   }
 }
 
+/** Kills a playing source: the driver retries two fatal network errors. */
+export const killByNetwork = (
+  instance: { emit: (event: string, data?: unknown) => void } | undefined
+) => {
+  for (let error = 0; error < 3; error++)
+    instance?.emit('error', { fatal: true, type: 'network' })
+}
+
 /** Scriptable hls.js: tests trigger its events. */
 export const createFakeHls = (
   levels: number[] = [360, 720, 1080],

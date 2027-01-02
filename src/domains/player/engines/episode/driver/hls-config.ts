@@ -10,18 +10,21 @@ export const buildHlsConfig = (startAt: number): Record<string, unknown> => ({
   maxBufferLength: 30,
   maxMaxBufferLength: 90,
   backBufferLength: 30,
-  maxBufferHole: 0.8,
-  nudgeOffset: 0.15,
-  nudgeMaxRetry: 5,
+  // `maxBufferHole` keeps its default: with 0.8 a start close to the end of a
+  // segment skipped that segment and playback hung in the hole.
   abrEwmaDefaultEstimate: 2_500_000,
-  manifestLoadingTimeOut: 12_000,
-  manifestLoadingMaxRetry: 2,
-  manifestLoadingRetryDelay: 500,
-  levelLoadingTimeOut: 12_000,
-  levelLoadingMaxRetry: 2,
-  levelLoadingRetryDelay: 500,
-  fragLoadingTimeOut: 15_000,
-  fragLoadingMaxRetry: 3,
-  fragLoadingRetryDelay: 500,
-  fragLoadingMaxRetryTimeout: 4_000,
+  // `maxLoadTimeMs` stays long: a healthy segment on a slow connection may take
+  // over 15 s. Few retries, so a dead server fails over soon.
+  fragLoadPolicy: {
+    default: {
+      maxTimeToFirstByteMs: 15_000,
+      maxLoadTimeMs: 120_000,
+      timeoutRetry: { maxNumRetry: 1, retryDelayMs: 0, maxRetryDelayMs: 0 },
+      errorRetry: {
+        maxNumRetry: 3,
+        retryDelayMs: 500,
+        maxRetryDelayMs: 4_000,
+      },
+    },
+  },
 })

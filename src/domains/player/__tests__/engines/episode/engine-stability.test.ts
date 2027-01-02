@@ -8,7 +8,11 @@ import {
   hlsSource,
   playbackData,
 } from '@player/__tests__/helpers/episode'
-import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
+import {
+  createFakeHls,
+  FakeVideo,
+  killByNetwork,
+} from '@player/__tests__/helpers/video'
 
 const sources = [
   { ...hlsSource, id: '1.a.sub', priority: 1, url: '/s/1' },
@@ -66,7 +70,7 @@ describe('episode engine failover keeps the play state', () => {
       }
     )
     video.play.mockClear()
-    hls.instances[0]?.emit('error', { fatal: true, type: 'network' })
+    killByNetwork(hls.instances[0])
     await vi.waitFor(() => expect(hls.instances).toHaveLength(2))
     await new Promise((resolve) => setTimeout(resolve, 0))
     return video

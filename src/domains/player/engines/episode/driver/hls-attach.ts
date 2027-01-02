@@ -3,7 +3,8 @@
  *
  * @module domains/player/engines/episode/driver/hls-attach
  * @remarks
- * A fatal media error is recovered once; any other fatal error is reported:
+ * A fatal media error is recovered once, and a fatal network error twice after
+ * the first frame; any other fatal error is reported:
  * before the first frame as an `error` event on the element (which rejects the
  * attach), after it through `onFatal`.
  */
