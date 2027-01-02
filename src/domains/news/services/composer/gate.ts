@@ -42,7 +42,11 @@ export const prepare = async (
 ) => {
   const { built, sources, isSuspicious } = read
   const art = await artworkOf(story)
-  const context = await contextOf(story)
+  const context = await contextOf(story, [
+    built.work,
+    built.subject,
+    ...(built.entryTitles ?? []),
+  ])
   const paragraphs = sources?.pages.flatMap((page) => page.paragraphs) ?? null
   const isUnattended = mayPublish(mode)
   const pages = paragraphs ?? []

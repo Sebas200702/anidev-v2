@@ -105,12 +105,15 @@ export const director: QuotedClaim = {
 export const state = {
   isAlone: false,
   facts: null as object | null,
+  /** In place of every signal. */
+  signals: null as Parameters<typeof signal>[0][] | null,
   /** In place of the catalog entry of the story. */
   entries: null as object[] | null,
   decided: [] as Doubt[],
 }
 
 const signalsNow = () => {
+  if (state.signals) return state.signals.map(signal)
   if (state.facts) return [signal({ facts: state.facts })]
   return state.isAlone ? [signal()] : twoOutlets()
 }
@@ -142,6 +145,7 @@ export const reset = () => {
   env.NEWS_AUTO_PUBLISH = 'true'
   state.isAlone = false
   state.facts = null
+  state.signals = null
   state.entries = null
   repo.readStory.mockResolvedValue({
     ...story(),

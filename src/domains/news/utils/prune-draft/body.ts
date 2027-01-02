@@ -18,20 +18,30 @@ export interface PrunedBody {
   all: string[]
 }
 
+/** Whether a sentence cannot stand after what went. */
+export type LeansOn = (
+  text: string,
+  cut: { hasFallen: boolean; fallen: string[]; kept: string[] }
+) => boolean
+
 export const pruneBody = (
   body: NewsBlock[],
   wrong: ReadonlySet<string>,
   flags: NewsCheckFlag[],
-  known: string[]
+  known: string[],
+  /** In place of the strict rule: a sentence that names nothing goes. */
+  leansOn?: LeansOn
 ): PrunedBody => {
   const out: PrunedBody = { blocks: [], kept: [], fallen: [], all: [] }
   let hasFallen = false
   const isFlagged = (from: number, text: string) =>
     isWrong(text, wrong) || flags.some((flag) => pointsAt(flag, from, text))
   const stays = (from: number) => (text: string) => {
-    hasFallen =
-      falls(text, isFlagged(from, text), hasFallen, known) ||
-      losesItsName(text, out.fallen, out.kept, known)
+    const isBad = isFlagged(from, text)
+    hasFallen = leansOn
+      ? isBad || leansOn(text, { ...out, hasFallen })
+      : falls(text, isBad, hasFallen, known) ||
+        losesItsName(text, out.fallen, out.kept, known)
     out.all.push(text)
     out[hasFallen ? 'fallen' : 'kept'].push(text)
     return !hasFallen

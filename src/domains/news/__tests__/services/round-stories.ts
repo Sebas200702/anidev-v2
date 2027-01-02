@@ -18,6 +18,12 @@ import {
   repo,
   state,
 } from './gate-fakes'
+import {
+  partyDraft,
+  partyPages,
+  partySignals,
+  partyWrong,
+} from '@news/__tests__/fixtures/party-none'
 import { denying } from './reader-fake'
 
 const part = (text: string) => ({ subheading: null, text, factIds: [] })
@@ -96,6 +102,21 @@ export const courStory = (isLost = true, about = 'Mushoku Tensei Season 3') => {
       /release pattern/
     )
   )
+}
+
+/** Story 184: no line told its date, and one told a name of the staff. */
+export const partyStory = () => {
+  tell({
+    facts: {},
+    pages: partyPages,
+    lines: [
+      'lost',
+      'new|staff|Hitomi Ikeda|role=color designer|S1P2|"color designer Hitomi Ikeda"',
+    ],
+    ...partyDraft,
+  })
+  state.signals = partySignals
+  reading.mockImplementation(denying(...partyWrong, partyDraft.summary))
 }
 
 /** Story 206. */
