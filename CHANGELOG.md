@@ -3,6 +3,49 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.99.0](https://github.com/Sebas200702/anidev-v2/compare/v0.98.0...v0.99.0) (2027-01-02)
+
+
+### Features
+
+* **cast:** TV screens for what comes next and resilience on failing sources ([31d5318](https://github.com/Sebas200702/anidev-v2/commit/31d53180041883e47e6eec412b8c2e87b3b8172e))
+* **manga:** support text light novel chapters and multi-server switching ([3e833ad](https://github.com/Sebas200702/anidev-v2/commit/3e833ad6d8541a04303db86246b6061a02e5cd9f))
+
+
+### Bug Fixes
+
+* **cast:** repair queue order, TV end of media, up next and remote seeking ([a090d00](https://github.com/Sebas200702/anidev-v2/commit/a090d00a6dae60cafdc1c7fcbc7d1a6b0f759881))
+* **manga:** translate the server texts and fix the reader tests ([878a4e9](https://github.com/Sebas200702/anidev-v2/commit/878a4e965357abed9f7352ecb425118193c86606))
+* **news:** keep true sentences and leave out blocks of a doubtful entry ([2afa7c4](https://github.com/Sebas200702/anidev-v2/commit/2afa7c4a472a33918a540d6fef64fb1b15786582))
+* **player:** keep hls.js from hanging in buffer holes ([1295abd](https://github.com/Sebas200702/anidev-v2/commit/1295abd2a1fa1f09016bdcf487965f6b2fb61cf8))
+* **streaming:** do not treat a viewer who left as an upstream failure ([192b68b](https://github.com/Sebas200702/anidev-v2/commit/192b68b86af739a46c9c574685ef6f602291a91c))
+
+
+### Performance Improvements
+
+* **streaming:** speed up anime video and HLS segment loading ([6b03b54](https://github.com/Sebas200702/anidev-v2/commit/6b03b54a5df4671bf55368155b56e98c33b4c000))
+
+
+### Styles
+
+* **cast:** mark the Sonar false positive on the wide variant ([88b1b30](https://github.com/Sebas200702/anidev-v2/commit/88b1b30a3d57d839f9811c7b2cf6aef0fbc1d86c))
+
+
+### Documentation
+
+* **novels:** propose an own catalog and schema for novels ([53ba237](https://github.com/Sebas200702/anidev-v2/commit/53ba237f1357748992269bf04ca38f5807f1e68f))
+
+
+### Tests
+
+* **tv:** accept any kind of card on the home ([10e91a0](https://github.com/Sebas200702/anidev-v2/commit/10e91a0ecd413c5cd2a7cc90bcebc2bd5ed36260))
+
+
+### Code Refactoring
+
+* **manga:** split oversized reader and pages files under 150 lines ([af93a77](https://github.com/Sebas200702/anidev-v2/commit/af93a77db22d6c22bed7528ca0129b7391d87395))
+
+
 ## [0.98.0](https://github.com/Sebas200702/anidev-v2/compare/v0.97.1...v0.98.0) (2027-01-02)
 
 
