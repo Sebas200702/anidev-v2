@@ -18,6 +18,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { resetChain } from '@player/utils/episode-chain'
 import { queuedNext } from '@player/utils/queued-next'
 import { currentChapter, currentTrack, watchChapter } from './media-deps'
+import { pageTvQueue } from './queue'
 import type { TvChange, TvLinkDeps } from './types'
 import { upNext } from './up-next'
 
@@ -99,6 +100,8 @@ export const pageTvDeps = (settings: CastSettings): TvLinkDeps => ({
     dispatch({ type: 'next', reason: 'user' })
   },
   playPrevious: () => dispatch({ type: 'previous', positionSeconds: 0 }),
+  queue: () => pageTvQueue(chips()),
+  jumpTo: (uid) => dispatch({ type: 'jumpTo', uid }),
   playingUid: () => playerStore.getState().playback.uid ?? undefined,
   switchingTo: () => musicSessionStore.getState().pendingMode,
   track: currentTrack,

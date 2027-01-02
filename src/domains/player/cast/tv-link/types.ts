@@ -2,7 +2,13 @@
  * @module domains/player/cast/tv-link/types
  */
 import type { CastSessionLike } from '@player/cast/backends/sdk-types'
-import type { PageTurn, TvChapter, TvTrack, TvUi } from '@player/cast/protocol'
+import type {
+  PageTurn,
+  TvChapter,
+  TvQueue,
+  TvTrack,
+  TvUi,
+} from '@player/cast/protocol'
 import type { TvContext } from '@player/cast/tv-facts'
 import type { SubtitleStyle } from '@player/types'
 
@@ -30,6 +36,10 @@ export interface TvLinkDeps {
   /** The mode a song is changing to, while it is. */
   switchingTo(): 'audio' | 'video' | undefined
   playPrevious(): void
+  /** What the TV goes on with when this page does not answer. */
+  queue(): TvQueue | undefined
+  /** Goes to an item of the queue, the one the TV plays. */
+  jumpTo(uid: string): void
   /** The song playing, worded for the TV. */
   track(isVideo: boolean): TvTrack | undefined
   /** The chapter being read, with the page on screen. */

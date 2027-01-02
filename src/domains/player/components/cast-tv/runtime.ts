@@ -11,20 +11,20 @@ import {
   holdsBack,
   episodeKey,
   reduceTv,
-  tvView,
   type TvEvent,
   type TvModel,
 } from '@player/cast/tv-screen'
 import { createRun, createSend, reportEnd, STATES } from './commands'
 import { createHold } from './hold'
 import { bindTvKeys } from './keys'
-import { createLyrics } from './lyrics'
+import { pageReporter } from './report'
 import { bindRetry } from './retry'
-import { renderClock, renderTv } from './render'
-import { createStoryboard } from './storyboard'
+import { renderClock } from './render'
 import type { CastReceiver, LoadRequest } from './sdk-types'
+import { bindSession } from './session'
+import { bindSolo } from './solo'
+import { createStage } from './stage'
 import { statusTextOf } from './status'
-import { createTvSubtitles } from './subtitles'
 import { createTakeText } from './take-text'
 
 export function startCastTv({ framework }: CastReceiver) {
@@ -32,31 +32,32 @@ export function startCastTv({ framework }: CastReceiver) {
   const player = context.getPlayerManager()
   const { EventType } = framework.events
   const { MessageType } = framework.messages
-  const video = document.querySelector('video') as HTMLVideoElement
-  const host = document.querySelector('[data-tv-subtitles]') as HTMLElement
-  const subtitles = createTvSubtitles(video, host)
-  const storyboard = createStoryboard()
-  const lyrics = createLyrics()
+  const stage = createStage()
   let model: TvModel = createTvModel()
   let phase: 'loading' | 'buffering' | 'error' | undefined
   let reported = ''
   /** Episode of the last load: loading it again is not a new episode. */
   let loaded: string | undefined
 
-  const send = createSend(context)
-  const run = createRun(player, send, () => context.stop())
+  const say = createSend(context)
+  const screen = { model: () => model, send: say }
+  const solo = bindSolo(framework, screen, (event) => dispatch(event))
+  /** To the sender, and to the queue of the TV in case nobody answers. */
+  const send = (message: { type: string; to?: string }) => {
+    say(message)
+    solo.hear(message)
+  }
+  const reporter = pageReporter()
+  const stop = bindSession(framework, reporter, () =>
+    solo.isGoingOn() ? 'loading' : model.state
+  )
+  const run = createRun(player, send, () => stop('viewer'))
   const hold = createHold(player)
   const dispatch = (event: TvEvent) => {
     const step = reduceTv(model, event)
     model = step.model
     run(step.command)
-    const view = tvView(model, Date.now())
-    const position = Math.max(model.style.position, view.subtitleFloor)
-    subtitles.restyle({ ...model.style, position })
-    storyboard.load(model.episode?.storyboardUrl)
-    const sung = model.ui.lyrics ? model.track : undefined
-    lyrics.load(sung?.musicId, sung?.versionId)
-    renderTv(model, view, storyboard.cues(), lyrics.lines())
+    stage.draw(model)
   }
 
   const sync = () => {
@@ -67,15 +68,17 @@ export function startCastTv({ framework }: CastReceiver) {
     if (state === 'playing') retry.at(position)
     const duration = player.getDurationSec() || 0
     dispatch({ type: 'player', state, position, duration, now: Date.now() })
+    reporter.alive({ state, position })
     const key = `${state} ${Math.floor(position / 5)}`
     if (key === reported) return
     reported = key
-    send({ type: 'state', state, position, duration: Math.max(duration, 0) })
+    say({ type: 'state', state, position, duration: Math.max(duration, 0) })
   }
 
-  const takeSubtitles = createTakeText(player, subtitles, dispatch)
+  const takeSubtitles = createTakeText(player, stage.subtitles, dispatch)
   player.setMessageInterceptor(MessageType.LOAD, (request) => {
     if (retry.isRetry(request)) return request
+    solo.loading(request)
     const key = episodeKey(model.episode)
     const isReload = key && key === loaded && phase !== 'error'
     phase = isReload && !hold.isHeld ? 'buffering' : 'loading'
@@ -104,7 +107,7 @@ export function startCastTv({ framework }: CastReceiver) {
       // What plays is not held: the order to wait came late.
       hold.loaded()
     } else {
-      phase = isRetrying ? 'loading' : 'error'
+      phase = isRetrying || solo.failed() ? 'loading' : 'error'
       sync()
     }
   })
@@ -120,6 +123,7 @@ export function startCastTv({ framework }: CastReceiver) {
   context.addCustomMessageListener(CAST_NAMESPACE, ({ data }) => {
     const message = parseSenderMessage(data)
     if (!message) return
+    if (message.type === 'queue') return solo.setQueue(message.queue)
     if (message.type === 'switching') hold.set(message.isOn)
     dispatch({ type: 'message', message, now: Date.now() })
     if (message.type === 'switching') sync()

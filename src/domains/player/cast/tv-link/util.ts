@@ -13,6 +13,7 @@ import {
 import type { CastControl, ReceiverMedia } from '@player/cast/types'
 import { createChoices } from './choices'
 import { createEndRelay } from './end'
+import { createHandover } from './handover'
 import { createMoveOn } from './move-on'
 import { createEpisodeFeed } from './episode'
 import { createMediaFeed } from './media'
@@ -57,6 +58,7 @@ export function withTvScreen(
     next: () => deps.context().next,
     play: () => deps.playNext(),
   })
+  const handover = createHandover(send, deps)
   /** What the TV was last given, for it to be asked for again. */
   let given: ReceiverMedia | undefined
   const retry = () => {
@@ -70,6 +72,7 @@ export function withTvScreen(
     else if (message?.type === 'previous') deps.playPrevious()
     else if (message?.type === 'page') deps.turnPage(message.to)
     else if (message?.type === 'retry') retry()
+    else if (message?.type === 'moved') handover.moved(message.uid)
     else {
       // Armed first: it holds even if the page trips on the end.
       if (message?.type === 'ended') moveOn.ended()
@@ -81,7 +84,10 @@ export function withTvScreen(
   const stopUi = deps.watchUi(() => confirmSent(sendUi(), 'settings'))
 
   const others = createMediaFeed(send, deps)
-  const stopQueue = deps.watchReading(episodes.refresh)
+  const stopQueue = deps.watchReading(() => {
+    episodes.refresh()
+    handover.sendQueue()
+  })
   const stopSkip = deps.watchSkip((label) => announce('skip', label, label))
 
   const feed = (media: ReceiverMedia) => {
@@ -92,19 +98,23 @@ export function withTvScreen(
     language = media.activeTextLanguage ?? null
     void sendUi()
     void sendStyle()
+    handover.feed()
     episodes.feed(media)
     others.feed(media)
+  }
+
+  const attach = (media: ReceiverMedia) => {
+    control.attach?.(media)
+    choices.reset()
+    feed(media)
   }
 
   return {
     ...control,
     subscribe: end.subscribe,
-    attach(media) {
-      control.attach?.(media)
-      choices.reset()
-      feed(media)
-    },
+    attach,
     async load(media) {
+      if (handover.isTaken()) return attach(media)
       const picked = choices.added(media)
       feed(media)
       await control.load(media)
@@ -125,6 +135,7 @@ export function withTvScreen(
       control.setTextTrack(next)
       if (next !== language) deps.confirm('subtitles')
       language = next
+      handover.sendQueue()
     },
     end() {
       moveOn.cancel()

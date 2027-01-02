@@ -20,6 +20,7 @@ import {
   tvChapterSchema,
   tvTrackSchema,
 } from './schema-media'
+import { tvQueueSchema } from './schema-queue'
 
 const version = z.literal(PROTOCOL_VERSION)
 const label = z.string().max(200)
@@ -136,4 +137,5 @@ export const senderMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('episode'),
     episode: tvEpisodeSchema,
   }),
+  z.object({ v: version, type: z.literal('queue'), queue: tvQueueSchema }),
 ])

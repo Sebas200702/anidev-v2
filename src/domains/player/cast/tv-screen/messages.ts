@@ -4,7 +4,7 @@
  * @module domains/player/cast/tv-screen/messages
  */
 import type { SenderMessage, TvEpisode } from '@player/cast/protocol'
-import { INFO_MS, INTRO_MS, TOAST_MS, TOAST_TITLES } from './constants'
+import { INFO_MS, INTRO_MS, SAY_MS, TOAST_MS, TOAST_TITLES } from './constants'
 import type { TvModel } from './types'
 
 const isSame = (a: unknown, b: unknown) =>
@@ -18,11 +18,19 @@ export const episodeKey = (episode: TvEpisode | undefined) =>
 export const stir = (model: TvModel, now: number): TvModel =>
   model.quietSince === undefined ? model : { ...model, quietSince: now }
 
+/** What the TV says itself. */
+export const withSaid = (
+  model: TvModel,
+  { title, origin, now }: { title: string; origin: string; now: number }
+): TvModel => ({ ...model, toast: { title, origin, until: now + SAY_MS } })
+
 export function onMessage(
   model: TvModel,
   message: SenderMessage,
   now: number
 ): TvModel {
+  // For when the sender is gone: nothing of it is on screen.
+  if (message.type === 'queue') return model
   const fresh = { nextAt: undefined, isNextDone: false, isEndShown: false }
   const only = { episode: undefined, track: undefined, chapter: undefined }
   if (message.type === 'episode') {

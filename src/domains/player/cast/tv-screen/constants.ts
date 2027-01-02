@@ -14,6 +14,8 @@ export const AIM_MS = 8000
 /** A finished song leaves the screen if no other one comes by then. */
 export const SONG_OVER_MS = 5000
 export const TOAST_MS = 3000
+/** What the TV says itself is news, not the answer to a press. */
+export const SAY_MS = 8000
 export const TOAST_TITLES = {
   ui: 'TV screen updated',
   'subtitle-style': 'Subtitle style updated',

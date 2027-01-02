@@ -15,7 +15,7 @@ import {
 } from './constants'
 import { onAimKey } from './aim'
 import { expire, finished, withChanging } from './changing'
-import { episodeKey, onMessage, stir } from './messages'
+import { episodeKey, onMessage, stir, withSaid } from './messages'
 import { onLeaveKey } from './holds-back'
 import { onReaderKey } from './reader-keys'
 import type { TvCommand, TvEvent, TvModel } from './types'
@@ -112,6 +112,7 @@ export function reduceTv(model: TvModel, event: TvEvent): Step {
     const toast = { title, until: now + TOAST_MS }
     return { model: { ...stir(model, now), toast } }
   }
+  if (event.type === 'say') return { model: withSaid(model, event) }
   // No chapter stays over a video or a song, whatever the messages did.
   if (event.type === 'ended') return { model: finished(model, event.now) }
   if (event.type === 'load') {

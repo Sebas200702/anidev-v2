@@ -37,7 +37,7 @@ interface CommandedPlayer {
 export const createRun =
   (
     player: CommandedPlayer,
-    send: (message: object) => void,
+    send: (message: { type: string; to?: string }) => void,
     stop: () => void
   ) =>
   (command: TvCommand | undefined) => {
@@ -63,7 +63,7 @@ export const createRun =
 export const reportEnd = (
   player: EndingPlayer,
   finished: string,
-  send: (message: object) => void
+  send: (message: { type: string; to?: string }) => void
 ) =>
   player.addEventListener(finished, (event) => {
     if (event?.endedReason === 'END_OF_STREAM') send({ type: 'ended' })

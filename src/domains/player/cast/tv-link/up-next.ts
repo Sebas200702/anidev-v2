@@ -13,18 +13,28 @@ import { nextDetail } from './next-facts'
 
 type Ask = 'order' | 'play' | 'still'
 
+/** Why what follows `current` waits, whatever was played before it. */
+export const standingAsk = (
+  current: MediaItem,
+  queue: QueueState,
+  prefs: PlayerPrefs
+): 'order' | 'play' | undefined => {
+  const { kind } = current
+  if (waitsForOrder(current, queue)) return 'order'
+  const isAsked = kind !== 'trailer' && !prefs.queue.autoNext.includes(kind)
+  return isAsked ? 'play' : undefined
+}
+
 const askOf = (
   current: MediaItem,
   queue: QueueState,
   prefs: PlayerPrefs
 ): Ask | undefined => {
-  const { kind, uid } = current
-  const { autoNext, stillThereAfter } = prefs.queue
-  if (waitsForOrder(current, queue)) return 'order'
-  if (kind !== 'trailer' && !autoNext.includes(kind)) return 'play'
+  const standing = standingAsk(current, queue, prefs)
+  if (standing) return standing
   const isStillAsked =
-    kind === 'episode' &&
-    shouldAskStillThere(enterEpisode(uid), stillThereAfter)
+    current.kind === 'episode' &&
+    shouldAskStillThere(enterEpisode(current.uid), prefs.queue.stillThereAfter)
   return isStillAsked ? 'still' : undefined
 }
 

@@ -49,6 +49,10 @@ export const parseReceiverMessage = (
     )
     return to ? { v, type, to } : undefined
   }
+  if (type === 'moved') {
+    const { uid } = message as { uid?: unknown }
+    return typeof uid === 'string' ? { v, type, uid } : undefined
+  }
   const known = RECEIVER_STATES.find((name) => name === state)
   return type === 'state' && known && isSeconds(position) && isSeconds(duration)
     ? { v, type, state: known, position, duration }

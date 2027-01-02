@@ -105,6 +105,8 @@ describe('withTvScreen', () => {
     let changeSkip: (label: string) => void = () => undefined
     const control = withTvScreen(inner, session, {
       playPrevious: vi.fn(),
+      queue: () => undefined,
+      jumpTo: vi.fn(),
       track: () => undefined,
       reading: () => undefined,
       watchReading: () => () => undefined,

@@ -50,11 +50,19 @@ const connectError = (hostname: string): NodeJS.ErrnoException =>
     code: 'ETIMEDOUT',
   })
 
+const CONNECT_FAILURES = new Set([
+  'ETIMEDOUT',
+  'ECONNREFUSED',
+  'ENETUNREACH',
+  'EHOSTUNREACH',
+  'EADDRNOTAVAIL',
+  // The machine has no IPv6 at all.
+  'EAFNOSUPPORT',
+])
+
 /** Errors raised before any byte was exchanged: safe to retry elsewhere. */
 export const isConnectFailure = (error: NodeJS.ErrnoException): boolean =>
-  ['ETIMEDOUT', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH'].includes(
-    error.code ?? ''
-  ) || error.code === 'EADDRNOTAVAIL'
+  CONNECT_FAILURES.has(error.code ?? '')
 
 export interface Attempt {
   url: URL

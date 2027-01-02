@@ -12,10 +12,15 @@ export interface LoadRequest {
   currentTime?: number
   autoplay?: boolean
   customData?: Record<string, unknown>
+  playbackRate?: number
   media?: {
+    contentId?: string
     contentType?: string
+    streamType?: string
+    hlsSegmentFormat?: string
+    hlsVideoSegmentFormat?: string
     tracks?: TvTrack[]
-    metadata?: StatusMetadata
+    metadata?: StatusMetadata & Record<string, unknown>
   }
 }
 
@@ -28,6 +33,7 @@ export interface PlayerManager {
   getPlayerState(): string
   getCurrentTimeSec(): number
   getDurationSec(): number
+  getPlaybackRate?(): number
   getMediaInformation(): { tracks?: TvTrack[] } | undefined
   play(): void
   load(request: LoadRequest): unknown
@@ -35,7 +41,10 @@ export interface PlayerManager {
   seek(seconds: number): void
   addEventListener(
     type: string,
-    listener: (event?: { endedReason?: string }) => void
+    listener: (event?: {
+      endedReason?: string
+      detailedErrorCode?: number
+    }) => void
   ): void
   setMessageInterceptor<Message = LoadRequest>(
     type: string,
@@ -61,6 +70,13 @@ export interface CastReceiver {
         ): void
         start(options: Record<string, unknown>): void
         stop(): void
+        getSenders(): readonly unknown[]
+        addEventListener(
+          type: string,
+          listener: (event?: { reason?: string }) => void
+        ): void
+        /** Replaces closing the receiver when its last sender disconnects. */
+        setLastSenderDisconnectedHandler?(handler: () => void): void
       }
     }
     events: {
@@ -78,6 +94,13 @@ export interface CastReceiver {
         MEDIA_STATUS: string
       }
     }
-    system: { MessageType: { JSON: string } }
+    system: {
+      MessageType: { JSON: string }
+      EventType: {
+        SENDER_CONNECTED: string
+        SENDER_DISCONNECTED: string
+        SHUTDOWN: string
+      }
+    }
   }
 }

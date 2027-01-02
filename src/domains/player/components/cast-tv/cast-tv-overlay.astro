@@ -68,7 +68,9 @@ import {
   hidden
   class="bg-surface-raised border-border rounded-editorial absolute top-6 left-8 z-6 flex items-center gap-3 border py-2 pr-4 pl-3 shadow-2xl"
 >
-  <Icon icon={IconCheck} class="text-success size-5" aria-hidden="true" />
+  <span data-tv-toast-done>
+    <Icon icon={IconCheck} class="text-success size-5" aria-hidden="true" />
+  </span>
   <span class="flex flex-col">
     <span class="card-title" data-tv-toast-title></span>
     <span class="card-meta" data-tv-origin></span>

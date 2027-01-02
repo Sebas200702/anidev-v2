@@ -8,6 +8,8 @@ import {
   ANONYMOUS_SIGN_IN_RATE_LIMIT,
   AUTH_RATE_LIMIT,
   CSP_REPORT_ROUTE,
+  CAST_REPORT_RATE_LIMIT,
+  CAST_REPORT_ROUTE,
   CSP_REPORT_RATE_LIMIT,
   IMAGE_FEEDBACK_PATH,
   IMAGE_FEEDBACK_RATE_LIMIT,
@@ -95,6 +97,11 @@ export const RULES: readonly Rule[] = [
     matches: (p, m) => m === 'POST' && CSP_REPORT_ROUTE.test(p),
     bucket: 'csp-report',
     limit: CSP_REPORT_RATE_LIMIT,
+  },
+  {
+    matches: (p, m) => m === 'POST' && CAST_REPORT_ROUTE.test(p),
+    bucket: 'cast-report',
+    limit: CAST_REPORT_RATE_LIMIT,
   },
   {
     matches: (p, m) => m === 'POST' && STREAM_FAILURE_PATH.test(p),
