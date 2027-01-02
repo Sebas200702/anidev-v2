@@ -16,6 +16,10 @@ export const SETTINGS_2_ID: Record<string, string> = {
   Server: 'Server',
   'Change it only if the video does not load. We normally pick the best one for you.':
     'Ganti hanya jika video tidak termuat. Biasanya kami memilihkan yang terbaik untuk Anda.',
+  'Change it only if the chapter does not load. We normally pick the best one for you.':
+    'Ganti hanya jika chapter tidak termuat. Biasanya kami memilihkan yang terbaik untuk Anda.',
+  'This server could not load the chapter. Try another one.':
+    'Server ini tidak dapat memuat chapter. Coba yang lain.',
   Automatic: 'Otomatis',
   'Only one server for this episode': 'Hanya ada satu server untuk episode ini',
   None: 'Tidak ada',

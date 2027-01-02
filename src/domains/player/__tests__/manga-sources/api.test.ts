@@ -10,7 +10,7 @@ const chapter = (id: number, number: number, language = 'en') => ({
   language,
   title: null,
   pageCount: 10,
-  providers: [],
+  providers: [] as string[],
 })
 
 const chaptersState = (pending: boolean, chapters = [chapter(2, 2)]) => ({

@@ -4,7 +4,7 @@
  * @module domains/player/__tests__/services/manga-session
  */
 import { MangaReaderEngine } from '@player/engines/manga'
-import { FixtureMangaSource } from '@player/manga-sources'
+import { FixtureMangaSource, type MangaSource } from '@player/manga-sources'
 import { createMangaSession } from '@player/services/manga-session'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -247,7 +247,7 @@ describe('manga session language persistence', () => {
   })
 
   it('switches servers keeping the page and reports failure without changing server', async () => {
-    const source = new FixtureMangaSource()
+    const source: MangaSource = new FixtureMangaSource()
     const baseGetPages = source.getPages.bind(source)
     let activeProvider: string | null = 'manhwaweb'
     source.getPages = async (ref, signal, provider) => {
