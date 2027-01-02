@@ -8,7 +8,7 @@
  * through the validated address the transport itself connects to, which is the
  * property that closes DNS rebinding.
  */
-import { createServer, type Server } from 'node:http'
+import { createServer, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createPinnedFetch } from '@streaming/services/upstream-fetch/pinned-fetch'
@@ -17,12 +17,22 @@ let server: Server
 let port: number
 const seen: { headers: Record<string, string | string[] | undefined> }[] = []
 
+/** Requests `/hold` keeps open until all of them have arrived. */
+const PARALLEL = 80
+const held: ServerResponse[] = []
+
 beforeAll(async () => {
   server = createServer((req, res) => {
     seen.push({ headers: req.headers })
     if (req.url === '/redirect') {
       res.writeHead(302, { Location: 'https://example.com/next' })
       res.end()
+      return
+    }
+    if (req.url === '/hold') {
+      held.push(res)
+      if (held.length === PARALLEL)
+        for (const waiting of held.splice(0)) waiting.end('HELD')
       return
     }
     if (req.url === '/empty') {
@@ -156,5 +166,36 @@ describe('createPinnedFetch', () => {
     controller.abort()
 
     await expect(pending).rejects.toBeDefined()
+  })
+
+  it('caches validated public DNS answers across requests within TTL', async () => {
+    const resolve = vi.fn(async () => LOCAL)
+    const pinned = createPinnedFetch({
+      resolve,
+      isPrivate: () => false,
+      dnsCacheTtlMs: 60_000,
+    })
+
+    const r1 = await pinned(`http://cached.invalid:${port}/ok`)
+    const r2 = await pinned(`http://cached.invalid:${port}/ok`)
+
+    expect(await r1.text()).toBe('PINNED-OK')
+    expect(await r2.text()).toBe('PINNED-OK')
+    expect(resolve).toHaveBeenCalledTimes(1)
+  })
+
+  it('never queues parallel viewers of one host behind a socket cap', async () => {
+    const pinned = createPinnedFetch({
+      resolve: async () => LOCAL,
+      isPrivate: () => false,
+    })
+
+    const responses = await Promise.all(
+      Array.from({ length: PARALLEL }, () =>
+        pinned(`http://busy.invalid:${port}/hold`)
+      )
+    )
+
+    expect(responses.every(({ status }) => status === 200)).toBe(true)
   })
 })

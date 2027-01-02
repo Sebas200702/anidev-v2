@@ -107,7 +107,9 @@ const handleGet: APIRoute = withZodValidation(streamRequestSchema)(async ({
       validated.query
     )
   } catch (error) {
-    markManifestFailure(error, validated.params.path)
+    // A viewer who left aborts the upstream fetch: not the source's fault.
+    if (!request.signal.aborted)
+      markManifestFailure(error, validated.params.path)
     const { payload, headers } = createErrorResponse(error)
     return jsonResponse(payload, headers, payload.status)
   }

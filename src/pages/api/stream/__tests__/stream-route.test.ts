@@ -31,6 +31,11 @@ vi.mock('@streaming/services/streaming', () => ({
   streamingService: { handleStreamRequest },
 }))
 
+const { recordSourceFailure } = vi.hoisted(() => ({
+  recordSourceFailure: vi.fn(async () => undefined),
+}))
+vi.mock('@streaming/services/source-health', () => ({ recordSourceFailure }))
+
 const { GET: streamRoute, OPTIONS: optionsRoute } =
   await import('@/pages/api/stream/[...path]')
 
@@ -115,6 +120,25 @@ describe('GET /api/stream/[...path]', () => {
     expect(res.status).toBe(503)
     expect(body.code).toBe('STREAM_UPSTREAM_ERROR')
     expect(res.headers.get('retry-after')).toBe('30')
+  })
+
+  it('marks a refused manifest, but not one whose viewer left', async () => {
+    const { streamUpstreamError } = await import('@streaming/errors')
+    handleStreamRequest.mockRejectedValue(streamUpstreamError())
+    const path = `42/1700086400/${'a'.repeat(64)}`
+    const call = (signal?: AbortSignal) =>
+      (streamRoute as RouteFn)({
+        request: new Request(`http://localhost:4321/api/stream/${path}`, {
+          signal,
+        }),
+        params: { path },
+      })
+
+    await call(AbortSignal.abort())
+    expect(recordSourceFailure).not.toHaveBeenCalled()
+
+    await call()
+    expect(recordSourceFailure).toHaveBeenCalledWith('42')
   })
 
   it('answers 400 for the SSRF allow-list guard', async () => {

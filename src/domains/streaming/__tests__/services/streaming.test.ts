@@ -281,6 +281,7 @@ describe('streamingService.handleStreamRequest — upstream call', () => {
         Origin: 'https://strm.cx/',
       },
       range: undefined,
+      signal: expect.any(AbortSignal),
     })
   })
 
@@ -297,6 +298,7 @@ describe('streamingService.handleStreamRequest — upstream call', () => {
       kind: 'seg',
       headers: { Referer: 'https://strm.cx/', Origin: 'https://strm.cx/' },
       range: 'bytes=0-99',
+      signal: expect.any(AbortSignal),
     })
   })
 })

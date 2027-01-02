@@ -63,6 +63,8 @@ export interface UpstreamTarget {
   range?: string
   /** When true, fetches the upstream URL directly instead of routing via keeply. */
   direct?: boolean
+  /** Caller abort signal so seeks/cancels free the upstream socket promptly. */
+  signal?: AbortSignal
 }
 
 /** Signed playback source emitted by the episode detail API (S-C). */

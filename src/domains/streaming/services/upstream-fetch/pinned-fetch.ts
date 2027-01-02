@@ -16,7 +16,11 @@
  */
 import { lookup as dnsLookup } from 'node:dns'
 import { isPrivateAddress } from '@shared/utils/ip-range'
-import { CONNECT_ATTEMPT_TIMEOUT_MS } from './constants'
+import {
+  CONNECT_ATTEMPT_TIMEOUT_MS,
+  DNS_CACHE_MAX,
+  DNS_CACHE_TTL_MS,
+} from './constants'
 import { attemptRequest, isConnectFailure } from './attempt-request'
 import { orderAddresses, type ResolvedAddress } from './connect-order'
 
@@ -28,6 +32,8 @@ export interface PinnedFetchOptions {
   isPrivate?: (address: string) => boolean
   /** Connect budget per address before the next one is tried. */
   connectTimeoutMs?: number
+  /** How long validated public DNS answers stay cached. Default 60 s. */
+  dnsCacheTtlMs?: number
 }
 
 const resolveAll: Resolver = (hostname) =>
@@ -63,16 +69,46 @@ export const createPinnedFetch = (
   const isPrivate = options.isPrivate ?? isPrivateAddress
   const connectTimeoutMs =
     options.connectTimeoutMs ?? CONNECT_ATTEMPT_TIMEOUT_MS
+  const dnsCacheTtlMs = options.dnsCacheTtlMs ?? DNS_CACHE_TTL_MS
+  const dnsCache = new Map<
+    string,
+    { addresses: ResolvedAddress[]; cachedAt: number }
+  >()
 
-  return (async (input: string | URL | Request, init: RequestInit = {}) => {
-    const url = new URL(requestUrlOf(input))
-    const addresses = await resolve(url.hostname)
+  const resolveValidated = async (
+    hostname: string
+  ): Promise<ResolvedAddress[]> => {
+    const cached = dnsCache.get(hostname)
+    if (
+      cached &&
+      dnsCacheTtlMs > 0 &&
+      Date.now() - cached.cachedAt < dnsCacheTtlMs
+    ) {
+      return cached.addresses
+    }
+    const addresses = await resolve(hostname)
     if (
       addresses.length === 0 ||
       addresses.some(({ address }) => isPrivate(address))
     ) {
-      throw unsafeAddress(url.hostname)
+      dnsCache.delete(hostname)
+      throw unsafeAddress(hostname)
     }
+    if (dnsCacheTtlMs > 0) {
+      dnsCache.delete(hostname)
+      dnsCache.set(hostname, { addresses, cachedAt: Date.now() })
+      while (dnsCache.size > DNS_CACHE_MAX) {
+        const oldest = dnsCache.keys().next().value
+        if (oldest === undefined) break
+        dnsCache.delete(oldest)
+      }
+    }
+    return addresses
+  }
+
+  return (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(requestUrlOf(input))
+    const addresses = await resolveValidated(url.hostname)
     const candidates = orderAddresses(url.hostname, addresses)
     let lastError: unknown
     for (const target of candidates) {
@@ -81,7 +117,11 @@ export const createPinnedFetch = (
       } catch (error) {
         lastError = error
         if (init.signal?.aborted) break
-        if (!isConnectFailure(error as NodeJS.ErrnoException)) break
+        if (isConnectFailure(error as NodeJS.ErrnoException)) {
+          dnsCache.delete(url.hostname)
+          continue
+        }
+        break
       }
     }
     throw lastError

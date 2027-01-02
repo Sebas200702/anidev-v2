@@ -26,9 +26,12 @@ export const fetchWithHandshakeTimeout = (
     () => controller.abort(),
     STREAM_UPSTREAM_HANDSHAKE_TIMEOUT_MS
   )
+  const signal = init.signal
+    ? AbortSignal.any([controller.signal, init.signal])
+    : controller.signal
   return fetchFollowingSafeRedirects(
     url,
-    { ...init, signal: controller.signal },
+    { ...init, signal },
     pinnedFetch
   ).finally(() => clearTimeout(timer))
 }
@@ -37,9 +40,11 @@ export const fetchWithHandshakeTimeout = (
 export const directFetch = (
   url: string,
   headers: UpstreamHeaders,
-  range?: string
+  range?: string,
+  signal?: AbortSignal
 ): Promise<Response> =>
   fetchWithHandshakeTimeout(url, {
+    signal,
     headers: {
       'User-Agent': STREAM_USER_AGENT,
       Accept: '*/*',

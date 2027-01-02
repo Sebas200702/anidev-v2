@@ -93,14 +93,31 @@ export const adaptiveDirectFetch = async (
   target: UpstreamTarget
 ): Promise<Response> => {
   const initial = learnedProfileFor(host) ?? withDerivedOrigin(target.headers)
-  let response = await directFetch(target.url, initial, target.range)
-  if (response.status !== 403 || isCoolingDown(host)) return response
+  let response = await directFetch(
+    target.url,
+    initial,
+    target.range,
+    target.signal
+  )
+  if (
+    response.status !== 403 ||
+    isCoolingDown(host) ||
+    target.signal?.aborted
+  ) {
+    return response
+  }
 
   for (const origin of UPSTREAM_REFERER_CANDIDATES) {
+    if (target.signal?.aborted) return response
     const profile = profileFromOrigin(origin)
     if (profile.Referer === initial.Referer) continue
     await response.body?.cancel().catch(() => {})
-    response = await directFetch(target.url, profile, target.range)
+    response = await directFetch(
+      target.url,
+      profile,
+      target.range,
+      target.signal
+    )
     if (response.status !== 403) {
       if (response.ok) rememberProfile(host, profile)
       return response
