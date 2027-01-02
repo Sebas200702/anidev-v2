@@ -8,6 +8,8 @@ name: Deploy & Release
 #   (`build-master`, non-cancelling) so `:latest` only ever moves forward;
 #   GitHub keeps one pending run per group, so with 3+ merges inside one build
 #   the middle commit's `:<sha>` image may be skipped (master stays correct).
+#   A commit master already moved past is skipped (green run, nothing built):
+#   the newer commit deploys from its own CI run.
 #
 # - `deploy` runs after the build and asks Dokploy (API, secrets
 #   `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID`), reached over
@@ -60,6 +62,8 @@ jobs:
     outputs:
       # Version baked into the image; the deploy job waits for it to serve.
       version: ${{ steps.bake-version.outputs.version }}
+      # 'true' when master already has a newer commit: nothing was built.
+      superseded: ${{ steps.guard.outputs.superseded }}
     concurrency:
       group: build-master
       cancel-in-progress: false
@@ -76,9 +80,11 @@ jobs:
           persist-credentials: false
 
       - name: Require the checked-out commit to be the CI-validated one
+        id: guard
         # No explicit `ref:` is checked out from the triggering run (it is
         # data from another workflow); instead the default-branch checkout must
-        # match the commit CI validated. A newer master commit has its own run.
+        # match the commit CI validated. A newer master commit has its own run,
+        # so a superseded commit skips the rest of the job instead of failing.
         run: |
           if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
             # The release job of an earlier run pushes `chore(release): vX.Y.Z
@@ -92,23 +98,27 @@ jobs:
             fi
             newer="$(git log --format=%s "$BUILD_SHA..HEAD" | grep -Ev '^chore\(release\): v[0-9]+\.[0-9]+\.[0-9]+ \[skip ci\]$' || true)"
             if [ -n "$newer" ]; then
-              echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
-              exit 1
+              echo "::notice::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+              echo "superseded=true" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
             echo "::notice::master only gained release write-back commits after $BUILD_SHA; building $BUILD_SHA"
           fi
 
       - name: Build the CI-validated commit
+        if: steps.guard.outputs.superseded != 'true'
         # HEAD may be a release write-back ahead of it (see above); the image
         # is tagged `:$BUILD_SHA`, so it must contain exactly that commit.
         run: git checkout --detach "$BUILD_SHA"
 
       - name: Set up Bun
+        if: steps.guard.outputs.superseded != 'true'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version-file: .bun-version
 
       - name: Compute the version this build will release
+        if: steps.guard.outputs.superseded != 'true'
         id: next-version
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
@@ -120,6 +130,7 @@ jobs:
           dry_run: true
 
       - name: Bake the release version into the image
+        if: steps.guard.outputs.superseded != 'true'
         id: bake-version
         # The header/footer read `version` from package.json at build time, but
         # the release job only commits the bump after the image is built. Write
@@ -153,6 +164,7 @@ jobs:
           echo "Image will report version ${tag#v}"
 
       - name: Set up Docker Buildx
+        if: steps.guard.outputs.superseded != 'true'
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
         with:
           # Pull BuildKit from Google's Docker Hub mirror: Docker Hub auth outages
@@ -162,6 +174,7 @@ jobs:
           cleanup: false
 
       - name: Log in to GHCR
+        if: steps.guard.outputs.superseded != 'true'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
         with:
           registry: ghcr.io
@@ -169,11 +182,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Image name
+        if: steps.guard.outputs.superseded != 'true'
         id: image
         # Registry names must be lowercase; the owner may not be.
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/anidev-v2" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Docker image
+        if: steps.guard.outputs.superseded != 'true'
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
         with:
           context: .
@@ -194,6 +209,7 @@ jobs:
     # `:<sha>` just built (so the running version is known), then redeploy.
     # Independent of `release`, so a release failure never blocks a deploy.
     needs: build-and-push
+    if: needs.build-and-push.outputs.superseded != 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-dokploy
@@ -293,6 +309,7 @@ jobs:
 
   release:
     needs: build-and-push
+    if: needs.build-and-push.outputs.superseded != 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: release-master
@@ -313,9 +330,11 @@ jobs:
           persist-credentials: false
 
       - name: Require the checked-out commit to be the CI-validated one
+        id: guard
         # No explicit `ref:` is checked out from the triggering run (it is
         # data from another workflow); instead the default-branch checkout must
-        # match the commit CI validated. A newer master commit has its own run.
+        # match the commit CI validated. A newer master commit has its own run,
+        # so a superseded commit skips the rest of the job instead of failing.
         run: |
           if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
             # The release job of an earlier run pushes `chore(release): vX.Y.Z
@@ -329,13 +348,15 @@ jobs:
             fi
             newer="$(git log --format=%s "$BUILD_SHA..HEAD" | grep -Ev '^chore\(release\): v[0-9]+\.[0-9]+\.[0-9]+ \[skip ci\]$' || true)"
             if [ -n "$newer" ]; then
-              echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
-              exit 1
+              echo "::notice::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+              echo "superseded=true" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
             echo "::notice::master only gained release write-back commits after $BUILD_SHA; building $BUILD_SHA"
           fi
 
       - name: Compute next version from Conventional Commits
+        if: steps.guard.outputs.superseded != 'true'
         id: version
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
@@ -349,6 +370,7 @@ jobs:
           dry_run: true
 
       - name: Resolve release tag
+        if: steps.guard.outputs.superseded != 'true'
         id: resolve
         env:
           NEW_TAG: ${{ steps.version.outputs.new_tag }}
