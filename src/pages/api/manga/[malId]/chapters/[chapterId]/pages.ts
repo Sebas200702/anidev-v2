@@ -33,7 +33,7 @@ import { toRefreshTarget } from '@manga/utils/resolve-manga-page'
 type PagesContext = APIContext & {
   validated: {
     params: { malId: number; chapterId: ParsedChapterId }
-    query: { lang?: string }
+    query: { lang?: string; provider?: string }
   }
 }
 
@@ -83,7 +83,11 @@ export const GET: APIRoute = withZodValidation(getMangaPagesSchema)(
         data:
           id === undefined
             ? { provider: null, pages: [] }
-            : await mangaPagesService.getPages(malId, id),
+            : await mangaPagesService.getPages(
+                malId,
+                id,
+                validated.query.provider
+              ),
         status: 200,
         headers: new Headers({ 'Cache-Control': 'no-store' }),
       }

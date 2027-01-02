@@ -133,4 +133,37 @@ describe('mangaProviderClient.requestPages', () => {
       status: 'failed',
     })
   })
+
+  it('returns format text and paragraphs for light novel chapters', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({
+        resolved: true,
+        format: 'text',
+        pages: [],
+        text: ['Paragraph one.', 'Paragraph two.', 42],
+        pageCount: 2,
+      })
+    )
+    expect(await mangaProviderClient.requestPages(request)).toEqual({
+      status: 'ok',
+      format: 'text',
+      pages: [],
+      text: ['Paragraph one.', 'Paragraph two.'],
+      headers: {},
+    })
+  })
+
+  it('fails when format text has no paragraphs and no pages', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({
+        resolved: true,
+        format: 'text',
+        pages: [],
+        text: [],
+      })
+    )
+    expect(await mangaProviderClient.requestPages(request)).toEqual({
+      status: 'failed',
+    })
+  })
 })

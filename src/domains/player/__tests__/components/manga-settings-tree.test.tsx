@@ -65,4 +65,32 @@ describe('buildMangaSettingsTree', () => {
     const html = renderToStaticMarkup(tree.views.language?.render())
     expect(html).toContain('Only language of this chapter')
   })
+
+  it('hides the server row when fewer than two providers exist', () => {
+    const tree = buildMangaSettingsTree({
+      ...input,
+      provider: 'mangadex',
+      providers: ['mangadex'],
+    })
+    const ids = tree.groups.flatMap(({ rows }) => rows.map(({ id }) => id))
+    expect(ids).not.toContain('server')
+    expect(tree.views.server).toBeUndefined()
+  })
+
+  it('shows opaque server options when two or more providers exist', () => {
+    const tree = buildMangaSettingsTree({
+      ...input,
+      provider: 'olympus',
+      providers: ['manhwaweb', 'olympus'],
+      onProvider: vi.fn(),
+    })
+    const rows = tree.groups.flatMap(({ rows: groupRows }) => groupRows)
+    const serverRow = rows.find(({ id }) => id === 'server')
+    expect(serverRow?.value).toBe('Server 2')
+    const html = renderToStaticMarkup(tree.views.server?.render())
+    expect(html).toContain('Server 1')
+    expect(html).toContain('Server 2')
+    expect(html).not.toContain('manhwaweb')
+    expect(html).not.toContain('olympus')
+  })
 })

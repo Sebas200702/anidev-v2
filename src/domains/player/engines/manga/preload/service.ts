@@ -7,7 +7,7 @@ import type { MangaPage } from '@player/manga-sources'
 import { diffWindow, preloadWindow } from './util'
 
 const browserPreload = (url: string): (() => void) => {
-  if (typeof Image === 'undefined') return () => {}
+  if (!url || typeof Image === 'undefined') return () => {}
   const image = new Image()
   image.decoding = 'async'
   image.src = url
@@ -34,7 +34,7 @@ export class PagePreloader {
     }
     for (const index of load) {
       const page = pages.find((candidate) => candidate.index === index)
-      if (page) this.held.set(index, this.preload(page.url))
+      if (page?.url) this.held.set(index, this.preload(page.url))
     }
   }
 

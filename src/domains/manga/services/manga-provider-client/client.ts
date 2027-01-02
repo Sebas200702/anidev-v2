@@ -68,16 +68,31 @@ export const mangaProviderClient = {
     }
   },
 
-  /** Resolves the page image URLs of one chapter source. */
+  /** Resolves the page image URLs or prose paragraphs of one chapter source. */
   async requestPages(input: ResolvePagesRequest): Promise<ResolvePagesResult> {
     const payload = await postJson('/v1/resolve-manga-pages', input)
     if (payload?.resolved !== true) return FAILED_PAGES
+    const format = payload.format === 'text' ? 'text' : undefined
+    const text = Array.isArray(payload.text)
+      ? payload.text.filter(
+          (entry): entry is string => typeof entry === 'string'
+        )
+      : []
     const pages = Array.isArray(payload.pages)
       ? payload.pages
           .map((page) => (page as { url?: unknown })?.url)
           .filter((url): url is string => typeof url === 'string')
       : []
-    if (pages.length === 0) return FAILED_PAGES
+    if (pages.length === 0 && text.length === 0) return FAILED_PAGES
+    if (text.length > 0 || format === 'text') {
+      return {
+        status: 'ok',
+        format: 'text',
+        pages: [],
+        text,
+        headers: {},
+      }
+    }
     return { status: 'ok', pages, headers: toStringRecord(payload.headers) }
   },
 }

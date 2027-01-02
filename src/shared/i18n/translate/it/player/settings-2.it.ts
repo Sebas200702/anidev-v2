@@ -16,6 +16,10 @@ export const SETTINGS_2_IT: Record<string, string> = {
   Server: 'Server',
   'Change it only if the video does not load. We normally pick the best one for you.':
     'Cambialo solo se il video non si carica. Di solito scegliamo noi il migliore.',
+  'Change it only if the chapter does not load. We normally pick the best one for you.':
+    'Cambialo solo se il capitolo non si carica. Di solito scegliamo noi il migliore.',
+  'This server could not load the chapter. Try another one.':
+    'Questo server non è riuscito a caricare il capitolo. Provane un altro.',
   Automatic: 'Automatico',
   'Only one server for this episode': 'Un solo server per questo episodio',
   None: 'Nessuno',

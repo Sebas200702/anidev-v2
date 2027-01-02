@@ -131,6 +131,18 @@ describe('parseMangaPagesData', () => {
       data: { provider: null, pages: [] },
     }
     expect(parseMangaPagesData(minimal)).toEqual(minimal.data)
+    const textPayload = {
+      status: 200,
+      data: {
+        chapter: { id: 10, number: 1, language: 'en' },
+        provider: 'freewebnovel',
+        providers: ['freewebnovel', 'novelfull'],
+        format: 'text',
+        pages: [],
+        text: ['First paragraph.', 'Second paragraph.'],
+      },
+    }
+    expect(parseMangaPagesData(textPayload)).toEqual(textPayload.data)
   })
 
   it.each([
@@ -171,6 +183,37 @@ describe('parseMangaPagesData', () => {
         data: {
           ...validPagesEnvelope.data,
           pages: [{ index: 0 }],
+        },
+      },
+    ],
+    [
+      'invalid format',
+      {
+        status: 200,
+        data: {
+          ...validPagesEnvelope.data,
+          format: 'audio',
+        },
+      },
+    ],
+    [
+      'non-string text paragraph',
+      {
+        status: 200,
+        data: {
+          ...validPagesEnvelope.data,
+          format: 'text',
+          text: ['ok', 123],
+        },
+      },
+    ],
+    [
+      'invalid providers list',
+      {
+        status: 200,
+        data: {
+          ...validPagesEnvelope.data,
+          providers: ['mangadex', 99],
         },
       },
     ],

@@ -103,7 +103,7 @@ describe('GET /api/manga/:malId/chapters/:chapterId/pages', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect((await response.json()).data.pages).toHaveLength(1)
-    expect(mocks.getPages).toHaveBeenCalledWith(13, 5)
+    expect(mocks.getPages).toHaveBeenCalledWith(13, 5, undefined)
   })
 
   it('finds the source of a numbered chapter, or answers no pages', async () => {
@@ -116,7 +116,7 @@ describe('GET /api/manga/:malId/chapters/:chapterId/pages', () => {
       number: 10.5,
       language: 'es',
     })
-    expect(mocks.getPages).toHaveBeenCalledWith(13, 9)
+    expect(mocks.getPages).toHaveBeenCalledWith(13, 9, undefined)
 
     mocks.getPages.mockClear()
     mocks.resolveChapterNumber.mockResolvedValueOnce(undefined)
@@ -124,6 +124,13 @@ describe('GET /api/manga/:malId/chapters/:chapterId/pages', () => {
     expect(response.status).toBe(200)
     expect((await response.json()).data.pages).toEqual([])
     expect(mocks.getPages).not.toHaveBeenCalled()
+  })
+
+  it('passes the server the reader chose', async () => {
+    mocks.getPages.mockResolvedValue({ provider: 'olympus', pages: [] })
+    const params = { malId: '13', chapterId: '5' }
+    await call(pagesRoute, params, '?provider=olympus')
+    expect(mocks.getPages).toHaveBeenCalledWith(13, 5, 'olympus')
   })
 
   it('rejects a malformed chapter id', async () => {

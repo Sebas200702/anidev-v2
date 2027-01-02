@@ -29,6 +29,8 @@ export abstract class MangaChapterLoader {
   /** Chapter on screen, for the cast target's title. */
   protected item: MangaItem | null = null
   protected pages: MangaPage[] = []
+  protected provider: string | null = null
+  protected providers: readonly string[] = []
   protected position = 0
   protected chapterNumber: number | null = null
   protected status: EngineStatus = 'idle'
@@ -56,6 +58,8 @@ export abstract class MangaChapterLoader {
     this.ref = null
     this.item = null
     this.pages = []
+    this.provider = null
+    this.providers = []
     this.position = 0
     this.chapterNumber = null
     this.fellBackFrom = null
@@ -80,6 +84,9 @@ export abstract class MangaChapterLoader {
     this.ref = opened.ref
     this.item = item
     this.pages = opened.pages
+    const info = this.deps.source.getChapterProviderInfo?.(opened.ref)
+    this.provider = info?.provider ?? null
+    this.providers = info?.providers ?? []
     this.chapterNumber = opened.chapterNumber
     this.position = opened.position
     this.fellBackFrom = opened.fellBackFrom

@@ -14,6 +14,12 @@ export interface MangaSettingsInput {
   languages: readonly string[]
   /** Why the chosen language is not the one shown, when it is not. */
   languageNotice?: string | null
+  /** Active provider id serving the current chapter. */
+  provider?: string | null
+  /** All provider ids available for the current chapter. */
+  providers?: readonly string[]
+  /** Why the last server switch did nothing, when it failed. */
+  serverNotice?: string | null
   mode: ReadingMode
   direction: ReadingDirection
   fit: FitMode
@@ -22,6 +28,7 @@ export interface MangaSettingsInput {
   reader: ReaderSectionProps
   enhance: EnhanceTicketProps
   onLanguage: (language: string) => void
+  onProvider?: (provider: string) => void
   onMode: (mode: ReadingMode) => void
   onDirection: (direction: ReadingDirection) => void
   onResetZoom: () => void

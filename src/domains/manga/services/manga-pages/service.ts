@@ -16,11 +16,10 @@ import {
 } from '@manga/cache/manga-source-health'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaProviderClient } from '@manga/services/manga-provider-client'
-import {
-  MANGA_IMAGE_PROXY_PATH,
-  mintMangaImageToken,
-} from '@manga/services/manga-image-token'
+import { formatMangaPagesState, type ResolvedMangaPages } from './format-pages'
 import type { MangaPagesState } from './types'
+
+export type { ResolvedMangaPages } from './format-pages'
 
 const EMPTY: MangaPagesState = {
   chapter: undefined,
@@ -28,23 +27,17 @@ const EMPTY: MangaPagesState = {
   pages: [],
 }
 
-/** Upstream pages of one chapter, before any URL is signed. */
-export interface ResolvedMangaPages {
-  chapter: NonNullable<MangaPagesState['chapter']>
-  provider: string | null
-  urls: string[]
-  headers: Record<string, string>
-}
-
 /**
- * Finds the first provider that answers with pages.
+ * Finds the first provider that answers with pages (or only `preferredProvider`
+ * when explicitly requested by the reader).
  *
  * @returns `undefined` when the chapter does not exist for that manga
  * @throws {InfraError} On database failure
  */
 const resolveUpstream = async (
   mangaId: number,
-  chapterId: number
+  chapterId: number,
+  preferredProvider?: string
 ): Promise<ResolvedMangaPages | undefined> => {
   const found = await mangaChapterRepository.getChapterSources(
     mangaId,
@@ -61,13 +54,17 @@ const resolveUpstream = async (
       Number(failed.has(a.provider)) - Number(failed.has(b.provider)) ||
       a.priority - b.priority
   )
+  const providers = ordered.map((source) => source.provider)
+  const candidates = preferredProvider
+    ? ordered.filter((source) => source.provider === preferredProvider)
+    : ordered
   const chapter = {
     id: found.id,
     number: Number(found.number),
     language: found.language,
   }
 
-  for (const source of ordered) {
+  for (const source of candidates) {
     const result = await mangaProviderClient.requestPages({
       provider: source.provider,
       ref: source.ref,
@@ -77,14 +74,26 @@ const resolveUpstream = async (
       void recordMangaSourceFailure(chapterId, source.provider)
       continue
     }
+    if (result.format === 'text' && result.text && result.text.length > 0) {
+      return {
+        chapter,
+        provider: source.provider,
+        providers,
+        format: 'text',
+        urls: [],
+        text: result.text,
+        headers: {},
+      }
+    }
     return {
       chapter,
       provider: source.provider,
+      providers,
       urls: result.pages,
       headers: result.headers,
     }
   }
-  return { chapter, provider: null, urls: [], headers: {} }
+  return { chapter, provider: null, providers, urls: [], headers: {} }
 }
 
 export const mangaPagesService = {
@@ -100,17 +109,17 @@ export const mangaPagesService = {
    * @param chapterId - `manga_chapter.id`
    * @throws {InfraError} On database failure
    */
-  async getPages(mangaId: number, chapterId: number): Promise<MangaPagesState> {
-    const resolved = await resolveUpstream(mangaId, chapterId)
+  async getPages(
+    mangaId: number,
+    chapterId: number,
+    preferredProvider?: string
+  ): Promise<MangaPagesState> {
+    const resolved = await resolveUpstream(
+      mangaId,
+      chapterId,
+      preferredProvider
+    )
     if (!resolved) return EMPTY
-    const { chapter, provider, urls, headers } = resolved
-    return {
-      chapter,
-      provider,
-      pages: urls.map((url, index) => ({
-        index,
-        url: `${MANGA_IMAGE_PROXY_PATH}${mintMangaImageToken({ url, headers })}`,
-      })),
-    }
+    return formatMangaPagesState(resolved)
   },
 }

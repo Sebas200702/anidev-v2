@@ -16,6 +16,10 @@ export const SETTINGS_2_JA: Record<string, string> = {
   Server: 'サーバー',
   'Change it only if the video does not load. We normally pick the best one for you.':
     '動画が読み込めない場合のみ変更してください。通常は最適なサーバーを自動で選びます。',
+  'Change it only if the chapter does not load. We normally pick the best one for you.':
+    'チャプターが読み込めない場合のみ変更してください。通常は最適なサーバーを自動で選びます。',
+  'This server could not load the chapter. Try another one.':
+    'このサーバーではチャプターを読み込めませんでした。別のサーバーをお試しください。',
   Automatic: '自動',
   'Only one server for this episode': 'このエピソードのサーバーは1つだけです',
   None: 'なし',

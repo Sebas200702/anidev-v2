@@ -20,6 +20,10 @@ import {
   savePrefs,
 } from './prefs'
 import { switchSessionLanguage } from './switch-language'
+import {
+  buildSyncedChapterState,
+  switchSessionProvider,
+} from './switch-provider'
 import { createSessionStore, EMPTY_CHAPTER } from './store'
 import { createViewControls } from './view-controls'
 import type { MangaSessionControls, MangaSession } from './session-types'
@@ -44,23 +48,15 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       return
     }
     const snapshot = engine.getSnapshot()
-    const { position, status, chapterNumber } = store.getState()
-    // The chapter list failed: the end of the chapter needs it, ask again.
+    const current = store.getState()
+    const key = `${ref.language}:${ref.chapterId}`
+    const isNew = key !== contextKey
     const isRetryDue =
       snapshot.status === 'ended' &&
-      status !== 'ended' &&
-      chapterNumber === null
-    store.setState({
-      zoom: position === snapshot.position ? store.getState().zoom : 1,
-      status: snapshot.status === 'ended' ? 'ended' : 'ready',
-      position: snapshot.position,
-      total: snapshot.duration,
-      pages: engine.getPages(),
-      reading: engine.reading.state,
-      language: ref.language,
-    })
-    const key = `${ref.language}:${ref.chapterId}`
-    if (key === contextKey && !isRetryDue) return
+      current.status !== 'ended' &&
+      current.chapterNumber === null
+    store.setState(buildSyncedChapterState(engine, current, isNew))
+    if (!isNew && !isRetryDue) return
     contextKey = key
     deps.syncUrl?.(ref)
     void refreshChapterContext(
@@ -112,6 +108,8 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     },
     switchLanguage: (language) =>
       switchSessionLanguage(deps, store, engine, language, sync),
+    switchProvider: (provider) =>
+      switchSessionProvider(store, engine, provider, sync),
     openNext: () => open(store.getState().next),
     openPrevious: () => open(store.getState().previous),
     openChapter(chapter) {
