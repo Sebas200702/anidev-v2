@@ -3,6 +3,25 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.100.0](https://github.com/Sebas200702/anidev-v2/compare/v0.99.0...v0.100.0) (2027-01-02)
+
+
+### Features
+
+* **cast:** play on through the queue when the phone is gone ([c9ae167](https://github.com/Sebas200702/anidev-v2/commit/c9ae16795746900dd974a886754d9f812fad86f0))
+
+
+### Bug Fixes
+
+* **cast:** keep the TV playing when its sender leaves and report why it closes ([508d0e0](https://github.com/Sebas200702/anidev-v2/commit/508d0e0701585add708030b7ce1ab334abb2d261))
+* **streaming:** try IPv4 when the machine has no IPv6 ([4448484](https://github.com/Sebas200702/anidev-v2/commit/4448484c9cd20411058b9e9d0a8f9c4bbe73e08e))
+
+
+### Continuous Integration
+
+* **deploy:** skip superseded commits instead of failing ([0754024](https://github.com/Sebas200702/anidev-v2/commit/07540240d964261bf5b5b58b3ef4a68789e15545))
+
+
 ## [0.99.0](https://github.com/Sebas200702/anidev-v2/compare/v0.98.0...v0.99.0) (2027-01-02)
 
 
