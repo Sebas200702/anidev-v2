@@ -178,6 +178,10 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          # The AniDev Cast receiver id, baked into the client bundle. Unset
+          # keeps Google's default receiver.
+          build-args: |
+            PUBLIC_CAST_APP_ID=${{ vars.PUBLIC_CAST_APP_ID }}
           # Level 1 exports much faster for an image about 9 % bigger.
           outputs: type=image,push=true,compression=gzip,compression-level=1
           tags: |

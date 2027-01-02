@@ -89,7 +89,7 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
         uid !== ctx.crossfadeUid &&
         playback.status === 'playing' &&
         !playback.isSwitching &&
-        canAdvanceByItself(item, prefs) &&
+        canAdvanceByItself(item, prefs, queue) &&
         upcoming.kind === 'music' &&
         item.kind === 'music' &&
         getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming) === 0 &&

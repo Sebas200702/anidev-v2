@@ -3,24 +3,23 @@
  *
  * @module domains/player/cast/tv-screen/util
  */
-import {
-  DEFAULT_TV_UI,
-  type SenderMessage,
-  type TvEpisode,
-} from '@player/cast/protocol'
+import { DEFAULT_TV_UI } from '@player/cast/protocol'
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 import {
   BACK_KEYS,
   INFO_MS,
-  NEXT_COUNTDOWN_MS,
   NEXT_WINDOW,
-  SEEK_MS,
-  SEEK_STEP,
+  SONG_OVER_MS,
   TOAST_MS,
-  TOAST_TITLES,
+  TOGGLE_KEYS,
 } from './constants'
+import { onAimKey } from './aim'
+import { expire, finished, withChanging } from './changing'
+import { episodeKey, onMessage, stir } from './messages'
+import { onLeaveKey } from './holds-back'
+import { onReaderKey } from './reader-keys'
 import type { TvCommand, TvEvent, TvModel } from './types'
-import { activeSkip } from './view'
+import { activeSkip, seenSkip, visibleSkip } from './view'
 
 export const createTvModel = (): TvModel => ({
   ui: DEFAULT_TV_UI,
@@ -35,57 +34,24 @@ export const createTvModel = (): TvModel => ({
 
 type Step = { model: TvModel; command?: TvCommand }
 
-const isSame = (a: unknown, b: unknown) =>
-  JSON.stringify(a) === JSON.stringify(b)
-
-/** Identity of an episode: its facts arrive in steps and on every reload. */
-export const episodeKey = (episode: TvEpisode | undefined) =>
-  episode && `${episode.artworkUrl} ${episode.episodeNumber}`
-
-/** Restarts the wait before the paused details, while paused. */
-const stir = (model: TvModel, now: number): TvModel =>
-  model.quietSince === undefined ? model : { ...model, quietSince: now }
-
-function onMessage(
-  model: TvModel,
-  message: SenderMessage,
-  now: number
-): TvModel {
-  if (message.type === 'episode') {
-    const { episode } = message
-    if (episodeKey(episode) === episodeKey(model.episode))
-      return { ...model, episode }
-    return { ...model, episode, nextAt: undefined, isNextDone: false }
-  }
-  const isNew =
-    message.type === 'ui'
-      ? !isSame(model.ui, message.ui)
-      : !isSame(model.style, message.style)
-  // Every load sends the settings again: only a real change is announced.
-  const isChange =
-    isNew && model.seen.includes(message.type) && model.state !== 'idle'
-  const next = {
-    ...(isChange ? stir(model, now) : model),
-    seen: [...new Set([...model.seen, message.type])],
-    toast: isChange
-      ? { title: TOAST_TITLES[message.type], until: now + TOAST_MS }
-      : model.toast,
-  }
-  return message.type === 'ui'
-    ? { ...next, ui: message.ui }
-    : { ...next, style: message.style }
-}
-
-/** Starts or drops the countdown as the position enters the last seconds. */
+/**
+ * Offers what follows during the last seconds. The end itself moves on: this
+ * only counts down to it.
+ */
 function withCountdown(model: TvModel, now: number): TvModel {
+  const next = model.episode?.next ?? model.track?.next
+  const isAsked = model.state === 'idle' && model.nextAt !== undefined
+  // The wait after the end, or the question, outlives the video.
+  if (isAsked && next) return model
+  const left = model.duration - model.position
+  const wait = next?.wait ?? 0
   const isDue =
     model.ui.upNext &&
     !model.isNextDone &&
-    model.episode?.next !== undefined &&
+    next !== undefined &&
     model.duration > 0 &&
-    model.duration - model.position <= NEXT_WINDOW
-  if (!isDue) return { ...model, nextAt: undefined }
-  return { ...model, nextAt: model.nextAt ?? now + NEXT_COUNTDOWN_MS }
+    left <= NEXT_WINDOW
+  return { ...model, nextAt: isDue ? now + (left + wait) * 1000 : undefined }
 }
 
 const askNext = (model: TvModel): Step => ({
@@ -95,48 +61,89 @@ const askNext = (model: TvModel): Step => ({
 
 function onKey(current: TvModel, key: string, now: number): Step {
   const model = stir(current, now)
-  if (model.state === 'idle' || model.state === 'loading') return { model }
+  // The question of the order stays once the video is over.
+  const isAnswer = key === 'Enter' || BACK_KEYS.includes(key)
+  const isAsked = model.nextAt !== undefined && isAnswer
+  const isBlank = model.state === 'idle' || model.state === 'loading'
+  if (isBlank && !isAsked) return { model }
+  if (model.state === 'error' && key === 'Enter')
+    return { model, command: { type: 'retry' } }
   const info = { ...model, infoUntil: now + INFO_MS }
-  const seek = (to: number): Step => {
-    const target = Math.min(Math.max(to, 0), model.duration || to)
-    return {
-      model: {
-        ...info,
-        position: target,
-        seek: { delta: target - model.position, until: now + SEEK_MS },
-      },
-      command: { type: 'seek', to: target },
-    }
-  }
+  const aimed = onAimKey(info, key, now)
+  if (aimed) return aimed
   if (key === 'Enter' && model.nextAt !== undefined) return askNext(model)
-  const skip = activeSkip(model)
-  if (key === 'Enter' && skip) return seek(skip.end)
-  if (key === 'Enter' || key === 'MediaPlayPause')
+  const skip = visibleSkip(model, now)
+  if (key === 'Enter' && skip)
+    return {
+      model: { ...info, position: skip.end },
+      command: { type: 'seek', to: skip.end },
+    }
+  if (TOGGLE_KEYS.includes(key))
     return { model: info, command: { type: 'toggle' } }
-  if (key === 'ArrowRight') return seek(model.position + SEEK_STEP)
-  if (key === 'ArrowLeft') return seek(model.position - SEEK_STEP)
   if (key === 'ArrowUp') return { model: info }
   if (key === 'ArrowDown') return { model: { ...model, infoUntil: 0 } }
   if (!BACK_KEYS.includes(key)) return { model }
-  if (model.nextAt !== undefined)
-    return { model: { ...model, nextAt: undefined, isNextDone: true } }
+  if (model.nextAt !== undefined) {
+    const stayed = { ...model, nextAt: undefined, isNextDone: true }
+    return { model: stayed, command: { type: 'stay' } }
+  }
   return { model: { ...model, infoUntil: 0 } }
 }
+
+export { episodeKey }
 
 export function reduceTv(model: TvModel, event: TvEvent): Step {
   if (event.type === 'message')
     return { model: onMessage(model, event.message, event.now) }
-  if (event.type === 'key') return onKey(model, event.key, event.now)
-  if (event.type === 'tick')
-    return model.nextAt !== undefined && event.now >= model.nextAt
-      ? askNext(model)
-      : { model }
-  const { state, position, duration, now } = event
-  const quietSince = state === 'paused' ? (model.quietSince ?? now) : undefined
-  return {
-    model: withCountdown(
-      { ...model, state, position, duration, quietSince },
-      now
-    ),
+  if (event.type === 'key') {
+    // A held OK repeats the key: only the first press toggles.
+    const isHeld = event.repeat && TOGGLE_KEYS.includes(event.key)
+    if (isHeld) return { model }
+    const leave = onLeaveKey(model, event.key, event.now)
+    if (leave) return leave
+    const step = model.chapter
+      ? onReaderKey(model, event.key, event.now)
+      : onKey(model, event.key, event.now)
+    return withChanging(model, step, event.now)
   }
+  if (event.type === 'subtitles') {
+    const { label, now } = event
+    const title = label ? `Subtitles: ${label}` : 'Subtitles off'
+    const toast = { title, until: now + TOAST_MS }
+    return { model: { ...stir(model, now), toast } }
+  }
+  // No chapter stays over a video or a song, whatever the messages did.
+  if (event.type === 'ended') return { model: finished(model, event.now) }
+  if (event.type === 'load') {
+    const to = model.switching && { ...model.switching, isLoaded: true }
+    const switching = event.isPage ? undefined : to
+    const loaded = { ...model, switching, isOver: false }
+    return {
+      model: event.isPage
+        ? loaded
+        : { ...loaded, chapter: undefined, isZoomed: false },
+    }
+  }
+  if (event.type === 'tick') return { model: expire(model, event.now) }
+  if (event.type === 'text') return { model: { ...model, hasText: event.isOn } }
+  const { state, position, duration, now } = event
+  // A finished player reports itself paused at the start.
+  const isGoing = state === 'playing' || state === 'buffering'
+  if (model.isOver && !isGoing) return { model }
+  const quietSince = state === 'paused' ? (model.quietSince ?? now) : undefined
+  const idleSince = state === 'idle' ? (model.idleSince ?? now) : undefined
+  const isOver = now - (idleSince ?? now) >= SONG_OVER_MS
+  const isKept = model.track?.next?.ask
+  const track = isOver && !isKept ? undefined : model.track
+  const times = { quietSince, idleSince }
+  // The screen of a mode change stays until the new one is on.
+  const isSettled = state === 'playing' || state === 'paused'
+  // A change of mode asked for late has no load to wait for: it plays.
+  const isOn = model.switching?.isLoaded || model.switching?.to !== 'item'
+  const isDone = isSettled && (model.switching?.isLoaded || state === 'playing')
+  const switching = isOn && isDone ? undefined : model.switching
+  const heard = { state, position, duration, isOver: false }
+  const moved = { ...model, ...times, ...heard, track, switching }
+  const skipSeen = seenSkip(moved, now)
+  return { model: withCountdown({ ...moved, skipSeen }, now) }
 }

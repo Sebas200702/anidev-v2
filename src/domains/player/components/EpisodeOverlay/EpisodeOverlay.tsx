@@ -83,6 +83,7 @@ export function EpisodeOverlay({
       data-episode-overlay
       onPointerMove={onPointer}
       onPointerDown={onPointer}
+      onFocus={onPointer}
       className="pointer-events-none absolute inset-0 z-20"
     >
       {isClickable ? (

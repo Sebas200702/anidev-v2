@@ -23,6 +23,7 @@ import {
   MangaMiniPage,
   MangaReader,
   MusicFullscreenBar,
+  MusicSwitchScreen,
   MusicVideoSurface,
   TrailerFullscreenBar,
 } from './lazy-surfaces'
@@ -93,6 +94,7 @@ export function MusicPortals({
             target
           )
         : null}
+      {target ? <MusicSwitchScreen target={target} /> : null}
       {isFullscreen && target ? <MusicFullscreenBar target={target} /> : null}
       {isKaraokeOpen && hasMounted ? <KaraokeSheet /> : null}
     </>

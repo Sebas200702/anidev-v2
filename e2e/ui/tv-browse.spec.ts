@@ -46,7 +46,7 @@ test.describe('TV mode with a remote', () => {
     await pressUntilCard(page)
     await page.keyboard.press('ArrowRight')
     const href = await focusedHref(page)
-    expect(href).toMatch(/^\/tv\/anime\/\d+$/)
+    expect(href).toMatch(/^\/tv\/(anime|manga|music)\/\d+$/)
     await page.keyboard.press('Enter')
     await page.waitForURL(`**${href}`)
     await page.keyboard.press('Escape')

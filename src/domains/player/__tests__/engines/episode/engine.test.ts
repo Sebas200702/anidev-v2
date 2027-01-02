@@ -11,7 +11,11 @@ import {
   hlsSource,
   playbackData,
 } from '@player/__tests__/helpers/episode'
-import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
+import {
+  createFakeHls,
+  FakeVideo,
+  killByNetwork,
+} from '@player/__tests__/helpers/video'
 
 const sources = [
   { ...hlsSource, id: '1.a.sub', priority: 1, url: '/s/1' },
@@ -106,7 +110,7 @@ describe('episode engine', () => {
     writeLocalProgress(52991, 3, 242, 1440)
     const { hls, load } = setup()
     await load()
-    expect(hls.instances[0]?.config).toEqual({ startPosition: 242 })
+    expect(hls.instances[0]?.config).toMatchObject({ startPosition: 242 })
     expect(episodeSessionStore.getState().resume).toEqual({
       prompt: 'ticket',
       savedAt: 242,
@@ -155,10 +159,12 @@ describe('episode engine', () => {
     writeLocalProgress(52991, 3, 242, 1440)
     const first = setup({ resume: 'start' })
     await first.load()
-    expect(first.hls.instances[0]?.config).toEqual({ startPosition: -1 })
+    expect(first.hls.instances[0]?.config).toMatchObject({ startPosition: -1 })
     const restored = setup()
     await restored.load(90)
-    expect(restored.hls.instances[0]?.config).toEqual({ startPosition: 90 })
+    expect(restored.hls.instances[0]?.config).toMatchObject({
+      startPosition: 90,
+    })
     expect(episodeSessionStore.getState().resume.prompt).toBe('none')
   })
 
@@ -166,7 +172,7 @@ describe('episode engine', () => {
     const { hls, report, load } = setup({ broken: ['/s/1'] })
     await load(120)
     expect(hls.instances.map((i) => i.url)).toEqual(['/s/1', '/s/2'])
-    expect(hls.instances[1]?.config).toEqual({ startPosition: 120 })
+    expect(hls.instances[1]?.config).toMatchObject({ startPosition: 120 })
     expect(report).toHaveBeenCalledTimes(1)
     expect(episodeSessionStore.getState().activeServerId).toBe('1.b.sub')
   })
@@ -184,10 +190,10 @@ describe('episode engine', () => {
     video.currentTime = 600
     const events: string[] = []
     engine.subscribe((event) => events.push(event.type))
-    hls.instances[0]?.emit('error', { fatal: true, type: 'network' })
+    killByNetwork(hls.instances[0])
     await vi.waitFor(() => expect(hls.instances).toHaveLength(2))
     expect(hls.instances[1]?.url).toBe('/s/2')
-    expect(hls.instances[1]?.config).toEqual({ startPosition: 600 })
+    expect(hls.instances[1]?.config).toMatchObject({ startPosition: 600 })
   })
 
   it('applies the quality preference after load', async () => {

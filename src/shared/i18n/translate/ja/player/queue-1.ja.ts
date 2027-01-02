@@ -18,6 +18,9 @@ export const QUEUE_1_JA: Record<string, string> = {
   'Open the queue': 'キューを開く',
   'View queue': 'キューを表示',
   'Up next · {value}': '次に再生 · {value}',
+  'Then, in order · {value}': 'その後は順番に · {value}',
+  'Continue in order': '順番どおり続ける',
+  'Your queue is done': 'キューが終わりました',
   'History · {count}': '履歴 · {count}',
   'What you play shows up here.': '再生したものがここに表示されます。',
   'Playing from ·': '再生元 ·',
@@ -61,4 +64,6 @@ export const QUEUE_1_JA: Record<string, string> = {
   'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
     '次のシーズン：{title}。{seconds}秒後に始まります。Escキーでキャンセルできます。',
   'Play now · {seconds} s': '今すぐ再生 · {seconds}秒',
+  'Switching to audio': '音声に切り替え中',
+  'Switching to video': '動画に切り替え中',
 }

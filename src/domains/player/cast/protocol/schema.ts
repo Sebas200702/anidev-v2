@@ -15,6 +15,11 @@ import {
   SUBTITLE_OUTLINES,
 } from '@player/utils/subtitle-style/constants'
 import { PROTOCOL_VERSION } from './constants'
+import {
+  nextDetailSchema,
+  tvChapterSchema,
+  tvTrackSchema,
+} from './schema-media'
 
 const version = z.literal(PROTOCOL_VERSION)
 const label = z.string().max(200)
@@ -33,6 +38,12 @@ export const tvUiSchema = z.object({
   clock: z.boolean(),
   upNext: z.boolean(),
   skipTicket: z.boolean(),
+  /** Synced lyrics over a song. */
+  lyrics: z.boolean().default(false),
+  /** Two manga pages side by side. */
+  twoPages: z.boolean().default(false),
+  /** Picture of the episode next to its title when the bar is raised. */
+  thumbnails: z.boolean().default(true),
   /** Name of the TV and of the viewer, when the sender knows them. */
   device: z.string().max(80).optional(),
   viewer: z.string().max(40).optional(),
@@ -60,6 +71,8 @@ export const tvEpisodeSchema = z.object({
   durationMinutes: z.number().int().min(0).optional(),
   genres: z.array(label).max(6).default([]),
   artworkUrl: picture.optional(),
+  /** Still of this episode. */
+  thumbnailUrl: picture.optional(),
   posterUrl: z
     .string()
     .max(2000)
@@ -84,15 +97,35 @@ export const tvEpisodeSchema = z.object({
     .default([]),
   next: z
     .object({
-      number: z.number().int().min(0),
+      detail: nextDetailSchema.optional(),
+      number: z.number().int().min(0).optional(),
       title: label,
       artworkUrl: picture.optional(),
+      /** Why it waits for OK instead of playing by itself. */
+      ask: z.enum(['order', 'play', 'still']).optional(),
+      /** Seconds the viewer wants after the end before it starts. */
+      wait: z.number().min(0).max(15).optional(),
     })
     .optional(),
 })
 
 export const senderMessageSchema = z.discriminatedUnion('type', [
+  /** A change of the sender, already worded for the TV. */
+  z.object({ v: version, type: z.literal('notice'), title: label }),
   z.object({ v: version, type: z.literal('ui'), ui: tvUiSchema }),
+  z.object({
+    v: version,
+    type: z.literal('switching'),
+    isOn: z.boolean(),
+    /** A song changing between its video and its audio. */
+    to: z.enum(['audio', 'video']).optional(),
+  }),
+  z.object({ v: version, type: z.literal('track'), track: tvTrackSchema }),
+  z.object({
+    v: version,
+    type: z.literal('chapter'),
+    chapter: tvChapterSchema,
+  }),
   z.object({
     v: version,
     type: z.literal('subtitle-style'),

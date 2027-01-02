@@ -4,12 +4,12 @@
  * @module domains/player/__tests__/cast/with-cast-settings
  */
 import { withCast } from '@player/cast/engine'
-import type { CastSettings } from '@player/cast/engine/settings'
+import { followSettings, type CastSettings } from '@player/cast/engine/settings'
 import { toCastTextStyle } from '@player/cast/text-style'
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { SubtitleStyle } from '@player/types'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   fakeBackend,
   fakeControl,
@@ -149,5 +149,28 @@ describe('withCast playback rate and subtitle style (S8)', () => {
     expect(local.styleWatchers.size).toBe(1)
     wrapped.destroy()
     expect(local.styleWatchers.size).toBe(0)
+  })
+})
+
+describe('TV volume', () => {
+  it('moves only when the viewer moves theirs', () => {
+    const setVolume = vi.fn()
+    let move: (volume: number) => void = () => undefined
+    const stop = followSettings(
+      { control: { setVolume } } as never,
+      {
+        watchRate: () => () => undefined,
+        watchStyle: () => () => undefined,
+        watchVolume: (listener: (volume: number) => void) => {
+          move = listener
+          return () => undefined
+        },
+      } as never
+    )
+
+    expect(setVolume).not.toHaveBeenCalled()
+    move(0.3)
+    expect(setVolume).toHaveBeenCalledWith(0.3)
+    stop()
   })
 })

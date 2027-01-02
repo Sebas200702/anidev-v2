@@ -84,6 +84,11 @@ export const MusicVideoSurface = lazy(() =>
     default: m.MusicVideoSurface,
   }))
 )
+export const MusicSwitchScreen = lazy(() =>
+  import('@player/components/MusicVideoSurface').then((m) => ({
+    default: m.MusicSwitchScreen,
+  }))
+)
 export const QueueColumn = lazy(() =>
   import('@player/components/QueueColumn/QueueColumn').then((m) => ({
     default: m.QueueColumn,

@@ -1,0 +1,114 @@
+---
+/**
+ * CastTvSong — the song playing, with its cover or its synced lyrics.
+ *
+ * @module domains/player/components/cast-tv/song
+ * @remarks Text and artwork are filled in by the receiver runtime.
+ */
+import Picture from '@components/picture/picture.astro'
+---
+
+<section data-tv-song hidden class="bg-surface absolute inset-0 z-2">
+  <Picture
+    imageUrl=""
+    alt=""
+    loading="eager"
+    placeholder={false}
+    imageStyles="absolute inset-0"
+    fit="object-cover"
+    imgAttrs={{ 'data-tv-song-backdrop': true }}
+  />
+  <div class="bg-surface/86 absolute inset-0"></div>
+  <div class="absolute inset-x-0 top-0 bottom-16 flex items-center justify-center gap-6 px-8">
+    <div data-tv-song-head class="flex items-center gap-6">
+      <div class="shrink-0">
+        <Picture
+          imageUrl=""
+          alt=""
+          loading="eager"
+          placeholder={false}
+          imageStyles="h-48 w-33 shrink-0 rounded-lg shadow-2xl"
+          fit="object-cover"
+          imgAttrs={{ 'data-tv-song-cover': true }}
+        />
+      </div>
+      <div
+        data-tv-song-about
+        class="flex w-72 min-w-0 flex-col items-start gap-1.5"
+      >
+        <p class="kicker">Now playing</p>
+        <h2
+          class="font-heading line-clamp-2 text-2xl leading-tight font-bold uppercase"
+          data-tv-song-title
+        ></h2>
+        <p
+          class="w-full truncate text-sm text-neutral-200"
+          data-tv-song-artist
+        ></p>
+        <p class="card-meta w-full truncate" data-tv-song-label></p>
+        <div class="font-label text-10 mt-1 flex gap-1.5 text-neutral-200">
+          {Array.from({ length: 3 }, () => (
+            <span
+              class="rounded border border-neutral-600 px-2 py-0.5"
+              data-tv-song-chip
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+    <div
+      data-tv-lyrics
+      hidden
+      class="flex h-full w-85 min-w-0 flex-col justify-center gap-2.5"
+    >
+      {Array.from({ length: 7 }, () => (
+        <p class="text-13 truncate" data-tv-lyric />
+      ))}
+    </div>
+  </div>
+</section>
+
+<section
+  data-tv-switch
+  hidden
+  class="bg-surface absolute inset-0 z-7 flex items-center justify-center gap-6 px-9"
+>
+  <Picture
+    imageUrl=""
+    alt=""
+    loading="eager"
+    placeholder={false}
+    imageStyles="h-48 w-34 shrink-0 rounded-lg shadow-2xl"
+    fit="object-cover"
+    imgAttrs={{ 'data-tv-switch-cover': true }}
+  />
+  <div class="flex w-92 min-w-0 flex-col items-start gap-2.5">
+    <p class="kicker" data-tv-switch-title></p>
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="h-14.5 w-full"
+      fit="object-contain object-left"
+      imgAttrs={{ 'data-tv-switch-logo': true }}
+    />
+    <h2
+      class="font-heading line-clamp-2 text-2xl leading-tight font-bold uppercase"
+      data-tv-switch-song
+    ></h2>
+    <span class="card-meta" data-tv-switch-line></span>
+    <span class="text-11 flex items-center gap-1.5 text-neutral-200">
+      <span class="text-warning" data-tv-switch-score></span>
+      <span data-tv-switch-facts></span>
+    </span>
+    <p
+      class="text-11 line-clamp-3 text-neutral-200"
+      data-tv-switch-synopsis
+    ></p>
+    <span
+      class="border-t-brand-500 block size-10 shrink-0 animate-spin rounded-full border-4 border-neutral-700"
+      aria-hidden="true"
+    ></span>
+  </div>
+</section>

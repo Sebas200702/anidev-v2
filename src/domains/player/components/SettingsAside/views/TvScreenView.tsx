@@ -32,12 +32,22 @@ const SWITCHES = [
     label: 'Progress bar',
     hint: 'Shown when you pause or seek.',
   },
+  {
+    key: 'thumbnails',
+    label: 'Episode thumbnail',
+    hint: 'Next to the title when you raise the bar.',
+  },
   { key: 'clock', label: 'Clock', hint: 'Top right corner.' },
   { key: 'upNext', label: 'Up next card', hint: 'Before the episode ends.' },
   {
     key: 'skipTicket',
     label: 'Skip opening ticket',
     hint: 'Over the video, inside the segment.',
+  },
+  {
+    key: 'twoPages',
+    label: 'Two manga pages',
+    hint: 'Side by side, to use the wide screen.',
   },
 ] as const
 

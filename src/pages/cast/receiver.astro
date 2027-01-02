@@ -3,7 +3,7 @@
  * Custom Cast receiver: the page a Cast device opens. No site shell.
  *
  * @module pages/cast/receiver
- * @remarks The TV draws it at 1280x720, so the root size is doubled.
+ * @remarks The root size follows the screen width: the design is 800x450 rem-wise.
  */
 import '@styles/global.css'
 import '@styles/cast-tv.css'
@@ -16,6 +16,8 @@ import {
   CastTvLoading,
   CastTvOverlay,
   CastTvPaused,
+  CastTvReader,
+  CastTvSong,
   CastTvSplash,
 } from '@player/components/cast-tv'
 import { IconSprite } from '@components/icon'
@@ -24,7 +26,7 @@ const slides = (await authArtworkService.getSlides()).slice(0, 6)
 ---
 
 <!doctype html>
-<html lang="en" class="cast-tv text-[2.5vw]">
+<html lang="en" class="cast-tv text-[2vw]">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,6 +48,8 @@ const slides = (await authArtworkService.getSlides()).slice(0, 6)
       data-tv-subtitles
       class="pointer-events-none absolute inset-0 z-2"
     ></div>
+    <CastTvSong />
+    <CastTvReader />
     <CastTvPaused />
     <CastTvInfo />
     <CastTvOverlay />

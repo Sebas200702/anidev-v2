@@ -30,8 +30,24 @@ beforeEach(() => {
 
 describe('isTvBrowser', () => {
   it('tells televisions from the rest', () => {
-    expect(TVS.map(isTvBrowser)).toEqual(TVS.map(() => true))
-    expect(OTHERS.map(isTvBrowser)).toEqual(OTHERS.map(() => false))
+    expect(TVS.map((agent) => isTvBrowser(agent))).toEqual(TVS.map(() => true))
+    expect(OTHERS.map((agent) => isTvBrowser(agent))).toEqual(
+      OTHERS.map(() => false)
+    )
+  })
+})
+
+describe('a TV browser that says it is plain Android', () => {
+  const ANDROID_TV =
+    'Mozilla/5.0 (Linux; Android 12; K) AppleWebKit/537.36 Chrome/126 Safari/537.36'
+  const TABLET = ANDROID_TV
+  const PHONE = OTHERS[1] as string
+
+  it('is told apart by having no touch screen', () => {
+    expect(isTvBrowser(ANDROID_TV, 0)).toBe(true)
+    expect(isTvBrowser(TABLET, 5)).toBe(false)
+    expect(isTvBrowser(PHONE, 0)).toBe(false)
+    expect(isTvBrowser(OTHERS[0] as string, 0)).toBe(false)
   })
 })
 

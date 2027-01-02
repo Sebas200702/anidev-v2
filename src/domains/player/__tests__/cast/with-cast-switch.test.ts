@@ -5,7 +5,7 @@
  */
 import { withCast } from '@player/cast/engine'
 import type { CastTarget, EngineEvent } from '@player/types'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   fakeBackend,
   fakeControl,
@@ -94,6 +94,32 @@ describe('withCast source and quality switches (S4)', () => {
       })
     )
     expect(local.engine.pause).toHaveBeenCalled()
+  })
+
+  it('holds the TV while the new source opens, then plays it', async () => {
+    const { fake, local, state } = await connect()
+    const hold = vi.fn((isOn: boolean) => {
+      // The TV pauses itself while it waits.
+      if (isOn) fake.current.isPlaying = false
+    })
+    Object.assign(fake.control, { hold })
+    local.emit({ type: 'switching', isSwitching: true })
+    expect(hold).toHaveBeenCalledWith(true)
+    state.target = targetOf({ url: DUB })
+    finish(local.emit)
+    await Promise.resolve()
+    expect(fake.control.load).toHaveBeenCalledWith(
+      expect.objectContaining({ isPaused: false })
+    )
+  })
+
+  it('lets the TV go on when the switch kept the same stream', async () => {
+    const { fake, local } = await connect()
+    const hold = vi.fn()
+    Object.assign(fake.control, { hold })
+    local.emit({ type: 'switching', isSwitching: true })
+    finish(local.emit)
+    expect(hold.mock.calls).toEqual([[true], [false]])
   })
 
   it('keeps the local behaviour while nothing is cast', () => {

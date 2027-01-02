@@ -33,6 +33,8 @@ export interface QueueRowData {
   artworkUrl?: string
   isCurrent?: boolean
   isHistory?: boolean
+  /** Part of the automatic row: plays after the viewer's own. */
+  isAuto?: boolean
   /** Drawn at the end of the row, for example who added it. */
   badge?: ReactNode
 }

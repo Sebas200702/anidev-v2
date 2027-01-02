@@ -1,15 +1,10 @@
 /**
  * Engine decorator that makes a video engine castable.
- *
  * @module domains/player/cast/engine/service
  * @remarks
- * While a page-driven session (Google Cast) runs, commands, the snapshot and
- * the events come from the receiver and the local video stays paused; for
- * browser-driven ones (Remote Playback, AirPlay) it is transparent.
- * The next media, a source, language or quality switch (at the TV's position)
- * and the viewer's speed and subtitle style follow into the same session.
- * When it ends the local video resumes where the receiver stopped. Destroying
- * it only detaches: the next engine adopts the session of the controller.
+ * While a page-driven session (Google Cast) runs, the receiver is the source
+ * and the local video stays paused; browser-driven ones are transparent. Next
+ * media and switches follow into it; at its end the local video resumes.
  */
 import type {
   EngineEvent,
@@ -21,14 +16,15 @@ import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
 import type { RemoteSnapshot } from '@player/cast/types'
 import { createEngineSlot } from './slot'
+import { createSwitchHold } from './switch-hold'
 import { createTargetFollower } from './follow-target'
 import { routeCommands } from './commands'
+import { fromItsStart } from './from-start'
 import { CHANGE_EVENTS } from './remote-state'
 import * as castSettings from './settings'
 
 /**
  * Wraps `engine` so the cast button works with it.
- *
  * @param engine - An engine exposing `castTarget`
  * @param controller - Cast controller (defaults to the page's)
  * @param origin - Origin the receiver loads relative URLs from
@@ -48,16 +44,18 @@ export const withCast = (
   const stopSettings = castSettings.followSettings(controller, settings)
   const slot = createEngineSlot(engine, controller, source)
   const { owns } = slot
-  /** URL the receiver plays: only a changed one is loaded again. */
-  let castUrl: string | undefined
+  let castUrl: string | undefined // loaded again only when it changes
   /** A destroyed engine never touches the session another engine adopted. */
   let isDestroyed = false
   /** While an item loads, the hand-off after it already carries the choices. */
   let isLoading = false
+  const held = createSwitchHold(() => controller.control)
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
-    else if (event.type === 'switching' && !event.isSwitching && owns())
-      void resync()
+    else if (event.type === 'switching' && owns()) {
+      if (event.isSwitching) held.start()
+      else void resync()
+    }
   })
   const stopController = controller.subscribe((event) => {
     if (!owns()) return
@@ -74,7 +72,7 @@ export const withCast = (
     emit({ type: 'statuschange' })
   })
 
-  /** Plays on from the TV's position; a refused autoplay stays paused. */
+  /** From the TV's position; a refused autoplay stays paused. */
   const resumeLocal = () => {
     // Runs synchronously, inside the click; a throw or a rejection is dropped.
     new Promise((resolve) => resolve(engine.play())).catch(() => undefined)
@@ -83,10 +81,12 @@ export const withCast = (
     reload: () => void handOff(controller.control?.getSnapshot()),
     resync: () => void resync(),
   })
-  const handOff = async (remote?: RemoteSnapshot) => {
+  const handOff = async (remote?: RemoteSnapshot, isNewItem = false) => {
     const target = engine.castTarget?.()
     const built = target && buildReceiverMedia(target, origin())
-    const media = built && castSettings.withSettings(built, settings)
+    const settled = built && castSettings.withSettings(built, settings)
+    const media = settled && isNewItem ? fromItsStart(settled) : settled
+    castUrl = target?.url // first: a switch meanwhile must not load again
     if (media)
       await controller.control?.load(
         remote
@@ -94,14 +94,14 @@ export const withCast = (
           : media
       )
     if (isDestroyed) return
-    castUrl = target?.url
     followTarget(target)
     engine.pause()
   }
   /** Loads a switched stream on the same session where the TV is now. */
   const resync = async () => {
     const url = engine.castTarget?.()?.url
-    const remote = controller.control?.getSnapshot()
+    const now = controller.control?.getSnapshot()
+    const remote = held.settle(now, url === castUrl)
     if (isLoading || !url || !remote || url === castUrl) return
     await handOff(remote)
   }
@@ -116,7 +116,7 @@ export const withCast = (
       })
       if (isDestroyed) return
       controller.refresh()
-      if (controller.control && !slot.isHeld) await handOff()
+      if (controller.control && !slot.isHeld) await handOff(undefined, true)
     },
     ...routeCommands(engine, controller),
     subscribe(listener) {
@@ -132,7 +132,7 @@ export const withCast = (
     ...slot.warmMembers(() => {
       if (isDestroyed) return
       controller.refresh()
-      if (controller.control) void handOff()
+      if (controller.control) void handOff(undefined, true)
     }),
     destroy() {
       isDestroyed = true

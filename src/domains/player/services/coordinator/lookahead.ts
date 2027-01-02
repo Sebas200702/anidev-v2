@@ -73,7 +73,8 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
     ctx.extras.blocksOverlap() ||
     playback.status !== 'playing' ||
     playback.isSwitching ||
-    !canAdvanceByItself(item, prefs)
+    !item.transition.autoAdvance ||
+    !canAdvanceByItself(item, prefs, queue)
   )
     return
   const seconds = getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming)

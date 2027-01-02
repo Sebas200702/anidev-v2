@@ -18,6 +18,24 @@ Branch: claude/kind-volta-tqqhaz. Delivery: Part A implemented; Part B in progre
 
 Out of scope (S3, "ya nada más"): install button / PWA manifest, native Android TV app, Samsung / LG / Roku / Fire TV SDKs, AirPlay changes, hand-off to external apps.
 
+- S11 (L34): "falta el reciver de musica y el de manga no tiene lo metadatos y lo los manda de forma correcta"; "solo que falta la pagina cuando termino el maga para pasar al siguiente y cuando no hay fuente o ideoma". The receiver draws the song playing (cover, synced lyrics when switched on, video with its bar, next song) and the chapter being read (opening, page, bar, two pages when switched on, end with the next chapter or without one, no source), as on the mockup board "TV states: music and manga" (M1 to M4, G1 to G7), approved with "Apruebo todo". Remote: on a song OK toggles, left/right ±10 s, up previous, down next; on a chapter left/right turn pages in the reading direction and OK shows the bar.
+
+- S12 (L35): "un error cambio de idioma del audio y sale como si cambiara de resolucion, y no sale la pestaña de cargando denuevo y sigue reproduciendo aunque demore bastante en actualizarse". While the sender opens another source the TV pauses on the loading screen; a change of audio is announced as audio only.
+
+- S13 (L36): "aveces falla aveces no, aumenta la reciliencia del cambio de servidor" (casting and local playback). A source still sending data is waited for up to 45 s; the only server of a language is asked twice after a silence; the TV load is tried twice.
+
+- S14 (L37): "hay un bug en las letras cuando las activo se activan es en el pc no el el tv". One lyrics switch, the player's; the TV asks for the lines of the playing version.
+
+- S15 (L38): "la portada de la cancion cuando esta en video se recarga y parpadea y tambien me paso algo raro de la nada se me subio todo el volumen a 100". The TV keeps its own volume; only a volume the viewer changes is sent. A picture is written once per draw.
+
+- S16 (L39): "al terminar un capitulo de manga siempre sale leer siguiente episodio aunque lo que venga despues sea otro tipo de media". The end card offers what the queue plays next, on the page and on the TV.
+
+- S17 (L40): "se acaba el contenido y no pasa al siguiente en cualquier convinacion de atual y siguiente, tanto en el chrome cast como en el reproductor normal". What is queued plays when an item ends.
+
+- S18 (L41): "el up net del reproductor de anime tampoco tiene en cuenta el contenido que viene despues siempre muestra el capitulo siguiente". What the viewer queues goes before the automatic items.
+
+- S19 (L42): "quiero cambiar los encolamientos automaticos que no sean en la misma fila si no en otra fila aparte que donde si no hay mas nada en cola respeta la cronologia del anime o manga".
+
 ## Tasks
 
 ### Part A — custom Cast receiver (S1)
@@ -32,6 +50,24 @@ Out of scope (S3, "ya nada más"): install button / PWA manifest, native Android
 - A7 (S6, S7): sender — app id from `PUBLIC_CAST_APP_ID` (unset keeps `DEFAULT_RECEIVER_APP_ID` and today's behavior); namespace channel in `google-session.ts`; `CastControl` gains `setUi`, `setSubtitleStyle`, `setEpisode` and the received state; `followSettings` forwards the preferences of S6.
 - A8 (S1, S6): casting panel in the player (the phone is the remote): "Audio and subtitles", "Subtitle style", "TV screen", and the mini bar while browsing.
 - A9: update `docs/specs/player/cast.md`; showcase entries; verification gate; on-device check on the Kalley TV; (user) publish the receiver in the Cast console.
+
+- A10 (S11): `track` and `chapter` messages, reader bridge (`cast/manga-tv`), receiver screens and remote keys, TV screen switches for lyrics and two pages. Not committed; not checked on the TV.
+
+- A11 (S12): `switching` message, receiver hold, single audio notice. Not committed; not checked on the TV.
+
+- A12 (S13): stall watch progress, retry in the failover runner and the Cast load. Not committed; not checked with a real slow source on the TV.
+
+- A13 (S14): TV lyrics follow the player button; the "TV screen" lyrics switch is gone. Not committed; not checked on the TV.
+
+- A14 (S15): volume follows the viewer only; one thumbnail write per draw. Not committed; not checked on the TV.
+
+- A15 (S16): `utils/queued-next`, end card and TV end screen. Not committed; not checked on the TV.
+
+- A16 (S17): `auto-advance` covers episodes and chapters; `services/end-claim` for the next card. Not committed.
+
+- A17 (S18): `services/queue/enqueue`. Not committed.
+
+- A18 (S19): automatic row (`isInAutoRow`, `UpcomingGroups`). Not committed.
 
 ### Part B — TV mode (S2)
 
@@ -121,3 +157,13 @@ Order: A2 → A3 → A4 → A5 → A7 → A8 → A9. B1–B2 do not depend on Pa
   - Fixed on the way: Down could get stuck in the calendar after the hours moved a card to another day; a button that was disabled while it worked lost the focus.
   - Still out: AniParty (asked for), search by image, real-time image enhancement, chat, sign-up, review of news, account security, legal pages.
   - Not checked: anything on a real TV, and real artwork.
+- **L34** (2027-01-01, testing on the TV, branch `fix/cast-tv-splash`): fixed the splash breakpoint and TV scale; held or double-handled OK and arrow keys (the Cast SDK also handled them, so seeks jumped 20 s); the sender takes the session back after a reload; the skip card leaves after 5 s and returns with the info bar or focus; optional episode thumbnail next to the title when the bar is raised; the TV announces a subtitle change and the sender confirms what it sent; bar, thumbnail, subtitles and a smaller skip card stack without overlap; a tab change no longer pauses or floats the player while casting. Also: the TV receiver brings its subtitle track back if the Cast player drops or disables it (cause inferred, subtitles reported fine afterwards); an Android with no touch screen is offered TV mode; the cast button shows on upright phones. Speed, quality, audio and skip changes are announced on the TV and on the sender; the receiver names the series and episode in its status text. Earlier open report, now answered: subtitles stop after disconnecting was not reproduced in the page.
+- L34 (2027-01-01): the user reports the music and manga receiver missing and its data wrong, approves the new mockup screens and adds the end-of-chapter and no-source pages.
+- L35 (2027-01-01): audio change announced as resolution, no loading screen, old stream kept playing.
+- L36 (2027-01-01): switching to the Latino dub fails at times; its mp4 index takes 13 s to arrive.
+- L37 (2027-01-01): lyrics switched on at the PC did not show on the TV.
+- L38 (2027-01-01): song cover blinks with video; volume jumped to 100.
+- L39 (2027-01-01): the manga end card ignores the queue.
+- L40 (2027-01-01): nothing goes on to the queue when an item ends.
+- L41 (2027-01-01): "Up next" always shows the next episode.
+- L42 (2027-01-01): a separate row for automatic queueing.

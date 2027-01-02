@@ -12,7 +12,13 @@ export const TV_UI_STORAGE_KEY = 'anidev:player:tv-screen'
 
 export type TvUiPrefs = Pick<
   TvUi,
-  'episodeTitle' | 'progressBar' | 'clock' | 'upNext' | 'skipTicket'
+  | 'episodeTitle'
+  | 'progressBar'
+  | 'clock'
+  | 'upNext'
+  | 'skipTicket'
+  | 'thumbnails'
+  | 'twoPages'
 > & {
   /** `undefined` follows the accent of the app. */
   accent?: string
@@ -26,6 +32,8 @@ const SWITCHES = [
   'clock',
   'upNext',
   'skipTicket',
+  'thumbnails',
+  'twoPages',
 ] as const
 
 /** Whether everything known in a stored value has its type. */

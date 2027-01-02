@@ -37,6 +37,8 @@ export const toSdkMetadata = (
       seriesTitle: metadata.seriesTitle,
       episode: metadata.episode,
       title: metadata.episodeTitle ?? media.title,
+      // Phone notifications and Home read `subtitle` on every type.
+      subtitle: metadata.seriesTitle,
       images: toImages(metadata.images),
     })
     return sdk

@@ -21,6 +21,9 @@ export const QUEUE_1_DE: Record<string, string> = {
   'Open the queue': 'Warteschlange öffnen',
   'View queue': 'Warteschlange ansehen',
   'Up next · {value}': 'Als Nächstes · {value}',
+  'Then, in order · {value}': 'Danach der Reihe nach · {value}',
+  'Continue in order': 'In Reihenfolge weiter',
+  'Your queue is done': 'Deine Warteschlange ist zu Ende',
   'History · {count}': 'Verlauf · {count}',
   'What you play shows up here.': 'Was du abspielst, erscheint hier.',
   'Playing from ·': 'Wiedergabe aus ·',
@@ -64,4 +67,6 @@ export const QUEUE_1_DE: Record<string, string> = {
   'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
     'Nächste Staffel: {title}. Startet in {seconds} Sekunden. Zum Abbrechen Escape drücken.',
   'Play now · {seconds} s': 'Jetzt abspielen · {seconds} s',
+  'Switching to audio': 'Wechsel zu Audio',
+  'Switching to video': 'Wechsel zum Video',
 }

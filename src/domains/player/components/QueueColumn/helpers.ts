@@ -6,7 +6,7 @@
 import { countNoun } from '@player/utils/media-noun'
 import { clientText } from '@shared/i18n/translate/client'
 import type { MediaItem, QueueState } from '@player/types'
-import { getCurrentUid } from '@player/services/queue'
+import { getCurrentUid, isInAutoRow } from '@player/services/queue'
 import { formatClock } from '@player/utils/format-time'
 import { getMangaExtras, getMangaRowTitle } from './manga-rows'
 import type { QueueRowData } from './QueueRow'
@@ -39,6 +39,7 @@ const toRow = (
   label: getRowLabel(item),
   kind: item.kind,
   artworkUrl: item.artworkUrl,
+  ...(isInAutoRow(item) && { isAuto: true }),
   ...flags,
 })
 

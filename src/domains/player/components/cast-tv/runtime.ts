@@ -4,33 +4,28 @@
  *
  * @module domains/player/components/cast-tv/runtime
  */
-import {
-  CAST_NAMESPACE,
-  PROTOCOL_VERSION,
-  type TvState,
-} from '@player/cast/protocol'
+import { CAST_NAMESPACE, type TvState } from '@player/cast/protocol'
 import { parseSenderMessage } from '@player/cast/protocol/parse-sender'
 import {
   createTvModel,
+  holdsBack,
   episodeKey,
   reduceTv,
   tvView,
-  type TvCommand,
   type TvEvent,
   type TvModel,
 } from '@player/cast/tv-screen'
-import { takeTextTrack } from '@player/cast/tv-tracks'
+import { createRun, createSend, reportEnd, STATES } from './commands'
+import { createHold } from './hold'
+import { bindTvKeys } from './keys'
+import { createLyrics } from './lyrics'
+import { bindRetry } from './retry'
 import { renderClock, renderTv } from './render'
 import { createStoryboard } from './storyboard'
 import type { CastReceiver, LoadRequest } from './sdk-types'
+import { statusTextOf } from './status'
 import { createTvSubtitles } from './subtitles'
-
-const STATES: Record<string, TvState> = {
-  IDLE: 'idle',
-  PLAYING: 'playing',
-  PAUSED: 'paused',
-  BUFFERING: 'buffering',
-}
+import { createTakeText } from './take-text'
 
 export function startCastTv({ framework }: CastReceiver) {
   const context = framework.CastReceiverContext.getInstance()
@@ -41,23 +36,16 @@ export function startCastTv({ framework }: CastReceiver) {
   const host = document.querySelector('[data-tv-subtitles]') as HTMLElement
   const subtitles = createTvSubtitles(video, host)
   const storyboard = createStoryboard()
+  const lyrics = createLyrics()
   let model: TvModel = createTvModel()
   let phase: 'loading' | 'buffering' | 'error' | undefined
   let reported = ''
   /** Episode of the last load: loading it again is not a new episode. */
   let loaded: string | undefined
 
-  const send = (message: object) =>
-    context.sendCustomMessage(CAST_NAMESPACE, undefined, {
-      v: PROTOCOL_VERSION,
-      ...message,
-    })
-  const run = (command: TvCommand | undefined) => {
-    if (command?.type === 'seek') player.seek(command.to)
-    else if (command?.type === 'next') send({ type: 'next' })
-    else if (command?.type === 'toggle')
-      player.getPlayerState() === 'PAUSED' ? player.play() : player.pause()
-  }
+  const send = createSend(context)
+  const run = createRun(player, send, () => context.stop())
+  const hold = createHold(player)
   const dispatch = (event: TvEvent) => {
     const step = reduceTv(model, event)
     model = step.model
@@ -66,12 +54,17 @@ export function startCastTv({ framework }: CastReceiver) {
     const position = Math.max(model.style.position, view.subtitleFloor)
     subtitles.restyle({ ...model.style, position })
     storyboard.load(model.episode?.storyboardUrl)
-    renderTv(model, view, storyboard.cues())
+    const sung = model.ui.lyrics ? model.track : undefined
+    lyrics.load(sung?.musicId, sung?.versionId)
+    renderTv(model, view, storyboard.cues(), lyrics.lines())
   }
 
   const sync = () => {
-    const state = phase ?? STATES[player.getPlayerState()] ?? 'idle'
+    const state = hold.isHeld
+      ? 'loading'
+      : (phase ?? STATES[player.getPlayerState()] ?? 'idle')
     const position = player.getCurrentTimeSec() || 0
+    if (state === 'playing') retry.at(position)
     const duration = player.getDurationSec() || 0
     dispatch({ type: 'player', state, position, duration, now: Date.now() })
     const key = `${state} ${Math.floor(position / 5)}`
@@ -80,50 +73,68 @@ export function startCastTv({ framework }: CastReceiver) {
     send({ type: 'state', state, position, duration: Math.max(duration, 0) })
   }
 
-  const takeSubtitles = (request: LoadRequest) => {
-    const { activeTrackIds, url } = takeTextTrack(
-      request.activeTrackIds,
-      request.media?.tracks ?? player.getMediaInformation()?.tracks
-    )
-    request.activeTrackIds = activeTrackIds
-    subtitles.load(url)
-    return request
-  }
+  const takeSubtitles = createTakeText(player, subtitles, dispatch)
   player.setMessageInterceptor(MessageType.LOAD, (request) => {
+    if (retry.isRetry(request)) return request
     const key = episodeKey(model.episode)
-    phase = key && key === loaded && phase !== 'error' ? 'buffering' : 'loading'
+    const isReload = key && key === loaded && phase !== 'error'
+    phase = isReload && !hold.isHeld ? 'buffering' : 'loading'
+    hold.loaded()
     loaded = key
+    const isPage = !!request.media?.contentType?.startsWith('image/')
+    dispatch({ type: 'load', isPage })
+    const status = statusTextOf(request.media?.metadata)
+    if (status) context.setApplicationState(status)
     sync()
-    return takeSubtitles(request)
+    const taken = takeSubtitles(request)
+    retry.keep(taken)
+    return taken
   })
-  /** A style-only edit carries no track ids and must keep the subtitles. */
+  /** A style edit must keep the subtitles, whatever track ids it repeats. */
   player.setMessageInterceptor(MessageType.EDIT_TRACKS_INFO, (request) =>
-    request.activeTrackIds ? takeSubtitles(request) : request
+    request.activeTrackIds && !request.textTrackStyle
+      ? takeSubtitles(request, true)
+      : request
   )
 
-  player.addEventListener(EventType.PLAYING, () => {
-    phase = undefined
+  const retry = bindRetry(framework, player, (isRetrying) => {
+    // Loading while it is asked for again; playing clears the phase.
+    if (isRetrying === undefined) {
+      phase = undefined
+      // What plays is not held: the order to wait came late.
+      hold.loaded()
+    } else {
+      phase = isRetrying ? 'loading' : 'error'
+      sync()
+    }
+  })
+
+  reportEnd(player, EventType.MEDIA_FINISHED, (message) => {
+    send(message)
+    dispatch({ type: 'ended', now: Date.now() })
   })
   // A stream changed while paused loads without playing.
   player.addEventListener(EventType.PLAYER_LOAD_COMPLETE, () => {
     if (player.getPlayerState() === 'PAUSED') phase = undefined
   })
-  player.addEventListener(EventType.ERROR, () => {
-    phase = 'error'
-    sync()
-  })
   context.addCustomMessageListener(CAST_NAMESPACE, ({ data }) => {
     const message = parseSenderMessage(data)
-    if (message) dispatch({ type: 'message', message, now: Date.now() })
+    if (!message) return
+    if (message.type === 'switching') hold.set(message.isOn)
+    dispatch({ type: 'message', message, now: Date.now() })
+    if (message.type === 'switching') sync()
   })
-  addEventListener('keydown', ({ key }) =>
-    dispatch({ type: 'key', key, now: Date.now() })
-  )
   setInterval(() => {
     sync()
     dispatch({ type: 'tick', now: Date.now() })
     renderClock(new Date(), model.ui)
   }, 500)
+
+  bindTvKeys(
+    window,
+    (key, repeat) => dispatch({ type: 'key', key, repeat, now: Date.now() }),
+    () => holdsBack(model, Date.now())
+  )
 
   context.start({
     customNamespaces: {

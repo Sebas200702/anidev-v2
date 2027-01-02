@@ -25,4 +25,17 @@ export const CAST_JA: Record<string, string> = {
   Orange: 'オレンジ',
   'Change audio, subtitles and quality in Settings. Image filters are off while you cast.':
     '音声、字幕、画質は設定で変更できます。キャスト中は画像フィルターがオフになります。',
+  'Episode thumbnail': 'エピソードのサムネイル',
+  'Next to the title when you raise the bar.':
+    'バーを表示したときタイトルの横に表示します。',
+  'Subtitles changed on the TV': 'TVの字幕を変更しました',
+  'Sent to the TV': 'TVに送信しました',
+  'Speed {value} sent to the TV': '再生速度{value}をTVに送信しました',
+  'Quality {value} sent to the TV': '画質{value}をTVに送信しました',
+  'Audio {value} sent to the TV': '音声{value}をTVに送信しました',
+  'Skip preference sent to the TV': 'スキップ設定をTVに送信しました',
+  'Two manga pages': '漫画を2ページ表示',
+  'Side by side, to use the wide screen.': 'ワイド画面を使って左右に並べます。',
+  'No source has this chapter right now.':
+    '現在この章を提供するソースがありません。',
 }

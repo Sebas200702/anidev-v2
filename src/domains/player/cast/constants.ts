@@ -48,3 +48,10 @@ export const UNREACHABLE_HOSTS =
 
 /** Content type of the subtitle tracks sent to the receiver. */
 export const TEXT_TRACK_CONTENT_TYPE = 'text/vtt'
+
+/** Seconds from the end within which an idle receiver counts as finished. */
+export const END_TOLERANCE = 2
+
+/** `chrome.cast.media.IdleReason` values the adapter reacts to. */
+export const IDLE_FINISHED = 'FINISHED'
+export const IDLE_ERROR = 'ERROR'

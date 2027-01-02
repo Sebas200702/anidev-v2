@@ -139,7 +139,7 @@ describe('late language: near the start (S1)', () => {
     expect(episodeSessionStore.getState().selectedKey).toBe('sub:es')
     await t.switched()
     expect(t.hls.instances.at(-1)?.url).toBe('/s/es')
-    expect(t.hls.instances.at(-1)?.config).toEqual({ startPosition: 4 })
+    expect(t.hls.instances.at(-1)?.config).toMatchObject({ startPosition: 4 })
     expect(askChoice).not.toHaveBeenCalled()
   })
 

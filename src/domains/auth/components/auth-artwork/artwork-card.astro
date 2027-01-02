@@ -27,7 +27,7 @@ interface Props {
 const { slides } = Astro.props
 const isRotating = slides.length > 1
 const CONTROL =
-  'text-on-surface hover:bg-neutral-300/15 focus-visible:outline-focus rounded-editorial grid size-11 cursor-pointer place-items-center focus-visible:outline-2 lg:size-8'
+  'text-on-surface hover:bg-neutral-300/15 focus-visible:outline-focus rounded-editorial grid size-11 cursor-pointer place-items-center focus-visible:outline-2 wide:size-8'
 import Picture from '@components/picture/picture.astro'
 
 const t = translator(Astro.locals.locale)
@@ -35,7 +35,7 @@ const t = translator(Astro.locals.locale)
 
 <section
   aria-label={t('Artwork on this page')}
-  class="border-border-strong bg-surface/85 rounded-editorial absolute top-3 left-3 z-3 flex max-w-[calc(100%-1.5rem)] items-center overflow-hidden border backdrop-blur-md lg:top-auto lg:right-8 lg:bottom-8 lg:left-auto lg:h-27 lg:w-80 lg:in-[body:has([data-mini-player])]:top-8 lg:in-[body:has([data-mini-player])]:bottom-auto"
+  class="border-border-strong bg-surface/85 rounded-editorial absolute top-3 left-3 z-3 flex max-w-[calc(100%-1.5rem)] items-center overflow-hidden border backdrop-blur-md wide:top-auto wide:right-8 wide:bottom-8 wide:left-auto wide:h-27 wide:w-80 wide:in-[body:has([data-mini-player])]:top-8 wide:in-[body:has([data-mini-player])]:bottom-auto"
 >
   {slides.map(
     (
@@ -47,9 +47,9 @@ const t = translator(Astro.locals.locale)
         hidden={index > 0}
         data-artwork-card
         aria-label={t('Artwork from {title}. Open its page', { title })}
-        class="group/card focus-visible:outline-focus flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 lg:h-full lg:flex-1 lg:items-start lg:gap-3.5 [[hidden]]:hidden"
+        class="group/card focus-visible:outline-focus flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 wide:h-full wide:flex-1 wide:items-start wide:gap-3.5 [[hidden]]:hidden"
       >
-        <span class="relative shrink-0 lg:h-full">
+        <span class="relative shrink-0 wide:h-full">
           <Picture
             imageUrl={posterUrl}
             alt=""
@@ -57,15 +57,15 @@ const t = translator(Astro.locals.locale)
             height={108}
             loading={index === 0 ? 'eager' : 'lazy'}
             fetchPriority="auto"
-            imageStyles="h-14.25 w-10 lg:h-full lg:w-19"
+            imageStyles="h-14.25 w-10 wide:h-full wide:w-19"
           />
           {score && <ScoreCorner score={score} size="sm" />}
         </span>
-        <span class="min-w-0 pr-3 lg:pt-2.5">
+        <span class="min-w-0 pr-3 wide:pt-2.5">
           <span
             data-title-en={titleEnglish || undefined}
             data-title-ja={titleJapanese || undefined}
-            class="font-heading group-hover/card:text-editorial-ink line-clamp-1 text-sm leading-tight font-bold transition-colors lg:line-clamp-2 lg:text-15"
+            class="font-heading group-hover/card:text-editorial-ink line-clamp-1 text-sm leading-tight font-bold transition-colors wide:line-clamp-2 wide:text-15"
           >
             {title}
           </span>
@@ -77,8 +77,8 @@ const t = translator(Astro.locals.locale)
     )
   )}
   {isRotating && (
-    <div class="flex shrink-0 items-center lg:absolute lg:right-1.5 lg:bottom-1 lg:left-22.5">
-      <span class="mr-2.5 hidden flex-1 gap-1 lg:flex" aria-hidden="true">
+    <div class="flex shrink-0 items-center wide:absolute wide:right-1.5 wide:bottom-1 wide:left-22.5">
+      <span class="mr-2.5 hidden flex-1 gap-1 wide:flex" aria-hidden="true">
         {slides.map((_, index) => (
           <i
             data-artwork-mark
@@ -91,7 +91,7 @@ const t = translator(Astro.locals.locale)
         type="button"
         data-artwork-prev
         aria-label={t('Previous artwork')}
-        class={`${CONTROL} max-lg:hidden`}
+        class={`${CONTROL} max-lg:[:root:not(.cast-tv)_&]:hidden`}
       >
         <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
       </button>
@@ -116,7 +116,7 @@ const t = translator(Astro.locals.locale)
         type="button"
         data-artwork-next
         aria-label={t('Next artwork')}
-        class={`${CONTROL} max-lg:hidden`}
+        class={`${CONTROL} max-lg:[:root:not(.cast-tv)_&]:hidden`}
       >
         <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
       </button>

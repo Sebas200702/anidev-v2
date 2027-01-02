@@ -118,11 +118,7 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
           : props.item,
         summary: isLastPage ? clientText('Progress saved') : props.summary,
       }}
-      afterGear={
-        props.cast ? (
-          <span className="max-sm:hidden">{props.cast}</span>
-        ) : undefined
-      }
+      afterGear={props.cast}
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

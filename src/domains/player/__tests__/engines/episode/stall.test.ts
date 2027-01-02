@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createStartupStallWatch,
+  STARTUP_STALL_LIMIT_MS,
   STARTUP_STALL_TIMEOUT_MS,
 } from '@player/engines/episode/failover/stall'
 import { createFakePage } from '@player/__tests__/helpers/page-lifecycle'
@@ -28,6 +29,18 @@ describe('createStartupStallWatch', () => {
     watch.markLoaded()
     vi.advanceTimersByTime(STARTUP_STALL_TIMEOUT_MS * 4)
     expect(onStall).not.toHaveBeenCalled()
+  })
+
+  it('waits on while data keeps arriving, up to a limit', () => {
+    const onStall = vi.fn()
+    const watch = createStartupStallWatch(onStall)
+    for (let second = 0; second < 40; second += 5) {
+      vi.advanceTimersByTime(5000)
+      watch.markProgress()
+    }
+    expect(onStall).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(STARTUP_STALL_LIMIT_MS - 40_000)
+    expect(onStall).toHaveBeenCalledTimes(1)
   })
 
   it('never fires after dispose', () => {

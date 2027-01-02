@@ -27,4 +27,7 @@ export const DEFAULT_TV_UI: TvUi = {
   clock: false,
   upNext: true,
   skipTicket: true,
+  thumbnails: true,
+  lyrics: false,
+  twoPages: false,
 }

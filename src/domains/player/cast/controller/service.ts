@@ -17,15 +17,15 @@ import {
   reduceCast,
 } from '@player/cast/availability'
 import type {
-  BackendHooks,
-  CastBackendId,
   CastControl,
   CastEvent,
   CastState,
   RemoteSnapshot,
 } from '@player/cast/types'
 import { defaultBackends } from './default-backends'
+import { createHooks } from './hooks'
 import { observeControl } from './last-seen'
+import { createResume } from './resume'
 import { startFirst } from './start'
 import type {
   CastController,
@@ -65,16 +65,7 @@ export const createCastController = (
     observed = undefined
     emit({ type: 'end', position: last.position, wasPlaying: last.isPlaying })
   }
-  const hooksFor = (id: CastBackendId): BackendHooks => ({
-    onAvailability: (value) =>
-      send({ type: 'availability', backend: id, value }),
-    onConnecting: () => send({ type: 'connecting', backend: id }),
-    onConnected: (device) => send({ type: 'connected', backend: id, device }),
-    onDisconnected() {
-      send({ type: 'disconnected' })
-      releaseControl()
-    },
-  })
+  const hooksFor = createHooks(send, () => releaseControl())
   const syncFailure = () =>
     send({ type: 'playback-failed', value: !!control?.getSnapshot().hasFailed })
   const adopt = (next: CastControl) => {
@@ -86,6 +77,13 @@ export const createCastController = (
     syncFailure()
     emit({ type: 'start' })
   }
+
+  const resume = createResume({
+    backends,
+    hooksFor,
+    isDriving: () => !!control,
+    adopt,
+  })
 
   return {
     store,
@@ -117,6 +115,7 @@ export const createCastController = (
       stopWatching = backends.map((backend) =>
         backend.watch(target, hooksFor(backend.id))
       )
+      resume(target)
     },
     stop() {
       if (!control) return

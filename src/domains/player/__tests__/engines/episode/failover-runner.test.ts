@@ -60,3 +60,36 @@ describe('failover', () => {
     expect((await failover.open(0)).id).toBe('50')
   })
 })
+
+describe('failover on the only server of a language', () => {
+  const only = [sources[0]!]
+  const slow = (failures: number) => {
+    let tries = 0
+    const report = vi.fn()
+    const failover = createFailover({
+      getCandidates: () => only,
+      attach: async () => {
+        if (++tries <= failures) throw new Error('startup-stall')
+      },
+      report,
+      onExhausted: () => new Error('exhausted'),
+    })
+    return { failover, report, tries: () => tries }
+  }
+
+  it('asks a slow one again before giving up', async () => {
+    const { failover, report, tries } = slow(1)
+
+    expect((await failover.open(0)).id).toBe('10')
+    expect(tries()).toBe(2)
+    expect(report).not.toHaveBeenCalled()
+  })
+
+  it('gives up after the second silence', async () => {
+    const { failover, report, tries } = slow(2)
+
+    await expect(failover.open(0)).rejects.toThrow('exhausted')
+    expect(tries()).toBe(2)
+    expect(report).toHaveBeenCalledOnce()
+  })
+})

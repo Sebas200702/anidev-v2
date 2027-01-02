@@ -17,10 +17,14 @@ import {
 
 /** Time a source gets to load its first data before it counts as failed. */
 export const STARTUP_STALL_TIMEOUT_MS = 15_000
+/** The most a source that keeps sending data is waited for. */
+export const STARTUP_STALL_LIMIT_MS = 45_000
 
 export interface StartupStallWatch {
   /** The media loaded: the watch can never fire anymore. */
   markLoaded: () => void
+  /** Data arrived: a slow server is not a dead one. */
+  markProgress: () => void
   /** Cancels the watch (unmount). */
   dispose: () => void
 }
@@ -56,9 +60,19 @@ export const createStartupStallWatch = (
     clearTimeout(timer)
     timer = undefined
   }
-  const startTimer = () => {
+  let startedAt = 0
+  const arm = (ms: number) => {
     stopTimer()
-    timer = setTimeout(onStall, timeoutMs)
+    timer = setTimeout(onStall, ms)
+  }
+  const startTimer = () => {
+    startedAt = Date.now()
+    arm(timeoutMs)
+  }
+  const markProgress = () => {
+    if (isDone || timer === undefined) return
+    const left = STARTUP_STALL_LIMIT_MS - (Date.now() - startedAt)
+    arm(Math.max(0, Math.min(timeoutMs, left)))
   }
   const stopLifecycle = watchPageLifecycle(env, {
     onHidden() {
@@ -87,5 +101,5 @@ export const createStartupStallWatch = (
     stopTimer()
     stopLifecycle()
   }
-  return { markLoaded: stop, dispose: stop }
+  return { markLoaded: stop, markProgress, dispose: stop }
 }

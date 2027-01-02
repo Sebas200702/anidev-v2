@@ -6,6 +6,7 @@
  * @remarks The runtime draws one segment per skippable range and the rest.
  */
 import { Icon } from '@components/icon'
+import Picture from '@components/picture/picture.astro'
 import {
   IconDeviceMobile,
   IconPlayerPauseFilled,
@@ -18,10 +19,23 @@ import {
   hidden
   class="from-surface/85 absolute inset-x-0 bottom-0 z-3 flex flex-col gap-1 bg-linear-to-t to-transparent px-8 pt-14 pb-6"
 >
-  <p
-    data-tv-line
-    class="font-label text-xs tracking-[0.2em] whitespace-nowrap text-neutral-50 uppercase"
-  ></p>
+  <div class="flex items-center gap-2.5">
+    <div data-tv-episode-box hidden class="shrink-0">
+      <Picture
+        imageUrl=""
+        alt=""
+        loading="eager"
+        placeholder={false}
+        imageStyles="border-border-strong rounded-editorial h-10 w-18 border-2"
+        fit="object-cover"
+        imgAttrs={{ 'data-tv-episode-thumb': true }}
+      />
+    </div>
+    <p
+      data-tv-line
+      class="font-label min-w-0 truncate text-xs tracking-[0.2em] text-neutral-50 uppercase"
+    ></p>
+  </div>
   <div data-tv-bar class="relative flex h-8 min-w-0 items-center">
     <div class="flex h-1 w-full gap-0.5" data-tv-segments></div>
     <i
@@ -53,12 +67,12 @@ import {
 <div
   data-tv-seek
   hidden
-  class="absolute bottom-26 z-4 flex w-40 -translate-x-1/2 flex-col items-center gap-1"
+  class="absolute bottom-24 z-4 flex w-28 -translate-x-1/2 flex-col items-center gap-1"
 >
   <span
     data-tv-thumb
     hidden
-    class="border-border-strong rounded-editorial relative block h-22.5 w-40 overflow-hidden border-2"
+    class="border-border-strong rounded-editorial relative block h-15.75 w-28 overflow-hidden border-2"
   >
     <i
       data-tv-frame

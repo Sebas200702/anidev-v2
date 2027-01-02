@@ -54,6 +54,17 @@ describe('bindMangaCast', () => {
     expect(fake.control.load).toHaveBeenCalledTimes(1)
   })
 
+  it('sends the page again when the chapter is opened anew', async () => {
+    const { controller, engine, fake } = await setup()
+    await controller.toggle()
+
+    await engine.load(fixtureMangaItem('Chapter 1', 'en-1', 'en'), {
+      signal: new AbortController().signal,
+    })
+
+    expect(fake.control.load).toHaveBeenCalledTimes(1)
+  })
+
   it('retries a page whose load failed', async () => {
     const { controller, engine, fake } = await setup()
     await controller.toggle()

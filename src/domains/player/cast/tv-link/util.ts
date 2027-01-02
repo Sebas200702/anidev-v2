@@ -10,10 +10,13 @@ import {
   senderMessage,
   type SenderDraft,
 } from '@player/cast/protocol'
-import { basicTvEpisode, loadTvEpisode } from '@player/cast/tv-facts'
-import { episodeKey } from '@player/cast/tv-screen'
 import type { CastControl, ReceiverMedia } from '@player/cast/types'
-import type { TvLinkDeps, TvSession } from './types'
+import { createChoices } from './choices'
+import { createEndRelay } from './end'
+import { createMoveOn } from './move-on'
+import { createEpisodeFeed } from './episode'
+import { createMediaFeed } from './media'
+import type { TvChange, TvLinkDeps, TvSession } from './types'
 
 /**
  * @remarks Everything the loading screen shows goes out before the media
@@ -24,54 +27,111 @@ export function withTvScreen(
   session: TvSession,
   deps: TvLinkDeps
 ): CastControl {
-  /** Counts loads: facts of a replaced episode are not sent. */
-  let loads = 0
-  /** Episode the TV already describes, so a reload keeps its full facts. */
-  let described: string | undefined
   const send = (draft: SenderDraft) =>
     session
       .sendMessage(CAST_NAMESPACE, senderMessage(draft))
-      // A receiver without the channel still plays the video.
-      .catch(() => undefined)
+      .then(() => true)
+      // Without the channel the video still plays.
+      .catch(() => false)
+  const confirmSent = (sent: Promise<boolean>, change: TvChange) =>
+    void sent.then((isSent) => isSent && deps.confirm(change))
+  /** Shows the change on the TV, then says so here. */
+  const announce = (change: TvChange, value: string, title: string) =>
+    void send({ type: 'notice', title }).then(
+      (isSent) => isSent && deps.confirm(change, value)
+    )
+  // Speed and choices the TV has, to announce only real changes.
+  let rate = 1
+  let language: string | null | undefined
   const sendStyle = () => send({ type: 'subtitle-style', style: deps.style() })
   const sendUi = () =>
     send({
       type: 'ui',
       ui: { ...deps.ui(), device: session.getCastDevice().friendlyName },
     })
-  const describe = (media: ReceiverMedia) => {
-    const mine = loads
-    const context = deps.context()
-    const basic = basicTvEpisode(media, context)
-    if (!basic) return
-    if (episodeKey(basic) !== described)
-      void send({ type: 'episode', episode: basic })
-    described = episodeKey(basic)
-    void loadTvEpisode(media, context).then((episode) => {
-      if (episode && mine === loads) void send({ type: 'episode', episode })
-    })
+  const episodes = createEpisodeFeed(send, deps)
+  const end = createEndRelay(control)
+  const choices = createChoices(deps, announce, episodes.isShown)
+  const moveOn = createMoveOn({
+    uid: () => deps.playingUid(),
+    next: () => deps.context().next,
+    play: () => deps.playNext(),
+  })
+  /** What the TV was last given, for it to be asked for again. */
+  let given: ReceiverMedia | undefined
+  const retry = () => {
+    if (!given) return
+    const startAt = control.getSnapshot().position
+    void control.load({ ...given, startAt, isPaused: false }).catch(() => {})
   }
   const onMessage = (_: string, data: string) => {
-    if (parseReceiverMessage(data)?.type === 'next') deps.playNext()
+    const message = parseReceiverMessage(data)
+    if (message?.type === 'next') deps.playNext()
+    else if (message?.type === 'previous') deps.playPrevious()
+    else if (message?.type === 'page') deps.turnPage(message.to)
+    else if (message?.type === 'retry') retry()
+    else {
+      // Armed first: it holds even if the page trips on the end.
+      if (message?.type === 'ended') moveOn.ended()
+      else if (message?.type === 'stay') moveOn.cancel()
+      end.hear(message?.type)
+    }
   }
   session.addMessageListener(CAST_NAMESPACE, onMessage)
-  const stopUi = deps.watchUi(() => void sendUi())
+  const stopUi = deps.watchUi(() => confirmSent(sendUi(), 'settings'))
+
+  const others = createMediaFeed(send, deps)
+  const stopQueue = deps.watchReading(episodes.refresh)
+  const stopSkip = deps.watchSkip((label) => announce('skip', label, label))
+
+  const feed = (media: ReceiverMedia) => {
+    end.reset()
+    moveOn.cancel()
+    given = media
+    rate = media.playbackRate ?? 1
+    language = media.activeTextLanguage ?? null
+    void sendUi()
+    void sendStyle()
+    episodes.feed(media)
+    others.feed(media)
+  }
 
   return {
     ...control,
+    subscribe: end.subscribe,
+    attach(media) {
+      control.attach?.(media)
+      choices.reset()
+      feed(media)
+    },
     async load(media) {
-      loads += 1
-      void sendUi()
-      void sendStyle()
-      describe(media)
+      const picked = choices.added(media)
+      feed(media)
       await control.load(media)
+      picked.forEach(choices.announce)
+    },
+    hold: (isOn) =>
+      void send({ type: 'switching', isOn, to: deps.switchingTo() }),
+    setRate(next) {
+      control.setRate(next)
+      if (next !== rate) announce('speed', `${next}x`, `Speed ${next}x`)
+      rate = next
     },
     setTextStyle(style) {
       control.setTextStyle(style)
-      void sendStyle()
+      confirmSent(sendStyle(), 'settings')
+    },
+    setTextTrack(next) {
+      control.setTextTrack(next)
+      if (next !== language) deps.confirm('subtitles')
+      language = next
     },
     end() {
+      moveOn.cancel()
       stopUi()
+      stopSkip()
+      stopQueue()
+      others.stop()
       session.removeMessageListener(CAST_NAMESPACE, onMessage)
       control.end()
     },

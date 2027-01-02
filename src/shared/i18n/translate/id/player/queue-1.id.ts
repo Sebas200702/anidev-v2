@@ -19,6 +19,9 @@ export const QUEUE_1_ID: Record<string, string> = {
   'Open the queue': 'Buka antrean',
   'View queue': 'Lihat antrean',
   'Up next · {value}': 'Berikutnya · {value}',
+  'Then, in order · {value}': 'Lalu, berurutan · {value}',
+  'Continue in order': 'Lanjut berurutan',
+  'Your queue is done': 'Antreanmu sudah selesai',
   'History · {count}': 'Riwayat · {count}',
   'What you play shows up here.': 'Yang Anda putar akan muncul di sini.',
   'Playing from ·': 'Diputar dari ·',
@@ -61,4 +64,6 @@ export const QUEUE_1_ID: Record<string, string> = {
   'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
     'Musim berikutnya: {title}. Mulai dalam {seconds} detik. Tekan Escape untuk membatalkan.',
   'Play now · {seconds} s': 'Putar sekarang · {seconds} dtk',
+  'Switching to audio': 'Beralih ke audio',
+  'Switching to video': 'Beralih ke video',
 }

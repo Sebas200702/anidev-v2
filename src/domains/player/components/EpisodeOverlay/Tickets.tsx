@@ -21,7 +21,7 @@ export const LIGHT_TICKET = `${BASE} border-neutral-50 bg-neutral-50 text-surfac
 
 /** Compact sizing for tickets inside the cards: 30px, 11px type. */
 export const COMPACT_TICKET =
-  'h-[30px] px-3 text-11 max-sm:h-11 pointer-coarse:h-11'
+  'h-6 px-2 text-10 whitespace-nowrap max-sm:h-11 pointer-coarse:h-11'
 
 /** Props of {@link SkipTicket}. */
 export interface SkipTicketProps {

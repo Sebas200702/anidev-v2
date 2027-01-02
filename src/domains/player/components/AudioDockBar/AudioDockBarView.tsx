@@ -116,11 +116,7 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
         </>
       }
       beforeGear={<DockSongActions {...props} />}
-      afterGear={
-        props.cast ? (
-          <span className="max-sm:hidden">{props.cast}</span>
-        ) : undefined
-      }
+      afterGear={props.cast}
       meta={{ item, summary: props.summary }}
       notice={isLoading ? clientText('Loading…') : props.detail}
       onSettings={props.onSettings ?? toggleSettings}

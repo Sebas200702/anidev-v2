@@ -3,15 +3,23 @@
  *
  * @module domains/player/cast/tv-link/deps
  */
+import { toast } from '@components/toaster'
+import { clientText } from '@shared/i18n/translate/client'
 import { dispatch } from '@player/commands/dispatch'
 import { DEFAULT_TV_UI, type TvUi } from '@player/cast/protocol'
 import { tvUiStore } from '@player/cast/tv-ui'
+import { turnMangaTv } from '@player/cast/manga-tv'
 import type { CastSettings } from '@player/cast/engine/settings'
 import { languageKey } from '@player/engines/episode/languages/kinds'
+import { musicSessionStore } from '@player/engines/audio/session'
 import { episodeSessionStore } from '@player/engines/episode/session'
+import { lyricsPrefsStore } from '@player/services/lyrics'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { getQueueNeighbours } from '@player/utils/queue-neighbours'
-import type { TvLinkDeps } from './types'
+import { resetChain } from '@player/utils/episode-chain'
+import { queuedNext } from '@player/utils/queued-next'
+import { currentChapter, currentTrack, watchChapter } from './media-deps'
+import type { TvChange, TvLinkDeps } from './types'
+import { upNext } from './up-next'
 
 /** The page's accent, painted to read it as sRGB whatever its CSS syntax. */
 const accent = () => {
@@ -36,9 +44,31 @@ const ui = (): TvUi => {
   const { accent: chosen, ...shown } = tvUiStore.getState()
   return {
     ...shown,
+    // The lyrics button of the player rules both screens.
+    lyrics: lyricsPrefsStore.getState().isVisible,
     accent: chosen ?? accent() ?? DEFAULT_TV_UI.accent,
     sender: matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer',
   }
+}
+
+const watchUi = (listener: () => void) => {
+  const stopTv = tvUiStore.subscribe(listener)
+  const stopLyrics = lyricsPrefsStore.subscribe((state, previous) => {
+    if (state.isVisible !== previous.isVisible) listener()
+  })
+  return () => {
+    stopTv()
+    stopLyrics()
+  }
+}
+
+const SENT: Record<TvChange, (value: string) => string> = {
+  settings: () => clientText('Sent to the TV'),
+  subtitles: () => clientText('Subtitles changed on the TV'),
+  speed: (value) => clientText('Speed {value} sent to the TV', { value }),
+  quality: (value) => clientText('Quality {value} sent to the TV', { value }),
+  audio: (value) => clientText('Audio {value} sent to the TV', { value }),
+  skip: () => clientText('Skip preference sent to the TV'),
 }
 
 const chips = () => {
@@ -58,20 +88,39 @@ const chips = () => {
   ].filter((chip): chip is string => Boolean(chip))
 }
 
-const next = () => {
-  const item = getQueueNeighbours(playerStore.getState().queue).next
-  if (item?.kind !== 'episode') return undefined
-  return {
-    number: item.payload.number,
-    title: item.title,
-    artworkUrl: item.artworkUrl,
-  }
-}
-
 export const pageTvDeps = (settings: CastSettings): TvLinkDeps => ({
-  context: () => ({ chips: chips(), next: next() }),
+  context: () => ({ chips: chips(), next: upNext() }),
   style: () => settings.getStyle(),
   ui,
-  watchUi: (listener) => tvUiStore.subscribe(listener),
-  playNext: () => dispatch({ type: 'next', reason: 'user' }),
+  watchUi,
+  playNext: () => {
+    // The viewer pressed OK: they are there.
+    resetChain()
+    dispatch({ type: 'next', reason: 'user' })
+  },
+  playPrevious: () => dispatch({ type: 'previous', positionSeconds: 0 }),
+  playingUid: () => playerStore.getState().playback.uid ?? undefined,
+  switchingTo: () => musicSessionStore.getState().pendingMode,
+  track: currentTrack,
+  reading: currentChapter,
+  watchReading: watchChapter,
+  turnPage: (to) => {
+    // What is queued goes before the next chapter of the manga.
+    const isQueued =
+      to === 'chapter' && !!queuedNext(playerStore.getState().queue)
+    if (isQueued) dispatch({ type: 'next', reason: 'user' })
+    else turnMangaTv(to)
+  },
+  confirm: (change, value = '') =>
+    toast({
+      id: `cast-sent-${change}`,
+      kind: 'success',
+      title: SENT[change](value),
+    }),
+  watchSkip: (listener) =>
+    playerStore.subscribe((state, previous) => {
+      const { skipSegments } = state.prefs.video
+      if (skipSegments !== previous.prefs.video.skipSegments)
+        listener(SKIP_CHIPS[skipSegments])
+    }),
 })

@@ -21,6 +21,8 @@ export const readMessage = (data: unknown): unknown => {
   }
 }
 
+const PAGE_TURNS = ['next', 'previous', 'chapter'] as const
+
 const isSeconds = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0
 
@@ -38,7 +40,15 @@ export const parseReceiverMessage = (
     unknown
   >
   if (v !== PROTOCOL_VERSION) return undefined
-  if (type === 'next') return { v, type }
+  if (type === 'next' || type === 'previous') return { v, type }
+  if (type === 'ended' || type === 'stay' || type === 'retry')
+    return { v, type }
+  if (type === 'page') {
+    const to = PAGE_TURNS.find(
+      (name) => name === (message as { to?: unknown }).to
+    )
+    return to ? { v, type, to } : undefined
+  }
   const known = RECEIVER_STATES.find((name) => name === state)
   return type === 'state' && known && isSeconds(position) && isSeconds(duration)
     ? { v, type, state: known, position, duration }

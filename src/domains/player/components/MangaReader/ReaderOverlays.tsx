@@ -3,6 +3,10 @@
  *
  * @module domains/player/components/MangaReader/ReaderOverlays
  */
+import { dispatch } from '@player/commands/dispatch'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { queuedNext } from '@player/utils/queued-next'
+import { useStore } from 'zustand'
 import { clientText } from '@shared/i18n/translate/client'
 import { MangaChapterList } from '@player/components/MangaChapterList'
 import type { MangaSessionState } from '@player/services/manga-session'
@@ -31,6 +35,11 @@ export function ReaderOverlays({
   const item = useCurrentItem()
   const manga = item?.kind === 'manga' ? item : undefined
   const closeMenu = () => controls.setMenu(null)
+  // What is queued goes before the next chapter of the manga.
+  const queued = useStore(playerStore, ({ queue }) => queuedNext(queue))
+  const nextChapter = next
+    ? clientText('Chapter {number}', { number: next.number })
+    : undefined
   return (
     <>
       {state.menu === 'chapters' ? (
@@ -47,13 +56,13 @@ export function ReaderOverlays({
           total={state.total}
           mangaTitle={manga?.title}
           coverUrl={manga?.artworkUrl}
-          nextLabel={
-            next
-              ? clientText('Chapter {number}', { number: next.number })
-              : undefined
+          nextLabel={queued ?? nextChapter}
+          nextNotice={next && !queued ? missingChapterNotice(next) : undefined}
+          onNext={
+            queued
+              ? () => dispatch({ type: 'next', reason: 'user' })
+              : controls.openNext
           }
-          nextNotice={next ? missingChapterNotice(next) : undefined}
-          onNext={controls.openNext}
           onRestart={() => controls.seek(0)}
           onChapters={() => controls.setMenu('chapters')}
         />

@@ -1,0 +1,123 @@
+---
+/**
+ * CastTvReader — the manga chapter the sender reads: pages, bars, the end of
+ * the chapter and the chapter nothing can show.
+ *
+ * @module domains/player/components/cast-tv/reader
+ * @remarks Text and artwork are filled in by the receiver runtime.
+ */
+import Picture from '@components/picture/picture.astro'
+---
+
+<section data-tv-reader hidden class="bg-surface absolute inset-0 z-2">
+  <div
+    data-tv-pages
+    class="absolute inset-0 flex items-center justify-center gap-0.5"
+  >
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="h-full max-w-1/2"
+      fit="object-contain"
+      imgAttrs={{ 'data-tv-page': true, 'data-no-blur': true }}
+    />
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="h-full max-w-1/2"
+      fit="object-contain"
+      imgAttrs={{ 'data-tv-spread': true, 'data-no-blur': true }}
+    />
+  </div>
+  <div
+    data-tv-page-wait
+    hidden
+    class="absolute inset-0 flex items-center justify-center"
+  >
+    <div class="flex aspect-2/3 h-full items-center justify-center bg-neutral-800">
+      <span
+        class="border-t-brand-500 block size-10 shrink-0 animate-spin rounded-full border-4 border-neutral-700"
+        aria-hidden="true"
+      ></span>
+    </div>
+  </div>
+  <span
+    data-tv-counter
+    class="bg-surface/90 text-10 font-label absolute right-3 bottom-2.5 rounded-full px-2 py-0.5 text-neutral-200"
+  ></span>
+  <div
+    data-tv-reader-head
+    class="from-surface/95 absolute inset-x-0 top-0 flex items-center gap-3 bg-linear-to-b to-transparent px-8 pt-4 pb-10"
+  >
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="h-12 w-8 shrink-0 rounded"
+      imgAttrs={{ 'data-tv-reader-cover': true }}
+    />
+    <div class="min-w-0">
+      <p
+        class="font-heading truncate text-sm font-bold uppercase"
+        data-tv-reader-title
+      ></p>
+      <p class="text-10 truncate text-neutral-200" data-tv-reader-line></p>
+    </div>
+  </div>
+  <div
+    data-tv-reader-bar
+    class="from-surface/95 absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-linear-to-t to-transparent px-8 pt-10 pb-4"
+  >
+    <div class="h-1 w-full overflow-hidden rounded-full bg-neutral-700">
+      <div class="bg-brand-600 h-full" data-tv-reader-progress></div>
+    </div>
+    <div class="text-10 font-label flex justify-between text-neutral-200">
+      <span data-tv-reader-left></span>
+      <span data-tv-reader-page></span>
+      <span data-tv-reader-zoom></span>
+      <span data-tv-reader-right></span>
+    </div>
+  </div>
+  <div
+    data-tv-chapter-card
+    class="bg-surface/90 absolute inset-0 flex items-center justify-center gap-6 px-9"
+  >
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      placeholder={false}
+      imageStyles="h-54 w-34 shrink-0 rounded-lg"
+      fit="object-cover"
+      imgAttrs={{ 'data-tv-reader-cover': true }}
+    />
+    <div class="flex w-85 min-w-0 flex-col items-start gap-2.5">
+      <p class="kicker" data-tv-card-kicker></p>
+      <h2
+        class="font-heading line-clamp-2 text-2xl leading-tight font-bold uppercase"
+        data-tv-card-title
+      ></h2>
+      <p class="text-11 text-neutral-200" data-tv-card-text></p>
+      <span
+        data-tv-card-loading
+        class="border-t-brand-500 block size-10 shrink-0 animate-spin rounded-full border-4 border-neutral-700"
+        aria-hidden="true"
+      ></span>
+      <div class="font-label text-10 flex gap-2 text-neutral-200">
+        <span
+          class="rounded border border-neutral-600 px-2 py-0.5"
+          data-tv-card-key
+        ></span>
+        <span
+          class="rounded border border-neutral-600 px-2 py-0.5"
+          data-tv-card-alt
+        ></span>
+      </div>
+    </div>
+  </div>
+</section>

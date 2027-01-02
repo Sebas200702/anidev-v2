@@ -82,7 +82,7 @@ describe('episode source switch', () => {
     episodeControls.selectLanguage('dub:en')
     await vi.waitFor(() => expect(video.play).toHaveBeenCalledTimes(1))
     expect(hls.instances.at(-1)?.url).toBe('/s/dub')
-    expect(hls.instances.at(-1)?.config).toEqual({ startPosition: 300 })
+    expect(hls.instances.at(-1)?.config).toMatchObject({ startPosition: 300 })
   })
 
   it('stays paused when it was paused, but still ends the loading state', async () => {

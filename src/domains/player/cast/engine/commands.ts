@@ -7,7 +7,7 @@ import type { CastController } from '@player/cast/controller'
 import type { MediaEngine } from '@player/types'
 import { mergeRemoteSnapshot } from './remote-state'
 
-/** Routes play/pause/seek/volume/rate to the session, else to `engine`. */
+/** Routes play/pause/seek/rate to the session, else to `engine`. */
 export const routeCommands = (
   engine: MediaEngine,
   controller: CastController
@@ -27,8 +27,9 @@ export const routeCommands = (
     if (controller.control) return controller.control.seek(seconds)
     engine.seek(seconds)
   },
+  // The TV keeps its own volume: only the viewer's changes reach it, through
+  // `followSettings`.
   setVolume(volume) {
-    controller.control?.setVolume(volume)
     engine.setVolume(volume)
   },
   setRate(rate) {

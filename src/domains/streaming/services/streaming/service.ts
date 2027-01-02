@@ -98,6 +98,7 @@ export const streamingService = {
         // The `full` variant always asks for the whole object: the client's
         // Range is the edge's business, never the origin's.
         range: isFull ? undefined : (request.headers.get('range') ?? undefined),
+        signal: request.signal,
         ...(strategy.usesKeeplyProxy && !isStoryboardKind(kind)
           ? {}
           : { direct: true }),
@@ -109,7 +110,7 @@ export const streamingService = {
       return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 
-    if (!parts.blob) return serveWithSourceRefresh(row, serve)
+    if (!parts.blob) return serveWithSourceRefresh(row, serve, request.signal)
     // Subtitle hosts fail on their own (dead track links): not the source's fault.
     if (parts.kind === 'vtt') return serve(row)
     return withUpstreamFailureRecording(row, request.signal, serve)

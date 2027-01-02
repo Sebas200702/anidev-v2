@@ -25,6 +25,8 @@ export interface CastSettings {
   watchRate(listener: (rate: number) => void): () => void
   /** Tells `listener` the new style until the returned cleanup runs. */
   watchStyle(listener: (style: SubtitleStyle) => void): () => void
+  /** Tells `listener` the volume when the viewer changes or mutes it. */
+  watchVolume?(listener: (volume: number) => void): () => void
 }
 
 const styleOf = (subtitles: SubtitleStyle | undefined) =>
@@ -43,6 +45,12 @@ export const playerCastSettings: CastSettings = {
     playerStore.subscribe((state, previous) => {
       if (state.prefs.subtitles !== previous.prefs.subtitles)
         listener(styleOf(state.prefs.subtitles))
+    }),
+  watchVolume: (listener) =>
+    playerStore.subscribe(({ prefs }, previous) => {
+      const { volume, isMuted } = previous.prefs
+      if (prefs.volume !== volume || prefs.isMuted !== isMuted)
+        listener(prefs.isMuted ? 0 : prefs.volume)
     }),
 }
 
@@ -70,7 +78,11 @@ export const followSettings = (
   const stopStyle = settings.watchStyle((style) =>
     controller.control?.setTextStyle(toCastTextStyle(style))
   )
+  const stopVolume = settings.watchVolume?.((volume) =>
+    controller.control?.setVolume(volume)
+  )
   return () => {
+    stopVolume?.()
     stopRate()
     stopStyle()
   }

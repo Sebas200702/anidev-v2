@@ -10,6 +10,21 @@ import { type ResolvedAddress, rememberFamily } from './connect-order'
 
 const NULL_BODY_STATUSES = new Set([101, 204, 205, 304])
 
+// No `maxSockets`: a streamed body holds its socket, so a cap would queue the
+// viewers of a busy host until their handshake times out.
+const sharedHttpAgent = new http.Agent({
+  keepAlive: true,
+  keepAliveMsecs: 10_000,
+  maxFreeSockets: 16,
+  scheduling: 'lifo',
+})
+const sharedHttpsAgent = new https.Agent({
+  keepAlive: true,
+  keepAliveMsecs: 10_000,
+  maxFreeSockets: 16,
+  scheduling: 'lifo',
+})
+
 const toWebHeaders = (raw: http.IncomingHttpHeaders): Headers => {
   const headers = new Headers()
   for (const [name, value] of Object.entries(raw)) {
@@ -60,6 +75,7 @@ export const attemptRequest = ({
     const request = (isHttps ? https : http).request(
       url,
       {
+        agent: isHttps ? sharedHttpsAgent : sharedHttpAgent,
         method: init.method ?? 'GET',
         headers: toRequestHeaders(init),
         lookup: ((_host: string, options: unknown, callback: never) => {

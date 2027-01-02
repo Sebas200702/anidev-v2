@@ -10,8 +10,10 @@
  * and after the chosen number of episodes in a row the card asks if the
  * viewer is still there instead of going on.
  */
+import { useIsCasting } from '@player/cast/state'
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
+import { claimEnd } from '@player/services/end-claim'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import {
   enterEpisode,
@@ -50,6 +52,10 @@ export const useNextCard = ({
   advance = playNextEpisode,
 }: NextCardInput) => {
   const [isNextDismissed, setIsNextDismissed] = useState(false)
+  // With a next episode the card decides what follows the end.
+  useEffect(() => {
+    if (links.nextHref !== undefined) return claimEnd()
+  }, [links.nextHref])
   const isNextDue = isNextCardDue({
     status,
     position,
@@ -68,7 +74,9 @@ export const useNextCard = ({
   const isAutoNext = usePlayerStore((state) =>
     state.prefs.queue.autoNext.includes('episode')
   )
-  const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
+  const preferredWait = usePlayerStore((state) => state.prefs.queue.waitSeconds)
+  // On a TV the next one opens at the end: the count is the time left.
+  const waitSeconds = useIsCasting() ? 0 : preferredWait
   const next = nextCardCountdown(position, duration, waitSeconds)
   const askAfter = usePlayerStore((state) => state.prefs.queue.stillThereAfter)
   const uid = useCurrentItem()?.uid ?? ''
