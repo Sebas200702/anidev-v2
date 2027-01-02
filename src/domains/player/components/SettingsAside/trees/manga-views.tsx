@@ -9,7 +9,6 @@ import {
   IconBook,
   IconHandFinger,
   IconLanguage,
-  IconServer,
   IconZoomReset,
 } from '@tabler/icons-react'
 import {
@@ -31,31 +30,7 @@ export const languageName = (code: string) => {
   return name === code ? code.toUpperCase() : name
 }
 
-/** Available servers for the current chapter, kept opaque (`Server 1`, …). */
-export function MangaServerView({ input }: Props) {
-  const providers = input.providers ?? []
-  return (
-    <OptionGroup
-      title={clientText('Server')}
-      icon={IconServer}
-      note={
-        input.serverNotice ??
-        clientText(
-          'Change it only if the chapter does not load. We normally pick the best one for you.'
-        )
-      }
-    >
-      {providers.map((id, index) => (
-        <SettingsOption
-          key={id}
-          label={clientText('Server {number}', { number: index + 1 })}
-          isChosen={id === input.provider}
-          onPick={() => input.onProvider?.(id)}
-        />
-      ))}
-    </OptionGroup>
-  )
-}
+export { MangaServerView } from './manga-server-view'
 
 /** Languages this chapter exists in. */
 export function LanguageView({ input }: Props) {

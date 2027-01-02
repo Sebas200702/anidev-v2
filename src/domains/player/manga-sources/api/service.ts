@@ -7,9 +7,6 @@
  * resolve to `[]`. While the server reports `pending` (it is still fetching
  * chapters), the list is asked again quietly a few times.
  */
-import { readPrefs } from '@player/services/persistence'
-import { isOnMobileData } from '@player/utils/connection'
-import { sizePageUrl } from '@player/utils/manga-page-size'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type {
   ChapterProviderInfo,
@@ -24,6 +21,7 @@ import {
   PENDING_RETRY_DELAY_MS,
 } from './constants'
 import { toChapterList, toReadingOrder } from './chapter-list'
+import { mapMangaPages } from './pages-mapper'
 import { parseMangaChaptersData, parseMangaPagesData } from './validators'
 
 /** Injectable collaborators, replaced in tests. */
@@ -108,22 +106,7 @@ export class ApiMangaSource implements MangaSource {
         language: chapter.language,
       })
     }
-    if (
-      data.format === 'text' &&
-      Array.isArray(data.text) &&
-      data.text.length > 0
-    ) {
-      return data.text.map((paragraph, index) => ({
-        index,
-        url: '',
-        text: paragraph,
-      }))
-    }
-    const { manga: size } = readPrefs().saving
-    const isMobile = isOnMobileData()
-    return [...data.pages]
-      .toSorted((a, b) => a.index - b.index)
-      .map((page) => ({ ...page, url: sizePageUrl(page.url, size, isMobile) }))
+    return mapMangaPages(data)
   }
 
   getStoredRef(ref: ChapterRef): ChapterRef | undefined {

@@ -16,27 +16,15 @@ import {
 } from '@manga/cache/manga-source-health'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaProviderClient } from '@manga/services/manga-provider-client'
-import {
-  MANGA_IMAGE_PROXY_PATH,
-  mintMangaImageToken,
-} from '@manga/services/manga-image-token'
+import { formatMangaPagesState, type ResolvedMangaPages } from './format-pages'
 import type { MangaPagesState } from './types'
+
+export type { ResolvedMangaPages } from './format-pages'
 
 const EMPTY: MangaPagesState = {
   chapter: undefined,
   provider: null,
   pages: [],
-}
-
-/** Upstream pages of one chapter, before any URL is signed. */
-export interface ResolvedMangaPages {
-  chapter: NonNullable<MangaPagesState['chapter']>
-  provider: string | null
-  providers?: string[]
-  format?: 'images' | 'text'
-  urls: string[]
-  text?: string[]
-  headers: Record<string, string>
 }
 
 /**
@@ -132,27 +120,6 @@ export const mangaPagesService = {
       preferredProvider
     )
     if (!resolved) return EMPTY
-    const { chapter, provider, providers, format, urls, text, headers } =
-      resolved
-    const withProviders = providers && providers.length > 0 ? { providers } : {}
-    if (format === 'text' && text && text.length > 0) {
-      return {
-        chapter,
-        provider,
-        ...withProviders,
-        format: 'text',
-        pages: [],
-        text,
-      }
-    }
-    return {
-      chapter,
-      provider,
-      ...withProviders,
-      pages: urls.map((url, index) => ({
-        index,
-        url: `${MANGA_IMAGE_PROXY_PATH}${mintMangaImageToken({ url, headers })}`,
-      })),
-    }
+    return formatMangaPagesState(resolved)
   },
 }
