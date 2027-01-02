@@ -56,6 +56,17 @@
 @import "./closing-cta.css";
 @import "./closing-cta-motion.css";
 
+/* The desktop layout of the artwork panel. The Cast receiver takes it at any
+   width: a TV may report less than `lg`. */
+@custom-variant wide {
+  @media (width >= 64rem) {
+    @slot;
+  }
+  &:where(:root.cast-tv *) {
+    @slot;
+  }
+}
+
 /* Tailwind scans the whole project by default; keep strings that are never
    rendered (tests, docs, planning notes, e2e, scripts, reports) out of the
    utility set. */

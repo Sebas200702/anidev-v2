@@ -41,11 +41,19 @@ describe('seedUpcomingEpisodes', () => {
     expect(numbers()).toHaveLength(101)
   })
 
-  it('keeps the order ahead of items the user queued after the current one', () => {
+  it('waits behind items the user queued after the current one', () => {
     dispatch({ type: 'playNow', item: episode(5) })
     dispatch({ type: 'enqueue', item: episode(50) })
     seedUpcomingEpisodes([markAuto(episode(6)), markAuto(episode(7))])
-    expect(numbers()).toEqual([5, 6, 7, 50])
+    expect(numbers()).toEqual([5, 50, 6, 7])
+  })
+
+  it('goes before later episodes already waiting', () => {
+    dispatch({ type: 'playNow', item: episode(1) })
+    dispatch({ type: 'enqueue', item: episode(50) })
+    seedUpcomingEpisodes([markAuto(episode(4))])
+    seedUpcomingEpisodes([markAuto(episode(2)), markAuto(episode(3))])
+    expect(numbers()).toEqual([1, 50, 2, 3, 4])
   })
 
   it('puts what comes later behind the episodes already waiting', () => {

@@ -22,6 +22,7 @@ import {
 import { switchSessionLanguage } from './switch-language'
 import { createSessionStore, EMPTY_CHAPTER } from './store'
 import { createViewControls } from './view-controls'
+import { publishToTv } from './tv'
 import type { MangaSessionControls, MangaSession } from './session-types'
 import type { MangaSessionDeps, MangaSessionState } from './types'
 
@@ -38,7 +39,6 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     if (!engine) return
     const ref = engine.getRef()
     if (!ref) {
-      // The engine is opening a chapter: show none of the previous one.
       contextKey = ''
       store.setState(EMPTY_CHAPTER)
       return
@@ -134,14 +134,15 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     bind(target) {
       engine = target
       contextKey = ''
-      // A fresh engine has nothing loaded yet: never show the last chapter.
       if (!target.getRef()) store.setState(EMPTY_CHAPTER)
       target.reading.setNarrow(store.getState().isNarrow)
       if (chosenReading) target.setReading(chosenReading)
       const stop = target.subscribe(sync)
       sync()
+      const stopTv = publishToTv(store, controls)
       return () => {
         stop()
+        stopTv()
         if (engine === target) engine = undefined
       }
     },

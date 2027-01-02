@@ -42,6 +42,10 @@ export interface Failover {
   getActive(): EpisodePlaybackSource | undefined
 }
 
+/** No answer in time: slow, not necessarily broken. */
+const isStall = (error: unknown) =>
+  error instanceof Error && error.message === 'startup-stall'
+
 const isAbort = (error: unknown) =>
   error instanceof DOMException && error.name === 'AbortError'
 
@@ -61,7 +65,11 @@ export const createFailover = (deps: FailoverDeps): Failover => {
       available: ids(),
     })
   }
+  /** Nothing else of this language is left to try. */
+  const isLast = (source: EpisodePlaybackSource) =>
+    ids().every((id) => id === source.id || state.failedIds.includes(id))
   const open = async (startAt: number): Promise<EpisodePlaybackSource> => {
+    let retried: string | undefined
     for (;;) {
       const source = getActive()
       if (!source || state.isExhausted) throw deps.onExhausted()
@@ -71,7 +79,9 @@ export const createFailover = (deps: FailoverDeps): Failover => {
         return source
       } catch (error) {
         if (isAbort(error)) throw error
-        fail(source)
+        if (isStall(error) && isLast(source) && retried !== source.id)
+          retried = source.id
+        else fail(source)
       }
     }
   }

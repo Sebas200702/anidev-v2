@@ -84,11 +84,11 @@ describe('playNow context purge', () => {
     expect(twice).toBe(once)
   })
 
-  it('purges when jumping to an already queued item of another context', () => {
+  it('keeps the automatic row when jumping to a queued song', () => {
     const state = run(
       [{ type: 'playNow', item: makeItem('song') }],
       seed(episode(1, 1), episode(1, 2, 'auto'), makeItem('song'))
     )
-    expect(state.order).toEqual(['song'])
+    expect(state.order).toEqual(['song', 'ep:1:2'])
   })
 })

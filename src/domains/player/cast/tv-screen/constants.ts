@@ -7,7 +7,10 @@ export const INFO_MS = 5000
 /** Quiet time before a paused picture is covered by the episode details. */
 export const PAUSED_DETAILS_MS = 6000
 export const SEEK_STEP = 10
-export const SEEK_MS = 1500
+/** A mark the viewer never confirms goes away. */
+export const AIM_MS = 8000
+/** A finished song leaves the screen if no other one comes by then. */
+export const SONG_OVER_MS = 5000
 export const TOAST_MS = 3000
 export const TOAST_TITLES = {
   ui: 'TV screen updated',
@@ -15,10 +18,11 @@ export const TOAST_TITLES = {
 } as const
 /** The next episode is offered this long before the end, in seconds. */
 export const NEXT_WINDOW = 20
-export const NEXT_COUNTDOWN_MS = 8000
-/** Subtitle position (0 to 100) that clears the info bar and the ticket. */
+/** Subtitle positions (0 to 100) that clear the info bar and the preview. */
 export const SUBTITLES_OVER_INFO = 69
-export const SUBTITLES_OVER_SKIP = 65
+export const SUBTITLES_OVER_PREVIEW = 100
+/** Room of two subtitle lines at size 100, in percent of the height. */
+export const SUBTITLE_ROOM_PERCENT = 13
 /** Keys a TV remote may send for Back. */
 export const BACK_KEYS: readonly string[] = [
   'Escape',
@@ -26,3 +30,6 @@ export const BACK_KEYS: readonly string[] = [
   'GoBack',
   'BrowserBack',
 ]
+
+/** Remote keys that play or pause. */
+export const TOGGLE_KEYS = ['Enter', 'MediaPlayPause']

@@ -7,6 +7,8 @@
  * lets a page ask to float on its own (`enterpictureinpicture` of the media
  * session) it is registered; the visibility change tries as well.
  */
+import { isCasting } from '@player/cast/availability'
+import { castController } from '@player/cast/controller'
 import { episodeControls } from '@player/engines/episode/session'
 import { playbackControls } from '@player/services/coordinator'
 import { isInRoom } from '@player/services/room-state'
@@ -33,14 +35,17 @@ const isFloating = (): boolean =>
       .documentPictureInPicture?.window
   )
 
+/** A TV has the picture: hiding the tab must not touch it. */
+const isOnTv = (): boolean => isCasting(castController.store.getState())
+
 const float = (): void => {
-  if (!isFloating()) episodeControls.togglePip()
+  if (!isOnTv() && !isFloating()) episodeControls.togglePip()
 }
 
 export const usePauseOnHidden = (): void => {
   useEffect(() => {
     const onChange = () => {
-      if (document.visibilityState !== 'hidden') return
+      if (document.visibilityState !== 'hidden' || isOnTv()) return
       const state = playerStore.getState()
       const action = pickTabChangeAction(
         state.prefs.controls.onTabChange,

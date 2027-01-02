@@ -3,6 +3,7 @@
  *
  * @module domains/player/services/coordinator/events
  */
+import { offerOrder } from '@player/services/order-prompt'
 import { getCurrentUid } from '@player/services/queue'
 import { runQueueEnd } from '@player/services/queue-end'
 import { roomSessionStore } from '@player/services/room-state'
@@ -27,9 +28,11 @@ const handleEnded = (ctx: CoordinatorContext, item: MediaItem) => {
     return room.onItemEnded(item.uid)
   }
   if (ctx.extras.onEnded()) return
-  if (!canAdvanceByItself(item, ctx.store.getState().prefs))
-    return ctx.setStatus('ended')
-  const before = ctx.store.getState().queue
+  const { prefs, queue: before } = ctx.store.getState()
+  if (!canAdvanceByItself(item, prefs, before)) {
+    ctx.setStatus('ended')
+    return offerOrder(ctx, item)
+  }
   ctx.send({ type: 'next', reason: 'ended' })
   const after = ctx.store.getState().queue
   if (

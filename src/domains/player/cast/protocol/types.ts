@@ -7,10 +7,15 @@ import type { z } from 'zod'
 
 import type { RECEIVER_STATES } from './constants'
 import type { senderMessageSchema, tvEpisodeSchema, tvUiSchema } from './schema'
+import type { tvChapterSchema, tvTrackSchema } from './schema-media'
 
 export type TvUi = z.infer<typeof tvUiSchema>
 export type TvEpisode = z.infer<typeof tvEpisodeSchema>
 export type SenderMessage = z.infer<typeof senderMessageSchema>
+export type TvTrack = z.infer<typeof tvTrackSchema>
+export type TvChapter = z.infer<typeof tvChapterSchema>
+/** Where the TV remote asks the reader to go. */
+export type PageTurn = 'next' | 'previous' | 'chapter'
 export type TvState = (typeof RECEIVER_STATES)[number]
 export type ReceiverMessage =
   | {
@@ -22,6 +27,12 @@ export type ReceiverMessage =
     }
   /** The TV cannot fetch a signed stream, so the sender loads it. */
   | { v: number; type: 'next' }
+  | { v: number; type: 'previous' }
+  /** The media played to its end. */
+  | { v: number; type: 'ended' }
+  /** The viewer turned down what follows. */
+  | { v: number; type: 'stay' }
+  | { v: number; type: 'page'; to: PageTurn }
 
 type Unversioned<M> = M extends unknown ? Omit<M, 'v'> : never
 /** A sender message before the version is stamped on it. */

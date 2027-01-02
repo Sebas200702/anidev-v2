@@ -12,6 +12,7 @@
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
+import { claimEnd } from '@player/services/end-claim'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import {
   enterEpisode,
@@ -50,6 +51,10 @@ export const useNextCard = ({
   advance = playNextEpisode,
 }: NextCardInput) => {
   const [isNextDismissed, setIsNextDismissed] = useState(false)
+  // With a next episode the card decides what follows the end.
+  useEffect(() => {
+    if (links.nextHref !== undefined) return claimEnd()
+  }, [links.nextHref])
   const isNextDue = isNextCardDue({
     status,
     position,

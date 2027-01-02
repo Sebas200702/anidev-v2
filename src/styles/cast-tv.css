@@ -1,4 +1,4 @@
-/* The Cast receiver draws a 640x360 design over the whole screen.
+/* The Cast receiver draws its design over the whole screen.
 
    Accent: the sender chooses one colour (`--tv-accent`) and every other step
    is mixed from it. */

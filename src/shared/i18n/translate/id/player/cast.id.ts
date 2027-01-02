@@ -25,4 +25,17 @@ export const CAST_ID: Record<string, string> = {
   Orange: 'Oranye',
   'Change audio, subtitles and quality in Settings. Image filters are off while you cast.':
     'Ubah audio, subtitle, dan kualitas di Pengaturan. Filter gambar mati selama transmisi.',
+  'Episode thumbnail': 'Gambar episode',
+  'Next to the title when you raise the bar.':
+    'Di samping judul saat bilah muncul.',
+  'Subtitles changed on the TV': 'Subtitle diganti di TV',
+  'Sent to the TV': 'Terkirim ke TV',
+  'Speed {value} sent to the TV': 'Kecepatan {value} terkirim ke TV',
+  'Quality {value} sent to the TV': 'Kualitas {value} terkirim ke TV',
+  'Audio {value} sent to the TV': 'Audio {value} terkirim ke TV',
+  'Skip preference sent to the TV': 'Preferensi lewati terkirim ke TV',
+  'Two manga pages': 'Dua halaman manga',
+  'Side by side, to use the wide screen.':
+    'Berdampingan, memanfaatkan layar lebar.',
+  'No source has this chapter right now.': 'Belum ada sumber untuk bab ini.',
 }

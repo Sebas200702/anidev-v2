@@ -14,11 +14,18 @@ import {
   type CastSettings,
 } from '@player/cast/engine/settings'
 import { buildReceiverMedia, isReceiverReachable } from '@player/cast/receiver'
-import { pageTvDeps, withTvScreen } from '@player/cast/tv-link'
 import type { BackendHooks, CastBackend } from '@player/cast/types'
-import { createGoogleControl } from './google-session'
+import type { CastTarget } from '@player/types'
+import { connectCast } from './google-connect'
+import { controlOf } from './google-control'
+import {
+  browserCastMemory,
+  isSameMedia,
+  joinedSession,
+  type CastMemory,
+} from './google-resume'
 import { createSdkLoader } from './sdk-loader'
-import type { CastGlobals } from './sdk-types'
+import type { CastGlobals, CastSessionLike } from './sdk-types'
 
 /** Options of {@link createGoogleCastBackend}. */
 export interface GoogleCastOptions {
@@ -29,6 +36,8 @@ export interface GoogleCastOptions {
   receiverAppId?: string
   /** Speed and subtitle style the first load starts with. */
   settings?: CastSettings
+  /** Note that a session is open, to take it back after a reload. */
+  memory?: CastMemory
 }
 
 const isChromium = () =>
@@ -46,28 +55,20 @@ export const createGoogleCastBackend = (
     options.receiverAppId ??
     (import.meta.env?.PUBLIC_CAST_APP_ID || DEFAULT_RECEIVER_APP_ID)
 
-  let ready: ReturnType<typeof connect> | undefined
-  const connect = async (hooks: BackendHooks) => {
-    const globals = await loadSdk()
-    const { framework } = globals.cast
-    const context = framework.CastContext.getInstance()
-    context.setOptions({
-      receiverApplicationId: appId,
-      autoJoinPolicy: globals.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
-    })
-    context.addEventListener(
-      framework.CastContextEventType.CAST_STATE_CHANGED,
-      ({ castState }) => {
-        // Back to "not connected": the TV (or the user) ended the session.
-        if (castState === framework.CastState.NOT_CONNECTED)
-          hooks.onDisconnected()
-        hooks.onAvailability(
-          castState === framework.CastState.NO_DEVICES_AVAILABLE ? 'no' : 'yes'
-        )
-      }
-    )
-    return { globals, context }
+  const memory = options.memory ?? browserCastMemory
+  const settings = () => options.settings ?? playerCastSettings
+  const receiverMedia = (target: CastTarget) => {
+    const built = buildReceiverMedia(target, origin())
+    return built && withSettings(built, settings())
   }
+
+  let ready: ReturnType<typeof connectCast> | undefined
+  /** A failed connection is not kept: Retry starts over. */
+  const connect = (hooks: BackendHooks) =>
+    (ready ??= connectCast(loadSdk, appId, hooks).catch((error) => {
+      ready = undefined
+      throw error
+    }))
 
   return {
     id: 'google',
@@ -77,19 +78,31 @@ export const createGoogleCastBackend = (
       hooks.onAvailability(canCast ? 'unknown' : 'no')
       return () => undefined
     },
+    async resume(target, hooks) {
+      const media = memory.isSet() ? receiverMedia(target) : undefined
+      if (!media) return undefined
+      const { globals, context } = await connect(hooks)
+      const session = await joinedSession(() => context.getCurrentSession())
+      if (!session) {
+        memory.clear()
+        return undefined
+      }
+      if (!isSameMedia(globals, session, media)) return undefined
+      const control = controlOf(globals, session, {
+        appId,
+        settings: settings(),
+        memory,
+      })
+      control.attach?.(media)
+      hooks.onConnected(session.getCastDevice().friendlyName)
+      return control
+    },
     async start(target, hooks) {
-      const built = buildReceiverMedia(target, origin())
-      const media =
-        built && withSettings(built, options.settings ?? playerCastSettings)
+      const media = receiverMedia(target)
       if (!media) throw new Error('The receiver cannot reach this origin')
       hooks.onConnecting()
       try {
-        // A failed connection is not kept: Retry starts over.
-        ready ??= connect(hooks).catch((error) => {
-          ready = undefined
-          throw error
-        })
-        const { globals, context } = await ready
+        const { globals, context } = await connect(hooks)
         // The SDK rejects with an error code when the picker is dismissed.
         const isOpen = await context.requestSession().then(
           () => true,
@@ -100,16 +113,11 @@ export const createGoogleCastBackend = (
           hooks.onDisconnected()
           return undefined
         }
-        const base = createGoogleControl(globals)
-        // The stock receiver has no AniDev screen to feed.
-        const control =
-          appId === DEFAULT_RECEIVER_APP_ID
-            ? base
-            : withTvScreen(
-                base,
-                session,
-                pageTvDeps(options.settings ?? playerCastSettings)
-              )
+        const control = controlOf(globals, session, {
+          appId,
+          settings: settings(),
+          memory,
+        })
         try {
           await control.load(media)
         } catch (error) {
@@ -117,6 +125,7 @@ export const createGoogleCastBackend = (
           control.end()
           throw error
         }
+        memory.set()
         hooks.onConnected(session.getCastDevice().friendlyName)
         return control
       } catch (error) {

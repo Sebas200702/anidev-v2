@@ -87,12 +87,14 @@ export interface CastControl {
   subscribe(listener: (change: CastChange) => void): () => void
   /** Plays other media in the same session (the queue advanced). */
   load(media: ReceiverMedia): Promise<void>
+  attach?(media: ReceiverMedia): void
   /** Shows the subtitle track of `language` on the receiver (`null`: none). */
   setTextTrack(language: string | null): void
   /** Plays the current media at `rate` (1 is normal speed). */
   setRate(rate: number): void
   /** Draws the receiver subtitles with `style`. */
   setTextStyle(style: CastTextStyle): void
+  hold?(isOn: boolean): void // loading screen while a source opens
   end(): void
 }
 
@@ -112,10 +114,13 @@ export interface CastBackend {
   /**
    * Opens the device picker. Resolves a control when the page must drive the
    * session itself, `undefined` when the browser does (or the user cancelled).
-   *
    * @throws When this backend cannot play the media, so another one is tried
    */
   start(
+    target: CastTarget,
+    hooks: BackendHooks
+  ): Promise<CastControl | undefined>
+  resume?(
     target: CastTarget,
     hooks: BackendHooks
   ): Promise<CastControl | undefined>

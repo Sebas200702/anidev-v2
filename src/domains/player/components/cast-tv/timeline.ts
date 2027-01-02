@@ -66,14 +66,16 @@ export function renderTimeline(
   view: TvView,
   cues: readonly StoryboardCue[]
 ) {
-  const ratio = model.duration ? model.position / model.duration : 0
+  // While the viewer chooses, the bar shows the mark, not the video.
+  const at = view.screen === 'seeking' ? (view.aimTo ?? 0) : model.position
+  const ratio = model.duration ? at / model.duration : 0
   const left = `${Math.min(ratio, 1) * 100}%`
   show('bar', model.ui.progressBar)
   renderSegments(model)
   each('knob', (node) => {
     node.style.left = left
   })
-  text('time', clock(model.position))
+  text('time', clock(at))
   text('total', `/ ${clock(model.duration)}`)
   show('is-paused', view.screen === 'paused')
   show('is-running', view.screen !== 'paused')
@@ -83,10 +85,10 @@ export function renderTimeline(
   if (view.screen !== 'seeking') return
   const delta = Math.round(view.seekDelta ?? 0)
   const signed = `${delta < 0 ? '−' : '+'}${Math.abs(delta)}s`
-  text('seek-label', `${clock(model.position)} · ${signed}`)
+  text('seek-label', `${clock(at)} · ${signed} · OK`)
   each('seek', (node) => {
     node.style.left = left
   })
-  renderFrame(pickPreview(cues, model.position))
+  renderFrame(pickPreview(cues, at))
   width('skip-progress', 0)
 }

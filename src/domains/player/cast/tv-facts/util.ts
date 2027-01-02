@@ -60,9 +60,10 @@ export async function loadTvEpisode(
   const { malId, number, durationSeconds } = media.tv
   const { fetchImpl = fetch } = context
   const base = `/api/anime/${malId}`
-  const [anime, logos, skipTimes] = await Promise.all([
+  const [anime, logos, own, skipTimes] = await Promise.all([
     read<AnimeFacts>(fetchImpl, `${base}/full`),
     read<{ url: string }[]>(fetchImpl, `${base}/media?type=clearlogo&limit=1`),
+    read<{ imageUrl?: string | null }>(fetchImpl, `${base}/episodes/${number}`),
     durationSeconds
       ? read<{ segments: SkipSegment[] }>(
           fetchImpl,
@@ -78,6 +79,7 @@ export async function loadTvEpisode(
     genres: (anime?.genres ?? []).slice(0, 6).map(({ name }) => name),
     synopsis: anime?.synopsis?.slice(0, 600) || undefined,
     logoUrl: logos?.[0]?.url,
+    thumbnailUrl: own?.imageUrl || undefined,
     skips: (skipTimes?.segments ?? []).slice(0, 8).map((segment) => ({
       label: `Skip ${segment.kind.toLowerCase()}`,
       start: segment.startSeconds,

@@ -75,13 +75,13 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
         </>
       }
       afterGear={
-        <span className="flex items-center gap-0.5 max-sm:hidden">
+        <span className="flex items-center gap-0.5">
           {props.cast}
           <button
             type="button"
             aria-label={clientText('Picture in picture')}
             disabled={!props.canPip}
-            className={QUIET_CLASS}
+            className={`${QUIET_CLASS} max-sm:hidden`}
             onClick={props.onPip}
           >
             <IconPictureInPicture {...ICON} />

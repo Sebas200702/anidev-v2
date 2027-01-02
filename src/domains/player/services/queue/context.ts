@@ -30,8 +30,16 @@ export const markAuto = <T extends MediaItem>(item: T): T => ({
 })
 
 /**
+ * Whether `item` belongs to the automatic row: the episodes and chapters the
+ * player lined up, which follow their own order once the viewer's row is done.
+ */
+export const isInAutoRow = (item: MediaItem | undefined): boolean =>
+  item?.origin === 'auto' && (item.kind === 'episode' || item.kind === 'manga')
+
+/**
  * Removes the old context from the queue: `previousUid` (the item that was
- * current before) and the auto-queued items of any context other than the current one.
+ * current before) and the auto-queued items of any context other than the
+ * current one. The automatic row only gives way to another series.
  * Returns the same state when there is nothing to drop.
  */
 export const purgeStaleContext = (
@@ -42,11 +50,14 @@ export const purgeStaleContext = (
   const current = currentUid === undefined ? undefined : state.items[currentUid]
   if (!current) return state
   const key = getContextKey(current)
+  const startsOrder = current.kind === 'episode' || current.kind === 'manga'
   const stale = new Set(
     state.order.filter((uid) => {
       const item = state.items[uid]
       if (!item || getContextKey(item) === key) return false
-      return item.origin === 'auto' || uid === previousUid
+      if (uid === previousUid) return true
+      // A song or a trailer in between leaves the order of a series waiting.
+      return item.origin === 'auto' && (startsOrder || !isInAutoRow(item))
     })
   )
   return dropItems(state, stale)

@@ -26,22 +26,18 @@ import {
   </div>
 </div>
 
-<div
-  data-tv-skip
-  hidden
-  class="absolute right-8 bottom-8 z-4 data-[raised=true]:bottom-28"
->
+<div data-tv-skip hidden class="absolute right-8 bottom-8 z-4">
   <span class="rounded-editorial shadow-hard bg-surface/90 relative inline-flex items-stretch border-2 border-neutral-50 text-left">
-    <span class="bg-brand-700 text-on-brand grid w-11 place-items-center">
+    <span class="bg-brand-700 text-on-brand grid w-8 place-items-center">
       <Icon
         icon={IconPlayerSkipForwardFilled}
-        class="size-5"
+        class="size-3.5"
         aria-hidden="true"
       />
     </span>
-    <span class="flex flex-col gap-0.5 border-l-2 border-dashed border-neutral-50 pt-1.5 pr-3.5 pb-2 pl-3">
+    <span class="flex flex-col border-l-2 border-dashed border-neutral-50 pt-1 pr-2.5 pb-1.5 pl-2">
       <span
-        class="font-label text-xs tracking-[0.16em] whitespace-nowrap text-neutral-50 uppercase"
+        class="font-label text-10 tracking-[0.14em] whitespace-nowrap text-neutral-50 uppercase"
         data-tv-skip-label
       ></span>
       <span
@@ -49,14 +45,14 @@ import {
         data-tv-skip-left
       ></span>
     </span>
-    <span class="font-label text-10 rounded-editorial mr-2 self-center border-2 border-neutral-50 px-1.5 py-0.5 text-neutral-50">
+    <span class="font-label text-10 rounded-editorial mr-1.5 self-center border-2 border-neutral-50 px-1 text-neutral-50">
       OK
     </span>
-    <i class="absolute right-0 bottom-0 left-11.5 h-0.75">
+    <i class="absolute right-0 bottom-0 left-8.5 h-0.75">
       <i class="bg-brand-400 block h-full w-0" data-tv-skip-progress></i>
     </i>
-    <i class="bg-surface absolute -top-2 left-9.75 size-2.5 rounded-full border-2 border-neutral-50"></i>
-    <i class="bg-surface absolute -bottom-2 left-9.75 size-2.5 rounded-full border-2 border-neutral-50"></i>
+    <i class="bg-surface absolute -top-2 left-6.75 size-2.5 rounded-full border-2 border-neutral-50"></i>
+    <i class="bg-surface absolute -bottom-2 left-6.75 size-2.5 rounded-full border-2 border-neutral-50"></i>
   </span>
 </div>
 

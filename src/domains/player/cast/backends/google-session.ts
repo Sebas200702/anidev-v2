@@ -3,6 +3,12 @@
  *
  * @module domains/player/cast/backends/google-session
  */
+import { loadWithRetry } from './google-load'
+import {
+  END_TOLERANCE,
+  IDLE_ERROR,
+  IDLE_FINISHED,
+} from '@player/cast/constants'
 import type { CastChange, CastControl } from '@player/cast/types'
 import type { CastTextTrack } from '@player/types'
 import { toLoadRequest } from './google-request'
@@ -12,13 +18,6 @@ import { activeIdsOf } from './google-tracks'
 import type { CastGlobals } from './sdk-types'
 
 const noop = () => undefined
-
-/** Seconds from the end within which an idle receiver counts as finished. */
-const END_TOLERANCE = 2
-
-/** `chrome.cast.media.IdleReason` values the adapter reacts to. */
-const IDLE_FINISHED = 'FINISHED'
-const IDLE_ERROR = 'ERROR'
 
 /** Controls the current Cast session as a page-driven remote. */
 export const createGoogleControl = (globals: CastGlobals): CastControl => {
@@ -31,10 +30,8 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
   let sawPlaying = false
   /** The receiver could not play the media; cleared when it plays again. */
   let hasFailed = false
-  /**
-   * Last position the receiver reached (or the load's start): an idle or
-   * failed receiver reports 0, and handing back 0 would restart the episode.
-   */
+  // Last position reached (or the load's start): an idle or failed receiver
+  // reports 0, and handing back 0 would restart the episode.
   let anchor = 0
   /** Subtitle tracks of the loaded media; ids are positions in this list. */
   let textTracks: CastTextTrack[] | undefined
@@ -109,6 +106,10 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
+    attach(media) {
+      textTracks = media.textTracks
+      settings.onLoad(media)
+    },
     async load(media) {
       sawPlaying = false
       hasFailed = false
@@ -119,10 +120,11 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
       const mine = loadCount
       isLoading = true
       try {
-        const error = await session()?.loadMedia(
-          toLoadRequest(globals, current)
+        await loadWithRetry(
+          session,
+          () => toLoadRequest(globals, current),
+          () => mine === loadCount
         )
-        if (error) throw new Error(`Cast load failed: ${error}`)
       } finally {
         if (mine === loadCount) {
           isLoading = false

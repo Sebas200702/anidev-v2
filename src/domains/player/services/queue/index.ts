@@ -5,6 +5,11 @@
  */
 export { createQueueState, getCurrentUid } from './helpers'
 export { applyCommand } from './service'
-export { getContextKey, markAuto, purgeStaleContext } from './context'
+export {
+  getContextKey,
+  isInAutoRow,
+  markAuto,
+  purgeStaleContext,
+} from './context'
 export { findQueuedUid } from './enqueue'
 export { insertAt, mergeItems } from './helpers'

@@ -15,10 +15,17 @@ const m = vi.hoisted(() => ({
     playback: { status: string }
   },
   kind: 'episode' as string | undefined,
+  isCasting: false,
   listeners: new Set<(s: unknown, p: unknown) => void>(),
 }))
 vi.mock('@player/engines/episode/session', () => ({
   episodeControls: { togglePip: m.togglePip },
+}))
+vi.mock('@player/cast/controller', () => ({
+  castController: { store: { getState: () => ({}) } },
+}))
+vi.mock('@player/cast/availability', () => ({
+  isCasting: () => m.isCasting,
 }))
 vi.mock('@player/services/coordinator/controls', () => ({
   playbackControls: { pause: m.pause },
@@ -66,6 +73,7 @@ beforeEach(async () => {
   m.state.prefs.controls.onTabChange = 'play'
   m.state.playback.status = 'playing'
   m.kind = 'episode'
+  m.isCasting = false
   m.listeners.clear()
   Object.defineProperty(navigator, 'mediaSession', {
     value: { setActionHandler: setHandler },
@@ -145,6 +153,19 @@ describe('usePauseOnHidden', () => {
     m.kind = 'music'
     await mount()
     hide()
+    expect(m.togglePip).not.toHaveBeenCalled()
+  })
+
+  it('leaves what a TV plays alone', async () => {
+    m.isCasting = true
+    m.state.prefs.controls.onTabChange = 'float'
+    await mount()
+    hide()
+    const float = setHandler.mock.calls.at(-1)?.[1] as () => void
+    float()
+    choose('pause')
+    hide()
+    expect(m.pause).not.toHaveBeenCalled()
     expect(m.togglePip).not.toHaveBeenCalled()
   })
 

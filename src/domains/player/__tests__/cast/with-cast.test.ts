@@ -50,7 +50,8 @@ describe('withCast', () => {
     wrapped.setVolume(0.5)
     expect(fake.control.pause).toHaveBeenCalled()
     expect(fake.control.seek).toHaveBeenCalledWith(300)
-    expect(fake.control.setVolume).toHaveBeenCalledWith(0.5)
+    // The app re-applies its volume on its own: that never moves the TV's.
+    expect(fake.control.setVolume).not.toHaveBeenCalled()
     expect(local.engine.play).not.toHaveBeenCalled()
     expect(local.engine.seek).not.toHaveBeenCalled()
   })

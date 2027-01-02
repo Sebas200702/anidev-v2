@@ -27,6 +27,8 @@ interface MediaSessionLike {
   mediaSessionId?: number
   /** Why the receiver went idle; carries why it went idle. */
   idleReason?: string | null
+  /** What was loaded; present on a session joined after a reload. */
+  media?: { metadata?: Record<string, unknown> }
   editTracksInfo(
     request: unknown,
     onSuccess: () => void,

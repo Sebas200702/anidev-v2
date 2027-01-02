@@ -34,8 +34,12 @@ export const waitUntilPlayable = (
       stallMs,
       { env: lifecycle, onResume: reload }
     )
+    // A file with its index at the end loads in pieces before it can play.
+    const DATA_EVENTS = ['progress', 'loadedmetadata']
     const cleanup = () => {
       stall.dispose()
+      for (const name of DATA_EVENTS)
+        video.removeEventListener(name, stall.markProgress)
       video.removeEventListener('canplay', onCanPlay)
       video.removeEventListener('error', onError)
       signal.removeEventListener('abort', onAbort)
@@ -53,6 +57,8 @@ export const waitUntilPlayable = (
     const onAbort = () =>
       fail(new DOMException('Load aborted', 'AbortError') as Error)
     if (signal.aborted) return onAbort()
+    for (const name of DATA_EVENTS)
+      video.addEventListener(name, stall.markProgress)
     video.addEventListener('canplay', onCanPlay)
     video.addEventListener('error', onError)
     signal.addEventListener('abort', onAbort)

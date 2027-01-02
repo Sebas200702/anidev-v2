@@ -11,6 +11,7 @@ import { useEffect, useRef } from 'react'
 import { QueueColumnHeader, QueueEmpty } from './QueueColumnHeader'
 import { QueueCrossfade, QueueModes, SaveButton } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
+import { LIST_SCROLL, UpcomingGroups } from './UpcomingGroups'
 import type { QueueRowEditing } from './QueueRow'
 import type { QueueColumnViewProps } from './column-types'
 import { useQueueDrag } from './use-queue-drag'
@@ -20,9 +21,7 @@ export type { QueueActions, QueueColumnViewProps } from './column-types'
 /** Up next and History each scroll on their own, 3 : 2 of the column.
  * History keeps its share even while empty: the server cannot know it (it
  * lives in the browser), and a share that appeared on hydration would jump. */
-const SHARE = { upcoming: 'flex-[3_1_0%]', history: 'flex-[2_1_0%]' }
-const LIST_SCROLL = 'scrollbar-plain overflow-y-auto pr-1'
-
+const HISTORY_SHARE = 'flex-[2_1_0%]'
 /** Queue list with its groups and controls. */
 export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const { current, upcoming, history, actions } = props
@@ -75,19 +74,13 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
               rows={current ? [current] : []}
               onSelect={actions.onSelect}
             />
-            <QueueGroup
-              title={clientText('Up next · {value}', {
-                value: upcoming.length,
-              })}
+            <UpcomingGroups
               rows={upcoming}
-              onSelect={actions.onSelect}
+              actions={actions}
               editing={editing}
               drag={drag}
               listRef={listRef}
               scrollRef={scrollerRef}
-              action={{ label: clientText('Clear'), onClick: actions.onClear }}
-              className={SHARE.upcoming}
-              listClassName={LIST_SCROLL}
             />
             <QueueGroup
               title={clientText('History · {count}', { count: history.length })}
@@ -97,7 +90,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
                 label: clientText('Clear'),
                 onClick: actions.onClearHistory,
               }}
-              className={SHARE.history}
+              className={HISTORY_SHARE}
               listClassName={LIST_SCROLL}
               emptyText={clientText('What you play shows up here.')}
             />

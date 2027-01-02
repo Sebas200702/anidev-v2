@@ -26,12 +26,12 @@ import Picture from '@components/picture/picture.astro'
 ---
 
 <div
-  class="group/art relative h-75 overflow-hidden md:h-100 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[max(36vw,424px)] lg:h-auto"
+  class="group/art relative h-75 overflow-hidden md:h-100 wide:absolute wide:inset-y-0 wide:right-0 wide:left-[max(36vw,424px)] wide:h-auto"
   data-auth-artwork
   data-paused="false"
 >
   <div
-    class="fade-out-down lg:fade-in-right absolute inset-0"
+    class="fade-out-down wide:fade-in-right absolute inset-0"
     aria-hidden="true"
   >
     {slides.map(({ bannerUrl }, index) => {

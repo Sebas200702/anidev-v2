@@ -66,8 +66,9 @@ describe('buildEpisodeSettingsTree', () => {
       'Stop casting'
     )
     const screen = renderToStaticMarkup(casting.views['tv-screen']?.render())
-    expect(screen.match(/role="switch"/g)).toHaveLength(5)
+    expect(screen.match(/role="switch"/g)).toHaveLength(7)
     expect(screen).toContain('Clock')
+    expect(screen).toContain('Episode thumbnail')
   })
 
   it('has no TV screen on a receiver that cannot draw it', () => {

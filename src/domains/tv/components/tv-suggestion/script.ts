@@ -32,7 +32,12 @@ export const bindTvSuggestion = (
   userAgent: string = navigator.userAgent
 ): void => {
   const offer = document.querySelector<HTMLElement>('[data-tv-suggestion]')
-  if (!offer || !isTvBrowser(userAgent) || isDismissed()) return
+  if (
+    !offer ||
+    !isTvBrowser(userAgent, navigator.maxTouchPoints) ||
+    isDismissed()
+  )
+    return
   const href = toTvHref(location.pathname)
   if (href) offer.querySelector('a')?.setAttribute('href', href)
   offer.querySelector('button')?.addEventListener('click', () => {

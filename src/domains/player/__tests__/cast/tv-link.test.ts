@@ -22,6 +22,7 @@ const BODIES: Record<string, unknown> = {
     synopsis: 'A mage.',
     genres: [{ name: 'Adventure' }],
   },
+  '/api/anime/52991/episodes/7': { imageUrl: '/media/episode/9/thumbnail' },
   '/api/anime/52991/media?type=clearlogo&limit=1': [{ url: '/media/logo' }],
   '/api/anime/52991/episodes/7/skip-times?duration=1450': {
     segments: [{ kind: 'Opening', startSeconds: 80, endSeconds: 170 }],
@@ -47,6 +48,7 @@ describe('loadTvEpisode', () => {
       episodeTitle: 'Like a Fairy Tale',
       score: 9.24,
       logoUrl: '/media/logo',
+      thumbnailUrl: '/media/episode/9/thumbnail',
       durationMinutes: 24,
       skips: [{ label: 'Skip opening', start: 80, end: 170 }],
       next: { number: 8 },
@@ -72,7 +74,11 @@ describe('loadTvEpisode', () => {
 describe('withTvScreen', () => {
   const setup = () => {
     let receive: (namespace: string, data: string) => void = () => undefined
-    const sent: { type: string; episode?: { score?: number } }[] = []
+    const sent: {
+      type: string
+      title?: string
+      episode?: { score?: number }
+    }[] = []
     let changeUi: () => void = () => undefined
     const session = {
       getCastDevice: () => ({ friendlyName: 'Living room TV' }),
@@ -87,11 +93,25 @@ describe('withTvScreen', () => {
     const inner = {
       load: vi.fn(async () => undefined),
       setTextStyle: vi.fn(),
+      setTextTrack: vi.fn(),
+      setRate: vi.fn(),
       end: vi.fn(),
     } as unknown as CastControl
     const playNext = vi.fn()
+    const confirm = vi.fn()
+    let chips = ['Audio Japanese', 'Auto quality']
+    let changeSkip: (label: string) => void = () => undefined
     const control = withTvScreen(inner, session, {
-      context,
+      playPrevious: vi.fn(),
+      track: () => undefined,
+      reading: () => undefined,
+      watchReading: () => () => undefined,
+      turnPage: vi.fn(),
+      context: () => ({ ...context(), chips }),
+      watchSkip: (listener) => {
+        changeSkip = listener
+        return () => undefined
+      },
       style: () => DEFAULT_SUBTITLE_STYLE,
       ui: () => ({ ...DEFAULT_TV_UI, accent: '#ff7eb6' }),
       watchUi: (listener) => {
@@ -99,8 +119,14 @@ describe('withTvScreen', () => {
         return () => undefined
       },
       playNext,
+      confirm,
     })
     return {
+      confirm,
+      setChips: (next: string[]) => {
+        chips = next
+      },
+      changeSkip: (label: string) => changeSkip(label),
       control,
       inner,
       sent,
@@ -146,6 +172,54 @@ describe('withTvScreen', () => {
     changeUi()
 
     expect(sent).toMatchObject([{ type: 'ui', ui: { accent: '#ff7eb6' } }])
+  })
+
+  it('confirms to the viewer what reached the TV', async () => {
+    const { control, changeUi, confirm } = setup()
+    await control.load(media)
+    expect(confirm).not.toHaveBeenCalled()
+
+    changeUi()
+    control.setTextTrack('es')
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(2))
+    expect(confirm.mock.calls.map(([change]) => change).sort()).toEqual([
+      'settings',
+      'subtitles',
+    ])
+  })
+
+  it('tells both screens about speed, quality, audio and skipping', async () => {
+    const { control, confirm, sent, setChips, changeSkip } = setup()
+    await control.load(media)
+    control.setRate(1)
+    control.setRate(1.5)
+    control.setRate(1.5)
+    setChips(['Audio English', '720p'])
+    await control.load({ ...media, contentUrl: `${media.contentUrl}?h=720` })
+    setChips(['Audio English', '1080p'])
+    await control.load({ ...media, contentUrl: `${media.contentUrl}?h=1080` })
+    changeSkip('Auto skip')
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(4))
+    expect(confirm.mock.calls).toEqual(
+      expect.arrayContaining([
+        ['speed', '1.5x'],
+        ['audio', 'English'],
+        ['quality', '1080p'],
+        ['skip', 'Auto skip'],
+      ])
+    )
+    expect(
+      sent.filter(({ type }) => type === 'notice').map((m) => m.title)
+    ).toEqual(
+      expect.arrayContaining([
+        'Speed 1.5x',
+        'Audio English',
+        'Quality 1080p',
+        'Auto skip',
+      ])
+    )
   })
 
   it('plays the next episode when the TV asks and detaches on end', () => {

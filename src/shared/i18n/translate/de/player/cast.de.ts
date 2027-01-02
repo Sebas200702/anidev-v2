@@ -26,4 +26,18 @@ export const CAST_DE: Record<string, string> = {
   Orange: 'Orange',
   'Change audio, subtitles and quality in Settings. Image filters are off while you cast.':
     'Ändere Audio, Untertitel und Qualität in den Einstellungen. Bildfilter sind während der Übertragung aus.',
+  'Episode thumbnail': 'Vorschaubild der Folge',
+  'Next to the title when you raise the bar.':
+    'Neben dem Titel, wenn die Leiste erscheint.',
+  'Subtitles changed on the TV': 'Untertitel am TV geändert',
+  'Sent to the TV': 'An den TV gesendet',
+  'Speed {value} sent to the TV': 'Tempo {value} an den TV gesendet',
+  'Quality {value} sent to the TV': 'Qualität {value} an den TV gesendet',
+  'Audio {value} sent to the TV': 'Audio {value} an den TV gesendet',
+  'Skip preference sent to the TV': 'Überspring-Einstellung an den TV gesendet',
+  'Two manga pages': 'Zwei Mangaseiten',
+  'Side by side, to use the wide screen.':
+    'Nebeneinander, um den breiten Bildschirm zu nutzen.',
+  'No source has this chapter right now.':
+    'Keine Quelle hat dieses Kapitel im Moment.',
 }

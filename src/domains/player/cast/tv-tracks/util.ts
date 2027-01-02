@@ -8,6 +8,8 @@ export interface TvTrack {
   trackId: number
   type: string
   trackContentId?: string
+  name?: string
+  language?: string
 }
 
 export function takeTextTrack(
@@ -21,5 +23,6 @@ export function takeTextTrack(
       (id) => !texts.some((track) => track.trackId === id)
     ),
     url: chosen?.trackContentId,
+    label: chosen?.name ?? chosen?.language,
   }
 }

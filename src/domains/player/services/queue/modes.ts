@@ -6,6 +6,7 @@
 import { HISTORY_CAP } from '@player/constants'
 import type { MediaItem, QueueState, RepeatMode } from '@player/types'
 import { seededShuffle } from '@player/utils/seeded-shuffle'
+import { isInAutoRow } from './context'
 import { appendHistory, getCurrentUid, mergeItems, pruneItems } from './helpers'
 
 /**
@@ -18,8 +19,13 @@ export const setShuffle = (
   seed: number
 ): QueueState => {
   const current = getCurrentUid(state)
+  // The automatic row keeps its order: only the viewer's is shuffled.
+  const inOrder = state.order.filter(
+    (uid) => uid !== current && isInAutoRow(state.items[uid])
+  )
+  const free = state.order.filter((uid) => !inOrder.includes(uid))
   const playOrder = enabled
-    ? seededShuffle(state.order, seed, current)
+    ? [...seededShuffle(free, seed, current), ...inOrder]
     : [...state.order]
   return {
     ...state,
