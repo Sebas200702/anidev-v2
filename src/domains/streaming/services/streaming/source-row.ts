@@ -106,17 +106,20 @@ const refreshSourceRow = async (
  *
  * @param row - Manifest source row
  * @param serve - Fetches and shapes the upstream response for a row
+ * @param signal - The client request's abort signal: a viewer who left is not
+ * an upstream failure, so nothing is refreshed
  * @returns What `serve` returns for the original or the refreshed row
  * @throws The original upstream error when no fresh link is available
  */
 export const serveWithSourceRefresh = async <T>(
   row: EpisodeSourceRow,
-  serve: (source: EpisodeSourceRow) => Promise<T>
+  serve: (source: EpisodeSourceRow) => Promise<T>,
+  signal?: AbortSignal
 ): Promise<T> => {
   try {
     return await serve(row)
   } catch (error) {
-    if (!isUpstreamFailure(error)) throw error
+    if (signal?.aborted || !isUpstreamFailure(error)) throw error
     const fresh = await refreshSourceRow(row)
     if (!fresh) throw error
     return serve(fresh)

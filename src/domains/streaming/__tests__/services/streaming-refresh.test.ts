@@ -194,6 +194,21 @@ describe('stream proxy — refresh on upstream failure', () => {
     expect(response.status).toBe(200)
   })
 
+  it('does not refresh for a viewer who already left', async () => {
+    const controller = new AbortController()
+    fetchUpstreamStream.mockImplementation(async () => {
+      controller.abort()
+      throw expired()
+    })
+    const path = manifestPath()
+    const aborted = new Request(request(path), { signal: controller.signal })
+
+    await expect(
+      streamingService.handleStreamRequest(aborted, path)
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(refresher.resolveAll).not.toHaveBeenCalled()
+  })
+
   it('never refreshes for a sealed sub-request', async () => {
     fetchUpstreamStream.mockRejectedValue(expired())
     const blob = seal('https://bluelakepine.bayecho.top/m/seg-1.ts')

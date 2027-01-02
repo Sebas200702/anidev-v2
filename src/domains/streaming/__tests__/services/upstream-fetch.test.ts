@@ -126,6 +126,30 @@ describe('fetchUpstreamStream — HLS via keeply', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('does not cool s2 when the caller leaves during the fallback', async () => {
+    const controller = new AbortController()
+    const target = {
+      url: ECHOMEADOW_MASTER,
+      kind: 'seg' as const,
+      headers: ECHOMEADOW_HEADERS,
+    }
+    fetchMock
+      .mockImplementationOnce(async () => jsonResponse('err', { status: 503 }))
+      .mockImplementationOnce(async () => {
+        controller.abort()
+        throw new DOMException('aborted', 'AbortError')
+      })
+      .mockImplementation(async () => jsonResponse('ok'))
+    await expect(
+      fetchUpstreamStream({ ...target, signal: controller.signal })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+
+    await fetchUpstreamStream(target)
+    expect(String(fetchMock.mock.calls[2][0])).toMatch(
+      /^https:\/\/s2\.keeply\.top\//
+    )
+  })
+
   it('falls back to s2 when the s1 transport fails', async () => {
     fetchMock
       .mockImplementationOnce(async () => {

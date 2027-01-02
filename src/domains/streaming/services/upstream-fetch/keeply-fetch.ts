@@ -71,6 +71,17 @@ const attemptKeeplyProxy = async (
   }
 }
 
+/**
+ * Fetches an HLS target through the keeply mirrors, s1 → s2.
+ *
+ * @remarks Fallback is decided at serve time: a transport failure or a 5xx on
+ * one mirror retries the same build against the other, and the failing mirror
+ * goes last for {@link KEEPLY_MIRROR_COOLDOWN_MS}. A caller abort neither
+ * retries nor cools a mirror. A 4xx is returned without wasting the second
+ * mirror. The referer sealed into the URL is the upstream host's merged
+ * referer; the request headers to the keeply host itself are the keeply map
+ * defaults.
+ */
 export const fetchViaKeeply = async (
   target: UpstreamTarget
 ): Promise<Response> => {
@@ -89,7 +100,9 @@ export const fetchViaKeeply = async (
     mirrorCoolingUntil.delete(second)
     return fallback.response
   }
-  mirrorCoolingUntil.set(second, Date.now() + KEEPLY_MIRROR_COOLDOWN_MS)
+  if (!target.signal?.aborted) {
+    mirrorCoolingUntil.set(second, Date.now() + KEEPLY_MIRROR_COOLDOWN_MS)
+  }
 
   const lastStatus = fallback.status ?? primary.status
   const lastCause = fallback.cause ?? primary.cause
