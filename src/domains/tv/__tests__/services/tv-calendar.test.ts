@@ -3,6 +3,14 @@ import type { CalendarEpisode } from '@anime/types'
 import { tvCalendarService } from '@tv/services/tv-calendar'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@config/env', () => ({
+  env: {
+    NODE_ENV: 'test',
+    APP_BASE_URL: 'http://localhost:4321',
+    DATABASE_URL: 'postgres://localhost/test',
+  },
+}))
+
 const slot = (malId: number, date: string, minutes: number | null) =>
   ({ malId, date, minutes, episode: 1 }) as CalendarEpisode
 

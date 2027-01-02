@@ -3,6 +3,14 @@ import { tvListService } from '@tv/services/tv-list'
 import { userListService } from '@user/services/user-list'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@config/env', () => ({
+  env: {
+    NODE_ENV: 'test',
+    APP_BASE_URL: 'http://localhost:4321',
+    DATABASE_URL: 'postgres://localhost/test',
+  },
+}))
+
 describe('tv list', () => {
   afterEach(() => vi.restoreAllMocks())
 
