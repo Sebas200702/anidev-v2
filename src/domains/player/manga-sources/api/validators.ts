@@ -31,7 +31,10 @@ export interface MangaChaptersState {
 export interface MangaPagesState {
   chapter?: { id: number; number: number; language: string }
   provider: string | null
+  providers?: string[]
+  format?: 'images' | 'text'
   pages: Array<{ index: number; url: string }>
+  text?: string[]
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -127,6 +130,19 @@ const isMangaPagesState = (value: unknown): value is MangaPagesState => {
     return false
   }
   if (value.provider !== null && typeof value.provider !== 'string') {
+    return false
+  }
+  if (value.providers !== undefined && !isStringArray(value.providers)) {
+    return false
+  }
+  if (
+    value.format !== undefined &&
+    value.format !== 'images' &&
+    value.format !== 'text'
+  ) {
+    return false
+  }
+  if (value.text !== undefined && !isStringArray(value.text)) {
     return false
   }
   if (!Array.isArray(value.pages) || !value.pages.every(isPageEntry)) {

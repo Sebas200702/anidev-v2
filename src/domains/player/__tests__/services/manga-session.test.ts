@@ -245,4 +245,55 @@ describe('manga session language persistence', () => {
     )
     expect(again.store.getState().language).toBe('en')
   })
+
+  it('switches servers keeping the page and reports failure without changing server', async () => {
+    const source = new FixtureMangaSource()
+    const baseGetPages = source.getPages.bind(source)
+    let activeProvider: string | null = 'manhwaweb'
+    source.getPages = async (ref, signal, provider) => {
+      if (provider === 'broken') return []
+      activeProvider = provider ?? 'manhwaweb'
+      const pages = await baseGetPages(ref, signal)
+      return pages.map((page) => ({
+        ...page,
+        url: `${page.url}?srv=${activeProvider}`,
+      }))
+    }
+    source.getChapterProviderInfo = () => ({
+      provider: activeProvider,
+      providers: ['manhwaweb', 'olympus', 'broken'],
+    })
+
+    const engine = new MangaReaderEngine({
+      source,
+      preloadImage: () => () => {},
+    })
+    const session = createMangaSession({
+      source,
+      storage: memoryStorage(),
+      openChapter: vi.fn(),
+    })
+    session.bind(engine)
+    await engine.load(item(), { signal: new AbortController().signal })
+    await vi.waitFor(() =>
+      expect(session.store.getState().providers).toEqual([
+        'manhwaweb',
+        'olympus',
+        'broken',
+      ])
+    )
+    session.controls.seek(3)
+
+    await session.controls.switchProvider('olympus')
+    expect(session.store.getState().provider).toBe('olympus')
+    expect(session.store.getState().position).toBe(3)
+    expect(session.store.getState().serverNotice).toBeNull()
+    expect(session.store.getState().pages[0]?.url).toContain('srv=olympus')
+
+    await session.controls.switchProvider('broken')
+    expect(session.store.getState().provider).toBe('olympus')
+    expect(session.store.getState().serverNotice).toBe(
+      'This server could not load the chapter. Try another one.'
+    )
+  })
 })

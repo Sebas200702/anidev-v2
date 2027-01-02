@@ -19,6 +19,7 @@ import {
   IconBook,
   IconLanguage,
   IconLayoutColumns,
+  IconServer,
   IconSparkles,
 } from '@tabler/icons-react'
 import type { SettingsTree } from '@player/components/SettingsAside/types'
@@ -28,6 +29,7 @@ import {
   DisplayView,
   LanguageView,
   languageName,
+  MangaServerView,
   ReadingView,
 } from './manga-views'
 
@@ -37,8 +39,35 @@ export const buildMangaSettingsTree = (
   input: MangaSettingsInput
 ): SettingsTree => {
   const { enhance } = input
+  const providers = input.providers ?? []
+  const hasMultipleServers = providers.length >= 2
+  const serverIndex = providers.indexOf(input.provider ?? '')
+  const serverValue =
+    serverIndex >= 0
+      ? clientText('Server {number}', { number: serverIndex + 1 })
+      : clientText('Automatic')
   const reading = `${clientText(MODE_LABELS[input.mode])} · ${clientText(DIRECTION_LABELS[input.direction])}`
   const display = `${clientText(FIT_LABELS[input.fit])} · ${Math.round(input.zoom * 100)}%`
+  const chapterRows = [
+    row(
+      'language',
+      IconLanguage,
+      clientText('Language'),
+      languageName(input.language)
+    ),
+    ...(hasMultipleServers
+      ? [row('server', IconServer, clientText('Server'), serverValue)]
+      : []),
+    row(
+      'enhance',
+      IconSparkles,
+      clientText('Image enhancement'),
+      enhance.value,
+      {
+        isActive: enhance.isActive,
+      }
+    ),
+  ]
   return {
     crumb: clientText('Chapter · {number}', {
       number: input.chapterNumber ?? '—',
@@ -46,23 +75,7 @@ export const buildMangaSettingsTree = (
     groups: [
       {
         title: clientText('This chapter'),
-        rows: [
-          row(
-            'language',
-            IconLanguage,
-            clientText('Language'),
-            languageName(input.language)
-          ),
-          row(
-            'enhance',
-            IconSparkles,
-            clientText('Image enhancement'),
-            enhance.value,
-            {
-              isActive: enhance.isActive,
-            }
-          ),
-        ],
+        rows: chapterRows,
       },
       {
         title: clientText('Reading'),
@@ -82,6 +95,14 @@ export const buildMangaSettingsTree = (
         title: clientText('Language'),
         render: () => <LanguageView input={input} />,
       },
+      ...(hasMultipleServers
+        ? {
+            server: {
+              title: clientText('Server'),
+              render: () => <MangaServerView input={input} />,
+            },
+          }
+        : {}),
       ...buildEnhanceViews(enhance),
       reading: {
         title: clientText('Mode and direction'),

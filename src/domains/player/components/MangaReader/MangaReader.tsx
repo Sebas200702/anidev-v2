@@ -23,6 +23,7 @@ import { EmptyChapter } from './EmptyChapter'
 import { ImmersiveBars } from './ImmersiveBars'
 import { PagedView } from './PagedView'
 import { ScrollView } from './ScrollView'
+import { TextReaderView } from './TextReaderView'
 import { ThumbnailTray } from './ThumbnailTray'
 import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
@@ -59,24 +60,31 @@ export function MangaReader() {
   useNarrowScreen()
   useMangaQueueEnd(state.next !== null, status)
   const hasPages = state.pages.length > 0
-  useFirstZoneHelp(hasPages)
+  const isTextChapter = state.pages.some(
+    (page) => typeof page.text === 'string' && page.text.length > 0
+  )
+  useFirstZoneHelp(hasPages && !isTextChapter)
   const isContinuous =
     state.reading.mode === 'vertical' || state.reading.mode === 'horizontal'
   const isBlocked = status === 'loading' || status === 'error'
   const isChromeShown = state.isImmersive && state.isChromeVisible
   const pageInset = getPageInset(isChromeShown, state.isTrayOpen)
+  let surfaceView = <PagedView />
+  if (isTextChapter) {
+    surfaceView = <TextReaderView />
+  } else if (isContinuous) {
+    surfaceView = <ScrollView />
+  }
   return (
     <div
       data-manga-reader
       ref={readerRef}
       role="application"
       aria-label={clientText('Manga reader')}
-      className={`focus-visible:outline-focus relative size-full select-none focus-visible:outline-2 focus-visible:-outline-offset-2 ${hasPages ? BACKGROUNDS[state.visual.background] : ''}`}
+      className={`focus-visible:outline-focus relative size-full ${isTextChapter ? 'select-text' : 'select-none'} focus-visible:outline-2 focus-visible:-outline-offset-2 ${hasPages ? BACKGROUNDS[state.visual.background] : ''}`}
     >
       {hasPages ? (
-        <div className={`absolute inset-x-0 ${pageInset}`}>
-          {isContinuous ? <ScrollView /> : <PagedView />}
-        </div>
+        <div className={`absolute inset-x-0 ${pageInset}`}>{surfaceView}</div>
       ) : null}
       {!hasPages && !isBlocked ? (
         <EmptyChapter
@@ -94,7 +102,7 @@ export function MangaReader() {
           isContinuous={isContinuous}
         />
       ) : null}
-      {state.isTrayOpen && hasPages && !state.isImmersive ? (
+      {state.isTrayOpen && hasPages && !state.isImmersive && !isTextChapter ? (
         <ThumbnailTray
           pages={state.pages}
           position={state.position}

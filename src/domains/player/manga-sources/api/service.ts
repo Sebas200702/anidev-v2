@@ -12,6 +12,7 @@ import { isOnMobileData } from '@player/utils/connection'
 import { sizePageUrl } from '@player/utils/manga-page-size'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type {
+  ChapterProviderInfo,
   ChapterRef,
   MangaChapterInfo,
   MangaPage,
@@ -47,6 +48,7 @@ export class ApiMangaSource implements MangaSource {
   private readonly maxRetries: number
   private readonly retryDelayMs: number
   private readonly storedRefs = new Map<string, ChapterRef>()
+  private readonly providerInfos = new Map<string, ChapterProviderInfo>()
 
   constructor(options: ApiMangaSourceOptions = {}) {
     this.request = options.fetch ?? ((...args) => fetch(...args))
@@ -75,13 +77,22 @@ export class ApiMangaSource implements MangaSource {
         language: chapter.language,
         title: chapter.title,
         pageCount: chapter.pageCount,
+        providers: chapter.providers,
       }))
       .toSorted((a, b) => a.number - b.number)
   }
 
-  async getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]> {
+  async getPages(
+    ref: ChapterRef,
+    signal?: AbortSignal,
+    provider?: string
+  ): Promise<MangaPage[]> {
     const isNumbered = parseChapterId(ref.chapterId)?.kind === 'numbered'
-    const query = isNumbered ? toLanguageQuery(ref.language) : ''
+    const params = new URLSearchParams()
+    if (isNumbered && ref.language) params.set('lang', ref.language)
+    if (provider) params.set('provider', provider)
+    const search = params.toString()
+    const query = search ? `?${search}` : ''
     const json = await this.getJson(
       `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`,
       signal
@@ -89,12 +100,31 @@ export class ApiMangaSource implements MangaSource {
     const data = parseMangaPagesData(json)
     if (!data) return []
     const { chapter } = data
+    const info: ChapterProviderInfo = {
+      provider: data.provider,
+      providers: data.providers ?? [],
+    }
+    this.providerInfos.set(`${ref.mangaId}:${ref.chapterId}`, info)
+    if (chapter) {
+      this.providerInfos.set(`${ref.mangaId}:${chapter.id}`, info)
+    }
     if (isNumbered && chapter) {
       this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
         mangaId: ref.mangaId,
         chapterId: String(chapter.id),
         language: chapter.language,
       })
+    }
+    if (
+      data.format === 'text' &&
+      Array.isArray(data.text) &&
+      data.text.length > 0
+    ) {
+      return data.text.map((paragraph, index) => ({
+        index,
+        url: '',
+        text: paragraph,
+      }))
     }
     const { manga: size } = readPrefs().saving
     const isMobile = isOnMobileData()
@@ -105,6 +135,10 @@ export class ApiMangaSource implements MangaSource {
 
   getStoredRef(ref: ChapterRef): ChapterRef | undefined {
     return this.storedRefs.get(`${ref.mangaId}:${ref.chapterId}`)
+  }
+
+  getChapterProviderInfo(ref: ChapterRef): ChapterProviderInfo | undefined {
+    return this.providerInfos.get(`${ref.mangaId}:${ref.chapterId}`)
   }
 
   private async fetchChapters(url: string) {

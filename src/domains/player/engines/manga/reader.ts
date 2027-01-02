@@ -53,6 +53,16 @@ export class MangaReaderEngine extends MangaEngine {
     return this.ref
   }
 
+  /** Active provider id that served the current chapter. */
+  getProvider(): string | null {
+    return this.provider
+  }
+
+  /** All provider ids available for the current chapter. */
+  getProviders(): readonly string[] {
+    return this.providers
+  }
+
   /** Changes the layout and tells subscribers to redraw. */
   setReading(change: Partial<ReadingState>): void {
     this.reading.choose(change)

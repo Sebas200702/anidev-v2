@@ -43,12 +43,18 @@ export const refreshChapterContext = async (
   }
   if (engine?.getRef()?.chapterId !== chapterId) return
   const context = findChapterContext(chapters, chapterId)
+  const matchedChapter = chapters.find((ch) => ch.chapterId === chapterId)
+  const fallbackProviders =
+    store.getState().providers.length === 0 && matchedChapter?.providers?.length
+      ? { providers: [...matchedChapter.providers] }
+      : {}
   store.setState({
     languages,
     chapters,
     chapterNumber: context.number,
     previous: context.previous,
     next: context.next,
+    ...fallbackProviders,
   })
   await fillMissingNeighbours(deps, store, engine, {
     language,

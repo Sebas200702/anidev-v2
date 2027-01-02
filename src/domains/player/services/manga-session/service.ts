@@ -7,6 +7,7 @@
  * session follows the {@link MangaReaderEngine} the registry created, loads
  * the chapter list and languages, and keeps the reader's own preferences.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MangaReaderEngine, ReadingState } from '@player/engines/manga'
 import type { MangaChapterInfo } from '@player/manga-sources'
 import { refreshChapterContext } from './context'
@@ -45,6 +46,13 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     }
     const snapshot = engine.getSnapshot()
     const { position } = store.getState()
+    const key = `${ref.language}:${ref.chapterId}`
+    const isNewContext = key !== contextKey
+    const engineProviders = [...engine.getProviders()]
+    let nextProviders = isNewContext ? [] : store.getState().providers
+    if (engineProviders.length > 0) {
+      nextProviders = engineProviders
+    }
     store.setState({
       zoom: position === snapshot.position ? store.getState().zoom : 1,
       status: snapshot.status === 'ended' ? 'ended' : 'ready',
@@ -53,9 +61,11 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       pages: engine.getPages(),
       reading: engine.reading.state,
       language: ref.language,
+      provider: engine.getProvider(),
+      providers: nextProviders,
+      ...(isNewContext ? { serverNotice: null } : {}),
     })
-    const key = `${ref.language}:${ref.chapterId}`
-    if (key === contextKey) return
+    if (!isNewContext) return
     contextKey = key
     deps.syncUrl?.(ref)
     void refreshChapterContext(
@@ -107,6 +117,20 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     },
     switchLanguage: (language) =>
       switchSessionLanguage(deps, store, engine, language, sync),
+    async switchProvider(provider) {
+      const switched = await engine?.switchProvider(provider)
+      if (!switched && engine?.hasPendingSwitch()) return
+      if (switched) {
+        store.setState({ serverNotice: null, menu: null })
+        sync()
+        return
+      }
+      store.setState({
+        serverNotice: clientText(
+          'This server could not load the chapter. Try another one.'
+        ),
+      })
+    },
     openNext: () => open(store.getState().next),
     openPrevious: () => open(store.getState().previous),
     openChapter(chapter) {

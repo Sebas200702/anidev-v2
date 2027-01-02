@@ -38,6 +38,12 @@ export interface MangaSessionState {
   languages: string[]
   /** Why the last language pick did nothing; `null` when it worked. */
   languageNotice: string | null
+  /** Active provider serving the current chapter; `null` when unknown. */
+  provider: string | null
+  /** Available providers for the current chapter, in preference order. */
+  providers: string[]
+  /** Why the last server pick did nothing; `null` when it worked. */
+  serverNotice: string | null
   chapterNumber: number | null
   chapters: MangaChapterInfo[]
   previous: MangaChapterInfo | null

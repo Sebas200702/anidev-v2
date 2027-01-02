@@ -112,8 +112,40 @@ export class MangaEngine
     this.fellBackFrom = null
     this.ref = next.ref
     this.pages = next.pages
+    const info = source.getChapterProviderInfo?.(next.ref)
+    this.provider = info?.provider ?? null
+    this.providers = info?.providers ?? []
     this.moveTo(clampPage(this.position, this.pages.length))
     return next.ref
+  }
+
+  /**
+   * Reloads the current chapter from `provider`, keeping the page.
+   * Returns `false` when the server failed or another switch superseded it.
+   */
+  async switchProvider(provider: string): Promise<boolean> {
+    if (!this.ref) return false
+    const { source } = this.deps
+    const id = this.loadId
+    this.lastSwitch += 1
+    const pick = this.lastSwitch
+    this.pendingSwitches += 1
+    const pages = await source
+      .getPages(this.ref, undefined, provider)
+      .finally(() => {
+        this.pendingSwitches -= 1
+      })
+    if (pages.length === 0 || id !== this.loadId || pick !== this.lastSwitch) {
+      return false
+    }
+    this.pages = pages
+    const info = source.getChapterProviderInfo?.(this.ref)
+    this.provider = info?.provider ?? provider
+    if (info && info.providers.length > 0) {
+      this.providers = info.providers
+    }
+    this.moveTo(clampPage(this.position, this.pages.length))
+    return true
   }
 
   getSnapshot(): EngineSnapshot {

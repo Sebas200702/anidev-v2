@@ -20,6 +20,7 @@ export interface MangaSessionControls {
   reportPageSize(index: number, width: number, height: number): void
   setReading(change: Partial<MangaSessionState['reading']>): void
   switchLanguage(language: string): Promise<void>
+  switchProvider(provider: string): Promise<void>
   openNext(): void
   openPrevious(): void
   /** Reads a chapter of the list (same host path as next/previous). */
