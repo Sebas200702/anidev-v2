@@ -8,9 +8,11 @@
  * attach), after it through `onFatal`.
  */
 import { pickAudioRendition } from '@streaming/languages/audio-rendition'
+import { buildHlsConfig } from './hls-config'
 import type { HlsConstructorLike, HlsInstanceLike } from './types'
 
 const MAX_MEDIA_RECOVERIES = 1
+const MAX_NETWORK_RECOVERIES = 2
 
 /** Inputs of {@link attachHls}. */
 export interface HlsAttachInput {
@@ -32,7 +34,8 @@ export const attachHls = (input: HlsAttachInput) => {
   const { Hls, video, source, startAt, onFatal, onLevel, isReady, heights } =
     input
   let recoveries = 0
-  const instance: HlsInstanceLike = new Hls({ startPosition: startAt || -1 })
+  let networkRecoveries = 0
+  const instance: HlsInstanceLike = new Hls(buildHlsConfig(startAt))
   // Once per manifest: a later pick in the audio menu must not be undone.
   let isAudioChosen = false
   if (Hls.Events.AUDIO_TRACKS_UPDATED) {
@@ -65,6 +68,16 @@ export const attachHls = (input: HlsAttachInput) => {
       instance.recoverMediaError()
       return
     }
+    if (
+      isReady() &&
+      Hls.ErrorTypes.NETWORK_ERROR !== undefined &&
+      data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+      networkRecoveries < MAX_NETWORK_RECOVERIES
+    ) {
+      networkRecoveries += 1
+      instance.startLoad()
+      return
+    }
     if (isReady()) onFatal()
     else video.dispatchEvent(new Event('error'))
   }) as never)
@@ -72,6 +85,7 @@ export const attachHls = (input: HlsAttachInput) => {
     // A manifest parsed again lists its levels again.
     heights.length = 0
     isAudioChosen = false
+    networkRecoveries = 0
     instance.loadSource(source.url)
     instance.startLoad(startAt || -1)
   }

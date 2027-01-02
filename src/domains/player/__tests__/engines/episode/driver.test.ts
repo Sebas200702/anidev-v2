@@ -33,7 +33,13 @@ describe('source driver', () => {
     await flush()
     video.ready()
     expect(await pending).toEqual({ heights: [360, 720, 1080] })
-    expect(hls.instances[0]?.config).toEqual({ startPosition: 42 })
+    expect(hls.instances[0]?.config).toMatchObject({
+      startPosition: 42,
+      maxBufferLength: 30,
+      maxMaxBufferLength: 90,
+      fragLoadingTimeOut: 15_000,
+      fragLoadingMaxRetry: 3,
+    })
     expect(hls.instances[0]?.url).toBe('/stream')
   })
 
@@ -69,6 +75,22 @@ describe('source driver', () => {
     expect(instance?.recoverMediaError).toHaveBeenCalledTimes(1)
     expect(opts.onFatal).not.toHaveBeenCalled()
     instance?.emit('error', { fatal: true, type: 'media' })
+    expect(opts.onFatal).toHaveBeenCalledTimes(1)
+  })
+
+  it('recovers mid-playback fatal network errors twice before failing over', async () => {
+    const { video, hls, driver, options } = setup()
+    const opts = options()
+    const pending = driver.attach({ url: '/s', format: 'hls' }, opts)
+    await flush()
+    video.ready()
+    await pending
+    const instance = hls.instances[0]
+    instance?.emit('error', { fatal: true, type: 'network' })
+    instance?.emit('error', { fatal: true, type: 'network' })
+    expect(instance?.startLoad).toHaveBeenCalledTimes(2)
+    expect(opts.onFatal).not.toHaveBeenCalled()
+    instance?.emit('error', { fatal: true, type: 'network' })
     expect(opts.onFatal).toHaveBeenCalledTimes(1)
   })
 

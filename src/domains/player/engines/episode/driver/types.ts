@@ -38,7 +38,7 @@ export interface HlsConstructorLike {
     ERROR: string
     AUDIO_TRACKS_UPDATED?: string
   }
-  ErrorTypes: { MEDIA_ERROR: string }
+  ErrorTypes: { MEDIA_ERROR: string; NETWORK_ERROR?: string }
   new (config?: Record<string, unknown>): HlsInstanceLike
 }
 

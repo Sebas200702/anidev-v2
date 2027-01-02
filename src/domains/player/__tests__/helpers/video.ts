@@ -75,7 +75,7 @@ export const createFakeHls = (
       LEVEL_SWITCHED: 'level',
       ERROR: 'error',
     }
-    static ErrorTypes = { MEDIA_ERROR: 'media' }
+    static ErrorTypes = { MEDIA_ERROR: 'media', NETWORK_ERROR: 'network' }
     levels = levels.map((height) => ({ height }))
     currentLevel = -1
     url?: string

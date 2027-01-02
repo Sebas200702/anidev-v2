@@ -35,6 +35,8 @@ vi.mock('@streaming/services/upstream-fetch/pinned-fetch', () => ({
 
 const { fetchUpstreamStream } =
   await import('@streaming/services/upstream-fetch')
+const { resetKeeplyHealthForTests } =
+  await import('@streaming/services/upstream-fetch/keeply-fetch')
 
 const ECHOMEADOW_MASTER =
   'https://echomeadow.glowmoon.top/m/AdxaUegfVML_8Bn6O2mz15.m3u8'
@@ -56,6 +58,7 @@ const jsonResponse = (
 
 beforeEach(() => {
   envMock.env.MIRURO_SEAL_KEY = 'a54d389c18527d9fd3e7f0643e27edbe'
+  resetKeeplyHealthForTests()
   fetchMock.mockReset()
   fetchMock.mockImplementation(async () => jsonResponse('data'))
 })
@@ -78,10 +81,11 @@ describe('fetchUpstreamStream — HLS via keeply', () => {
     expect(init.headers.Referer).toBe('https://strm.cx/')
   })
 
-  it('falls back to the s2 mirror when s1 answers a 5xx', async () => {
+  it('falls back to the s2 mirror when s1 answers a 5xx and skips s1 while cooling', async () => {
     fetchMock
       .mockImplementationOnce(async () => jsonResponse('err', { status: 503 }))
       .mockImplementationOnce(async () => jsonResponse('ok'))
+      .mockImplementationOnce(async () => jsonResponse('ok-direct-s2'))
     const response = await fetchUpstreamStream({
       url: ECHOMEADOW_MASTER,
       kind: 'pl',
@@ -92,6 +96,34 @@ describe('fetchUpstreamStream — HLS via keeply', () => {
       /^https:\/\/s2\.keeply\.top\//
     )
     expect(response.status).toBe(200)
+
+    const next = await fetchUpstreamStream({
+      url: ECHOMEADOW_MASTER,
+      kind: 'seg',
+      headers: ECHOMEADOW_HEADERS,
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(String(fetchMock.mock.calls[2][0])).toMatch(
+      /^https:\/\/s2\.keeply\.top\//
+    )
+    expect(next.status).toBe(200)
+  })
+
+  it('does not retry s2 when the caller signal is already aborted', async () => {
+    const controller = new AbortController()
+    fetchMock.mockImplementationOnce(async () => {
+      controller.abort()
+      throw new DOMException('aborted', 'AbortError')
+    })
+    await expect(
+      fetchUpstreamStream({
+        url: ECHOMEADOW_MASTER,
+        kind: 'seg',
+        headers: ECHOMEADOW_HEADERS,
+        signal: controller.signal,
+      })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('falls back to s2 when the s1 transport fails', async () => {

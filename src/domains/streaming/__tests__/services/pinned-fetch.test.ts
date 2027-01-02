@@ -157,4 +157,20 @@ describe('createPinnedFetch', () => {
 
     await expect(pending).rejects.toBeDefined()
   })
+
+  it('caches validated public DNS answers across requests within TTL', async () => {
+    const resolve = vi.fn(async () => LOCAL)
+    const pinned = createPinnedFetch({
+      resolve,
+      isPrivate: () => false,
+      dnsCacheTtlMs: 60_000,
+    })
+
+    const r1 = await pinned(`http://cached.invalid:${port}/ok`)
+    const r2 = await pinned(`http://cached.invalid:${port}/ok`)
+
+    expect(await r1.text()).toBe('PINNED-OK')
+    expect(await r2.text()).toBe('PINNED-OK')
+    expect(resolve).toHaveBeenCalledTimes(1)
+  })
 })
