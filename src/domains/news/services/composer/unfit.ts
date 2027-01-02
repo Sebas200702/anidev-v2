@@ -18,13 +18,14 @@ import type { NewsCheckFlag } from '@news/types'
 import type { StoryInput } from '@news/utils/story-input'
 import { losesItsName } from '@news/utils/prune-draft/introduced'
 import { OTHER_EPISODE } from '@news/utils/source-claims/episode-article'
+import { OTHER_PART } from '@news/utils/source-claims/part-article'
 import { namesOf } from './names'
 import { isOrphan } from './orphans'
 import { tellsOwnMaterial } from './own-material'
 import { isSpeech } from './speech'
 
 /** What a page or our catalog proves false, or a cut left without sense. */
-type FalseReason = 'date' | 'catalog' | 'dead' | 'episode' | 'orphan'
+type FalseReason = 'date' | 'catalog' | 'dead' | 'episode' | 'part' | 'orphan'
 /** What a person has to reword: it stays, marked. */
 export type MarkReason = 'time' | 'speech' | 'copied' | 'leans' | 'filler'
 export type UnfitReason = FalseReason | MarkReason
@@ -34,6 +35,7 @@ const FALSE = new Set<UnfitReason>([
   'catalog',
   'dead',
   'episode',
+  'part',
   'orphan',
 ])
 export const isFalse = (reason: UnfitReason): reason is FalseReason =>
@@ -55,7 +57,9 @@ const LEANS = new RegExp(
 export const unfitReader = (
   story: StoryInput,
   sources: string[],
-  denied: ReadonlyMap<string, string>
+  denied: ReadonlyMap<string, string>,
+  /** The same, a bare day with the year of its page. */
+  dated = sources
 ) => {
   const names = namesOf(story)
   /** Time counted from today; a grave sentence is told as such. */
@@ -79,9 +83,13 @@ export const unfitReader = (
       .filter((flag) => tellsEventAsStart(story, [flag]))
       .map(({ text }) => text)
     const reasonOf = (): UnfitReason | null => {
-      if (dates.length || givesOtherDate(piece, sources)) return 'date'
+      const isOtherDate = [sources, dated].every((texts) =>
+        givesOtherDate(piece, texts)
+      )
+      if (dates.length || isOtherDate) return 'date'
       const why = denied.get(piece)
       if (why !== undefined) {
+        if (why === OTHER_PART) return 'part'
         return why === OTHER_EPISODE ? 'episode' : 'catalog'
       }
       if (isOrphan(piece, hasFallen, fallen, standing)) return 'orphan'

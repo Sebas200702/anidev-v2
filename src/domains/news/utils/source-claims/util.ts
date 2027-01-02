@@ -8,12 +8,13 @@ import type { QuotedClaim, Reading } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import type { ReportedFacts } from '@news/utils/story-input'
 import { oneVoiceEach } from '@news/utils/story-input/roles'
-import { SEASON } from './about'
+import { namedAbout, SEASON } from './about'
 import { withAnnounced } from './announced-episode'
 import { clashesOf } from './clashes'
 import { creditClaims } from './credits'
 import { leadOf } from './lead'
 import { ofEpisode } from './episode'
+import { claimOfOtherPart } from './part-article'
 import { livingOnly } from './living'
 import { figureClashes } from './figures'
 import { isOfWork, type KnownWork } from './page-work'
@@ -28,7 +29,7 @@ const LENGTH = ['lastVolume', 'lastChapter', 'ends']
 
 /** The work of the main claim, when some page really names it. */
 const workOf = (main: QuotedClaim, pages: readonly SourcePage[]) => {
-  const named = (main.extras.about ?? '').replace(SEASON, '').trim()
+  const named = namedAbout(main.extras.about).replace(SEASON, '').trim()
   const text = pages.flatMap(({ paragraphs }) => paragraphs).join('\n')
   return named && holds(text, named) ? named : null
 }
@@ -49,11 +50,20 @@ export const factsOfReading = (
   pages: readonly SourcePage[],
   labelled: ReportedFacts & Pick<KnownWork, 'subject'>
 ): ReadFacts | null => {
-  const reading = withAnnounced(given, pages, labelled.events)
+  const isOfOther = claimOfOtherPart(pages)
+  const { main } = given
+  const own = {
+    main: main && isOfOther(main) ? null : main,
+    claims: given.claims.filter((claim) => !isOfOther(claim)),
+  }
+  const reading = withAnnounced(own, pages, labelled.events)
   // The model returns some credits and not others: code reads the listed ones.
   const claimed = new Set(reading.claims.map(({ value }) => value))
   const listed = creditClaims(pages).filter(
-    ({ value }) => !claimed.has(value) && value !== reading.main?.value
+    (claim) =>
+      !claimed.has(claim.value) &&
+      claim.value !== reading.main?.value &&
+      !isOfOther(claim)
   )
   const { alive, deceased } = livingOnly(
     { ...reading, claims: [...reading.claims, ...listed] },

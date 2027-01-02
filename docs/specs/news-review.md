@@ -92,6 +92,14 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   the page (`utils/past-team/episode`); their numbers stay, and the length asked
   follows what is left. Checks and readers see the whole page. In doubt a
   paragraph stays.
+- When the headline or the opening surely announces one cour or part of a season
+  ("Cour 2", "second half"), a sentence that gives it a channel, stream, dub,
+  song, cast or premiere found only in what the page tells of another part is
+  removed (`source-claims/part-article`); if only its closing channels are, they
+  go and the news stays. Told as of the other part, it stays. Claims quoted from
+  there are dropped, and paragraphs that tell only how that season ran are
+  emptied for the author (`utils/past-team/part`). A part already on air, pages
+  that name different parts, or a part named only as background change nothing.
 - On such a page, when the author gave no usable main claim, code builds the
   `new-episode` claim from the page (`source-claims/announced-episode`) and
   checks it like any other. A main claim of another new event is left alone.
@@ -186,9 +194,15 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   "Both songs..."), an "also" after a cut is dropped, and a paragraph left with
   one sentence joins its neighbour (`services/composer/orphans`).
 - A summary that is false, that the readers do not find or that repeats a body
-  sentence is not kept. Code writes one from the verified facts, else takes a
-  sentence up from the body (`services/composer/summary`). A model draft without
-  any gets the doubt `empty`, which holds it until a person writes one.
+  sentence is not kept; when only some of its sentences are wrong, the others
+  stay if they tell the news. Code writes one from the verified facts, else takes
+  a sentence up from the body (`services/composer/summary`). Either must name the
+  work and give the main claim or its date, never a staff list, plot, history or
+  licence (`main-news`). Once the readers are done the read sentence comes first,
+  and one of the facts carries the doubt `unread` (`summary-read`). A model draft
+  without any gets the doubt `empty`, which holds it until a person writes one.
+- A bare day ("April 1") takes its year from the date of its page, in the summary
+  as in the body; any other year is a wrong date.
 - When fewer than two sentences stay, or more than a third of the body fell and
   what is left is under 60 words or lost the main claim, the next author is
   asked. The last answer is stored however short, and says so; only when no
@@ -388,9 +402,14 @@ publishes nothing and discards nothing:
   age or what the checks say.
 - Nothing but a repeated sentence goes from the text in silence. Else only what
   code proves false is removed
-  (`services/composer/trim`), and shown as a detail. What the readers or code
-  doubt stays in the text, marked; it goes once to the editor only when the
-  article would not stand without it.
+  (`services/composer/trim`), and shown as a detail. What code only doubts stays
+  in the text, marked; it goes once to the editor only when the article would not
+  stand without it.
+- A sentence of the body that a reader did not find, and no editor repaired, goes
+  with those leaning on it and is listed as removed (`services/composer/unfound`).
+  It stays, marked, when it tells the main news or when under two sentences or
+  40 words would be left. What the system would have held the draft for is
+  recorded as before.
 - The readers inform: "Both checks agree with the sources" (`checked`), "Nobody
   has checked it yet" (`no-reading`), or the marked sentences. Without quota the
   next rounds read the same stored text (see "Held drafts judged again").

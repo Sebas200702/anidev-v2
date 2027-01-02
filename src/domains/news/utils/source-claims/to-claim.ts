@@ -5,6 +5,7 @@
  */
 import type { ClaimKind, QuotedClaim } from '@ai/agents'
 import type { ClaimValue, DateRole, NewsEvent } from '@news/utils/story-input'
+import { namedAbout } from './about'
 
 const DATE_ROLE: Partial<Record<ClaimKind, DateRole>> = {
   premiere: 'premiere',
@@ -50,7 +51,7 @@ export const toClaimValue = (
 ): ClaimValue | null => {
   const role = DATE_ROLE[kind]
   if (role) {
-    const subject = extras.about ?? work ?? ''
+    const subject = namedAbout(extras.about) || (work ?? '')
     return subject ? { kind: 'date', date: { role, value, subject } } : null
   }
   if (kind === 'cast' || kind === 'staff') {

@@ -11,6 +11,7 @@ import { templateDraft } from '@news/utils/news-template'
 import { cutsMain } from '@news/utils/prune-draft'
 import type { StoryInput } from '@news/utils/story-input'
 import type { Cut } from './ledger'
+import { tellsClaim } from './main-news'
 import { joinStray } from './orphans'
 import { factSummaries, repeatsBody } from './summary'
 import { cleaner } from './trim-clean'
@@ -36,9 +37,11 @@ export const trimArticle = (
   story: StoryInput,
   written: PageArticle,
   sources: string[],
-  denied: ReadonlyMap<string, string> = new Map()
+  denied: ReadonlyMap<string, string> = new Map(),
+  /** The sources, a bare day with the year of its page. */
+  dated = sources
 ): Trimmed | null => {
-  const reader = cleaner(story, written, sources, denied)
+  const reader = cleaner(story, written, sources, denied, dated)
   const { clean, seen, dates, cuts, marked } = reader
   let isAfterCut = false
   const stray = new Set<PageArticle['body'][number]>()
@@ -79,9 +82,11 @@ export const trimArticle = (
   const headline = isTitled ? written.headline : templateDraft(story)?.title
   if (!headline) return null
   // What the writer's own words tell; the safe one below proves nothing.
-  const told = isClean(written.standfirst, 'standfirst')
-    ? written.standfirst
-    : ''
+  const summary = clean(written.standfirst, 'standfirst')
+  const sound = summary.kept.join(' ')
+  // One wrong sentence leaves the others, when they tell the news.
+  const rest = tellsClaim(story, sound) ? sound : ''
+  const told = summary.isWhole ? written.standfirst : rest
   // Else the verified facts: it never says a sentence of the body again.
   const isOwn = !!told && !repeatsBody(told, seen.kept)
   const standfirst = isOwn

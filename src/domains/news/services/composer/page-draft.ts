@@ -6,7 +6,8 @@
  */
 import { rightCast, rightYears, slipIn } from '@news/utils/fact-slips'
 import type { NewsDraft } from '@news/types'
-import { episodeReader, OTHER_EPISODE } from '@news/utils/source-claims'
+import { otherReader } from '@news/utils/source-claims'
+import { withoutLent } from '@news/utils/source-claims/part-article'
 import type { StoryInput } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
 import type { PageDraft, StorySources } from './sources'
@@ -37,7 +38,14 @@ export const preparePage = async (
   const { catalog } = article
   const texts = sourcesOf(article, sources)
   const dated = datedOf(sources)
-  const righted = (text: string) => rightCast(rightYears(text, dated), dated)
+  const other = otherReader(story, placesOf(sources.pages, catalog))
+  const isOfOther = (text: string) => other(text) !== null
+  const righted = (text: string) => {
+    const fixed = rightCast(rightYears(text, dated), dated)
+    const pieces = piecesOf([fixed])
+    const own = pieces.map((piece) => withoutLent(piece, isOfOther))
+    return own.some((piece, at) => piece !== pieces[at]) ? own.join(' ') : fixed
+  }
   const {
     headline,
     standfirst,
@@ -53,7 +61,6 @@ export const preparePage = async (
   const sentencesIn = ({ standfirst, body }: PageDraft['written']) =>
     piecesOf([standfirst, ...body.map((part) => part.text)])
   const before = await checkBackground(sentencesIn(authored), sources.subject)
-  const isOfOther = episodeReader(story, placesOf(sources.pages, catalog))
   const written = await editArticle(authored, {
     story,
     sources: texts,
@@ -79,11 +86,10 @@ export const preparePage = async (
     ...sentencesIn(written),
     ...piecesOf(written.body.map(({ subheading }) => subheading ?? '')),
   ]) {
-    const isOther = isOfOther(sentence)
-    const slip = isOther ? OTHER_EPISODE : slipIn(sentence, dated)
+    const slip = other(sentence) ?? slipIn(sentence, dated)
     if (slip) denied.set(sentence, slip)
   }
-  const trimmed = trimArticle(story, written, texts, denied)
+  const trimmed = trimArticle(story, written, texts, denied, dated)
   if (!trimmed || trimmed.isPoor) {
     logger.warn('News model draft repeats its source or misdates its event')
   }

@@ -87,7 +87,7 @@ describe('text that may not be stored', () => {
     expect(codes()).not.toContain('cut')
   })
 
-  it('gives the headline and standfirst of the template', async () => {
+  it('gives the headline of the template, and no summary of the staff', async () => {
     answerWith(
       { headline: COPIED, standfirst: COPIED },
       `${WHO} ${TOLD} ${WHO}`
@@ -96,7 +96,8 @@ describe('text that may not be stored', () => {
 
     expect(stored().composedBy).toBe('model')
     expect(stored().title).toContain('Frieren')
-    expect(stored().standfirst).toContain('Frieren')
+    expect(stored().standfirst).toBe('')
+    expect(codes()).toContain('empty')
     expect(JSON.stringify(stored())).not.toContain('broadcast')
   })
 
@@ -113,7 +114,8 @@ describe('text that may not be stored', () => {
     const { title, standfirst } = stored()
     expect(`${title} ${standfirst}`).not.toContain('Tanabe')
     expect(title).toContain('Frieren')
-    expect(standfirst).toContain('Frieren')
+    expect(standfirst).toBe('')
+    expect(codes()).toContain('empty')
   })
 
   it('never stores a season and year no page gives', async () => {
@@ -122,7 +124,8 @@ describe('text that may not be stored', () => {
     await composeStory(7)
 
     expect(JSON.stringify(stored())).not.toContain('2019')
-    expect(stored().standfirst).toContain('Frieren')
+    expect(stored().standfirst).toBe('')
+    expect(codes()).toContain('empty')
   })
 
   it('gives the plain template when nothing of it is true', async () => {

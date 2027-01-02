@@ -20,8 +20,9 @@ import type { SecondReading } from './reading'
 import { repairDraft } from './repair'
 import type { ReadStory } from './sources'
 import { textsOf } from './texts'
-import { withFoundSummary, withSummary } from './summary'
+import { withFoundSummary, withReadSummary } from './summary-read'
 import { trimmed } from './trimmed'
+import { withoutUnfound } from './unfound'
 import { readTwice } from './two-readers'
 import { isAllFound, verdictsOf } from './verdicts'
 
@@ -32,6 +33,8 @@ export interface Judged {
   isTitleFound?: boolean
   /** Both readers support every sentence. */
   isChecked?: boolean
+  /** With the findings on sentences that went: the system would hold it. */
+  asRead?: Reading
   /** What each reader answered, for the history. */
   heard?: Heard[]
 }
@@ -84,15 +87,21 @@ const judged = async (look: Look, heard: Heard[]): Promise<Judged> => {
     return first.whole
   }
   const settled = ({ whole, found }: typeof first) =>
-    withFoundSummary(built, whole, found, ledger)
+    withFoundSummary(
+      built,
+      // The system holds its own whole; a person gets it without them.
+      mayPublish ? whole : withoutUnfound(built, whole, ledger),
+      found,
+      ledger
+    )
   /** What is left of it to publish, or all of it, marked. */
   const ending = (now: NewsDraft, verdicts: typeof first): Judged | null => {
     const kept = trimmed(look, now, verdicts)
     if (!kept) return null
     if (!mayPublish) return settled(verdicts)
-    const draft = withSummary(built, kept.draft, true)
-    ledger.cut(...cutsBetween(now, draft, 'unsupported'))
-    return { ...kept, draft, isChecked: true }
+    const ended = withReadSummary(built, kept)
+    ledger.cut(...cutsBetween(now, ended.draft, 'unsupported'))
+    return { ...ended, isChecked: !ended.unsupported.length }
   }
   const failing = failingIn(draft, first, mayPublish).map((one) => ({
     ...one,

@@ -43,12 +43,15 @@ export const page = {
 }
 export { answers }
 const told = 'Sousou no Frieren premieres on January 15, 2027'
+/** It tells the news in other words than the headline and the body. */
+export const summed =
+  'The start of Sousou no Frieren is on January 15, 2027, with Keiichiro Saito as director.'
 /** Every sentence names what the page gives. */
 export const supported = {
   ...answer,
   output: {
     headline: told,
-    standfirst: `${told}.`,
+    standfirst: summed,
     body: [{ subheading: null, text: `${told}.`, factIds: ['f1'] }],
   },
 }

@@ -4,4 +4,5 @@
 export * from './copied'
 export * from './supported'
 export * from './util'
-export { episodeReader, OTHER_EPISODE } from './episode-article'
+export { episodeReader } from './episode-article'
+export { otherReader } from './other'
