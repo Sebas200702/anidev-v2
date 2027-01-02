@@ -9,9 +9,9 @@ import { newsBodySchema } from '@news/schemas'
 import { pruneBody } from '@news/utils/prune-draft/body'
 import { flagsLeft } from '@news/utils/prune-draft/flags'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
-import { namesOfStory } from '@news/utils/source-claims/names'
 import type { StoryInput } from '@news/utils/story-input'
 import { cutsBetween } from './cut-note'
+import { leansOnCut } from './leans'
 import type { Ledger } from './ledger'
 import { tellsClaim } from './main-news'
 import type { Judged } from './read-whole'
@@ -34,7 +34,7 @@ export const withoutUnfound = (
   const wrong = new Set(
     reading.findings.flatMap(({ quote }) => (quote === main ? [] : [quote]))
   )
-  const left = pruneBody(was.body, wrong, [], namesOfStory(story))
+  const left = pruneBody(was.body, wrong, [], [], leansOnCut(story))
   if (!left.fallen.length || left.fallen.includes(main)) return judged
   const cut = {
     ...was,

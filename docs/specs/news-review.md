@@ -136,7 +136,8 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   story gets `source-conflict`. How new the labels or the catalog call a value
   no longer matters once a page was read.
 - The headline and the lead are never filtered out. The main claim must be the
-  headline's; otherwise the article is kept for a person as `unconfirmed`.
+  headline's; otherwise the article is kept for a person as `unconfirmed`, and
+  the news is what the outlets' labels agree on, not the first claim left.
 - A claim is new, known before (the page says so) or only listed (`Context:`).
 - `unsupported` holds hard data, not ordinary prose
   (`@news/utils/source-claims`). A body sentence or heading has it when it
@@ -199,7 +200,9 @@ have a signal on a readable outlet, no article and a signal of the last 7 days.
   a sentence up from the body (`services/composer/summary`). Either must name the
   work and give the main claim or its date, never a staff list, plot, history or
   licence (`main-news`). Once the readers are done the read sentence comes first,
-  and one of the facts carries the doubt `unread` (`summary-read`). A model draft
+  and one of the facts carries the doubt `unread` (`summary-read`). While the
+  claim is unconfirmed, a fact serves only when a body sentence both readers found
+  gives the same news, season, part and date. A model draft
   without any gets the doubt `empty`, which holds it until a person writes one.
 - A bare day ("April 1") takes its year from the date of its page, in the summary
   as in the body; any other year is a wrong date.
@@ -406,7 +409,9 @@ publishes nothing and discards nothing:
   in the text, marked; it goes once to the editor only when the article would not
   stand without it.
 - A sentence of the body that a reader did not find, and no editor repaired, goes
-  with those leaning on it and is listed as removed (`services/composer/unfound`).
+  and is listed as removed (`services/composer/unfound`). A found one after it
+  goes too only when it cannot be understood alone: a pronoun, `these`, `the film`
+  or a part of a name that only the removed one gave (`services/composer/leans`).
   It stays, marked, when it tells the main news or when under two sentences or
   40 words would be left. What the system would have held the draft for is
   recorded as before.
@@ -514,7 +519,10 @@ news. These three need the entry to be the season of the news
 (`isSeasonOfNews`): the lists of an earlier season never stand for a new one. A
 block is added only when the
 entry holds the data, never a list that gives a role, a theme slot or a date
-otherwise than the news. No model writes them.
+otherwise than the news. No model writes them. None is added while the main entry
+is below 0.9, or when a headline tells of a live-action work, a game or a stage
+show (`@news/utils/other-medium`), which our catalog does not hold. Confirming the
+entry later adds none by itself; a rewrite does.
 
 The article and review pages read their rows when they draw
 (`@news/services/news-sections`), only for a body with such a block: names as

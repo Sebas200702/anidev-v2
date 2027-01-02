@@ -42,8 +42,8 @@ describe('story 179', () => {
     await composeStory(7)
     expect(stored().standfirst).toBe(SUMMARY)
     expect(texts()).toEqual([
-      // What a reader did not find goes, with the sentence leaning on it.
-      NEWS,
+      // What a reader did not find goes, and nothing beside it.
+      [NEWS, TEASER].join(' '),
       KAREN,
       [ABEMA, CRUNCHY].join(' '),
     ])
@@ -53,7 +53,6 @@ describe('story 179', () => {
     )
     const cut = state.decided.find(({ code }) => code === 'cut')
     expect(cut).toMatchObject({ detail: expect.stringContaining(FILL) })
-    expect(cut).toMatchObject({ detail: expect.stringContaining(TEASER) })
   })
 
   it('publishes itself only without the invented sentence', async () => {

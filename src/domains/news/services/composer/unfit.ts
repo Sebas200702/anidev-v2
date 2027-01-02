@@ -42,7 +42,7 @@ export const isFalse = (reason: UnfitReason): reason is FalseReason =>
   FALSE.has(reason)
 
 /** It says nothing by itself once the sentence before it is gone. */
-const LEANS = new RegExp(
+export const LEANS = new RegExp(
   [
     '^(?:He|She|It|They|His|Her|Its|Their|This|That|These|Those|Both|',
     'Another|The (?:film|series|work|show|project|director|author|',

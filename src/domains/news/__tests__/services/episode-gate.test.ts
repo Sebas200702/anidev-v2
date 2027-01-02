@@ -102,7 +102,9 @@ describe('the stored draft of a new episode', () => {
     await composeStory(7)
 
     expect(edit).toHaveBeenCalled()
-    expect(stored()).toContain(TEASER)
     expect(stored()).not.toContain('SHAFT')
+    // The one a reader rejected goes, and the true one after it stays.
+    expect(stored()).not.toContain(TEASER)
+    expect(stored()).toContain(SERIES)
   })
 })

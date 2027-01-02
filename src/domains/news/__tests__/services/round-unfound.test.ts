@@ -7,7 +7,8 @@ import type { GateOptions } from '@news/repositories/news-draft'
 import { composeStory } from '@news/services/composer'
 import { edit, env, evidence, reading, repo, reset, state } from './gate-fakes'
 import { denying } from './reader-fake'
-import { campStory, courStory, stored } from './round-stories'
+import { partyTrue, partyWrong } from '@news/__tests__/fixtures/party-none'
+import { campStory, courStory, partyStory, stored } from './round-stories'
 
 const noteOfCuts = () =>
   state.decided.find(({ code }) => code === 'cut')?.detail ?? ''
@@ -29,6 +30,36 @@ describe('a sentence a reader did not find', () => {
     expect(stored().text).not.toMatch(gone)
     expect(noteOfCuts()).toMatch(gone)
     expect(quotes().join(' ')).not.toMatch(gone)
+  })
+
+  it('takes no true one with it: 184', async () => {
+    partyStory()
+    await composeStory(7)
+    const { text, title, standfirst } = stored()
+    for (const kept of partyTrue) expect(text).toContain(kept)
+    for (const gone of partyWrong) expect(text).not.toContain(gone)
+    expect(text.match(/Naoto Nakamura/g)).toHaveLength(1)
+    expect(title).toContain('Season 2')
+    expect(standfirst).toBe(
+      'Season 2 of Jack-of-All-Trades, Party of None premieres in July 2027.'
+    )
+    // Nobody read that sentence: it says so, and the claim still waits.
+    expect(state.decided).toContainEqual({
+      code: 'unsupported',
+      kind: 'unread',
+      quote: standfirst,
+    })
+    expect(state.decided).toContainEqual(
+      expect.objectContaining({ code: 'unconfirmed' })
+    )
+  })
+
+  it('takes no true one with it: 203', async () => {
+    campStory()
+    await composeStory(7)
+    expect(stored().text).toContain(
+      'An anime film released in July 2022 and a live-action series aired in 2019.'
+    )
   })
 
   it('stays when the other check found it, or it tells the news', async () => {

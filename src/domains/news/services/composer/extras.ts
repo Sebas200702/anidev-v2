@@ -6,6 +6,7 @@
 import type { StoryRecord } from '@news/repositories/news-draft'
 import { litArtwork } from '@news/services/lit-artwork'
 import { newsArtworkService } from '@news/services/news-artwork'
+import { isOtherMedium } from '@news/utils/other-medium'
 import { isSureLink, isUsableLink } from '@news/utils/news-links'
 import { logger } from '@utils/logger-util'
 
@@ -31,11 +32,19 @@ export const artworkOf = async (story: StoryRecord) => {
   }
 }
 
-/** Extra to the article: a failed read only leaves its lists out. */
-export const contextOf = async (story: StoryRecord) => {
+/**
+ * Extra to the article: a failed read only leaves its lists out. An entry that
+ * waits for a person, or of another medium than the news, gives none.
+ */
+export const contextOf = async (
+  story: StoryRecord,
+  names: readonly (string | null | undefined)[]
+) => {
   const main = mainOf(story)
+  const headlines = story.signals.map(({ title }) => title)
+  if (!main || !isSureLink(main) || isOtherMedium(headlines, names)) return null
   try {
-    return main ? await newsArtworkService.context(main, story.signals) : null
+    return await newsArtworkService.context(main, story.signals)
   } catch (error) {
     logger.warn({ err: error, storyId: story.id }, 'News catalog not read')
     return null

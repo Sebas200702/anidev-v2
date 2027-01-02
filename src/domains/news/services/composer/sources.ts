@@ -14,7 +14,9 @@ import { withoutRepeats } from '@news/mappers/source-page'
 import { hasArticlePage, readSourcePages } from '@news/services/source-pages'
 import {
   buildStoryInput,
+  type NewsEvent,
   readCatalog,
+  type StoryInput,
   type StoryMaterial,
 } from '@news/utils/story-input'
 import { mustWait, readPages } from './reader'
@@ -29,6 +31,29 @@ const FULL_PAGE_CHARS = 500
 const isFullPage = (pages: SourcePage[]) =>
   pages.flatMap(({ paragraphs }) => paragraphs.slice(1)).join(' ').length >=
   FULL_PAGE_CHARS
+
+const GRAVE: NewsEvent[] = ['death', 'business']
+
+/**
+ * The news is what the outlets agree on in their labels, not the first name of
+ * a list, when the reading lost its main claim.
+ */
+const storyOf = (
+  fromPage: StoryInput,
+  labelled: StoryInput,
+  isMainRead: boolean
+): StoryInput => {
+  const isGrave = fromPage.events.some((event) => GRAVE.includes(event))
+  if (isMainRead || isGrave || !labelled.main.isConfirmed) return fromPage
+  const all = (of: (story: StoryInput) => string[]) => [
+    ...new Set([...of(labelled), ...of(fromPage)]),
+  ]
+  return {
+    ...labelled,
+    deceased: all((story) => story.deceased ?? []),
+    conflicts: all((story) => story.conflicts),
+  }
+}
 
 /** @param mayAsk - Whether these facts may still have their request */
 export const readStorySources = async (
@@ -81,7 +106,9 @@ export const readStorySources = async (
   const facts = answer.found
   const fromPage = facts && buildStoryInput(material, facts.facts)
   const isRead = !!fromPage?.main.isFound
-  const given = isRead ? fromPage : labelled
+  const given = isRead
+    ? storyOf(fromPage, labelled, !!facts?.isMainRead)
+    : labelled
   const { article: written, provider, model, lines = catalog } = answer
   // Every line the author had is background the checks read too.
   const numbered = lines.map((line, at) => ({ id: `C${at + 1}`, ...line }))

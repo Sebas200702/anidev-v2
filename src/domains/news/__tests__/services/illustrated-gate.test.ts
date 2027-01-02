@@ -27,9 +27,9 @@ const story = {
   shown: 'f',
   facts: 'f',
   signals: material().signals,
-  links: [{ type: 'anime', id: 10, confidence: 0.85, isMain: true }],
+  links: [{ type: 'anime', id: 10, confidence: 0.9, isMain: true }],
   article: null,
-} as never
+}
 const found = buildStoryInput(material({ signals: twoOutlets() }))
 const read = {
   built: { ...found, events: ['premiere'] },
@@ -46,17 +46,19 @@ const written: NewsDraft = {
   checkFlags: [{ kind: 'name', text: 'flag', block: 1 }],
 }
 
+const HELD = {
+  synopsis: 'An elf outlives her friends.',
+  previous: [],
+  announced: null,
+  cast: [],
+  staff: [],
+  holds: { songs: [] },
+}
+
 describe('an illustrated draft', () => {
   it('keeps each doubt on its paragraph', async () => {
-    context.mockResolvedValue({
-      synopsis: 'An elf outlives her friends.',
-      previous: [],
-      announced: null,
-      cast: [],
-      staff: [],
-      holds: { songs: [] },
-    })
-    const { draft } = await prepare(story, read, written, 'recompose')
+    context.mockResolvedValue(HELD)
+    const { draft } = await prepare(story as never, read, written, 'recompose')
 
     expect(draft.body).toEqual([
       ...written.body,
@@ -69,7 +71,24 @@ describe('an illustrated draft', () => {
 
   it('goes without lists when the catalog cannot be read', async () => {
     context.mockRejectedValue(new Error('down'))
-    const { draft } = await prepare(story, read, written, 'recompose')
+    const { draft } = await prepare(story as never, read, written, 'recompose')
+
+    expect(draft.body.some((b) => b.type === 'catalog')).toBe(false)
+    expect(draft.body.some((b) => b.type === 'artwork')).toBe(true)
+  })
+
+  it.each([
+    ['an entry nobody confirmed', 0.85, 'Frieren sets a date'],
+    ['live-action news', 1, 'Live-Action Frieren Film to Stream on Netflix'],
+    ['news of a game', 1, 'Frieren Game Unveils Opening Sequence'],
+  ])('has pictures but no lists for %s', async (_, confidence, title) => {
+    context.mockResolvedValue(HELD)
+    const now = {
+      ...story,
+      signals: story.signals.map((signal) => ({ ...signal, title })),
+      links: [{ ...story.links[0], confidence }],
+    }
+    const { draft } = await prepare(now as never, read, written, 'recompose')
 
     expect(draft.body.some((b) => b.type === 'catalog')).toBe(false)
     expect(draft.body.some((b) => b.type === 'artwork')).toBe(true)
