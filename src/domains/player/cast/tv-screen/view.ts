@@ -65,9 +65,11 @@ export function tvView(model: TvModel, now: number): TvView {
   const overBar = isSeekingScreen ? SUBTITLES_OVER_PREVIEW : SUBTITLES_OVER_INFO
   const subtitleFloor = showInfo ? overBar : 0
   const { position, size } = model.style
-  const cardBottom =
-    bottomPercent(Math.max(position, subtitleFloor)) +
-    (SUBTITLE_ROOM_PERCENT * size) / 100
+  // With no subtitles the ticket rests right over whatever is under them.
+  const room = (SUBTITLE_ROOM_PERCENT * size) / 100
+  const cardBottom = model.hasText
+    ? bottomPercent(Math.max(position, subtitleFloor)) + room
+    : bottomPercent(subtitleFloor)
   return {
     screen,
     cardBottom,
@@ -80,6 +82,12 @@ export function tvView(model: TvModel, now: number): TvView {
     toast:
       model.toast && now < model.toast.until ? model.toast.title : undefined,
     aimTo,
+    isLeaving: model.isLeaving,
+    switching: model.switching?.to,
+    isIntro:
+      Boolean(model.track) &&
+      !model.switching &&
+      (screen === 'loading' || now < (model.introUntil ?? 0)),
     seekDelta: aimTo === undefined ? undefined : aimTo - model.position,
     upNext:
       next && nextAt !== undefined

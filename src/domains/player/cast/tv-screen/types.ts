@@ -4,6 +4,7 @@
  * @module domains/player/cast/tv-screen/types
  */
 import type {
+  TvNextDetail,
   PageTurn,
   SenderMessage,
   TvChapter,
@@ -43,6 +44,28 @@ export interface TvModel {
   toast?: { title: string; until: number }
   /** The jump being chosen with the arrows. */
   aim?: { to: number; until: number }
+  /** A subtitle track is on screen. */
+  hasText?: boolean
+  /** The media played to its end: what the player says after is not news. */
+  isOver?: boolean
+  /** The page of a chapter drawn wide, to be scrolled. */
+  isZoomed?: boolean
+  /** Until when a song just opened is presented. */
+  introUntil?: number
+  /** Back was pressed while something plays: the TV is asking. */
+  isLeaving?: boolean
+  /** A song changing mode; `isLoaded` once the other one arrived. */
+  switching?: {
+    to: 'audio' | 'video' | 'item'
+    isLoaded?: boolean
+    /** Another work: what is coming, and when the TV stops waiting. */
+    title?: string
+    coverUrl?: string
+    until?: number
+    detail?: TvNextDetail
+  }
+  /** A page was asked for and has not arrived. */
+  isTurning?: boolean
 }
 
 export type TvEvent =
@@ -57,6 +80,9 @@ export type TvEvent =
   | { type: 'key'; key: string; now: number; repeat?: boolean }
   | { type: 'tick'; now: number }
   /** The receiver is asked to load media: a manga page, or something else. */
+  | { type: 'text'; isOn: boolean }
+  /** The media played to its end. */
+  | { type: 'ended'; now: number }
   | { type: 'load'; isPage: boolean }
   /** The viewer picked other subtitles; none without a label. */
   | { type: 'subtitles'; label?: string; now: number }
@@ -68,8 +94,10 @@ export type TvCommand =
   | { type: 'next' }
   | { type: 'previous' }
   | { type: 'stay' }
+  | { type: 'retry' }
   | { type: 'stop' }
   | { type: 'page'; to: PageTurn }
+  | { type: 'scroll'; to: 'up' | 'down' }
 
 /** The card of what comes after. */
 export interface UpNext {
@@ -77,7 +105,8 @@ export interface UpNext {
   artist?: string
   title: string
   artworkUrl?: string
-  isOrder?: boolean
+  ask?: 'order' | 'play' | 'still'
+  wait?: number
 }
 
 export interface TvView {
@@ -104,5 +133,9 @@ export interface TvView {
   seekDelta?: number
   /** Where OK would take the video. */
   aimTo?: number
+  isLeaving?: boolean
+  switching?: 'audio' | 'video' | 'item'
+  /** The "Up now" screen of a song. */
+  isIntro?: boolean
   upNext?: UpNext & { seconds: number }
 }

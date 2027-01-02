@@ -64,4 +64,6 @@ export const QUEUE_1_JA: Record<string, string> = {
   'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
     '次のシーズン：{title}。{seconds}秒後に始まります。Escキーでキャンセルできます。',
   'Play now · {seconds} s': '今すぐ再生 · {seconds}秒',
+  'Switching to audio': '音声に切り替え中',
+  'Switching to video': '動画に切り替え中',
 }

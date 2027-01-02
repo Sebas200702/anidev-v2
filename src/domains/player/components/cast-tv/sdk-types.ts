@@ -9,6 +9,9 @@ import type { StatusMetadata } from './status'
 export interface LoadRequest {
   activeTrackIds?: number[]
   textTrackStyle?: unknown
+  currentTime?: number
+  autoplay?: boolean
+  customData?: Record<string, unknown>
   media?: {
     contentType?: string
     tracks?: TvTrack[]
@@ -16,21 +19,27 @@ export interface LoadRequest {
   }
 }
 
-interface PlayerManager {
+export interface MediaStatusMessage {
+  playerState?: string
+  idleReason?: string
+}
+
+export interface PlayerManager {
   getPlayerState(): string
   getCurrentTimeSec(): number
   getDurationSec(): number
   getMediaInformation(): { tracks?: TvTrack[] } | undefined
   play(): void
+  load(request: LoadRequest): unknown
   pause(): void
   seek(seconds: number): void
   addEventListener(
     type: string,
     listener: (event?: { endedReason?: string }) => void
   ): void
-  setMessageInterceptor(
+  setMessageInterceptor<Message = LoadRequest>(
     type: string,
-    interceptor: (request: LoadRequest) => LoadRequest
+    interceptor: (message: Message) => Message
   ): void
 }
 
@@ -63,7 +72,11 @@ export interface CastReceiver {
       }
     }
     messages: {
-      MessageType: { LOAD: string; EDIT_TRACKS_INFO: string }
+      MessageType: {
+        LOAD: string
+        EDIT_TRACKS_INFO: string
+        MEDIA_STATUS: string
+      }
     }
     system: { MessageType: { JSON: string } }
   }

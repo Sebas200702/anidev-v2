@@ -4,7 +4,7 @@
  * @module domains/player/cast/tv-screen/messages
  */
 import type { SenderMessage, TvEpisode } from '@player/cast/protocol'
-import { TOAST_MS, TOAST_TITLES } from './constants'
+import { INFO_MS, INTRO_MS, TOAST_MS, TOAST_TITLES } from './constants'
 import type { TvModel } from './types'
 
 const isSame = (a: unknown, b: unknown) =>
@@ -34,7 +34,12 @@ export function onMessage(
   if (message.type === 'track') {
     const { track } = message
     const isSame = model.track?.title === track.title
-    const next = { ...model, ...only, ...(isSame ? {} : fresh), track }
+    const shown = {
+      ...fresh,
+      infoUntil: now + INFO_MS,
+      introUntil: now + INTRO_MS,
+    }
+    const next = { ...model, ...only, ...(isSame ? {} : shown), track }
     return { ...next, idleSince: undefined }
   }
   if (message.type === 'chapter') {
@@ -42,14 +47,19 @@ export function onMessage(
     const isSame =
       model.chapter?.number === chapter.number &&
       model.chapter?.page === chapter.page
-    return { ...model, ...only, ...(isSame ? {} : fresh), chapter }
+    const turned = { ...model, ...only, ...(isSame ? {} : fresh), chapter }
+    const isOpening = model.switching?.to === 'item'
+    const switching = isOpening ? undefined : model.switching
+    return { ...turned, isTurning: false, switching }
   }
   if (message.type === 'notice') {
     const toast = { title: message.title, until: now + TOAST_MS }
     return { ...stir(model, now), toast }
   }
-  // The receiver runtime answers this one itself.
-  if (message.type === 'switching') return model
+  if (message.type === 'switching') {
+    const { isOn, to } = message
+    return { ...model, switching: isOn && to ? { to } : undefined }
+  }
   const isNew =
     message.type === 'ui'
       ? !isSame(model.ui, message.ui)

@@ -53,7 +53,11 @@ export const bindMangaCast = (
       })
   }
   const stopEngine = engine.subscribe((event) => {
-    if (event.type === 'ready') controller.refresh()
+    if (event.type === 'ready') {
+      // Something else may have played since: the TV is not on this page.
+      shownUrl = undefined
+      controller.refresh()
+    }
     if (event.type === 'ready' || event.type === 'timeupdate') follow()
   })
   const stopController = controller.subscribe((event) => {

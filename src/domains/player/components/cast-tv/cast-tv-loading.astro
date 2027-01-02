@@ -53,9 +53,10 @@ import Picture from '@components/picture/picture.astro'
         </span>
         <span data-tv-all-facts></span>
       </span>
-      <div class="h-1.5 w-full rounded-full bg-neutral-700">
-        <div class="bg-brand-600 h-full w-1/2 animate-pulse rounded-full motion-reduce:animate-none"></div>
-      </div>
+      <span
+        class="border-t-brand-500 block size-10 shrink-0 animate-spin rounded-full border-4 border-neutral-700"
+        aria-hidden="true"
+      ></span>
       <span class="card-meta" data-tv-chips></span>
       <span class="card-meta">From your preferences</span>
     </div>

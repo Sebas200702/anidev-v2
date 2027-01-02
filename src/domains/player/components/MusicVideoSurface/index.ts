@@ -5,3 +5,4 @@
  */
 export { MusicBufferingOverlay, isMusicBusy } from './MusicBufferingOverlay'
 export { MusicVideoSurface } from './MusicVideoSurface'
+export { MusicSwitchScreen } from './MusicSwitchScreen'

@@ -64,4 +64,6 @@ export const QUEUE_1_ID: Record<string, string> = {
   'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
     'Musim berikutnya: {title}. Mulai dalam {seconds} detik. Tekan Escape untuk membatalkan.',
   'Play now · {seconds} s': 'Putar sekarang · {seconds} dtk',
+  'Switching to audio': 'Beralih ke audio',
+  'Switching to video': 'Beralih ke video',
 }

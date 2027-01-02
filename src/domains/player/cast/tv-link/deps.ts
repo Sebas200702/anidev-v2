@@ -11,9 +11,11 @@ import { tvUiStore } from '@player/cast/tv-ui'
 import { turnMangaTv } from '@player/cast/manga-tv'
 import type { CastSettings } from '@player/cast/engine/settings'
 import { languageKey } from '@player/engines/episode/languages/kinds'
+import { musicSessionStore } from '@player/engines/audio/session'
 import { episodeSessionStore } from '@player/engines/episode/session'
 import { lyricsPrefsStore } from '@player/services/lyrics'
 import { playerStore } from '@player/stores/use-player-store/store'
+import { resetChain } from '@player/utils/episode-chain'
 import { queuedNext } from '@player/utils/queued-next'
 import { currentChapter, currentTrack, watchChapter } from './media-deps'
 import type { TvChange, TvLinkDeps } from './types'
@@ -91,8 +93,14 @@ export const pageTvDeps = (settings: CastSettings): TvLinkDeps => ({
   style: () => settings.getStyle(),
   ui,
   watchUi,
-  playNext: () => dispatch({ type: 'next', reason: 'user' }),
+  playNext: () => {
+    // The viewer pressed OK: they are there.
+    resetChain()
+    dispatch({ type: 'next', reason: 'user' })
+  },
   playPrevious: () => dispatch({ type: 'previous', positionSeconds: 0 }),
+  playingUid: () => playerStore.getState().playback.uid ?? undefined,
+  switchingTo: () => musicSessionStore.getState().pendingMode,
   track: currentTrack,
   reading: currentChapter,
   watchReading: watchChapter,

@@ -14,7 +14,9 @@ import {
   TOGGLE_KEYS,
 } from './constants'
 import { onAimKey } from './aim'
+import { expire, finished, withChanging } from './changing'
 import { episodeKey, onMessage, stir } from './messages'
+import { onLeaveKey } from './holds-back'
 import { onReaderKey } from './reader-keys'
 import type { TvCommand, TvEvent, TvModel } from './types'
 import { activeSkip, seenSkip, visibleSkip } from './view'
@@ -39,15 +41,17 @@ type Step = { model: TvModel; command?: TvCommand }
 function withCountdown(model: TvModel, now: number): TvModel {
   const next = model.episode?.next ?? model.track?.next
   const isAsked = model.state === 'idle' && model.nextAt !== undefined
-  if (isAsked && next?.isOrder) return model
+  // The wait after the end, or the question, outlives the video.
+  if (isAsked && next) return model
   const left = model.duration - model.position
+  const wait = next?.wait ?? 0
   const isDue =
     model.ui.upNext &&
     !model.isNextDone &&
     next !== undefined &&
     model.duration > 0 &&
     left <= NEXT_WINDOW
-  return { ...model, nextAt: isDue ? now + left * 1000 : undefined }
+  return { ...model, nextAt: isDue ? now + (left + wait) * 1000 : undefined }
 }
 
 const askNext = (model: TvModel): Step => ({
@@ -62,6 +66,8 @@ function onKey(current: TvModel, key: string, now: number): Step {
   const isAsked = model.nextAt !== undefined && isAnswer
   const isBlank = model.state === 'idle' || model.state === 'loading'
   if (isBlank && !isAsked) return { model }
+  if (model.state === 'error' && key === 'Enter')
+    return { model, command: { type: 'retry' } }
   const info = { ...model, infoUntil: now + INFO_MS }
   const aimed = onAimKey(info, key, now)
   if (aimed) return aimed
@@ -93,9 +99,12 @@ export function reduceTv(model: TvModel, event: TvEvent): Step {
     // A held OK repeats the key: only the first press toggles.
     const isHeld = event.repeat && TOGGLE_KEYS.includes(event.key)
     if (isHeld) return { model }
-    return model.chapter
+    const leave = onLeaveKey(model, event.key, event.now)
+    if (leave) return leave
+    const step = model.chapter
       ? onReaderKey(model, event.key, event.now)
       : onKey(model, event.key, event.now)
+    return withChanging(model, step, event.now)
   }
   if (event.type === 'subtitles') {
     const { label, now } = event
@@ -104,17 +113,37 @@ export function reduceTv(model: TvModel, event: TvEvent): Step {
     return { model: { ...stir(model, now), toast } }
   }
   // No chapter stays over a video or a song, whatever the messages did.
-  if (event.type === 'load')
-    return { model: event.isPage ? model : { ...model, chapter: undefined } }
-  if (event.type === 'tick') return { model }
+  if (event.type === 'ended') return { model: finished(model, event.now) }
+  if (event.type === 'load') {
+    const to = model.switching && { ...model.switching, isLoaded: true }
+    const switching = event.isPage ? undefined : to
+    const loaded = { ...model, switching, isOver: false }
+    return {
+      model: event.isPage
+        ? loaded
+        : { ...loaded, chapter: undefined, isZoomed: false },
+    }
+  }
+  if (event.type === 'tick') return { model: expire(model, event.now) }
+  if (event.type === 'text') return { model: { ...model, hasText: event.isOn } }
   const { state, position, duration, now } = event
+  // A finished player reports itself paused at the start.
+  const isGoing = state === 'playing' || state === 'buffering'
+  if (model.isOver && !isGoing) return { model }
   const quietSince = state === 'paused' ? (model.quietSince ?? now) : undefined
   const idleSince = state === 'idle' ? (model.idleSince ?? now) : undefined
   const isOver = now - (idleSince ?? now) >= SONG_OVER_MS
-  const isKept = model.track?.next?.isOrder
+  const isKept = model.track?.next?.ask
   const track = isOver && !isKept ? undefined : model.track
   const times = { quietSince, idleSince }
-  const moved = { ...model, ...times, track, state, position, duration }
+  // The screen of a mode change stays until the new one is on.
+  const isSettled = state === 'playing' || state === 'paused'
+  // A change of mode asked for late has no load to wait for: it plays.
+  const isOn = model.switching?.isLoaded || model.switching?.to !== 'item'
+  const isDone = isSettled && (model.switching?.isLoaded || state === 'playing')
+  const switching = isOn && isDone ? undefined : model.switching
+  const heard = { state, position, duration, isOver: false }
+  const moved = { ...model, ...times, ...heard, track, switching }
   const skipSeen = seenSkip(moved, now)
   return { model: withCountdown({ ...moved, skipSeen }, now) }
 }

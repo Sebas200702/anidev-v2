@@ -7,10 +7,11 @@ import { publishMangaTv, type MangaTvFacts } from '@player/cast/manga-tv'
 import { clientText } from '@shared/i18n/translate/client'
 import type { SessionStore } from './store'
 import type { MangaSessionControls } from './session-types'
+import { tvPages } from './tv-pages'
 import type { MangaSessionState } from './types'
 
 export const toTvFacts = (state: MangaSessionState): MangaTvFacts => {
-  const { status, position, pages, next } = state
+  const { status, position, next } = state
   const isOpen = status === 'ready' || status === 'ended'
   return {
     number: state.chapterNumber ?? undefined,
@@ -21,8 +22,9 @@ export const toTvFacts = (state: MangaSessionState): MangaTvFacts => {
     isRtl: state.reading.direction === 'rtl',
     page: isOpen ? position + 1 : 0,
     total: isOpen ? state.total : 0,
-    pageUrl: isOpen ? pages[position]?.url : undefined,
-    spreadUrl: isOpen ? pages[position + 1]?.url : undefined,
+    ...(isOpen ? tvPages(state) : {}),
+    animation: state.animation,
+    step: state.lastStep,
     nextNumber: next?.number ?? undefined,
     note: state.languageNotice ?? undefined,
     problem:

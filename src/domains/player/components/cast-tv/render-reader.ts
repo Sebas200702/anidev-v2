@@ -6,6 +6,7 @@
 import type { TvChapter } from '@player/cast/protocol'
 import type { TvModel } from '@player/cast/tv-screen'
 import { show, source, text, width } from './dom'
+import { drawPages } from './reader-pages'
 
 const chapterName = (number?: number) =>
   number === undefined ? 'this chapter' : `chapter ${number}`
@@ -67,11 +68,8 @@ export function renderReader(model: TvModel, now: number) {
   show('reader', Boolean(chapter))
   if (!chapter) return
   const card = cardOf(chapter, Boolean(model.isEndShown))
-  const isTwo = ui.twoPages && Boolean(chapter.spreadUrl)
-  const first = chapter.isRtl && isTwo ? chapter.spreadUrl : chapter.pageUrl
-  const second = chapter.isRtl ? chapter.pageUrl : chapter.spreadUrl
-  source('page', first)
-  source('spread', isTwo ? second : undefined)
+  const isTwo = ui.twoPages || Boolean(chapter.isDouble)
+  drawPages(chapter, isTwo, Boolean(model.isTurning), model.isZoomed)
   show('chapter-card', Boolean(card))
   source('reader-cover', chapter.coverUrl)
   text('card-kicker', card?.kicker ?? '')
@@ -99,6 +97,7 @@ export function renderReader(model: TvModel, now: number) {
   width('reader-progress', chapter.total ? chapter.page / chapter.total : 0)
   const way = chapter.isRtl ? 'Right to left' : 'Left to right'
   text('reader-page', `Page ${chapter.page} of ${chapter.total} · ${way}`)
+  text('reader-zoom', model.isZoomed ? 'OK · Zoom out' : 'OK · Zoom in')
   text('reader-left', chapter.isRtl ? '← Next page' : '← Previous page')
   text('reader-right', chapter.isRtl ? 'Previous page →' : 'Next page →')
 }

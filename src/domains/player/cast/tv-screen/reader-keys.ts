@@ -10,10 +10,16 @@ import type { TvCommand, TvModel } from './types'
 
 type Step = { model: TvModel; command?: TvCommand }
 
+const SCROLLS: Record<string, 'up' | 'down'> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+}
+
 export function onReaderKey(model: TvModel, key: string, now: number): Step {
   const chapter = model.chapter!
-  const turn = (to: PageTurn): Step => ({
-    model,
+  // The TV answers at once: the page itself takes a moment to come back.
+  const turn = (to: PageTurn, isTurning = false): Step => ({
+    model: isTurning ? { ...model, isTurning } : model,
     command: { type: 'page', to },
   })
   const forward = chapter.isRtl ? 'ArrowLeft' : 'ArrowRight'
@@ -30,14 +36,19 @@ export function onReaderKey(model: TvModel, key: string, now: number): Step {
     if (key === back || (isLatest && isOk)) return closed
     return isOk || key === forward ? turn('chapter') : { model }
   }
+  const scroll = SCROLLS[key]
+  if ((chapter.isVertical || model.isZoomed) && scroll)
+    return { model, command: { type: 'scroll', to: scroll } }
+  const last = chapter.page + (chapter.isDouble && chapter.spreadUrl ? 1 : 0)
   if (key === forward)
-    return chapter.total > 0 && chapter.page >= chapter.total
+    return chapter.total > 0 && last >= chapter.total
       ? { model: { ...model, isEndShown: true } }
-      : turn('next')
-  if (key === back) return turn('previous')
-  if (TOGGLE_KEYS.includes(key))
-    return {
-      model: { ...model, infoUntil: now < model.infoUntil ? 0 : now + INFO_MS },
-    }
+      : turn('next', chapter.total > 0)
+  if (key === back) return turn('previous', chapter.page > 1)
+  if (TOGGLE_KEYS.includes(key)) {
+    const isZoomed = !model.isZoomed
+    return { model: { ...model, isZoomed, infoUntil: now + INFO_MS } }
+  }
+  if (isBack && model.isZoomed) return { model: { ...model, isZoomed: false } }
   return isBack ? { model: { ...model, infoUntil: 0 } } : { model }
 }

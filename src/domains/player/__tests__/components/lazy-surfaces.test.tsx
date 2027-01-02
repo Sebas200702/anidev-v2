@@ -61,6 +61,7 @@ vi.mock('@player/components/MangaReader/ChapterArtwork', () => ({
 }))
 vi.mock('@player/components/MusicVideoSurface', () => ({
   MusicVideoSurface: stub('MusicVideoSurface'),
+  MusicSwitchScreen: stub('MusicSwitchScreen'),
 }))
 vi.mock('@player/components/QueueColumn/QueueColumn', () => ({
   QueueColumn: stub('QueueColumn'),
@@ -89,8 +90,8 @@ const html = async (Surface: ComponentType) => {
 describe('lazy surfaces', () => {
   const entries = Object.entries(lazy) as [string, ComponentType][]
 
-  it('exposes the eighteen surfaces of the shell', () => {
-    expect(entries).toHaveLength(18)
+  it('exposes the nineteen surfaces of the shell', () => {
+    expect(entries).toHaveLength(19)
   })
 
   it.each(entries)('%s loads its own module', async (name, Surface) => {

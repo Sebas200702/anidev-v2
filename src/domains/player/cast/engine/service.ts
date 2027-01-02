@@ -1,12 +1,10 @@
 /**
  * Engine decorator that makes a video engine castable.
- *
  * @module domains/player/cast/engine/service
  * @remarks
  * While a page-driven session (Google Cast) runs, the receiver is the source
- * and the local video stays paused; browser-driven ones are transparent.
- * Next media, switches, speed and style follow into the same session. When it
- * ends the local video resumes there. Destroying it only detaches.
+ * and the local video stays paused; browser-driven ones are transparent. Next
+ * media and switches follow into it; at its end the local video resumes.
  */
 import type {
   EngineEvent,
@@ -21,6 +19,7 @@ import { createEngineSlot } from './slot'
 import { createSwitchHold } from './switch-hold'
 import { createTargetFollower } from './follow-target'
 import { routeCommands } from './commands'
+import { fromItsStart } from './from-start'
 import { CHANGE_EVENTS } from './remote-state'
 import * as castSettings from './settings'
 
@@ -82,10 +81,12 @@ export const withCast = (
     reload: () => void handOff(controller.control?.getSnapshot()),
     resync: () => void resync(),
   })
-  const handOff = async (remote?: RemoteSnapshot) => {
+  const handOff = async (remote?: RemoteSnapshot, isNewItem = false) => {
     const target = engine.castTarget?.()
     const built = target && buildReceiverMedia(target, origin())
-    const media = built && castSettings.withSettings(built, settings)
+    const settled = built && castSettings.withSettings(built, settings)
+    const media = settled && isNewItem ? fromItsStart(settled) : settled
+    castUrl = target?.url // first: a switch meanwhile must not load again
     if (media)
       await controller.control?.load(
         remote
@@ -93,7 +94,6 @@ export const withCast = (
           : media
       )
     if (isDestroyed) return
-    castUrl = target?.url
     followTarget(target)
     engine.pause()
   }
@@ -116,7 +116,7 @@ export const withCast = (
       })
       if (isDestroyed) return
       controller.refresh()
-      if (controller.control && !slot.isHeld) await handOff()
+      if (controller.control && !slot.isHeld) await handOff(undefined, true)
     },
     ...routeCommands(engine, controller),
     subscribe(listener) {
@@ -132,7 +132,7 @@ export const withCast = (
     ...slot.warmMembers(() => {
       if (isDestroyed) return
       controller.refresh()
-      if (controller.control) void handOff()
+      if (controller.control) void handOff(undefined, true)
     }),
     destroy() {
       isDestroyed = true

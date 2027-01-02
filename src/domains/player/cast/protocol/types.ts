@@ -7,13 +7,18 @@ import type { z } from 'zod'
 
 import type { RECEIVER_STATES } from './constants'
 import type { senderMessageSchema, tvEpisodeSchema, tvUiSchema } from './schema'
-import type { tvChapterSchema, tvTrackSchema } from './schema-media'
+import type {
+  nextDetailSchema,
+  tvChapterSchema,
+  tvTrackSchema,
+} from './schema-media'
 
 export type TvUi = z.infer<typeof tvUiSchema>
 export type TvEpisode = z.infer<typeof tvEpisodeSchema>
 export type SenderMessage = z.infer<typeof senderMessageSchema>
 export type TvTrack = z.infer<typeof tvTrackSchema>
 export type TvChapter = z.infer<typeof tvChapterSchema>
+export type TvNextDetail = z.infer<typeof nextDetailSchema>
 /** Where the TV remote asks the reader to go. */
 export type PageTurn = 'next' | 'previous' | 'chapter'
 export type TvState = (typeof RECEIVER_STATES)[number]
@@ -32,6 +37,8 @@ export type ReceiverMessage =
   | { v: number; type: 'ended' }
   /** The viewer turned down what follows. */
   | { v: number; type: 'stay' }
+  /** The viewer asks for the source that did not load. */
+  | { v: number; type: 'retry' }
   | { v: number; type: 'page'; to: PageTurn }
 
 type Unversioned<M> = M extends unknown ? Omit<M, 'v'> : never

@@ -3,13 +3,43 @@
  *
  * @module domains/player/components/cast-tv/render-song
  */
+import type { TvTrack } from '@player/cast/protocol'
 import type { TvModel } from '@player/cast/tv-screen'
 import type { LyricLine } from '@player/utils/lyric-timing'
 import { each, show, source, text } from './dom'
 import { lyricWindow } from './lyrics'
 
-export function renderSong(model: TvModel, lines: readonly LyricLine[]) {
-  const { track } = model
+/** The "Up now" of a song, on the same screen as what is on its way. */
+function renderIntro({ title, artist, label, coverUrl }: TvTrack) {
+  text('switch-title', 'Up now')
+  text('switch-song', title)
+  source('switch-cover', coverUrl)
+  source('switch-logo', undefined)
+  text('switch-line', [artist, label].filter(Boolean).join(' · '))
+  for (const name of ['switch-score', 'switch-facts', 'switch-synopsis'])
+    text(name, '')
+}
+
+export function renderSong(
+  model: TvModel,
+  lines: readonly LyricLine[],
+  isIntro = false
+) {
+  const { track, switching } = model
+  show('switch', Boolean(switching) || isIntro)
+  if (isIntro && track) renderIntro(track)
+  if (switching) {
+    const { to, title = track?.title, coverUrl = track?.coverUrl } = switching
+    text('switch-title', to === 'item' ? 'Up next' : `Switching to ${to}`)
+    text('switch-song', title ?? '')
+    const { detail } = switching
+    source('switch-cover', detail?.posterUrl ?? coverUrl)
+    source('switch-logo', detail?.logoUrl)
+    text('switch-line', detail?.line ?? '')
+    text('switch-score', detail?.score ? `★ ${detail.score.toFixed(2)}` : '')
+    text('switch-facts', detail?.facts ?? '')
+    text('switch-synopsis', detail?.synopsis ?? '')
+  }
   show('song', Boolean(track) && !track?.isVideo)
   if (!track) return
   source('song-backdrop', track.backdropUrl)

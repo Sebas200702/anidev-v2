@@ -2,9 +2,10 @@ import { createEndRelay } from '@player/cast/tv-link/end'
 import type { CastChange, CastControl } from '@player/cast/types'
 import { describe, expect, it, vi } from 'vitest'
 
-const setup = () => {
+const setup = (isPlaying = () => false) => {
   let change: (next: CastChange) => void = () => undefined
   const control = {
+    getSnapshot: () => ({ isPlaying: isPlaying() }),
     subscribe: (listener: typeof change) => {
       change = listener
       return () => undefined
@@ -42,5 +43,17 @@ describe('the end of the media on a TV', () => {
     fromSdk('time')
 
     expect(listener.mock.calls).toEqual([['time']])
+  })
+
+  it('stays ended while the receiver settles, until it plays again', () => {
+    let isPlaying = false
+    const { relay, listener, fromSdk } = setup(() => isPlaying)
+    relay.finish()
+    fromSdk('status')
+    fromSdk('time')
+    isPlaying = true
+    fromSdk('status')
+
+    expect(listener.mock.calls).toEqual([['ended'], ['status']])
   })
 })

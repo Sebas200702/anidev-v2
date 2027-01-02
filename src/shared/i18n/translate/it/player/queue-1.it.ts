@@ -65,4 +65,6 @@ export const QUEUE_1_IT: Record<string, string> = {
   'Next season: {title}. Starts in {seconds} seconds. Press Escape to cancel.':
     'Stagione successiva: {title}. Inizia tra {seconds} secondi. Premi Esc per annullare.',
   'Play now · {seconds} s': 'Riproduci ora · {seconds} s',
+  'Switching to audio': 'Passaggio all’audio',
+  'Switching to video': 'Passaggio al video',
 }

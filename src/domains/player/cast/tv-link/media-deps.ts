@@ -8,6 +8,7 @@ import { getMangaTv, subscribeMangaTv } from '@player/cast/manga-tv'
 import type { TvChapter, TvTrack } from '@player/cast/protocol'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { queuedNext } from '@player/utils/queued-next'
+import { watchNextFacts } from './next-facts'
 import { upNext } from './up-next'
 
 const current = () => {
@@ -51,9 +52,12 @@ export const currentChapter = (): TvChapter | undefined => {
 /** Calls `listener` when the chapter, its page or its state change. */
 export const watchChapter = (listener: () => void) => {
   const stopReader = subscribeMangaTv(listener)
+  const stopFacts = watchNextFacts(listener)
   const stopPlayer = playerStore.subscribe((state, previous) => {
     const { uid, status } = state.playback
-    const isQueued = state.queue !== previous.queue
+    const isQueued =
+      state.queue !== previous.queue ||
+      state.prefs.queue !== previous.prefs.queue
     if (
       isQueued ||
       uid !== previous.playback.uid ||
@@ -63,6 +67,7 @@ export const watchChapter = (listener: () => void) => {
   })
   return () => {
     stopReader()
+    stopFacts()
     stopPlayer()
   }
 }

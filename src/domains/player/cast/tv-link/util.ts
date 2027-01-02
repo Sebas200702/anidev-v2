@@ -10,10 +10,11 @@ import {
   senderMessage,
   type SenderDraft,
 } from '@player/cast/protocol'
-import { basicTvEpisode, loadTvEpisode } from '@player/cast/tv-facts'
-import { episodeKey } from '@player/cast/tv-screen'
 import type { CastControl, ReceiverMedia } from '@player/cast/types'
+import { createChoices } from './choices'
 import { createEndRelay } from './end'
+import { createMoveOn } from './move-on'
+import { createEpisodeFeed } from './episode'
 import { createMediaFeed } from './media'
 import type { TvChange, TvLinkDeps, TvSession } from './types'
 
@@ -26,10 +27,6 @@ export function withTvScreen(
   session: TvSession,
   deps: TvLinkDeps
 ): CastControl {
-  /** Counts loads: facts of a replaced episode are not sent. */
-  let loads = 0
-  /** Episode the TV already describes, so a reload keeps its full facts. */
-  let described: string | undefined
   const send = (draft: SenderDraft) =>
     session
       .sendMessage(CAST_NAMESPACE, senderMessage(draft))
@@ -45,7 +42,6 @@ export function withTvScreen(
     )
   // Speed and choices the TV has, to announce only real changes.
   let rate = 1
-  let choices: string[] = []
   let language: string | null | undefined
   const sendStyle = () => send({ type: 'subtitle-style', style: deps.style() })
   const sendUi = () =>
@@ -53,60 +49,50 @@ export function withTvScreen(
       type: 'ui',
       ui: { ...deps.ui(), device: session.getCastDevice().friendlyName },
     })
-  const describe = (media: ReceiverMedia) => {
-    const mine = loads
-    const context = deps.context()
-    const basic = basicTvEpisode(media, context)
-    if (!basic) return
-    if (episodeKey(basic) !== described)
-      void send({ type: 'episode', episode: basic })
-    described = episodeKey(basic)
-    void loadTvEpisode(media, context).then((episode) => {
-      if (episode && mine === loads) void send({ type: 'episode', episode })
-    })
-  }
+  const episodes = createEpisodeFeed(send, deps)
   const end = createEndRelay(control)
+  const choices = createChoices(deps, announce, episodes.isShown)
+  const moveOn = createMoveOn({
+    uid: () => deps.playingUid(),
+    next: () => deps.context().next,
+    play: () => deps.playNext(),
+  })
+  /** What the TV was last given, for it to be asked for again. */
+  let given: ReceiverMedia | undefined
+  const retry = () => {
+    if (!given) return
+    const startAt = control.getSnapshot().position
+    void control.load({ ...given, startAt, isPaused: false }).catch(() => {})
+  }
   const onMessage = (_: string, data: string) => {
     const message = parseReceiverMessage(data)
     if (message?.type === 'next') deps.playNext()
     else if (message?.type === 'previous') deps.playPrevious()
     else if (message?.type === 'page') deps.turnPage(message.to)
-    else end.hear(message?.type)
+    else if (message?.type === 'retry') retry()
+    else {
+      // Armed first: it holds even if the page trips on the end.
+      if (message?.type === 'ended') moveOn.ended()
+      else if (message?.type === 'stay') moveOn.cancel()
+      end.hear(message?.type)
+    }
   }
   session.addMessageListener(CAST_NAMESPACE, onMessage)
   const stopUi = deps.watchUi(() => confirmSent(sendUi(), 'settings'))
 
   const others = createMediaFeed(send, deps)
+  const stopQueue = deps.watchReading(episodes.refresh)
   const stopSkip = deps.watchSkip((label) => announce('skip', label, label))
 
-  /** Audio and quality picks that differ from the ones the TV has. */
-  const newChoices = (media: ReceiverMedia) => {
-    const { chips } = deps.context()
-    const basic = basicTvEpisode(media, deps.context())
-    const isReload = !!basic && episodeKey(basic) === described
-    const added = isReload ? chips.filter((c) => !choices.includes(c)) : []
-    choices = chips
-    // Another audio brings its own quality: one notice, the one asked for.
-    const isAudio = added.some((chip) => chip.startsWith('Audio '))
-    return isAudio
-      ? added.filter((chip) => !/quality$|^\d+p$/.test(chip))
-      : added
-  }
-  const announceChoice = (chip: string) => {
-    if (chip.startsWith('Audio '))
-      announce('audio', chip.slice('Audio '.length), chip)
-    else if (chip === 'Auto quality') announce('quality', 'auto', chip)
-    else if (/^\d+p$/.test(chip)) announce('quality', chip, `Quality ${chip}`)
-  }
-
   const feed = (media: ReceiverMedia) => {
-    loads += 1
     end.reset()
+    moveOn.cancel()
+    given = media
     rate = media.playbackRate ?? 1
     language = media.activeTextLanguage ?? null
     void sendUi()
     void sendStyle()
-    describe(media)
+    episodes.feed(media)
     others.feed(media)
   }
 
@@ -115,16 +101,17 @@ export function withTvScreen(
     subscribe: end.subscribe,
     attach(media) {
       control.attach?.(media)
-      choices = deps.context().chips
+      choices.reset()
       feed(media)
     },
     async load(media) {
-      const picked = newChoices(media)
+      const picked = choices.added(media)
       feed(media)
       await control.load(media)
-      picked.forEach(announceChoice)
+      picked.forEach(choices.announce)
     },
-    hold: (isOn) => void send({ type: 'switching', isOn }),
+    hold: (isOn) =>
+      void send({ type: 'switching', isOn, to: deps.switchingTo() }),
     setRate(next) {
       control.setRate(next)
       if (next !== rate) announce('speed', `${next}x`, `Speed ${next}x`)
@@ -140,8 +127,10 @@ export function withTvScreen(
       language = next
     },
     end() {
+      moveOn.cancel()
       stopUi()
       stopSkip()
+      stopQueue()
       others.stop()
       session.removeMessageListener(CAST_NAMESPACE, onMessage)
       control.end()

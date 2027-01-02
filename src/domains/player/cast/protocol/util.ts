@@ -41,7 +41,8 @@ export const parseReceiverMessage = (
   >
   if (v !== PROTOCOL_VERSION) return undefined
   if (type === 'next' || type === 'previous') return { v, type }
-  if (type === 'ended' || type === 'stay') return { v, type }
+  if (type === 'ended' || type === 'stay' || type === 'retry')
+    return { v, type }
   if (type === 'page') {
     const to = PAGE_TURNS.find(
       (name) => name === (message as { to?: unknown }).to

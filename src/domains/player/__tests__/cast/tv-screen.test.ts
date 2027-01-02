@@ -86,11 +86,24 @@ describe('tv screen', () => {
     expect(details(resumed, 9000)).toBe(false)
   })
 
+  it('drops the ticket when there are no subtitles under it', () => {
+    const on = run([{ type: 'text', isOn: true }], playing(70))
+    const barOn = run([key('ArrowUp')], on)
+    const off = playing(70)
+    const barOff = run([key('ArrowUp')], off)
+    const bottom = (model: TvModel) => tvView(model, 0).cardBottom
+
+    expect(bottom(off)).toBeLessThan(bottom(on))
+    expect(bottom(off)).toBeLessThan(bottom(barOff))
+    expect(bottom(barOff)).toBeLessThan(bottom(barOn))
+  })
+
   it('stacks the bar, the preview, the subtitles and the ticket', () => {
-    const still = tvView(playing(70), 60_000)
-    const ticket = tvView(playing(70), 0)
-    const bar = tvView(run([key('ArrowUp')], playing(70)), 0)
-    const seeking = tvView({ ...playing(70), aim: { to: 80, until: 1000 } }, 0)
+    const subbed = run([{ type: 'text', isOn: true }], playing(70))
+    const still = tvView(subbed, 60_000)
+    const ticket = tvView(subbed, 0)
+    const bar = tvView(run([key('ArrowUp')], subbed), 0)
+    const seeking = tvView({ ...subbed, aim: { to: 80, until: 1000 } }, 0)
 
     expect(still.subtitleFloor).toBe(0)
     expect(ticket.subtitleFloor).toBe(0)
@@ -218,7 +231,7 @@ describe('tv screen', () => {
     const track = {
       title: 'Alumina',
       isVideo: true,
-      next: { title: 'Pursuit', isOrder: true },
+      next: { title: 'Pursuit', ask: 'order' as const },
     }
     const asked = run([player('playing', 1440), player('idle', 0, 9000)], {
       ...createTvModel(),
@@ -267,6 +280,45 @@ describe('tv screen', () => {
       type: 'seek',
       to: 120,
     })
+  })
+
+  it("counts the viewer's wait after the end", () => {
+    const track = { title: 'A', isVideo: true, next: { title: 'B', wait: 5 } }
+    const model = run([player('playing', 1440)], {
+      ...createTvModel(),
+      track,
+    })
+    const after = run([player('idle', 0, 10_000)], model)
+
+    expect(tvView(model, 0).upNext).toMatchObject({ seconds: 15 })
+    expect(tvView(after, 12_000).upNext).toMatchObject({ seconds: 3 })
+  })
+
+  it.each(['ArrowUp', 'ArrowDown'])('drops the mark and the bar on %s', (k) => {
+    const marked = run([key('ArrowRight', 1000)], playing(100))
+    const closed = reduceTv(marked, key(k, 1200))
+
+    expect(closed.command).toBeUndefined()
+    expect(tvView(closed.model, 1300)).toMatchObject({
+      screen: 'watching',
+      showInfo: false,
+    })
+  })
+
+  it('shows the bar of a new song for a moment only', () => {
+    const song = parseSenderMessage(
+      senderMessage({
+        type: 'track',
+        track: { title: 'Alumina', isVideo: false },
+      })
+    )!
+    const model = run([
+      { type: 'message', message: song, now: 1000 },
+      player('playing', 3, 1000),
+    ])
+
+    expect(tvView(model, 2000).showInfo).toBe(true)
+    expect(tvView(model, 20_000).showInfo).toBe(false)
   })
 
   it('drops the mark on Back or when nobody confirms it', () => {

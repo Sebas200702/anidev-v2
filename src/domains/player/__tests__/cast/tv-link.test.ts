@@ -91,6 +91,8 @@ describe('withTvScreen', () => {
       removeMessageListener: vi.fn(),
     }
     const inner = {
+      getSnapshot: () => ({ position: 12 }),
+      subscribe: () => () => undefined,
       load: vi.fn(async () => undefined),
       setTextStyle: vi.fn(),
       setTextTrack: vi.fn(),
@@ -106,6 +108,8 @@ describe('withTvScreen', () => {
       track: () => undefined,
       reading: () => undefined,
       watchReading: () => () => undefined,
+      switchingTo: () => undefined,
+      playingUid: () => undefined,
       turnPage: vi.fn(),
       context: () => ({ ...context(), chips }),
       watchSkip: (listener) => {
@@ -164,6 +168,15 @@ describe('withTvScreen', () => {
     await vi.waitFor(() => expect(sent).toHaveLength(7))
 
     expect(sent.at(-1)?.episode?.score).toBe(9.24)
+  })
+
+  it('loads the source again when the TV asks', async () => {
+    const { control, inner, receive } = setup()
+    await control.load(media)
+
+    receive()(CAST_NAMESPACE, JSON.stringify({ v: 1, type: 'retry' }))
+
+    await vi.waitFor(() => expect(inner.load).toHaveBeenCalledTimes(2))
   })
 
   it('sends the TV screen settings when they change', () => {

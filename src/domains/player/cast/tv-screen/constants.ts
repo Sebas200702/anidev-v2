@@ -4,6 +4,8 @@
  * @module domains/player/cast/tv-screen/constants
  */
 export const INFO_MS = 5000
+/** Time a song is presented: it loads too fast to be read otherwise. */
+export const INTRO_MS = 4000
 /** Quiet time before a paused picture is covered by the episode details. */
 export const PAUSED_DETAILS_MS = 6000
 export const SEEK_STEP = 10

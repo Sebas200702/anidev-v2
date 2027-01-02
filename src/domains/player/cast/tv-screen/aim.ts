@@ -7,6 +7,8 @@
 import { AIM_MS, BACK_KEYS, SEEK_STEP } from './constants'
 import type { TvCommand, TvModel } from './types'
 
+const CANCEL_KEYS = [...BACK_KEYS, 'ArrowUp', 'ArrowDown']
+
 const STEPS: Record<string, number> = {
   ArrowLeft: -SEEK_STEP,
   ArrowRight: SEEK_STEP,
@@ -31,7 +33,8 @@ export const onAimKey = (
   }
   if (at === undefined) return undefined
   const done = { ...model, aim: undefined }
-  if (BACK_KEYS.includes(key)) return { model: done }
+  // Up, down and Back close the bar with the mark: the video goes on.
+  if (CANCEL_KEYS.includes(key)) return { model: { ...done, infoUntil: 0 } }
   if (key !== 'Enter') return undefined
   return {
     model: { ...done, position: at },

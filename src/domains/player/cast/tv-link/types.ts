@@ -25,6 +25,10 @@ export interface TvLinkDeps {
   /** Tells `listener` they changed, until the returned cleanup runs. */
   watchUi(listener: () => void): () => void
   playNext(): void
+  /** What the page is playing. */
+  playingUid(): string | undefined
+  /** The mode a song is changing to, while it is. */
+  switchingTo(): 'audio' | 'video' | undefined
   playPrevious(): void
   /** The song playing, worded for the TV. */
   track(isVideo: boolean): TvTrack | undefined

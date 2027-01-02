@@ -20,7 +20,7 @@ Code: `src/domains/player/cast/**`.
 
 ## AniDev receiver (TV screen)
 
-Used when `PUBLIC_CAST_APP_ID` is set; otherwise the stock receiver plays and none of this applies. The page is `/cast/receiver`; the sender talks to it over `urn:x-cast:app.anidev.player`.
+Used when `PUBLIC_CAST_APP_ID` is set; otherwise the stock receiver plays and none of this applies. Production takes it from the repository variable of the same name (`deploy.yml`), and the receiver must be published in the Google Cast console for devices that are not registered for testing. The page is `/cast/receiver`; the sender talks to it over `urn:x-cast:app.anidev.player`.
 
 - Before each load the sender sends the screen settings, the subtitle style and the episode as the page knows it; the catalog facts follow when they arrive. Reloading the same episode (quality, audio, source) shows the buffering mark, not the loading screen, and keeps the facts on the TV.
 - Pausing shows the progress bar at once. The artwork and the facts cover the picture only after six seconds without activity; a remote key or a changed setting restarts the wait.
@@ -117,4 +117,39 @@ never mixes the automatic row, and it cannot be reordered.
   of another series waits for OK, also after the end.
 - Up and down on the remote never change the song.
 - Left and right on the remote only move a mark with its preview picture; OK
-  seeks there once, Back or 8 seconds drop it.
+  seeks there once; up, down, Back or 8 seconds drop it.
+- Bar, subtitles and skip button stack from the bottom; each drops when what is
+  under it is not on screen.
+- The TV's up next follows queue changes and the playback preferences: auto-play
+  next off or "still there?" wait for OK, and "wait before an episode" is counted
+  after the end.
+- A chapter on the TV follows the reader's mode: double page, page animation and
+  vertical strips (up and down scroll). A page turn shows a box at once and the
+  next pages are fetched ahead.
+- The bar of a song hides like the one of an episode; a new song shows it for a
+  moment.
+- A song changing between video and audio says so, on the player and on the TV,
+  until the other one plays.
+- A source that did not load on the TV can be asked for again with OK.
+- Back on the TV closes what is open (timeline, mark, Up next, end of chapter).
+  With nothing open and something playing it asks whether to disconnect: OK
+  leaves, Back goes on. Only an idle TV leaves at once.
+- Asking for the next one on the TV shows its title at once, until it plays.
+- A manga chapter opened again is sent to the TV again.
+- On the TV a chapter is a strip when its layout or direction is vertical. OK
+  zooms a page to the width; up and down scroll it, OK or Back leave the zoom.
+- A video that ends on the TV stays at its end and shows what comes as soon as
+  the wait is over.
+- The TV's "Up next" screen shows the queued item's poster, logo, score, facts
+  and synopsis when the catalog has them.
+- When the TV says its media ended and the page has not moved by itself (half
+  a second later), the sending page plays the next queued item.
+  Nothing moves when the viewer is to be asked or chose to stay.
+- A source that fails on the TV is asked for again (after 1, 2, 4, 8, 15 and
+  30 s) at the same position, showing loading; the error screen and the
+  sender hear of it only after the last attempt.
+- While casting, "Up next" counts the time left and the next item opens at the
+  end; the viewer's extra wait applies only on the device. A newly opened work
+  never starts at its last 30 s.
+- A song just opened is presented on an "Up now" screen (cover, title, artist
+  and theme) while it loads and for at least 4 s.

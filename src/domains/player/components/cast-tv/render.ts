@@ -26,12 +26,14 @@ function renderCards(model: TvModel, { skip, upNext }: TvView) {
   if (!upNext) return
   const kicker =
     upNext.number === undefined ? 'Up next' : `Next · Ep. ${upNext.number}`
-  text('next-kicker', upNext.isOrder ? 'Your queue is done' : kicker)
+  const asked = upNext.ask && ASKED[upNext.ask]
+  text('next-kicker', asked?.kicker ?? kicker)
   text('next-title', upNext.title)
   const count = `Play now · ${upNext.seconds} s`
-  text('next-count', upNext.isOrder ? 'OK · Continue' : count)
+  text('next-count', asked?.action ?? count)
   source('next-art', upNext.artworkUrl)
-  width('next-progress', 1 - upNext.seconds / NEXT_WINDOW)
+  const total = NEXT_WINDOW + (upNext.wait ?? 0)
+  width('next-progress', asked ? 0 : 1 - upNext.seconds / total)
 }
 
 export function renderTv(
@@ -52,6 +54,7 @@ export function renderTv(
   show('skip', Boolean(skip) && !upNext)
   show('next', Boolean(upNext))
   show('toast', Boolean(view.toast))
+  show('leave', Boolean(view.isLeaving))
   text('toast-title', view.toast ?? '')
   for (const name of ['skip', 'next'])
     each(name, (node) => {
@@ -70,13 +73,20 @@ export function renderTv(
       !model.ui.episodeTitle || view.showDetails || view.screen === 'seeking'
   })
   renderCards(model, view)
-  renderSong(model, lines)
+  renderSong(model, lines, view.isIntro)
   renderReader(model, Date.now())
   renderMediaChrome(model, view)
   document.documentElement.style.setProperty('--tv-accent', model.ui.accent)
   const sender = model.ui.sender === 'computer' ? 'computer' : 'phone'
   text('origin', `Changed from your ${sender}`)
   text('advice', `Pick another video server on your ${sender}.`)
+}
+
+/** Words of a card that waits for OK. */
+const ASKED = {
+  order: { kicker: 'Your queue is done', action: 'OK · Continue' },
+  still: { kicker: 'Are you still watching?', action: 'OK · Continue' },
+  play: { kicker: undefined, action: 'OK · Play now' },
 }
 
 /** A song or a chapter hides the screens made for an episode. */
@@ -88,9 +98,7 @@ function renderMediaChrome({ track, chapter, ui }: TvModel, view: TvView) {
     for (const name of ['buffering', 'error', 'info', 'next']) show(name, false)
     return
   }
-  // The bar of a song stays; a music video hides it like an episode.
-  const isBar = !track!.isVideo || view.showInfo
-  show('info', isBar && view.screen !== 'idle')
+  show('info', view.showInfo)
   text('line', [track!.title, track!.artist].filter(Boolean).join(' · '))
   each('line', (node) => {
     node.hidden =

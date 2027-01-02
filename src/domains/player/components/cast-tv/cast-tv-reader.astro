@@ -21,7 +21,7 @@ import Picture from '@components/picture/picture.astro'
       placeholder={false}
       imageStyles="h-full max-w-1/2"
       fit="object-contain"
-      imgAttrs={{ 'data-tv-page': true }}
+      imgAttrs={{ 'data-tv-page': true, 'data-no-blur': true }}
     />
     <Picture
       imageUrl=""
@@ -30,8 +30,20 @@ import Picture from '@components/picture/picture.astro'
       placeholder={false}
       imageStyles="h-full max-w-1/2"
       fit="object-contain"
-      imgAttrs={{ 'data-tv-spread': true }}
+      imgAttrs={{ 'data-tv-spread': true, 'data-no-blur': true }}
     />
+  </div>
+  <div
+    data-tv-page-wait
+    hidden
+    class="absolute inset-0 flex items-center justify-center"
+  >
+    <div class="flex aspect-2/3 h-full items-center justify-center bg-neutral-800">
+      <span
+        class="border-t-brand-500 block size-10 shrink-0 animate-spin rounded-full border-4 border-neutral-700"
+        aria-hidden="true"
+      ></span>
+    </div>
   </div>
   <span
     data-tv-counter
@@ -67,6 +79,7 @@ import Picture from '@components/picture/picture.astro'
     <div class="text-10 font-label flex justify-between text-neutral-200">
       <span data-tv-reader-left></span>
       <span data-tv-reader-page></span>
+      <span data-tv-reader-zoom></span>
       <span data-tv-reader-right></span>
     </div>
   </div>
@@ -90,12 +103,11 @@ import Picture from '@components/picture/picture.astro'
         data-tv-card-title
       ></h2>
       <p class="text-11 text-neutral-200" data-tv-card-text></p>
-      <div
+      <span
         data-tv-card-loading
-        class="h-1 w-56 overflow-hidden rounded-full bg-neutral-700"
-      >
-        <div class="bg-brand-600 h-full w-1/2 animate-pulse"></div>
-      </div>
+        class="border-t-brand-500 block size-10 shrink-0 animate-spin rounded-full border-4 border-neutral-700"
+        aria-hidden="true"
+      ></span>
       <div class="font-label text-10 flex gap-2 text-neutral-200">
         <span
           class="rounded border border-neutral-600 px-2 py-0.5"
