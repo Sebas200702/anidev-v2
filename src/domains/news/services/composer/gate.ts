@@ -55,7 +55,7 @@ export const prepare = async (
   const titled = withSummary(
     built,
     isAsWritten ? written : withFittingTitle(built, written),
-    isAsWritten
+    isAsWritten ? 'labels' : 'unread'
   )
   const pruned = pruneStory(titled, built, paragraphs)
   const graveOf = (draft: NewsDraft) =>
@@ -129,6 +129,7 @@ export const prepare = async (
     newsDoubts({
       ...seen,
       ...final,
+      reading: judged.asRead ?? judged.reading,
       isUnattended: true,
       isAutoOn: true,
       grave: own ? { kind: 'sentence', quote: own } : matter,

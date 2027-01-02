@@ -42,14 +42,18 @@ describe('story 179', () => {
     await composeStory(7)
     expect(stored().standfirst).toBe(SUMMARY)
     expect(texts()).toEqual([
-      [NEWS, FILL, TEASER].join(' '),
+      // What a reader did not find goes, with the sentence leaning on it.
+      NEWS,
       KAREN,
       [ABEMA, CRUNCHY].join(' '),
     ])
     expect(JSON.stringify(stored())).not.toContain(ORPHAN)
-    expect(state.decided).toContainEqual(
-      expect.objectContaining({ code: 'reading', quote: FILL })
+    expect(state.decided).not.toContainEqual(
+      expect.objectContaining({ quote: FILL })
     )
+    const cut = state.decided.find(({ code }) => code === 'cut')
+    expect(cut).toMatchObject({ detail: expect.stringContaining(FILL) })
+    expect(cut).toMatchObject({ detail: expect.stringContaining(TEASER) })
   })
 
   it('publishes itself only without the invented sentence', async () => {

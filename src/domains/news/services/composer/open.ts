@@ -13,7 +13,12 @@ import { isWrongTime } from '@news/utils/source-claims/relative-time'
 import { standsOn } from '@news/utils/source-claims/stands'
 import { wordsOf } from '@news/utils/source-claims/words'
 import type { StoryInput } from '@news/utils/story-input'
-import { type Fault, type Place, supportOf } from '@news/utils/support'
+import {
+  type Fault,
+  type Place,
+  supportOf,
+  withYears,
+} from '@news/utils/support'
 import { textsOf } from './texts'
 
 export interface Open {
@@ -75,12 +80,16 @@ export const openIn = (
     const isHeading = headings.has(sentence)
     // A heading that names nothing tells nothing.
     if (isHeading && !flagged.includes(sentence)) continue
-    const texts = (isTitle ? pages : places).map(({ text }) => text)
+    const given = isTitle ? pages : places
+    const texts = given.map(({ text }) => text)
+    // A bare day has the year of its page.
+    const dated = given.map(({ text, date }) => withYears(text, date))
     if (!isWrongTime(sentence, story) && standsOn(sentence, texts, own)) {
       continue
     }
     const isDated =
-      givesOtherDate(sentence, texts) || givesDeadRole(sentence, texts)
+      (givesOtherDate(sentence, texts) && givesOtherDate(sentence, dated)) ||
+      givesDeadRole(sentence, texts)
     const { faultOf } = isTitle ? head : body
     sentences.set(
       sentence,

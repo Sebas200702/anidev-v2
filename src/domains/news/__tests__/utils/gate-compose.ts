@@ -8,6 +8,7 @@ import {
   readSourcePages,
   repo,
   state,
+  summed,
 } from '@news/__tests__/services/gate-fakes'
 import { composeStory } from '@news/services/composer'
 
@@ -27,7 +28,7 @@ export const compose = async ({
   paragraphs = page.paragraphs,
   claims = [claim, director],
   headline = told,
-  standfirst = `${told}.`,
+  standfirst = summed,
   body,
 }: Given) => {
   readSourcePages.mockResolvedValue({
