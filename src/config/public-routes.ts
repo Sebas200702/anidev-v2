@@ -54,6 +54,7 @@ export const publicRoutes = [
   '/api/health',
   '/api/profile-gallery',
   '/api/csp-report',
+  '/api/cast-report',
   '/api/stream',
   '/api/scene/contribute',
   '/media',

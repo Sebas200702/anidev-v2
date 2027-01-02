@@ -19,10 +19,12 @@ import { createRun, createSend, reportEnd, STATES } from './commands'
 import { createHold } from './hold'
 import { bindTvKeys } from './keys'
 import { createLyrics } from './lyrics'
+import { pageReporter } from './report'
 import { bindRetry } from './retry'
 import { renderClock, renderTv } from './render'
 import { createStoryboard } from './storyboard'
 import type { CastReceiver, LoadRequest } from './sdk-types'
+import { bindSession } from './session'
 import { statusTextOf } from './status'
 import { createTvSubtitles } from './subtitles'
 import { createTakeText } from './take-text'
@@ -44,7 +46,9 @@ export function startCastTv({ framework }: CastReceiver) {
   let loaded: string | undefined
 
   const send = createSend(context)
-  const run = createRun(player, send, () => context.stop())
+  const reporter = pageReporter()
+  const stop = bindSession(framework, reporter, () => model.state)
+  const run = createRun(player, send, () => stop('viewer'))
   const hold = createHold(player)
   const dispatch = (event: TvEvent) => {
     const step = reduceTv(model, event)
@@ -67,6 +71,7 @@ export function startCastTv({ framework }: CastReceiver) {
     if (state === 'playing') retry.at(position)
     const duration = player.getDurationSec() || 0
     dispatch({ type: 'player', state, position, duration, now: Date.now() })
+    reporter.alive({ state, position })
     const key = `${state} ${Math.floor(position / 5)}`
     if (key === reported) return
     reported = key

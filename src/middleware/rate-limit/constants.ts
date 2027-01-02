@@ -83,6 +83,10 @@ export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
 export const CSP_REPORT_RATE_LIMIT = 30
 /** Violation report: `POST /api/csp-report` (with or without trailing slash). */
 export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/
+/** Cast receiver reports (`rl:cast-report:<ip>`): a few per TV session. */
+export const CAST_REPORT_RATE_LIMIT = 30
+/** TV session report: `POST /api/cast-report` (with or without trailing slash). */
+export const CAST_REPORT_ROUTE = /^\/api\/cast-report\/?$/
 /** Image search (`rl:image-search:<ip>`): each one spends provider quota. */
 export const IMAGE_SEARCH_RATE_LIMIT = 10
 /** Search: `POST /api/search/image` (with or without trailing slash). */

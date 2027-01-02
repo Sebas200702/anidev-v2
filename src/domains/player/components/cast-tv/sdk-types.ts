@@ -35,7 +35,10 @@ export interface PlayerManager {
   seek(seconds: number): void
   addEventListener(
     type: string,
-    listener: (event?: { endedReason?: string }) => void
+    listener: (event?: {
+      endedReason?: string
+      detailedErrorCode?: number
+    }) => void
   ): void
   setMessageInterceptor<Message = LoadRequest>(
     type: string,
@@ -61,6 +64,13 @@ export interface CastReceiver {
         ): void
         start(options: Record<string, unknown>): void
         stop(): void
+        getSenders(): readonly unknown[]
+        addEventListener(
+          type: string,
+          listener: (event?: { reason?: string }) => void
+        ): void
+        /** Replaces closing the receiver when its last sender disconnects. */
+        setLastSenderDisconnectedHandler?(handler: () => void): void
       }
     }
     events: {
@@ -78,6 +88,9 @@ export interface CastReceiver {
         MEDIA_STATUS: string
       }
     }
-    system: { MessageType: { JSON: string } }
+    system: {
+      MessageType: { JSON: string }
+      EventType: { SENDER_DISCONNECTED: string; SHUTDOWN: string }
+    }
   }
 }
