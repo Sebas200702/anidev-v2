@@ -110,4 +110,53 @@ describe('mangaPagesService.getPages', () => {
     expect(result.pages).toEqual([])
     expect(result.provider).toBeNull()
   })
+
+  it('returns format text and paragraphs without minting image proxy tokens', async () => {
+    repo.getChapterSources.mockResolvedValue({
+      ...chapter,
+      sources: [{ provider: 'freewebnovel', ref: 'fwn-1', priority: 10 }],
+    })
+    client.requestPages.mockResolvedValue({
+      status: 'ok',
+      format: 'text',
+      pages: [],
+      text: ['Once upon a time.', 'The end.'],
+      headers: {},
+    })
+    const result = await mangaPagesService.getPages(13, 7)
+    expect(result).toEqual({
+      chapter: { id: 7, number: 12, language: 'es-419' },
+      provider: 'freewebnovel',
+      providers: ['freewebnovel'],
+      format: 'text',
+      pages: [],
+      text: ['Once upon a time.', 'The end.'],
+    })
+  })
+
+  it('uses preferredProvider directly and does not fall back when it fails', async () => {
+    repo.getChapterSources.mockResolvedValue(chapter)
+    client.requestPages.mockResolvedValueOnce({
+      status: 'ok',
+      pages: ['https://b/1.jpg'],
+      headers: {},
+    })
+    const ok = await mangaPagesService.getPages(13, 7, 'manhwaweb')
+    expect(ok.provider).toBe('manhwaweb')
+    expect(ok.providers).toEqual(['mangadex', 'manhwaweb'])
+    expect(client.requestPages).toHaveBeenCalledTimes(1)
+    expect(client.requestPages).toHaveBeenCalledWith({
+      provider: 'manhwaweb',
+      ref: 'mw-1',
+      language: 'es-419',
+    })
+
+    client.requestPages.mockReset()
+    client.requestPages.mockResolvedValueOnce({ status: 'failed' })
+    const failed = await mangaPagesService.getPages(13, 7, 'manhwaweb')
+    expect(failed.provider).toBeNull()
+    expect(failed.pages).toEqual([])
+    expect(failed.providers).toEqual(['mangadex', 'manhwaweb'])
+    expect(client.requestPages).toHaveBeenCalledTimes(1)
+  })
 })

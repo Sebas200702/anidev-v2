@@ -38,8 +38,12 @@ export interface ResolvePagesRequest {
 export type ResolvePagesResult =
   | {
       status: 'ok'
-      /** Upstream image URLs in reading order. */
+      /** Content format; defaults to `'images'` when omitted. */
+      format?: 'images' | 'text'
+      /** Upstream image URLs in reading order (empty for `'text'`). */
       pages: string[]
+      /** Ordered prose paragraphs when `format === 'text'`. */
+      text?: string[]
       /** Headers the image fetch needs (e.g. `Referer`). */
       headers: Record<string, string>
     }

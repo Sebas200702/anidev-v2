@@ -7,11 +7,9 @@
  * resolve to `[]`. While the server reports `pending` (it is still fetching
  * chapters), the list is asked again quietly a few times.
  */
-import { readPrefs } from '@player/services/persistence'
-import { isOnMobileData } from '@player/utils/connection'
-import { sizePageUrl } from '@player/utils/manga-page-size'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type {
+  ChapterProviderInfo,
   ChapterRef,
   MangaChapterInfo,
   MangaPage,
@@ -23,6 +21,7 @@ import {
   PENDING_RETRY_DELAY_MS,
 } from './constants'
 import { toChapterList, toReadingOrder } from './chapter-list'
+import { mapMangaPages } from './pages-mapper'
 import { parseMangaChaptersData, parseMangaPagesData } from './validators'
 
 /** Injectable collaborators, replaced in tests. */
@@ -48,6 +47,7 @@ export class ApiMangaSource implements MangaSource {
   private readonly maxRetries: number
   private readonly retryDelayMs: number
   private readonly storedRefs = new Map<string, ChapterRef>()
+  private readonly providerInfos = new Map<string, ChapterProviderInfo>()
 
   constructor(options: ApiMangaSourceOptions = {}) {
     this.request = options.fetch ?? ((...args) => fetch(...args))
@@ -75,9 +75,17 @@ export class ApiMangaSource implements MangaSource {
     return toReadingOrder(await this.fetchList(mangaId, language), language)
   }
 
-  async getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]> {
+  async getPages(
+    ref: ChapterRef,
+    signal?: AbortSignal,
+    provider?: string
+  ): Promise<MangaPage[]> {
     const isNumbered = parseChapterId(ref.chapterId)?.kind === 'numbered'
-    const query = isNumbered ? toLanguageQuery(ref.language) : ''
+    const params = new URLSearchParams()
+    if (isNumbered && ref.language) params.set('lang', ref.language)
+    if (provider) params.set('provider', provider)
+    const search = params.toString()
+    const query = search ? `?${search}` : ''
     const json = await this.getJson(
       `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`,
       signal
@@ -85,22 +93,28 @@ export class ApiMangaSource implements MangaSource {
     const data = parseMangaPagesData(json)
     if (!data) return []
     const { chapter } = data
+    const info: ChapterProviderInfo = {
+      provider: data.provider,
+      providers: data.providers ?? [],
+    }
+    this.providerInfos.set(`${ref.mangaId}:${ref.chapterId}`, info)
     if (chapter) {
+      this.providerInfos.set(`${ref.mangaId}:${chapter.id}`, info)
       this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
         mangaId: ref.mangaId,
         chapterId: String(chapter.id),
         language: chapter.language,
       })
     }
-    const { manga: size } = readPrefs().saving
-    const isMobile = isOnMobileData()
-    return [...data.pages]
-      .toSorted((a, b) => a.index - b.index)
-      .map((page) => ({ ...page, url: sizePageUrl(page.url, size, isMobile) }))
+    return mapMangaPages(data)
   }
 
   getStoredRef(ref: ChapterRef): ChapterRef | undefined {
     return this.storedRefs.get(`${ref.mangaId}:${ref.chapterId}`)
+  }
+
+  getChapterProviderInfo(ref: ChapterRef): ChapterProviderInfo | undefined {
+    return this.providerInfos.get(`${ref.mangaId}:${ref.chapterId}`)
   }
 
   private fetchList(mangaId: string, language: string) {

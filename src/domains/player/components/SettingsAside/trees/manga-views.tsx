@@ -30,6 +30,8 @@ export const languageName = (code: string) => {
   return name === code ? code.toUpperCase() : name
 }
 
+export { MangaServerView } from './manga-server-view'
+
 /** Languages this chapter exists in. */
 export function LanguageView({ input }: Props) {
   const isLocked = input.languages.length < 2

@@ -41,12 +41,9 @@ export interface MangaChaptersState {
   }>
 }
 
-/** Pages payload returned by `GET /api/manga/:malId/chapters/:chapterId/pages`. */
-export interface MangaPagesState {
-  chapter?: { id: number; number: number; language: string }
-  provider: string | null
-  pages: Array<{ index: number; url: string }>
-}
+import { isMangaPagesState, type MangaPagesState } from './page-validators'
+
+export type { MangaPagesState } from './page-validators'
 
 const isEnvelopeValid = (value: unknown): value is Record<string, unknown> => {
   if (!isRecord(value)) return false
@@ -104,33 +101,6 @@ const isMangaChaptersState = (value: unknown): value is MangaChaptersState => {
     value.missing === undefined ||
     (Array.isArray(value.missing) && value.missing.every(isMissingChapter))
   )
-}
-
-const isChapterSummary = (
-  value: unknown
-): value is { id: number; number: number; language: string } =>
-  isRecord(value) &&
-  isFiniteNumber(value.id) &&
-  isFiniteNumber(value.number) &&
-  typeof value.language === 'string'
-
-const isPageEntry = (value: unknown): value is { index: number; url: string } =>
-  isRecord(value) &&
-  isFiniteNumber(value.index) &&
-  typeof value.url === 'string'
-
-const isMangaPagesState = (value: unknown): value is MangaPagesState => {
-  if (!isRecord(value)) return false
-  if (value.chapter !== undefined && !isChapterSummary(value.chapter)) {
-    return false
-  }
-  if (value.provider !== null && typeof value.provider !== 'string') {
-    return false
-  }
-  if (!Array.isArray(value.pages) || !value.pages.every(isPageEntry)) {
-    return false
-  }
-  return true
 }
 
 /** Validates an API envelope and returns its `MangaChaptersState` data, or `null`. */

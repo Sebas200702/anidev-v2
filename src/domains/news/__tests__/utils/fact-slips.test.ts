@@ -1,5 +1,7 @@
 /** Errors of real drafts that no reader caught. */
 import { describe, expect, it } from 'vitest'
+import { campDraft } from '@news/__tests__/fixtures/round-drafts'
+import { campPage } from '@news/__tests__/fixtures/round-pages'
 import { rightCast, rightYears, slipIn } from '@news/utils/fact-slips'
 
 const MUNCHKIN = [
@@ -74,6 +76,37 @@ describe('slipIn', () => {
     ['Daisuke Sako directs the series at TNK.', MUNCHKIN],
   ])('takes %s', (sentence, pages) => {
     expect(slipIn(sentence, pages)).toBeNull()
+  })
+})
+
+describe('a claim of new cast', () => {
+  const CLAIMS = [
+    campDraft.summary,
+    campDraft.falseCast,
+    'The season has a brand-new cast.',
+    'An all-new voice cast takes part.',
+    'A different cast takes the roles.',
+    'The fourth season brings new voices.',
+  ]
+  const RETURN = 'The returning cast for the new season includes:'
+  it.each(CLAIMS)('is denied by a page whose cast returns: %s', (said) => {
+    expect(slipIn(said, campPage.paragraphs)).toMatch(/new cast/)
+    expect(slipIn(said, [RETURN, 'Ann Roe as Mia'])).toMatch(/new cast/)
+  })
+
+  it.each([
+    "The season's new cast members include:",
+    'Ann Roe joins the cast as Mia.',
+    'The returning cast is joined by Ann Roe as Mia.',
+  ])('stands on a page that announces additions: %s', (line) => {
+    for (const said of CLAIMS) {
+      expect(slipIn(said, [...campPage.paragraphs, line])).toBeNull()
+    }
+  })
+
+  it('is no fresh visual', () => {
+    const said = 'A fresh visual shows the cast of the season.'
+    expect(slipIn(said, campPage.paragraphs)).toBeNull()
   })
 })
 

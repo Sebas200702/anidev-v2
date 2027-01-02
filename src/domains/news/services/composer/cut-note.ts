@@ -14,6 +14,7 @@ const WHY: Record<string, string> = {
   date: 'gave a date the page does not',
   catalog: 'went against our catalog',
   episode: 'told of the new episode what the page tells of another',
+  part: 'told of the new part what the page tells of another',
   orphan: 'only spoke of a sentence that was removed',
   dead: 'gave a dead person a present part',
   copied: 'was the headline of a source',

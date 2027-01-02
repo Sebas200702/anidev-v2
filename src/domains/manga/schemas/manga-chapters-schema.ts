@@ -57,13 +57,16 @@ export const mangaChaptersResponseSchema = createApiResponseSchema(
   mangaChaptersStateSchema
 )
 
-/** Pages of one chapter; empty `pages` means "nothing to read right now". */
+/** Pages of one chapter; empty `pages` (and no `text`) means "nothing to read right now". */
 export const mangaPagesStateSchema = z.object({
   chapter: z
     .object({ id: z.number(), number: z.number(), language: z.string() })
     .optional(),
   provider: z.string().nullable(),
+  providers: z.array(z.string()).optional(),
+  format: z.enum(['images', 'text']).optional(),
   pages: z.array(z.object({ index: z.number(), url: z.string() })),
+  text: z.array(z.string()).optional(),
 })
 
 export const chapterIdSchema = z.string().transform((value, context) => {
@@ -82,7 +85,10 @@ export const chapterIdSchema = z.string().transform((value, context) => {
 export const getMangaPagesSchema = z.object({
   params: z.object({ malId: int32IdSchema, chapterId: chapterIdSchema }),
   query: z
-    .object({ lang: z.string().trim().min(2).max(12).optional() })
+    .object({
+      lang: z.string().trim().min(2).max(12).optional(),
+      provider: z.string().trim().min(1).max(64).optional(),
+    })
     .optional()
     .default({}),
   body: z.unknown().optional(),

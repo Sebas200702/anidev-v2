@@ -20,6 +20,7 @@ export const toChapterList = (
       language: chapter.language,
       title: chapter.title,
       pageCount: chapter.pageCount,
+      providers: chapter.providers,
       volume: chapter.volume,
     }))
     .toSorted(byNumber)

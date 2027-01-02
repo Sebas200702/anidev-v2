@@ -11,10 +11,16 @@ interface MangaPageItem {
   url: string
 }
 
-/** Pages of one chapter; empty `pages` means "nothing to read right now". */
+/** Pages of one chapter; empty `pages` (and no `text`) means "nothing to read right now". */
 export interface MangaPagesState {
   chapter: { id: number; number: number; language: string } | undefined
   /** Provider that served the pages; `null` when none did. */
   provider: string | null
+  /** All providers available for this chapter, in preference order. */
+  providers?: string[]
+  /** Content format; omitted or `'images'` for visual chapters, `'text'` for novels. */
+  format?: 'images' | 'text'
   pages: MangaPageItem[]
+  /** Ordered prose paragraphs when `format === 'text'`. */
+  text?: string[]
 }

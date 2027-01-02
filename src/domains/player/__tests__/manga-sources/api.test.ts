@@ -10,7 +10,7 @@ const chapter = (id: number, number: number, language = 'en') => ({
   language,
   title: null,
   pageCount: 10,
-  providers: [],
+  providers: [] as string[],
 })
 
 const chaptersState = (pending: boolean, chapters = [chapter(2, 2)]) => ({
@@ -130,5 +130,54 @@ describe('ApiMangaSource', () => {
     expect(await make(down).getPages(ref)).toEqual([])
     expect(await make(down).listChapters('13', 'en')).toEqual([])
     expect(await make(junk).listLanguages('13')).toEqual([])
+  })
+
+  it('maps format text paragraphs to MangaPage items with empty url', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(
+      envelope({
+        chapter: { id: 42, number: 1, language: 'en' },
+        provider: 'freewebnovel',
+        format: 'text',
+        pages: [],
+        text: ['Line one.', 'Line two.'],
+      })
+    )
+    const result = await make(fetchFn).getPages(ref)
+    expect(result).toEqual([
+      { index: 0, url: '', text: 'Line one.' },
+      { index: 1, url: '', text: 'Line two.' },
+    ])
+  })
+
+  it('sends provider query param, records provider info, and preserves chapter providers', async () => {
+    const fetchFn = vi.fn().mockResolvedValueOnce(
+      envelope({
+        chapter: { id: 42, number: 1, language: 'es' },
+        provider: 'olympus',
+        providers: ['manhwaweb', 'olympus'],
+        pages: [{ index: 0, url: '/api/manga/image/tok' }],
+      })
+    )
+    const source = make(fetchFn)
+    await source.getPages(ref, undefined, 'olympus')
+    expect(fetchFn).toHaveBeenCalledWith(
+      '/api/manga/13/chapters/42/pages?provider=olympus'
+    )
+    expect(source.getChapterProviderInfo(ref)).toEqual({
+      provider: 'olympus',
+      providers: ['manhwaweb', 'olympus'],
+    })
+
+    const listFetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        envelope(
+          chaptersState(false, [
+            { ...chapter(42, 1, 'es'), providers: ['manhwaweb', 'olympus'] },
+          ])
+        )
+      )
+    const chapters = await make(listFetch).listChapters('13', 'es')
+    expect(chapters[0]?.providers).toEqual(['manhwaweb', 'olympus'])
   })
 })
