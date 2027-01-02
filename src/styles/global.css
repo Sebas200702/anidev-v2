@@ -62,7 +62,8 @@
   @media (width >= 64rem) {
     @slot;
   }
-  &:where(:root.cast-tv *) {
+  /* prettier-ignore */
+  &:where(:root.cast-tv *) { /* NOSONAR: a Tailwind variant, & is the utility */
     @slot;
   }
 }
